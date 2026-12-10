@@ -1,0 +1,16 @@
+"""Environment configuration. Secrets only via env vars — never hardcode keys."""
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+CO_API_KEY = os.getenv("CO_API_KEY", "")
+CHAT_MODEL = os.getenv("COHERE_CHAT_MODEL", "command-a-plus-05-2026")
+FAST_CHAT_MODEL = os.getenv("COHERE_FAST_CHAT_MODEL", "north-internal-experimental")
+EMBED_MODEL = os.getenv("COHERE_EMBED_MODEL", "embed-v5.0-pro")
+RERANK_MODEL = os.getenv("COHERE_RERANK_MODEL", "rerank-v5.0-pro")
+PARSE_MODEL = os.getenv("COHERE_PARSE_MODEL", "parse-v5.0")
+TRANSLATE_MODEL = os.getenv("COHERE_TRANSLATE_MODEL", "north-small-translate-1.0")
+TRANSCRIBE_MODEL = os.getenv("COHERE_TRANSCRIBE_MODEL", "cohere-transcribe-03-2026")
+
+EXPORTED_MODEL_PATH = os.getenv("EXPORTED_MODEL_PATH", "./models/mock_model.json")
