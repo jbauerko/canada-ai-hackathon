@@ -17,6 +17,7 @@ out/
 # Local stores
 .chroma_db/
 *.sqlite3
+backend/data/chunks.jsonl
 
 # OS
 .DS_Store

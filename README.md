@@ -17,7 +17,8 @@ backend/    FastAPI + Cohere (Python 3.12)
     agent.py        TODO: Cohere extraction + cited synthesis
     ml_tool.py      TODO: Stage 1 model tool (loads exported artifact)
     case_store.py   TODO: case state + stage machine
-    rag.py          TODO: guideline retrieval (Embed v5 / Rerank v5)
+    rag.py          Guideline RAG: chunk -> Embed v5 index (Chroma) -> Rerank v5
+  data/guidelines/  CCS corpus dev seeds (see its README; copyright CCS/CJC)
   scripts/smoke_test.py   Handbook §5.2 API verification (passes)
 frontend/   Next.js (TypeScript + Tailwind, Turbopack) — create-next-app
 ```
