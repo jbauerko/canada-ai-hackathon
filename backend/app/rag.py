@@ -27,8 +27,11 @@ COLLECTION = "guidelines"
 
 EMBED_BATCH_SIZE = 90  # Cohere embed accepts ~96 texts per request
 
-# Repeated per-page footer in the CCS pathway PDFs — dropped before chunking.
-_PDF_NOISE_MARKERS = ("Discharging physician, or cardiologist/internist",)
+# Repeated per-page footer in the CCS pathway PDFs — cut the span, not the
+# block: pypdf merges whole pages into single blocks, so dropping blocks
+# containing the footer would discard real page content with it.
+_PDF_NOISE_START = "* Discharging physician, or cardiologist/internist"
+_PDF_NOISE_END = "determine the approach."
 
 MAX_CHUNK_CHARS = 1400
 
@@ -47,11 +50,21 @@ def _chroma():
 
 # ---------- chunking ----------
 
+def _strip_boilerplate(text: str) -> str:
+    """Cut the known repeated footer span out of PDF page text."""
+    start = text.find(_PDF_NOISE_START)
+    if start == -1:
+        return text
+    end = text.find(_PDF_NOISE_END, start)
+    if end == -1:
+        return text
+    return text[:start] + text[end + len(_PDF_NOISE_END):]
+
+
 def _clean_blocks(text: str) -> list[str]:
-    """Paragraph blocks, minus boilerplate noise."""
-    blocks = [b.strip() for b in re.split(r"\n\s*\n", text) if b.strip()]
-    return [b for b in blocks
-            if not any(marker in b for marker in _PDF_NOISE_MARKERS)]
+    """Paragraph blocks, stripped of boilerplate."""
+    text = _strip_boilerplate(text)
+    return [b.strip() for b in re.split(r"\n\s*\n", text) if b.strip()]
 
 
 def _pack(blocks: list[str], max_chars: int = MAX_CHUNK_CHARS) -> list[str]:
