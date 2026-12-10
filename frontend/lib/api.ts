@@ -1,0 +1,305 @@
+/**
+ * Typed API client for the Patient Profile backend (see docs/api-contract.md).
+ *
+ * Base URL defaults to http://localhost:8000; override with NEXT_PUBLIC_API_BASE.
+ *
+ * MOCK ADAPTER FALLBACK
+ * ---------------------
+ * If the backend is unreachable (fetch fails at the network level — connection
+ * refused, DNS, etc.), every function transparently falls back to an in-file
+ * mock adapter so the UI is fully developable standalone. HTTP responses with
+ * an error status (404 unknown case, 422 invalid body) mean the backend IS
+ * reachable, so those are surfaced as real errors and never masked by mocks.
+ *
+ * The mock adapter keeps module-level in-memory state: creating a case seeds
+ * a synthetic patient, and added entries append to the timeline, mirroring
+ * the real endpoints' behavior. `isMockAdapter()` reports whether the last
+ * call fell back, so the UI can display a "mock data" banner.
+ */
+
+import type {
+  AddEntryRequest,
+  Driver,
+  Entry,
+  PatientCase,
+  PatientProfile,
+  RiskAssessment,
+  RiskFactor,
+  CreateCaseRequest,
+} from "./types";
+
+const API_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000").replace(/\/+$/, "");
+
+// ---------------------------------------------------------------------------
+// Low-level fetch helper
+// ---------------------------------------------------------------------------
+
+export class ApiError extends Error {
+  status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      headers: { "Content-Type": "application/json" },
+      ...init,
+    });
+  } catch {
+    // Network-level failure: the backend is unreachable. Rethrow a sentinel
+    // the callers below translate into a mock-adapter fallback.
+    throw new ApiError(-1, "Backend unreachable");
+  }
+  if (!response.ok) {
+    let detail = `${response.status} ${response.statusText}`;
+    try {
+      const body = (await response.json()) as { detail?: unknown };
+      if (typeof body.detail === "string") detail = body.detail;
+    } catch {
+      // ignore body parse errors; keep the status-line detail
+    }
+    throw new ApiError(response.status, detail);
+  }
+  return (await response.json()) as T;
+}
+
+/** True when `err` is the "backend unreachable" sentinel (fetch-level failure). */
+function isUnreachable(err: unknown): boolean {
+  return err instanceof ApiError && err.status === -1;
+}
+
+// ---------------------------------------------------------------------------
+// Public API (mirrors the contract's endpoint table)
+// ---------------------------------------------------------------------------
+
+export async function createCase(body: CreateCaseRequest): Promise<PatientCase> {
+  try {
+    return await request<PatientCase>("/cases", {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  } catch (err) {
+    if (isUnreachable(err)) return mockCreateCase(body);
+    throw err;
+  }
+}
+
+export async function getCase(caseId: string): Promise<PatientCase> {
+  try {
+    return await request<PatientCase>(`/cases/${encodeURIComponent(caseId)}`);
+  } catch (err) {
+    if (isUnreachable(err)) return mockGetCase(caseId);
+    throw err;
+  }
+}
+
+export async function addEntry(caseId: string, body: AddEntryRequest): Promise<PatientCase> {
+  try {
+    return await request<PatientCase>(`/cases/${encodeURIComponent(caseId)}/entries`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+  } catch (err) {
+    if (isUnreachable(err)) return mockAddEntry(caseId, body);
+    throw err;
+  }
+}
+
+export async function getRisk(caseId: string): Promise<RiskAssessment> {
+  try {
+    return await request<RiskAssessment>(`/cases/${encodeURIComponent(caseId)}/risk`);
+  } catch (err) {
+    if (isUnreachable(err)) return mockGetRisk(caseId);
+    throw err;
+  }
+}
+
+export async function checkHealth(): Promise<boolean> {
+  try {
+    const result = await request<{ ok: boolean }>("/health");
+    return result.ok === true;
+  } catch {
+    return false;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// MOCK ADAPTER — in-file data so the UI runs without the backend
+// ---------------------------------------------------------------------------
+// Synthetic patient: 67-year-old male, former smoker with hypertension and a
+// family history of early MI. The intake note below contains every verbatim
+// factor quote, and the lipid panel lab entry is already on the timeline so
+// the "profile that grows" concept is visible immediately.
+
+let mockActive = false;
+let mockCase: PatientCase | null = null;
+
+/** Reports whether the most recent call fell back to the mock adapter. */
+export function isMockAdapter(): boolean {
+  return mockActive;
+}
+
+const MOCK_INTAKE_NOTE =
+  "Patient is a 67-year-old male presenting for cardiovascular risk assessment. " +
+  "Former smoker: smoked 1 pack per day for 20 years, quit 8 years ago. " +
+  "Hypertension diagnosed in 2015, managed with lisinopril 10 mg daily. " +
+  "Reports occasional exertional chest pressure relieved by rest. " +
+  "Father suffered a myocardial infarction at age 58. " +
+  "No known diabetes; no lipid panel on file. Walks 30 minutes most days.";
+
+const MOCK_LAB_CONTENT =
+  "Fasting lipid panel: total cholesterol 6.7 mmol/L, LDL 4.9 mmol/L, " +
+  "HDL 0.9 mmol/L, triglycerides 2.1 mmol/L. Fasting glucose 5.6 mmol/L.";
+
+function mockFactors(updatedAt: string): RiskFactor[] {
+  return [
+    {
+      key: "smoking",
+      label: "Former smoker",
+      present: true,
+      value: "20 pack-years, quit 8 years ago",
+      quote: "Former smoker: smoked 1 pack per day for 20 years, quit 8 years ago.",
+      updated_at: updatedAt,
+    },
+    {
+      key: "hypertension",
+      label: "Hypertension",
+      present: true,
+      value: "Diagnosed 2015, on lisinopril",
+      quote: "Hypertension diagnosed in 2015, managed with lisinopril 10 mg daily.",
+      updated_at: updatedAt,
+    },
+    {
+      key: "family_history",
+      label: "Family history of early MI",
+      present: true,
+      value: "Father, MI at 58",
+      quote: "Father suffered a myocardial infarction at age 58.",
+      updated_at: updatedAt,
+    },
+    {
+      key: "cholesterol",
+      label: "Elevated LDL cholesterol",
+      present: true,
+      value: "LDL 4.9 mmol/L",
+      quote: "Fasting lipid panel: total cholesterol 6.7 mmol/L, LDL 4.9 mmol/L, HDL 0.9 mmol/L, triglycerides 2.1 mmol/L.",
+      updated_at: updatedAt,
+    },
+    {
+      key: "diabetes",
+      label: "Diabetes",
+      present: false,
+      value: null,
+      quote: null,
+      updated_at: updatedAt,
+    },
+  ];
+}
+
+function mockRisk(assessedAt: string): RiskAssessment {
+  const drivers: Driver[] = [
+    { feature: "age", contribution: 1.24, value: 67 },
+    { feature: "smoking", contribution: 0.71, value: true },
+    { feature: "hypertension", contribution: 0.55, value: true },
+    { feature: "family_history_mi", contribution: 0.41, value: true },
+    { feature: "ldl_cholesterol", contribution: 0.38, value: 4.9 },
+    { feature: "diabetes", contribution: 0.03, value: null },
+  ].sort((a, b) => Math.abs(b.contribution) - Math.abs(a.contribution));
+  return {
+    score: 0.42,
+    ci_lower: 0.28,
+    ci_upper: 0.58,
+    drivers,
+    imputed_fields: ["diabetes", "systolic_bp", "physical_activity"],
+    model: "mock",
+    assessed_at: assessedAt,
+  };
+}
+
+function buildMockCase(profile: PatientProfile): PatientCase {
+  const intakeAt = "2026-12-08T09:15:00Z";
+  const labAt = "2026-12-09T14:30:00Z";
+  const entries: Entry[] = [
+    {
+      entry_id: "mock-entry-intake",
+      type: "intake",
+      title: "Initial intake",
+      content: MOCK_INTAKE_NOTE,
+      created_at: intakeAt,
+    },
+    {
+      entry_id: "mock-entry-lab",
+      type: "lab",
+      title: "Fasting lipid panel",
+      content: MOCK_LAB_CONTENT,
+      created_at: labAt,
+    },
+  ];
+  return {
+    case_id: "mock-case-7f3a2b",
+    profile,
+    risk_factors: mockFactors(labAt),
+    entries,
+    risk: mockRisk(labAt),
+  };
+}
+
+function clone<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function mockCreateCase(body: CreateCaseRequest): PatientCase {
+  mockActive = true;
+  // The synthetic patient is the template; honor any profile fields the user
+  // actually submitted. The synthetic intake note is kept (not the submitted
+  // text) so the canned factor quotes keep matching their provenance source.
+  const base = buildMockCase({
+    name: body.name?.trim() || "Robert Marchand",
+    age: typeof body.age === "number" ? body.age : 67,
+    sex: body.sex ?? "male",
+  });
+  mockCase = base;
+  return clone(base);
+}
+
+function mockGetCase(caseId: string): PatientCase {
+  mockActive = true;
+  if (!mockCase || mockCase.case_id !== caseId) {
+    throw new ApiError(404, `Unknown case ${caseId} (backend unreachable, mock case not found)`);
+  }
+  return clone(mockCase);
+}
+
+function mockAddEntry(caseId: string, body: AddEntryRequest): PatientCase {
+  mockActive = true;
+  if (!mockCase || mockCase.case_id !== caseId) {
+    throw new ApiError(404, `Unknown case ${caseId} (backend unreachable, mock case not found)`);
+  }
+  const now = new Date().toISOString();
+  const entry: Entry = {
+    entry_id: `mock-entry-${mockCase.entries.length}`,
+    type: body.type,
+    title: body.title,
+    content: body.content,
+    created_at: now,
+  };
+  mockCase.entries = [...mockCase.entries, entry];
+  // Re-assessment: the mock scorer's number is unchanged, but the assessment
+  // timestamp moves so the refresh is visible in the risk panel.
+  mockCase.risk = { ...mockRisk(now) };
+  return clone(mockCase);
+}
+
+function mockGetRisk(caseId: string): RiskAssessment {
+  const patientCase = mockGetCase(caseId);
+  if (!patientCase.risk) {
+    throw new ApiError(404, `No risk assessment yet for case ${caseId}`);
+  }
+  return patientCase.risk;
+}

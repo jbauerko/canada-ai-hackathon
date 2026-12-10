@@ -1,69 +1,125 @@
-import Image from "next/image";
+"use client";
+
+/**
+ * Single-page patient profile: an explainable heart-attack risk system.
+ * On intake the profile highlights risk factors; adding new information
+ * (visit / lab / diagnostic) grows the timeline and refreshes the risk
+ * assessment. Falls back to the in-file mock adapter when the backend
+ * is unreachable (see lib/api.ts).
+ */
+
+import { useCallback, useState } from "react";
+import { addEntry, createCase, isMockAdapter } from "@/lib/api";
+import type { AddEntryRequest, CreateCaseRequest, PatientCase } from "@/lib/types";
+import { AddEntrySection } from "@/components/AddEntrySection";
+import { IntakeForm } from "@/components/IntakeForm";
+import { PatientHeader } from "@/components/PatientHeader";
+import { RiskFactorPanel } from "@/components/RiskFactorPanel";
+import { RiskPanel } from "@/components/RiskPanel";
+import { Timeline } from "@/components/Timeline";
+
+function messageFrom(err: unknown): string {
+  return err instanceof Error ? err.message : "Something went wrong. Please try again.";
+}
 
 export default function Home() {
+  const [caseData, setCaseData] = useState<PatientCase | null>(null);
+  const [intakeBusy, setIntakeBusy] = useState(false);
+  const [addBusy, setAddBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [mockMode, setMockMode] = useState(false);
+
+  const handleCreate = useCallback(async (request: CreateCaseRequest) => {
+    setIntakeBusy(true);
+    setError(null);
+    try {
+      const result = await createCase(request);
+      setCaseData(result);
+      setMockMode(isMockAdapter());
+    } catch (err) {
+      setError(messageFrom(err));
+    } finally {
+      setIntakeBusy(false);
+    }
+  }, []);
+
+  const handleAdd = useCallback(
+    async (request: AddEntryRequest) => {
+      if (!caseData) return;
+      setAddBusy(true);
+      setError(null);
+      try {
+        const result = await addEntry(caseData.case_id, request);
+        setCaseData(result);
+        setMockMode(isMockAdapter());
+      } catch (err) {
+        setError(messageFrom(err));
+      } finally {
+        setAddBusy(false);
+      }
+    },
+    [caseData],
+  );
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="mx-auto min-h-dvh w-full max-w-5xl px-4 py-8 sm:px-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-teal-700">
+            Cardiovascular Risk
           </p>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900">
+            Patient Profile &amp; Risk Explorer
+          </h1>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+        {mockMode && (
+          <span
+            className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800"
+            title="The backend at the configured API base was unreachable, so in-file mock data is being served"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Backend unreachable — showing mock data
+          </span>
+        )}
+      </div>
+
+      {error && (
+        <div className="mb-6 flex items-start justify-between gap-4 rounded-xl border border-red-200 bg-red-50 p-4">
+          <p className="text-sm text-red-700">{error}</p>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            className="text-sm font-medium text-red-500 hover:text-red-700"
           >
-            Documentation
-          </a>
+            Dismiss
+          </button>
         </div>
-      </main>
-    </div>
+      )}
+
+      {!caseData ? (
+        <IntakeForm onSubmit={handleCreate} busy={intakeBusy} />
+      ) : (
+        <div className="space-y-6">
+          <PatientHeader profile={caseData.profile} caseId={caseData.case_id} />
+
+          <div className="grid gap-6 lg:grid-cols-5">
+            <div className="lg:col-span-3">
+              <RiskFactorPanel factors={caseData.risk_factors} />
+            </div>
+            <div className="lg:col-span-2">
+              {caseData.risk ? (
+                <RiskPanel risk={caseData.risk} />
+              ) : (
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500 shadow-sm">
+                  No risk assessment yet.
+                </div>
+              )}
+            </div>
+          </div>
+
+          <Timeline entries={caseData.entries} />
+          <AddEntrySection onAdd={handleAdd} busy={addBusy} />
+        </div>
+      )}
+    </main>
   );
 }
