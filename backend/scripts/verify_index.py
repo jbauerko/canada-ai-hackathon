@@ -1,16 +1,20 @@
 """Build the guideline index and verify retrieval quality.
 
-Run: .venv/Scripts/python.exe scripts/verify_index.py
+Run: .venv/Scripts/python.exe scripts/verify_index.py [--rebuild]
+--rebuild drops and re-indexes (use after adding corpus documents).
 """
 import sys
 
 sys.path.insert(0, ".")
+if hasattr(sys.stdout, "reconfigure"):  # Windows console: allow UTF-8 chunk text
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 from app.rag import ensure_index, retrieve  # noqa: E402
 
 
 def main() -> int:
-    n = ensure_index()
+    rebuild = "--rebuild" in sys.argv
+    n = ensure_index(force=rebuild)
     print(f"[index] collection size: {n} chunks")
 
     queries = [
@@ -18,6 +22,9 @@ def main() -> int:
         "How long should dual antiplatelet therapy continue after acute coronary syndrome?",
         "What are the CCS stages of myocardial infarction severity?",
         "What physical activity should a post-ACS patient start with?",
+        "What is the recommended time from first medical contact to primary PCI in STEMI?",
+        "When should fibrinolysis be used instead of primary PCI?",
+        "What antithrombotic therapy is recommended during primary PCI?",
     ]
     ok = True
     for q in queries:

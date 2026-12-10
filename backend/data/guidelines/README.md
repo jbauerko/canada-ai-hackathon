@@ -10,6 +10,7 @@ will share the official corpus at kickoff; this set is for development.
 | `ccs-secondary-prevention-pathway.md` | Landing-page summary + links (tool bibliography). | https://ccs.ca/guidelines/ccs-secondary-prevention-pathway/ |
 | `ccs-spp-family-physicians-overview.pdf` | 2-pager for family physicians on using the pathway. | ccs.ca 2026-01 upload |
 | `ccs-ami-classification.md` | CCS-AMI four-stage MI severity classification summary + stage definitions. | https://ccs.ca/ccs-classification-of-acute-myocardial-infarction/ |
+| `ccs-caic-2019-stemi-focused-update.pdf` | CCS/CAIC 2019 STEMI focused update: regionalization and reperfusion, 26 pp. (user-provided). | local copy of `documents/2019-STEMI-Guidelines.pdf` |
 | `cjc-2023-antiplatelet-focused-update.md` | **PubMed abstract only** — full text is Cloudflare-blocked (403). Citation + abstract for the CCS/CAIC 2023 antiplatelet therapy guideline. | onlinecjc.ca S0828-282X(23)01841-X |
 
 ## Blocked / to finish

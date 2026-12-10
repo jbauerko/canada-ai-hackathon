@@ -25,6 +25,8 @@ CORPUS_DIR = BACKEND_DIR / "data" / "guidelines"
 CHUNKS_FILE = BACKEND_DIR / "data" / "chunks.jsonl"
 COLLECTION = "guidelines"
 
+EMBED_BATCH_SIZE = 90  # Cohere embed accepts ~96 texts per request
+
 # Repeated per-page footer in the CCS pathway PDFs — dropped before chunking.
 _PDF_NOISE_MARKERS = ("Discharging physician, or cardiologist/internist",)
 
@@ -130,12 +132,15 @@ def ensure_index(force: bool = False) -> int:
     if not chunks:
         return 0
 
-    embs = _co().embed(
-        model=EMBED_MODEL,
-        texts=[c["text"] for c in chunks],
-        input_type="search_document",
-        embedding_types=["float"],
-    ).embeddings.float_
+    texts = [c["text"] for c in chunks]
+    embs: list[list[float]] = []
+    for i in range(0, len(texts), EMBED_BATCH_SIZE):
+        embs.extend(_co().embed(
+            model=EMBED_MODEL,
+            texts=texts[i:i + EMBED_BATCH_SIZE],
+            input_type="search_document",
+            embedding_types=["float"],
+        ).embeddings.float_)
 
     coll.add(
         ids=[c["id"] for c in chunks],
