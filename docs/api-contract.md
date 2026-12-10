@@ -95,7 +95,13 @@ Errors: unknown case → 404; invalid body → 422.
   exponential backoff. The transcript is reviewable text that fills the
   Add-entry form's content field — the clinician commits it as an entry, never
   the system (human-in-the-loop).
-- Transcribe errors: empty audio → 422; audio > 25 MB → 413; upstream Cohere
-  failure → 502; still rate-limited after retries → 503.
+- Transcribe accepts the audio containers Cohere supports (flac, mp3, mpeg,
+  mpga, ogg, wav). The browser records ogg/opus when available and converts
+  anything else (webm, mp4, m4a…) to 16 kHz mono WAV before upload; the
+  server sniffs extensionless uploads by magic bytes and rejects unknown
+  formats.
+- Transcribe errors: empty audio → 422; audio > 25 MB → 413; unsupported or
+  rejected audio format → 422; other upstream Cohere failure → 502; still
+  rate-limited after retries → 503.
 - Frontend may run against a mock adapter when the backend is unreachable,
   but the types and endpoints must match this contract exactly.

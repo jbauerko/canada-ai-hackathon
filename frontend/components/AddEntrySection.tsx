@@ -5,10 +5,13 @@
  * case. The whole profile refreshes after the backend re-extracts factors and
  * re-assesses risk. A dictation block records or uploads audio and transcribes
  * it into the content field — the clinician reviews and edits before the entry
- * is committed (human-in-the-loop, never auto-submitted).
+ * is committed (human-in-the-loop, never auto-submitted). Audio is uploaded
+ * in a Cohere-supported container: ogg/opus when the browser can record it,
+ * otherwise converted in-browser to 16 kHz mono WAV.
  */
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { ensureSupportedAudio, pickRecorderMimeType } from "@/lib/audio";
 import { transcribeAudio } from "@/lib/api";
 import type { AddEntryRequest, AddEntryType } from "@/lib/types";
 
@@ -48,7 +51,7 @@ export function AddEntrySection({
   const [recording, setRecording] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
-  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
+  const [audio, setAudio] = useState<{ blob: Blob; name: string } | null>(null);
   const [transcribing, setTranscribing] = useState(false);
   const [dictationError, setDictationError] = useState<string | null>(null);
 
@@ -79,17 +82,24 @@ export function AddEntrySection({
       audioUrlRef.current = null;
     }
     setAudioUrl(null);
-    setAudioBlob(null);
+    setAudio(null);
   }, []);
 
-  /** Show a newly captured recording/upload, replacing any previous audio. */
+  /** Prepare captured audio for upload (convert to WAV when needed), then show it. */
   const attachAudio = useCallback(
-    (blob: Blob) => {
+    async (blob: Blob, name: string) => {
+      let prepared: { blob: Blob; name: string };
+      try {
+        prepared = await ensureSupportedAudio(blob, name);
+      } catch {
+        setDictationError("Couldn't process this audio — try a WAV, MP3, OGG or FLAC file.");
+        return;
+      }
       clearAudio();
-      const url = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(prepared.blob);
       audioUrlRef.current = url;
       setAudioUrl(url);
-      setAudioBlob(blob);
+      setAudio({ blob: prepared.blob, name: prepared.name });
     },
     [clearAudio],
   );
@@ -111,18 +121,23 @@ export function AddEntrySection({
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
-      const recorder = new MediaRecorder(stream);
+      // Prefer a container Cohere accepts (ogg/opus); webm/mp4 get converted
+      // to WAV in attachAudio before upload.
+      const mimeType = pickRecorderMimeType();
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
       chunksRef.current = [];
       recorder.ondataavailable = (event) => {
         if (event.data.size > 0) chunksRef.current.push(event.data);
       };
       recorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        const type = recorder.mimeType || "audio/webm";
+        const blob = new Blob(chunksRef.current, { type });
         if (blob.size === 0) {
           setDictationError("No audio was captured — try again.");
           return;
         }
-        attachAudio(blob);
+        const ext = type.split("/")[1]?.split(";")[0] ?? "webm";
+        void attachAudio(blob, `dictation.${ext}`);
       };
       recorderRef.current = recorder;
       clearAudio(); // drop the previous take's preview while re-recording
@@ -147,19 +162,19 @@ export function AddEntrySection({
       if (recording) return;
       const file = event.target.files?.[0];
       if (!file) return;
-      attachAudio(file);
+      void attachAudio(file, file.name);
       event.target.value = ""; // allow re-selecting the same file later
     },
     [recording, attachAudio],
   );
 
   const handleTranscribe = useCallback(async () => {
-    const blob = audioBlob;
-    if (!blob || transcribing || recording) return;
+    const captured = audio;
+    if (!captured || transcribing || recording) return;
     setTranscribing(true);
     setDictationError(null);
     try {
-      const result = await transcribeAudio(blob, language);
+      const result = await transcribeAudio(captured.blob, language, captured.name);
       const text = result.text.trim();
       if (!text) {
         setDictationError("The transcription came back empty — try re-recording.");
@@ -173,7 +188,7 @@ export function AddEntrySection({
     } finally {
       setTranscribing(false);
     }
-  }, [audioBlob, language, recording, transcribing]);
+  }, [audio, language, recording, transcribing]);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();

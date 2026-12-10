@@ -132,9 +132,14 @@ export async function addEntry(caseId: string, body: AddEntryRequest): Promise<P
   }
 }
 
-export async function transcribeAudio(file: Blob, language: string): Promise<TranscribeResponse> {
+export async function transcribeAudio(
+  file: Blob,
+  language: string,
+  filename: string,
+): Promise<TranscribeResponse> {
   const form = new FormData();
-  form.append("file", file);
+  // The filename matters: Cohere detects the container from its extension.
+  form.append("file", file, filename);
   form.append("language", language);
   try {
     return await requestForm<TranscribeResponse>("/transcribe", form);

@@ -9,7 +9,7 @@ import re
 import uuid
 
 from cohere.core import ApiError, ParsingError
-from cohere.errors import TooManyRequestsError
+from cohere.errors import BadRequestError, TooManyRequestsError
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -100,7 +100,10 @@ async def transcribe_note(
         raise HTTPException(
             status_code=422, detail="language must be an ISO-639-1 code like 'en'"
         )
-    filename = file.filename or "audio.webm"  # extension helps format detection
+    try:
+        filename = transcribe.resolve_audio_name(audio, file.filename)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
     try:
         text = transcribe.transcribe(audio, filename, lang)
     except TooManyRequestsError:
@@ -108,6 +111,10 @@ async def transcribe_note(
             status_code=503,
             detail="Transcription service rate-limited; try again shortly",
         )
+    except BadRequestError as e:
+        # Cohere rejected the payload itself (e.g. corrupt audio) — a client
+        # error, not an upstream outage.
+        raise HTTPException(status_code=422, detail=f"Transcription rejected: {e}")
     except (ApiError, ParsingError) as e:
         logger.exception("Transcription failed")
         raise HTTPException(status_code=502, detail=f"Transcription failed: {e}")
