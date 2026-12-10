@@ -12,15 +12,15 @@ accumulates.
 backend/    FastAPI + Cohere (Python 3.12)
   app/
     config.py       Env-var configuration (.env)
-    main.py         FastAPI app shell + CORS (/health works)
-    schemas.py      TODO: contracts (features, case, risk result, stages)
-    agent.py        TODO: Cohere extraction + cited synthesis
-    ml_tool.py      TODO: Stage 1 model tool (loads exported artifact)
-    case_store.py   TODO: case state + stage machine
+    schemas.py      Contract types + 10-key risk-factor taxonomy
+    agent.py        Cohere extraction: structured JSON + provenance quotes
+    ml_tool.py      Mock Stage 1 scorer (real artifact swaps in, same shape)
+    case_store.py    In-memory case store: merge rules (quotes = evidence)
+    main.py         Case API per docs/api-contract.md (intake -> entries -> risk)
     rag.py          Guideline RAG: chunk -> Embed v5 index (Chroma) -> Rerank v5
   data/guidelines/  CCS corpus dev seeds (see its README; copyright CCS/CJC)
   scripts/smoke_test.py   Handbook §5.2 API verification (passes)
-frontend/   Next.js (TypeScript + Tailwind, Turbopack) — create-next-app
+frontend/   Next.js patient profile UI (growing profile, risk panel, mock fallback)
 ```
 
 ## Quick start

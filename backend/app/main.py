@@ -1,15 +1,26 @@
-"""FastAPI app shell.
-
-TODO(implementation): routes planned —
-- POST /cases                       create a patient case
-- POST /cases/{id}/stage/{a|b|c}/input   intake note -> extract -> merge -> score
-- POST /cases/{id}/counterfactual   'what-if' rescoring for the UI
-- GET  /cases/{id}/events           SSE stream of agent loop events
+"""FastAPI app: patient cases that grow as information arrives.
 
 Run: .venv/Scripts/uvicorn app.main:app --reload --port 8000
 """
-from fastapi import FastAPI
+from __future__ import annotations
+
+import uuid
+
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+
+from . import agent, ml_tool
+from .case_store import CaseStore
+from .schemas import (
+    CaseCreate,
+    Entry,
+    EntryCreate,
+    EntryType,
+    PatientCase,
+    PatientProfile,
+    RiskAssessment,
+    utcnow,
+)
 
 app = FastAPI(title="MI Risk Assessment API")
 
@@ -20,7 +31,70 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+store = CaseStore()
+
 
 @app.get("/health")
 def health() -> dict:
     return {"ok": True}
+
+
+@app.post("/cases", response_model=PatientCase)
+def create_case(body: CaseCreate) -> PatientCase:
+    case = store.create(
+        profile=PatientProfile(name=body.name, age=body.age, sex=body.sex),
+        intake=Entry(
+            entry_id=uuid.uuid4().hex,
+            type=EntryType.intake,
+            title="Initial intake",
+            content=body.intake_note,
+            created_at=utcnow(),
+        ),
+    )
+    _extract_and_assess(case.case_id, body.intake_note)
+    return _case_or_404(case.case_id)
+
+
+@app.get("/cases/{case_id}", response_model=PatientCase)
+def get_case(case_id: str) -> PatientCase:
+    return _case_or_404(case_id)
+
+
+@app.post("/cases/{case_id}/entries", response_model=PatientCase)
+def add_entry(case_id: str, body: EntryCreate) -> PatientCase:
+    _case_or_404(case_id)
+    store.append_entry(
+        case_id,
+        Entry(
+            entry_id=uuid.uuid4().hex,
+            type=EntryType(body.type),
+            title=body.title,
+            content=body.content,
+            created_at=utcnow(),
+        ),
+    )
+    _extract_and_assess(case_id, body.content)
+    return _case_or_404(case_id)
+
+
+@app.get("/cases/{case_id}/risk", response_model=RiskAssessment)
+def get_risk(case_id: str) -> RiskAssessment:
+    case = _case_or_404(case_id)
+    if case.risk is None:
+        raise HTTPException(status_code=404, detail="No risk assessment yet")
+    return case.risk
+
+
+def _extract_and_assess(case_id: str, note: str) -> None:
+    """One extraction call over the new note, merge, re-assess."""
+    store.merge_extraction(case_id, agent.extract(note))
+    case = store.get(case_id)
+    assert case is not None
+    store.set_risk(case_id, ml_tool.assess(case))
+
+
+def _case_or_404(case_id: str) -> PatientCase:
+    case = store.get(case_id)
+    if case is None:
+        raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+    return case

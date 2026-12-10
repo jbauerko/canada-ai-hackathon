@@ -20,6 +20,24 @@ will share the official corpus at kickoff; this set is for development.
 - CCS-AMI classification **full paper** (`S0828-282X(23)01735-X`): same
   Cloudflare block; the companion CJC paper is linked from the landed page.
 
+## Stage A risk-factor evidence — vetted candidates (checked 2026-12-10)
+
+For citing the classic, mostly binary MI risk factors in Stage A. "Bot-blocked"
+= fetchable by a human in a browser but returns 403 to our tooling. Note the
+copyright section above applies to the CCS/CJC docs; PMC/BMJ/WHO docs carry
+their own (permissive) licenses.
+
+| Document | Evidences for Stage A | Access |
+|---|---|---|
+| [2019 ACC/AHA Primary Prevention of CVD guideline](https://pmc.ncbi.nlm.nih.gov/articles/PMC7685565/) (Arnett et al., JACC/Circulation 2019) | Full risk-factor set (tobacco, diabetes, BP, lipids, obesity, diet, activity) + risk-enhancing factors: family history, CKD, metabolic syndrome, chronic inflammatory disease, South Asian ancestry | Free full text + [PDF on PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC7685565/pdf/nihms-1643235.pdf) |
+| [CCS 2021 Dyslipidemia guideline](https://ccs.ca/guideline/2021-lipids/) (Pearson et al., CJC 2021) | Canadian standard: Framingham-based risk tiers, statin-indicated conditions (diabetes, CKD, FH), risk-modifier list | Full text on ccs.ca (chapters 1–7); [At-a-Glance PDF](https://ccs.ca/wp-content/uploads/2021/10/CCS-Dyslipidemia-At-A-Glance-.pdf), [Pocket Guide PDF](https://ccs.ca/wp-content/uploads/2022/07/2022-Lipids-Gui-PG-EN.pdf), [Primary Prevention Clinical Tool PDF (Oct 2026)](https://ccs.ca/wp-content/uploads/2026/10/CCS-Primary-Prevention-Clinical-Tool_Oct-2026.pdf) |
+| [QRISK3 derivation](https://www.bmj.com/content/357/bmj.j2099) (Hippisley-Cox et al., BMJ 2017) | Quantified HRs per binary factor: smoking (dose-graded), T1/T2 diabetes, treated hypertension, family history <60 y, CKD 3–5, AF, RA, SLE, corticosteroids, ethnicity incl. Indian | CC-BY open access |
+| [WHO 2007: Prevention of CVD — total cardiovascular risk](https://www.who.int/publications/i/item/9789241547178) | Global risk-factor framework; WHO SEAR-B risk charts cover India | Free [PDF on WHO IRIS](https://iris.who.int/server/api/core/bitstreams/f106282d-01ad-4978-9a61-27fb1a8c305d/content) |
+| [INTERHEART](https://pubmed.ncbi.nlm.nih.gov/15364185/) (Yusuf et al., Lancet 2004) | Landmark case-control: 9 modifiable factors ≈ 90% of MI population-attributable risk, 52 countries incl. India; McMaster-led | PubMed abstract free; full text paywalled (thelancet.com bot-blocked) |
+| [INTERHEART South Asia](https://pubmed.ncbi.nlm.nih.gov/17227980/) (Joshi et al., JAMA 2007) | Risk-factor ORs specifically in South Asians | Abstract free; full text paywalled |
+| [Framingham risk-factor categories](https://www.ahajournals.org/doi/10.1161/01.CIR.97.18.1837) (Wilson et al., Circulation 1998) | The classic risk categories behind the CCS Framingham Risk Score | Free in browser; ahajournals.org bot-blocked |
+| ESC 2021 CVD prevention guideline (Visseren et al., EHJ 2022, doi:10.1093/eurheartj/ehab409) | European counterpart to ACC/AHA 2019; optional, overlaps with it | Usually free in browser; academic.oup.com bot-blocked |
+
 ## Copyright
 
 All documents are © Canadian Cardiovascular Society / Canadian Journal of
