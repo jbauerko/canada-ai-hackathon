@@ -31,7 +31,12 @@ Rules:
   present=false and quote the denial or the normal result.
 - If the note does not mention a factor, set present=false with null value/quote.
 - age_over_65: present=true only when the note states an age over 65; quote the age text.
-- Fill name, age (in years), and sex ("male"/"female") only when the note states them; otherwise null."""
+- Fill name, age (in years), and sex ("male"/"female") only when the note states them; otherwise null.
+- The note may be written in any language; extract from it regardless.
+- quote is copied verbatim from the note, in the note's original language.
+- value summaries are always written in English.
+- Set language to the note's ISO-639-1 code ("en" for an English note; null
+  only when the language is undetectable)."""
 
 
 def extract(note: str) -> Extraction:

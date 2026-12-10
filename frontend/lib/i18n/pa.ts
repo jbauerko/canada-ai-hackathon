@@ -1,0 +1,116 @@
+/**
+ * Punjabi UI dictionary.
+ * Must match the English dictionary's shape (Dictionary = typeof en).
+ */
+
+import type { Dictionary } from "./en";
+
+export const pa: Dictionary = {
+  // --- App chrome (page header, error banner, mock badge) ---
+  eyebrow: "ਦਿਲ ਸਬੰਧੀ ਜੋਖਮ",
+  appTitle: "ਮਰੀਜ਼ ਪ੍ਰੋਫਾਈਲ ਅਤੇ ਜੋਖਮ ਐਕਸਪਲੋਰਰ",
+  languageLabel: "ਭਾਸ਼ਾ",
+  mockBadge: "ਬੈਕਐਂਡ ਪਹੁੰਚਯੋਗ ਨਹੀਂ — ਨਕਲੀ ਡਾਟਾ ਵਿਖਾਇਆ ਜਾ ਰਿਹਾ ਹੈ",
+  mockBadgeTitle:
+    "ਨਿਰਧਾਰਤ API ਅਧਾਰ ਉੱਤੇ ਬੈਕਐਂਡ ਨਹੀਂ ਮਿਲਿਆ, ਇਸ ਲਈ ਫ਼ਾਈਲ ਵਿਚਲਾ ਨਕਲੀ ਡਾਟਾ ਵਰਤਿਆ ਜਾ ਰਿਹਾ ਹੈ",
+  dismiss: "ਬੰਦ ਕਰੋ",
+  noRiskYet: "ਹਾਲੇ ਤੱਕ ਕੋਈ ਜੋਖਮ ਮੁਲਾਂਕਣ ਨਹੀਂ ਹੋਇਆ।",
+
+  // --- Error messages ---
+  errorGeneric: "ਕੁਝ ਗ਼ਲਤ ਹੋ ਗਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+  error404: "ਅਗਿਆਤ ਕੇਸ।",
+  error422: "ਭੇਜੀ ਗਈ ਜਾਣਕਾਰੀ ਅਵੈਧ ਸੀ।",
+  error413: "ਆਡੀਓ ਫ਼ਾਈਲ ਬਹੁਤ ਵੱਡੀ ਹੈ (ਹੱਦ 25 MB)।",
+  error502: "ਅਪਸਟ੍ਰੀਮ ਸੇਵਾ ਅਸਫ਼ਲ ਰਹੀ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+  error503: "ਸੇਵਾ ਦਰ-ਸੀਮਿਤ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+  errorUnreachable: "ਬੈਕਐਂਡ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
+
+  // --- Intake form ---
+  intakeHeading: "ਨਵਾਂ ਮਰੀਜ਼",
+  intakeIntro:
+    "ਦਾਖਲਾ ਨੋਟ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ। ਪ੍ਰੋਫਾਈਲ ਜੋਖਮ ਕਾਰਕਾਂ ਅਤੇ ਪਹਿਲੇ ਜੋਖਮ ਮੁਲਾਂਕਣ ਨੂੰ ਉਜਾਗਰ ਕਰੇਗੀ, ਅਤੇ ਨਵੀਂ ਜਾਣਕਾਰੀ ਆਉਣ ਉੱਤੇ ਵਧਦੀ ਰਹੇਗੀ।",
+  nameLabel: "ਨਾਮ",
+  ageLabel: "ਉਮਰ",
+  sexLabel: "ਲਿੰਗ",
+  optional: "ਵਿਕਲਪਿਕ",
+  male: "ਪੁਰਸ਼",
+  female: "ਔਰਤ",
+  intakeNoteLabel: "ਦਾਖਲਾ ਨੋਟ",
+  intakeNotePlaceholder:
+    "ਕਲੀਨੀਕਲ ਦਾਖਲਾ ਨੋਟ, ਜਿਵੇਂ ਮੁੱਖ ਸ਼ਿਕਾਇਤ, ਤਵਾਰੀਖ਼, ਦਵਾਈਆਂ, ਪਰਿਵਾਰਕ ਤਵਾਰੀਖ਼…",
+  createProfile: "ਮਰੀਜ਼ ਪ੍ਰੋਫਾਈਲ ਬਣਾਓ",
+  creatingProfile: "ਪ੍ਰੋਫਾਈਲ ਬਣ ਰਹੀ ਹੈ…",
+
+  // --- Add-entry section ---
+  addInfoTitle: "ਜਾਣਕਾਰੀ ਜੋੜੋ",
+  addInfoIntro:
+    "ਨਵੀਂ ਮੁਲਾਕਾਤ, ਲੈਬ ਜਾਂਚ ਜਾਂ ਨਿਦਾਨਕ ਜਾਂਚ ਸਮਾਂ-ਰੇਖਾ ਨੂੰ ਵਧਾਉਂਦੀ ਹੈ ਅਤੇ ਜੋਖਮ ਮੁਲਾਂਕਣ ਨੂੰ ਤਾਜ਼ਾ ਕਰਦੀ ਹੈ।",
+  addInfoButton: "+ ਜਾਣਕਾਰੀ ਜੋੜੋ",
+  typeLabel: "ਕਿਸਮ",
+  titleLabel: "ਸਿਰਲੇਖ",
+  titlePlaceholder: "ਜਿਵੇਂ ਕਾਰਡੀਓਲੋਜੀ ਫ਼ਾਲੋ-ਅੱਪ",
+  dictateLabel: "ਨੋਟ ਬੋਲ ਕੇ ਲਿਖੋ",
+  dictationLanguageTitle: "ਬੋਲਣ ਦੀ ਭਾਸ਼ਾ",
+  recordingLabel: (time: string) => `ਰਿਕਾਰਡਿੰਗ · ${time}`,
+  stop: "■ ਰੋਕੋ",
+  record: "ਰਿਕਾਰਡ ਕਰੋ",
+  uploadAudio: "ਜਾਂ ਆਡੀਓ ਅੱਪਲੋਡ ਕਰੋ",
+  dictationHint:
+    "ਨੋਟ ਰਿਕਾਰਡ ਕਰੋ ਜਾਂ ਅੱਪਲੋਡ ਕਰੋ — ਟਰਾਂਸਕ੍ਰਿਪਟ ਸਮੀਖਿਆ ਲਈ ਹੇਠਾਂ ਸਮੱਗਰੀ ਖੇਤਰ ਵਿੱਚ ਭਰ ਜਾਵੇਗਾ।",
+  transcribe: "ਟਰਾਂਸਕ੍ਰਾਈਬ ਕਰੋ",
+  transcribing: "ਟਰਾਂਸਕ੍ਰਾਈਬ ਹੋ ਰਿਹਾ ਹੈ…",
+  contentLabel: "ਸਮੱਗਰੀ",
+  contentPlaceholder: "ਨੋਟ ਦਾ ਪਾਠ — ਨਤੀਜੇ, ਨਿਰੀਖਣ, ਤਸੱਲੀਆਂ…",
+  addToProfile: "ਪ੍ਰੋਫਾਈਲ ਵਿੱਚ ਜੋੜੋ",
+  adding: "ਜੁੜ ਰਿਹਾ ਹੈ…",
+  cancel: "ਰੱਦ ਕਰੋ",
+
+  // --- Dictation errors ---
+  errorAudioProcess:
+    "ਇਹ ਆਡੀਓ ਪ੍ਰੋਸੈੱਸ ਨਹੀਂ ਹੋ ਸਕਿਆ — WAV, MP3, OGG ਜਾਂ FLAC ਫ਼ਾਈਲ ਵਰਤੋ।",
+  errorRecordingUnsupported:
+    "ਇਸ ਬਰਾਊਜ਼ਰ ਵਿੱਚ ਆਡੀਓ ਰਿਕਾਰਡਿੰਗ ਸਮਰਥਿਤ ਨਹੀਂ ਹੈ — ਇਸ ਦੀ ਬਜਾਏ ਫ਼ਾਈਲ ਅੱਪਲੋਡ ਕਰੋ।",
+  errorNoAudioCaptured: "ਕੋਈ ਆਡੀਓ ਰਿਕਾਰਡ ਨਹੀਂ ਹੋਇਆ — ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+  errorMicDenied:
+    "ਮਾਈਕ੍ਰੋਫੋਨ ਦੀ ਪਹੁੰਚ ਠੁਕਰਾ ਦਿੱਤੀ ਗਈ — ਮਾਈਕ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ ਜਾਂ ਇਸ ਦੀ ਬਜਾਏ ਫ਼ਾਈਲ ਅੱਪਲੋਡ ਕਰੋ।",
+  errorMicUnavailable: "ਮਾਈਕ੍ਰੋਫੋਨ ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ ਹੋ ਸਕੀ — ਇਸ ਦੀ ਬਜਾਏ ਫ਼ਾਈਲ ਅੱਪਲੋਡ ਕਰੋ।",
+  errorEmptyTranscript: "ਟਰਾਂਸਕ੍ਰਿਪਸ਼ਨ ਖਾਲੀ ਆਇਆ — ਦੁਬਾਰਾ ਰਿਕਾਰਡ ਕਰੋ।",
+  errorTranscribeFailed: "ਟਰਾਂਸਕ੍ਰਿਪਸ਼ਨ ਅਸਫ਼ਲ ਰਿਹਾ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+
+  // --- Patient header ---
+  unnamedPatient: "ਬੇਨਾਮ ਮਰੀਜ਼",
+  ageYears: (age: number) => `${age} ਸਾਲ`,
+  ageSexUnknown: "ਉਮਰ ਅਤੇ ਲਿੰਗ ਅਗਿਆਤ",
+
+  // --- Risk factor panel ---
+  riskFactorsTitle: "ਜੋਖਮ ਕਾਰਕ",
+  riskFactorCount: (present: number, absent: number) =>
+    `${present} ਮੌਜੂਦ · ${absent} ਨਹੀਂ ਮਿਲੇ`,
+  absentFactorTitle: "ਮਰੀਜ਼ ਦੀ ਜਾਣਕਾਰੀ ਵਿੱਚ ਇਸ ਕਾਰਕ ਦਾ ਕੋਈ ਸਬੂਤ ਨਹੀਂ ਮਿਲਿਆ",
+  verbatimEvidence: "ਮਰੀਜ਼ ਦੇ ਨੋਟਾਂ ਤੋਂ ਕੱਢਿਆ ਗਿਆ ਅਸਲ ਸ਼ਬਦਾਂ ਵਿੱਚ ਸਬੂਤ",
+
+  // --- Risk panel ---
+  riskTitle: "ਜੋਖਮ ਮੁਲਾਂਕਣ",
+  assessedAt: (time: string) => `ਮੁਲਾਂਕਣ: ${time}`,
+  predictedProbability: "ਅਨੁਮਾਨਿਤ ਤੀਵਰ ਮਾਇਓਕਾਰਡੀਅਲ ਇਨਫਾਰਕਟ ਸੰਭਾਵਨਾ",
+  pointEstimate: (percent: string) => `ਬਿੰਦੂ ਅਨੁਮਾਨ ${percent}`,
+  ciCaption: (lower: string, upper: string) =>
+    `95% ਭਰੋਸਾ ਅੰਤਰਾਲ ${lower}–${upper} · ਬਿੰਦੂ ਅਨੁਮਾਨ ਚਿੰਨ੍ਹਿਤ`,
+  mockModelBadge: "ਨਕਲੀ ਮਾਡਲ",
+  mockModelTitle: "ਜੋਖਮ ਆਰਜ਼ੀ ਨਕਲੀ ਸਕੋਰਰ ਤੋਂ ਆ ਰਿਹਾ ਹੈ; ਅਸਲੀ ਮਾਡਲ ਬਾਅਦ ਵਿੱਚ ਆਵੇਗਾ",
+  modelTitle: (model: string) => `ਮਾਡਲ: ${model}`,
+  topDrivers: "ਮੁੱਖ ਯੋਗਦਾਨਕਰਤਾ",
+  unknownValue: "ਅਗਿਆਤ",
+  yesValue: "ਹਾਂ",
+  noValue: "ਨਹੀਂ",
+  driversCaption: "ਚਿੰਨ੍ਹਿਤ ਲੌਗ-ਔਡਸ ਯੋਗਦਾਨ · ਧਨਾਤਮਕ ਮੁੱਲ ਜੋਖਮ ਵਧਾਉਂਦਾ ਹੈ",
+  imputedNote: (count: number) =>
+    `${count} ਅਗਿਆਤ ${
+      count === 1 ? "ਇਨਪੁੱਟ" : "ਇਨਪੁੱਟ"
+    } ਉੱਤੇ ਅਧਾਰਿਤ (ਅੰਤਰਾਲ ਚੌੜਾ ਕਰਦਾ ਹੈ):`,
+
+  // --- Timeline ---
+  timelineTitle: "ਸਮਾਂ-ਰੇਖਾ",
+  timelineSubtitle: "ਸਭ ਤੋਂ ਪੁਰਾਣੀ ਪਹਿਲਾਂ — ਨਵੀਂ ਜਾਣਕਾਰੀ ਆਉਣ ਉੱਤੇ ਪ੍ਰੋਫਾਈਲ ਵਧਦੀ ਹੈ",
+  entryLanguage: (name: string) => `ਨੋਟ ਦੀ ਭਾਸ਼ਾ: ${name}`,
+};

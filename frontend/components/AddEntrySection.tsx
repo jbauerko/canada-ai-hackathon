@@ -14,18 +14,10 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEv
 import { ensureSupportedAudio, pickRecorderMimeType } from "@/lib/audio";
 import { transcribeAudio } from "@/lib/api";
 import type { AddEntryRequest, AddEntryType } from "@/lib/types";
+import { entryTypeTerms, languageNames, LOCALES } from "@/lib/i18n/terms";
+import { useI18n } from "@/lib/i18n";
 
-const TYPE_OPTIONS: { value: AddEntryType; label: string }[] = [
-  { value: "visit", label: "Visit" },
-  { value: "lab", label: "Lab test" },
-  { value: "diagnostic", label: "Diagnostic" },
-];
-
-const LANGUAGE_OPTIONS: { value: string; label: string }[] = [
-  { value: "en", label: "English" },
-  { value: "hi", label: "Hindi" },
-  { value: "fr", label: "French" },
-];
+const TYPE_OPTIONS: AddEntryType[] = ["visit", "lab", "diagnostic"];
 
 function formatElapsed(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60);
@@ -40,6 +32,7 @@ export function AddEntrySection({
   onAdd: (request: AddEntryRequest) => void;
   busy: boolean;
 }) {
+  const { locale, t } = useI18n();
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<AddEntryType>("visit");
   const [title, setTitle] = useState("");
@@ -47,7 +40,7 @@ export function AddEntrySection({
 
   // --- Dictation state -------------------------------------------------------
 
-  const [language, setLanguage] = useState("en");
+  const [language, setLanguage] = useState<string>("en");
   const [recording, setRecording] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -92,7 +85,7 @@ export function AddEntrySection({
       try {
         prepared = await ensureSupportedAudio(blob, name);
       } catch {
-        setDictationError("Couldn't process this audio — try a WAV, MP3, OGG or FLAC file.");
+        setDictationError(t("errorAudioProcess"));
         return;
       }
       clearAudio();
@@ -101,7 +94,7 @@ export function AddEntrySection({
       setAudioUrl(url);
       setAudio({ blob: prepared.blob, name: prepared.name });
     },
-    [clearAudio],
+    [clearAudio, t],
   );
 
   // Release everything on unmount: mic stream, timer, object URL.
@@ -115,7 +108,7 @@ export function AddEntrySection({
   const startRecording = useCallback(async () => {
     setDictationError(null);
     if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-      setDictationError("Audio recording isn't supported in this browser — upload a file instead.");
+      setDictationError(t("errorRecordingUnsupported"));
       return;
     }
     try {
@@ -133,7 +126,7 @@ export function AddEntrySection({
         const type = recorder.mimeType || "audio/webm";
         const blob = new Blob(chunksRef.current, { type });
         if (blob.size === 0) {
-          setDictationError("No audio was captured — try again.");
+          setDictationError(t("errorNoAudioCaptured"));
           return;
         }
         const ext = type.split("/")[1]?.split(";")[0] ?? "webm";
@@ -149,12 +142,12 @@ export function AddEntrySection({
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
       if (err instanceof DOMException && (err.name === "NotAllowedError" || err.name === "SecurityError")) {
-        setDictationError("Microphone access was denied — allow the mic or upload a file instead.");
+        setDictationError(t("errorMicDenied"));
       } else {
-        setDictationError("Couldn't access the microphone — upload a file instead.");
+        setDictationError(t("errorMicUnavailable"));
       }
     }
-  }, [attachAudio, clearAudio]);
+  }, [attachAudio, clearAudio, t]);
 
   const handleUpload = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
@@ -177,18 +170,18 @@ export function AddEntrySection({
       const result = await transcribeAudio(captured.blob, language, captured.name);
       const text = result.text.trim();
       if (!text) {
-        setDictationError("The transcription came back empty — try re-recording.");
+        setDictationError(t("errorEmptyTranscript"));
         return;
       }
       // The transcript lands in the content field for review: replace when
       // empty, otherwise append after a blank line. No auto-submit.
       setContent((prev) => (prev.trim() ? `${prev}\n\n${text}` : text));
     } catch (err) {
-      setDictationError(err instanceof Error ? err.message : "Transcription failed. Please try again.");
+      setDictationError(err instanceof Error ? err.message : t("errorTranscribeFailed"));
     } finally {
       setTranscribing(false);
     }
-  }, [audio, language, recording, transcribing]);
+  }, [audio, language, recording, transcribing, t]);
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -211,18 +204,15 @@ export function AddEntrySection({
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Add information</h2>
-            <p className="mt-0.5 text-sm text-slate-500">
-              A new visit, lab test, or diagnostic grows the timeline and refreshes the risk
-              assessment.
-            </p>
+            <h2 className="text-base font-semibold text-slate-900">{t("addInfoTitle")}</h2>
+            <p className="mt-0.5 text-sm text-slate-500">{t("addInfoIntro")}</p>
           </div>
           <button
             type="button"
             onClick={() => setOpen(true)}
             className="rounded-lg border border-teal-600 px-4 py-2 text-sm font-semibold text-teal-700 transition hover:bg-teal-50"
           >
-            + Add information
+            {t("addInfoButton")}
           </button>
         </div>
       </section>
@@ -231,32 +221,32 @@ export function AddEntrySection({
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 className="text-base font-semibold text-slate-900">Add information</h2>
+      <h2 className="text-base font-semibold text-slate-900">{t("addInfoTitle")}</h2>
       <form onSubmit={handleSubmit} className="mt-4 space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 block text-sm font-medium text-slate-700">Type</span>
+            <span className="mb-1 block text-sm font-medium text-slate-700">{t("typeLabel")}</span>
             <select
               value={type}
               onChange={(e) => setType(e.target.value as AddEntryType)}
               className={inputClass}
             >
               {TYPE_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
+                <option key={option} value={option}>
+                  {entryTypeTerms[locale][option] ?? option}
                 </option>
               ))}
             </select>
           </label>
           <label className="block">
             <span className="mb-1 block text-sm font-medium text-slate-700">
-              Title <span className="text-red-600">*</span>
+              {t("titleLabel")} <span className="text-red-600">*</span>
             </span>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Cardiology follow-up"
+              placeholder={t("titlePlaceholder")}
               className={inputClass}
               required
             />
@@ -266,16 +256,16 @@ export function AddEntrySection({
         {/* --- Dictation block: record or upload audio → transcript --- */}
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-sm font-medium text-slate-700">Dictate note</span>
+            <span className="text-sm font-medium text-slate-700">{t("dictateLabel")}</span>
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
               className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
-              title="Dictation language"
+              title={t("dictationLanguageTitle")}
             >
-              {LANGUAGE_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
+              {LOCALES.map((option) => (
+                <option key={option} value={option}>
+                  {languageNames[option]}
                 </option>
               ))}
             </select>
@@ -286,24 +276,24 @@ export function AddEntrySection({
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
                     <span className="relative inline-flex h-3 w-3 rounded-full bg-red-500" />
                   </span>
-                  Recording · {formatElapsed(elapsedSeconds)}
+                  {t("recordingLabel")(formatElapsed(elapsedSeconds))}
                 </span>
                 <button
                   type="button"
                   onClick={stopRecording}
                   className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-red-700"
                 >
-                  ■ Stop
+                  {t("stop")}
                 </button>
               </>
             ) : (
               <button
                 type="button"
-                onClick={startRecording}
+                onClick={() => void startRecording()}
                 disabled={busy}
                 className="rounded-lg border border-teal-600 px-3 py-1.5 text-sm font-semibold text-teal-700 transition hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <span className="text-red-600">●</span> Record
+                <span className="text-red-600">●</span> {t("record")}
               </button>
             )}
             <label
@@ -311,24 +301,22 @@ export function AddEntrySection({
                 recording || busy ? "pointer-events-none opacity-50" : ""
               }`}
             >
-              or upload audio
+              {t("uploadAudio")}
               <input type="file" accept="audio/*" className="sr-only" onChange={handleUpload} />
             </label>
           </div>
-          <p className="mt-2 text-sm text-slate-500">
-            Record or upload a note — the transcript fills the content field below for review.
-          </p>
+          <p className="mt-2 text-sm text-slate-500">{t("dictationHint")}</p>
           {dictationError && <p className="mt-2 text-sm text-red-600">{dictationError}</p>}
           {audioUrl && (
             <div className="mt-3 space-y-3">
               <audio controls src={audioUrl} className="w-full" />
               <button
                 type="button"
-                onClick={handleTranscribe}
+                onClick={() => void handleTranscribe()}
                 disabled={transcribing || recording || busy}
                 className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:bg-slate-300"
               >
-                {transcribing ? "Transcribing…" : "Transcribe"}
+                {transcribing ? t("transcribing") : t("transcribe")}
               </button>
             </div>
           )}
@@ -336,13 +324,13 @@ export function AddEntrySection({
 
         <label className="block">
           <span className="mb-1 block text-sm font-medium text-slate-700">
-            Content <span className="text-red-600">*</span>
+            {t("contentLabel")} <span className="text-red-600">*</span>
           </span>
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
             rows={4}
-            placeholder="The note text — findings, results, observations…"
+            placeholder={t("contentPlaceholder")}
             className={inputClass}
             required
           />
@@ -353,7 +341,7 @@ export function AddEntrySection({
             disabled={busy}
             className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:bg-slate-300"
           >
-            {busy ? "Adding…" : "Add to profile"}
+            {busy ? t("adding") : t("addToProfile")}
           </button>
           <button
             type="button"
@@ -361,7 +349,7 @@ export function AddEntrySection({
             disabled={busy}
             className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Cancel
+            {t("cancel")}
           </button>
         </div>
       </form>

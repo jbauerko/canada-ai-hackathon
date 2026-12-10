@@ -1,0 +1,114 @@
+/**
+ * Hindi UI dictionary.
+ * Must match the English dictionary's shape (Dictionary = typeof en).
+ */
+
+import type { Dictionary } from "./en";
+
+export const hi: Dictionary = {
+  // --- App chrome (page header, error banner, mock badge) ---
+  eyebrow: "हृदय-संबंधी जोखिम",
+  appTitle: "रोगी प्रोफ़ाइल और जोखिम एक्सप्लोरर",
+  languageLabel: "भाषा",
+  mockBadge: "बैकएंड उपलब्ध नहीं — नकली डेटा दिखाया जा रहा है",
+  mockBadgeTitle:
+    "निर्धारित API बेस पर बैकएंड नहीं मिला, इसलिए फ़ाइल में मौजूद नकली डेटा उपयोग किया जा रहा है",
+  dismiss: "बंद करें",
+  noRiskYet: "अभी तक कोई जोखिम आकलन नहीं हुआ है।",
+
+  // --- Error messages ---
+  errorGeneric: "कुछ ग़लत हो गया। कृपया पुनः प्रयास करें।",
+  error404: "अज्ञात केस।",
+  error422: "प्रस्तुत जानकारी अमान्य थी।",
+  error413: "ऑडियो फ़ाइल बहुत बड़ी है (सीमा 25 MB)।",
+  error502: "अपस्ट्रीम सेवा विफल रही। कृपया पुनः प्रयास करें।",
+  error503: "सेवा दर-सीमित है। कृपया थोड़ी देर में पुनः प्रयास करें।",
+  errorUnreachable: "बैकएंड से संपर्क नहीं हो सका।",
+
+  // --- Intake form ---
+  intakeHeading: "नया रोगी",
+  intakeIntro:
+    "प्रवेश नोट से शुरू करें। प्रोफ़ाइल जोखिम कारकों और पहले जोखिम आकलन को उजागर करेगी, और नई जानकारी आने पर बढ़ती रहेगी।",
+  nameLabel: "नाम",
+  ageLabel: "आयु",
+  sexLabel: "लिंग",
+  optional: "वैकल्पिक",
+  male: "पुरुष",
+  female: "महिला",
+  intakeNoteLabel: "प्रवेश नोट",
+  intakeNotePlaceholder:
+    "क्लिनिकल प्रवेश नोट, जैसे मुख्य शिकायत, इतिहास, दवाएँ, पारिवारिक इतिहास…",
+  createProfile: "रोगी प्रोफ़ाइल बनाएँ",
+  creatingProfile: "प्रोफ़ाइल बनाई जा रही है…",
+
+  // --- Add-entry section ---
+  addInfoTitle: "जानकारी जोड़ें",
+  addInfoIntro:
+    "नई विज़िट, लैब जाँच या निदानात्मक जाँच समयरेखा बढ़ाती है और जोखिम आकलन को नई जानकारी देती है।",
+  addInfoButton: "+ जानकारी जोड़ें",
+  typeLabel: "प्रकार",
+  titleLabel: "शीर्षक",
+  titlePlaceholder: "जैसे कार्डियोलॉजी फ़ॉलो-अप",
+  dictateLabel: "नोट बोलकर लिखें",
+  dictationLanguageTitle: "बोलने की भाषा",
+  recordingLabel: (time: string) => `रिकॉर्डिंग · ${time}`,
+  stop: "■ रोकें",
+  record: "रिकॉर्ड करें",
+  uploadAudio: "या ऑडियो अपलोड करें",
+  dictationHint:
+    "नोट रिकॉर्ड करें या अपलोड करें — ट्रांसक्रिप्ट समीक्षा के लिए नीचे सामग्री फ़ील्ड में भर जाएगा।",
+  transcribe: "ट्रांसक्राइब करें",
+  transcribing: "ट्रांसक्राइब हो रहा है…",
+  contentLabel: "सामग्री",
+  contentPlaceholder: "नोट का पाठ — निष्कर्ष, परिणाम, अवलोकन…",
+  addToProfile: "प्रोफ़ाइल में जोड़ें",
+  adding: "जोड़ा जा रहा है…",
+  cancel: "रद्द करें",
+
+  // --- Dictation errors ---
+  errorAudioProcess:
+    "यह ऑडियो प्रोसेस नहीं हो सका — WAV, MP3, OGG या FLAC फ़ाइल आज़माएँ।",
+  errorRecordingUnsupported:
+    "इस ब्राउज़र में ऑडियो रिकॉर्डिंग समर्थित नहीं है — इसके बजाय फ़ाइल अपलोड करें।",
+  errorNoAudioCaptured: "कोई ऑडियो रिकॉर्ड नहीं हुआ — पुनः प्रयास करें।",
+  errorMicDenied:
+    "माइक्रोफ़ोन की पहुँच अस्वीकृत हुई — माइक की अनुमति दें या इसके बजाय फ़ाइल अपलोड करें।",
+  errorMicUnavailable: "माइक्रोफ़ोन तक नहीं पहुँचा जा सका — इसके बजाय फ़ाइल अपलोड करें।",
+  errorEmptyTranscript: "ट्रांसक्रिप्शन खाली आया — पुनः रिकॉर्ड करें।",
+  errorTranscribeFailed: "ट्रांसक्रिप्शन विफल रहा। कृपया पुनः प्रयास करें।",
+
+  // --- Patient header ---
+  unnamedPatient: "बेनाम रोगी",
+  ageYears: (age: number) => `${age} वर्ष`,
+  ageSexUnknown: "आयु और लिंग अज्ञात",
+
+  // --- Risk factor panel ---
+  riskFactorsTitle: "जोखिम कारक",
+  riskFactorCount: (present: number, absent: number) =>
+    `${present} मौजूद · ${absent} नहीं मिले`,
+  absentFactorTitle: "रोगी की जानकारी में इस कारक का कोई प्रमाण नहीं मिला",
+  verbatimEvidence: "रोगी के नोट्स से निकाला गया मूल शब्दों में प्रमाण",
+
+  // --- Risk panel ---
+  riskTitle: "जोखिम आकलन",
+  assessedAt: (time: string) => `आकलन: ${time}`,
+  predictedProbability: "अनुमानित तीव्र मायोकार्डियल इन्फार्क्शन संभावना",
+  pointEstimate: (percent: string) => `बिंदु अनुमान ${percent}`,
+  ciCaption: (lower: string, upper: string) =>
+    `95% विश्वास अंतराल ${lower}–${upper} · बिंदु अनुमान चिह्नित`,
+  mockModelBadge: "नकली मॉडल",
+  mockModelTitle: "जोखिम अस्थायी नकली स्कोरर से आ रहा है; असली मॉडल बाद में आएगा",
+  modelTitle: (model: string) => `मॉडल: ${model}`,
+  topDrivers: "प्रमुख योगदानकर्ता",
+  unknownValue: "अज्ञात",
+  yesValue: "हाँ",
+  noValue: "नहीं",
+  driversCaption: "चिह्नित लॉग-ऑड्स योगदान · धनात्मक मान जोखिम बढ़ाता है",
+  imputedNote: (count: number) =>
+    `${count} अज्ञात ${count === 1 ? "इनपुट" : "इनपुट"} पर आधारित (अंतराल चौड़ा करता है):`,
+
+  // --- Timeline ---
+  timelineTitle: "समयरेखा",
+  timelineSubtitle: "सबसे पुरानी पहले — नई जानकारी आने पर प्रोफ़ाइल बढ़ती है",
+  entryLanguage: (name: string) => `नोट की भाषा: ${name}`,
+};

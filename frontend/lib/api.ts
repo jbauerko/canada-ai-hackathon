@@ -27,6 +27,7 @@ import type {
   RiskFactor,
   CreateCaseRequest,
   TranscribeResponse,
+  TranslateResponse,
 } from "./types";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000").replace(/\/+$/, "");
@@ -158,6 +159,26 @@ export async function getRisk(caseId: string): Promise<RiskAssessment> {
   }
 }
 
+/**
+ * Batch clinical-content translation (contract: POST /translate).
+ * `texts` is 1..50 non-empty strings; `target` is an ISO-639-1 code.
+ * "en" is short-circuited server-side (translations come back unchanged).
+ */
+export async function translateTexts(
+  texts: string[],
+  target: string,
+): Promise<TranslateResponse> {
+  try {
+    return await request<TranslateResponse>("/translate", {
+      method: "POST",
+      body: JSON.stringify({ texts, target_language: target }),
+    });
+  } catch (err) {
+    if (isUnreachable(err)) return mockTranslate(texts);
+    throw err;
+  }
+}
+
 export async function checkHealth(): Promise<boolean> {
   try {
     const result = await request<{ ok: boolean }>("/health");
@@ -202,6 +223,12 @@ const MOCK_TRANSCRIPT =
 function mockTranscribe(): TranscribeResponse {
   mockActive = true;
   return { text: MOCK_TRANSCRIPT };
+}
+
+function mockTranslate(texts: string[]): TranslateResponse {
+  mockActive = true;
+  // Translation is presentation-only; the mock passes texts through unchanged.
+  return { translations: texts, model: "mock" };
 }
 
 function mockFactors(updatedAt: string): RiskFactor[] {
@@ -279,6 +306,7 @@ function buildMockCase(profile: PatientProfile): PatientCase {
       title: "Initial intake",
       content: MOCK_INTAKE_NOTE,
       created_at: intakeAt,
+      language: "en",
     },
     {
       entry_id: "mock-entry-lab",
@@ -286,6 +314,7 @@ function buildMockCase(profile: PatientProfile): PatientCase {
       title: "Fasting lipid panel",
       content: MOCK_LAB_CONTENT,
       created_at: labAt,
+      language: "en",
     },
   ];
   return {
@@ -335,6 +364,7 @@ function mockAddEntry(caseId: string, body: AddEntryRequest): PatientCase {
     title: body.title,
     content: body.content,
     created_at: now,
+    language: "en",
   };
   mockCase.entries = [...mockCase.entries, entry];
   // Re-assessment: the mock scorer's number is unchanged, but the assessment

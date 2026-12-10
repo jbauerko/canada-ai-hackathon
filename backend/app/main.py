@@ -13,17 +13,20 @@ from cohere.errors import BadRequestError, TooManyRequestsError
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import agent, ml_tool, transcribe
+from . import agent, config, ml_tool, translate, transcribe
 from .case_store import CaseStore
 from .schemas import (
     CaseCreate,
     Entry,
     EntryCreate,
     EntryType,
+    Extraction,
     PatientCase,
     PatientProfile,
     RiskAssessment,
     TranscribeResponse,
+    TranslateRequest,
+    TranslateResponse,
     utcnow,
 )
 
@@ -50,17 +53,20 @@ def health() -> dict:
 
 @app.post("/cases", response_model=PatientCase)
 def create_case(body: CaseCreate) -> PatientCase:
+    intake = Entry(
+        entry_id=uuid.uuid4().hex,
+        type=EntryType.intake,
+        title="Initial intake",
+        content=body.intake_note,
+        created_at=utcnow(),
+    )
     case = store.create(
         profile=PatientProfile(name=body.name, age=body.age, sex=body.sex),
-        intake=Entry(
-            entry_id=uuid.uuid4().hex,
-            type=EntryType.intake,
-            title="Initial intake",
-            content=body.intake_note,
-            created_at=utcnow(),
-        ),
+        intake=intake,
     )
-    _extract_and_assess(case.case_id, body.intake_note)
+    extraction = _extract_and_assess(case.case_id, body.intake_note)
+    if extraction.language is not None:
+        store.set_entry_language(case.case_id, intake.entry_id, extraction.language)
     return _case_or_404(case.case_id)
 
 
@@ -72,17 +78,17 @@ def get_case(case_id: str) -> PatientCase:
 @app.post("/cases/{case_id}/entries", response_model=PatientCase)
 def add_entry(case_id: str, body: EntryCreate) -> PatientCase:
     _case_or_404(case_id)
-    store.append_entry(
-        case_id,
-        Entry(
-            entry_id=uuid.uuid4().hex,
-            type=EntryType(body.type),
-            title=body.title,
-            content=body.content,
-            created_at=utcnow(),
-        ),
+    entry = Entry(
+        entry_id=uuid.uuid4().hex,
+        type=EntryType(body.type),
+        title=body.title,
+        content=body.content,
+        created_at=utcnow(),
     )
-    _extract_and_assess(case_id, body.content)
+    store.append_entry(case_id, entry)
+    extraction = _extract_and_assess(case_id, body.content)
+    if extraction.language is not None:
+        store.set_entry_language(case_id, entry.entry_id, extraction.language)
     return _case_or_404(case_id)
 
 
@@ -121,6 +127,27 @@ async def transcribe_note(
     return TranscribeResponse(text=text)
 
 
+@app.post("/translate", response_model=TranslateResponse)
+def translate_texts(body: TranslateRequest) -> TranslateResponse:
+    lang = body.target_language.strip().lower()
+    if not ISO_639_1.match(lang):
+        raise HTTPException(
+            status_code=422, detail="target_language must be an ISO-639-1 code like 'en'"
+        )
+    try:
+        translations = translate.translate_texts(body.texts, lang)
+    except TooManyRequestsError:
+        raise HTTPException(
+            status_code=503,
+            detail="Translation service rate-limited; try again shortly",
+        )
+    except (ApiError, ParsingError, ValueError) as e:
+        logger.exception("Translation failed")
+        raise HTTPException(status_code=502, detail=f"Translation failed: {e}")
+    model = "identity" if lang == "en" else config.TRANSLATE_MODEL
+    return TranslateResponse(translations=translations, model=model)
+
+
 @app.get("/cases/{case_id}/risk", response_model=RiskAssessment)
 def get_risk(case_id: str) -> RiskAssessment:
     case = _case_or_404(case_id)
@@ -129,12 +156,14 @@ def get_risk(case_id: str) -> RiskAssessment:
     return case.risk
 
 
-def _extract_and_assess(case_id: str, note: str) -> None:
+def _extract_and_assess(case_id: str, note: str) -> Extraction:
     """One extraction call over the new note, merge, re-assess."""
-    store.merge_extraction(case_id, agent.extract(note))
+    extraction = agent.extract(note)
+    store.merge_extraction(case_id, extraction)
     case = store.get(case_id)
     assert case is not None
     store.set_risk(case_id, ml_tool.assess(case))
+    return extraction
 
 
 def _case_or_404(case_id: str) -> PatientCase:

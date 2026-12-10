@@ -85,6 +85,24 @@ def main() -> int:
         print("FAIL: transcript is not a string")
         return 1
 
+    translate_model = os.environ.get("COHERE_TRANSLATE_MODEL", "north-small-translate-1.0")
+    res3 = co.chat(
+        model=translate_model,
+        messages=[
+            {
+                "role": "user",
+                "content": "Translate each text to French and reply with only the "
+                'translation: ["Patient is a 67-year-old male with hypertension."]',
+            }
+        ],
+        temperature=0.0,
+    )
+    translated = "\n".join(c.text for c in res3.message.content if c.type == "text")
+    print(f"[translate:{translate_model}] -> {translated!r}")
+    if not translated.strip():
+        print("FAIL: empty translate response")
+        return 1
+
     print("SMOKE OK")
     return 0
 

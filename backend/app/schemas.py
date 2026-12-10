@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 
 Sex = Literal["male", "female"]
 
@@ -59,6 +59,7 @@ class Entry(BaseModel):
     type: EntryType
     title: str
     content: str
+    language: str | None = None  # ISO-639-1 of the note's detected language
     created_at: datetime
 
 
@@ -90,6 +91,11 @@ class TranscribeResponse(BaseModel):
     text: str  # transcript of the submitted audio
 
 
+class TranslateResponse(BaseModel):
+    translations: list[str]  # translations[i] corresponds to texts[i]
+    model: str  # translate model id, or "identity" when target is "en"
+
+
 # ---------- request bodies ----------
 
 class CaseCreate(BaseModel):
@@ -105,6 +111,18 @@ class EntryCreate(BaseModel):
     content: str
 
 
+class TranslateRequest(BaseModel):
+    texts: list[str] = Field(min_length=1, max_length=50)
+    target_language: str  # ISO-639-1 code; validated by the endpoint regex
+
+    @field_validator("texts")
+    @classmethod
+    def _texts_not_blank(cls, texts: list[str]) -> list[str]:
+        if any(not text.strip() for text in texts):
+            raise ValueError("texts must be non-empty strings")
+        return texts
+
+
 # ---------- extraction (agent output; not part of the HTTP contract) ----------
 
 class ExtractedFactor(BaseModel):
@@ -118,4 +136,5 @@ class Extraction(BaseModel):
     name: str | None = None
     age: int | None = None
     sex: Sex | None = None
+    language: str | None = None  # ISO-639-1 of the note's language, null if unknown
     risk_factors: list[ExtractedFactor]

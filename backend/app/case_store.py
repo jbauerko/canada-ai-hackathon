@@ -71,6 +71,13 @@ class CaseStore:
                 factor.quote = rec.quote
                 factor.updated_at = utcnow()
 
+    def set_entry_language(self, case_id: str, entry_id: str, language: str | None) -> None:
+        with self._lock:
+            for entry in self._cases[case_id].entries:  # KeyError if unknown
+                if entry.entry_id == entry_id:
+                    entry.language = language
+                    break
+
     def set_risk(self, case_id: str, risk: RiskAssessment) -> None:
         with self._lock:
             self._cases[case_id].risk = risk  # KeyError if unknown

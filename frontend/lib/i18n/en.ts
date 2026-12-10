@@ -1,0 +1,115 @@
+/**
+ * English UI dictionary — the source of truth.
+ *
+ * Every user-facing string in the app lives here. Interpolated strings are
+ * template functions so each locale can control word order and pluralization.
+ *
+ * `Dictionary = typeof en` is the contract: fr/hi/pa must implement the same
+ * shape, so adding a key here makes missing translations a compile error.
+ */
+
+export const en = {
+  // --- App chrome (page header, error banner, mock badge) ---
+  eyebrow: "Cardiovascular Risk",
+  appTitle: "Patient Profile & Risk Explorer",
+  languageLabel: "Language",
+  mockBadge: "Backend unreachable — showing mock data",
+  mockBadgeTitle:
+    "The backend at the configured API base was unreachable, so in-file mock data is being served",
+  dismiss: "Dismiss",
+  noRiskYet: "No risk assessment yet.",
+
+  // --- Error messages (messageFrom maps ApiError.status to these) ---
+  errorGeneric: "Something went wrong. Please try again.",
+  error404: "Unknown case.",
+  error422: "The submitted information was invalid.",
+  error413: "The audio file is too large (limit 25 MB).",
+  error502: "The upstream service failed. Please try again.",
+  error503: "The service is rate-limited. Please try again shortly.",
+  errorUnreachable: "Could not reach the backend.",
+
+  // --- Intake form ---
+  intakeHeading: "New patient",
+  intakeIntro:
+    "Start with an intake note. The profile will highlight risk factors and a first risk assessment, then grow as new information arrives.",
+  nameLabel: "Name",
+  ageLabel: "Age",
+  sexLabel: "Sex",
+  optional: "Optional",
+  male: "Male",
+  female: "Female",
+  intakeNoteLabel: "Intake note",
+  intakeNotePlaceholder:
+    "Clinical intake note, e.g. chief complaint, history, medications, family history…",
+  createProfile: "Create patient profile",
+  creatingProfile: "Creating profile…",
+
+  // --- Add-entry section ---
+  addInfoTitle: "Add information",
+  addInfoIntro: "A new visit, lab test, or diagnostic grows the timeline and refreshes the risk assessment.",
+  addInfoButton: "+ Add information",
+  typeLabel: "Type",
+  titleLabel: "Title",
+  titlePlaceholder: "e.g. Cardiology follow-up",
+  dictateLabel: "Dictate note",
+  dictationLanguageTitle: "Dictation language",
+  recordingLabel: (time: string) => `Recording · ${time}`,
+  stop: "■ Stop",
+  record: "Record",
+  uploadAudio: "or upload audio",
+  dictationHint: "Record or upload a note — the transcript fills the content field below for review.",
+  transcribe: "Transcribe",
+  transcribing: "Transcribing…",
+  contentLabel: "Content",
+  contentPlaceholder: "The note text — findings, results, observations…",
+  addToProfile: "Add to profile",
+  adding: "Adding…",
+  cancel: "Cancel",
+
+  // --- Dictation errors ---
+  errorAudioProcess: "Couldn't process this audio — try a WAV, MP3, OGG or FLAC file.",
+  errorRecordingUnsupported: "Audio recording isn't supported in this browser — upload a file instead.",
+  errorNoAudioCaptured: "No audio was captured — try again.",
+  errorMicDenied: "Microphone access was denied — allow the mic or upload a file instead.",
+  errorMicUnavailable: "Couldn't access the microphone — upload a file instead.",
+  errorEmptyTranscript: "The transcription came back empty — try re-recording.",
+  errorTranscribeFailed: "Transcription failed. Please try again.",
+
+  // --- Patient header ---
+  unnamedPatient: "Unnamed patient",
+  ageYears: (age: number) => `${age} years`,
+  ageSexUnknown: "Age and sex unknown",
+
+  // --- Risk factor panel ---
+  riskFactorsTitle: "Risk factors",
+  riskFactorCount: (present: number, absent: number) =>
+    `${present} present · ${absent} not found`,
+  absentFactorTitle: "No evidence of this factor was found in the patient's information",
+  verbatimEvidence: "Verbatim evidence extracted from the patient's notes",
+
+  // --- Risk panel ---
+  riskTitle: "Risk assessment",
+  assessedAt: (time: string) => `Assessed ${time}`,
+  predictedProbability: "predicted acute-MI probability",
+  pointEstimate: (percent: string) => `Point estimate ${percent}`,
+  ciCaption: (lower: string, upper: string) =>
+    `95% confidence interval ${lower}–${upper} · point estimate marked`,
+  mockModelBadge: "MOCK MODEL",
+  mockModelTitle: "Risk comes from the placeholder mock scorer; the real model lands later",
+  modelTitle: (model: string) => `Model: ${model}`,
+  topDrivers: "Top drivers",
+  unknownValue: "unknown",
+  yesValue: "yes",
+  noValue: "no",
+  driversCaption: "Signed log-odds contributions · positive raises risk",
+  imputedNote: (count: number) =>
+    `Based on ${count} unknown ${count === 1 ? "input" : "inputs"} (widens the interval):`,
+
+  // --- Timeline ---
+  timelineTitle: "Timeline",
+  timelineSubtitle: "Oldest first — the profile grows as new information arrives",
+  entryLanguage: (name: string) => `Note language: ${name}`,
+};
+
+export type Dictionary = typeof en;
+export type DictionaryKey = keyof Dictionary;

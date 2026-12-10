@@ -35,6 +35,7 @@ interface Entry {
   type: EntryType;
   title: string;           // e.g. "Initial intake", "Cardiology follow-up"
   content: string;         // the original note text
+  language: string | null; // ISO-639-1 of the note's detected language (null when unknown)
   created_at: string;      // ISO timestamp
 }
 
@@ -65,6 +66,30 @@ interface PatientCase {
 interface TranscribeResponse {
   text: string;            // transcript of the submitted audio
 }
+
+interface TranslateRequest {
+  texts: string[];         // 1..50 non-empty, non-whitespace strings
+  target_language: string; // ISO-639-1 code, e.g. "fr"; "en" is the identity
+}
+
+interface TranslateResponse {
+  translations: string[];   // translations[i] corresponds to texts[i]
+  model: string;           // translate model id, or "identity" when target is "en"
+}
+
+interface Citation {
+  factor_key: string | null; // tracked factor key this passage speaks to, or null for general context
+  quote: string;             // verbatim excerpt of a retrieved guideline chunk (machine-validated)
+  source: string;            // corpus file name, e.g. "ccs-secondary-prevention-pathway.md"
+  section: string;           // guideline section heading, or "page N"
+  url: string | null;        // corpus source URL when the document declares one
+}
+
+interface Guidance {
+  narrative: string;     // guideline context for the clinician; claims carry markers [1]..[n]
+  citations: Citation[]; // citations[i] backs marker [i+1]; quotes verbatim, machine-validated
+  model: string;         // Command+ chat model id, or "mock" from the frontend mock adapter
+}
 ```
 
 ## Endpoints (base URL: `http://localhost:8000`)
@@ -75,10 +100,12 @@ interface TranscribeResponse {
 | GET | `/cases/{case_id}` | — | `PatientCase` |
 | POST | `/cases/{case_id}/entries` | `{ type: "visit"\|"lab"\|"diagnostic", title, content }` | `PatientCase` — appends entry, re-extracts/merges factors, re-assesses risk |
 | POST | `/transcribe` | multipart/form-data: `file` (audio recording), `language` (ISO-639-1 code, default `"en"`) | `TranscribeResponse` — dictation: speech-to-text via Cohere Transcribe; the transcript fills the Add-entry form's content for clinician review |
+| POST | `/translate` | `TranslateRequest` | `TranslateResponse` — batched translation for UI display via the Cohere translate model; canonical data stays English |
 | GET | `/cases/{case_id}/risk` | — | `RiskAssessment` |
+| GET | `/cases/{case_id}/guidance` | — | `Guidance` — guideline-context card: retrieves corpus passages for the present factors, Command+ writes the narrative, every citation machine-validated verbatim |
 | GET | `/health` | — | `{ ok: true }` |
 
-Errors: unknown case → 404; invalid body → 422.
+Errors: unknown case → 404; invalid body → 422; upstream Cohere failure → 502; still rate-limited after retries → 503.
 
 ## Behavioral rules
 
@@ -103,5 +130,47 @@ Errors: unknown case → 404; invalid body → 422.
 - Transcribe errors: empty audio → 422; audio > 25 MB → 413; unsupported or
   rejected audio format → 422; other upstream Cohere failure → 502; still
   rate-limited after retries → 503.
+- **Translation** (`POST /translate`): one batched `co.chat` call per request
+  via the translate model (`COHERE_TRANSLATE_MODEL` =
+  `north-small-translate-1.0`; the model rejects `response_format`, so the JSON
+  shape is prompt-enforced and strictly validated, retrying HTTP 429 with
+  exponential backoff). Results are cached in memory keyed
+  `(text, target_language)`, so repeated strings skip the API. A
+  `target_language` of `"en"` returns the texts unchanged with
+  `model: "identity"`. Errors: invalid body → 422; upstream Cohere failure or
+  malformed/incomplete model output → 502; still rate-limited after retries →
+  503.
+- **Translation is presentation-only**: canonical case data stays English.
+  Translated text is never stored back into the case, ML features, or the RAG
+  index, and `RiskFactor.quote` is verbatim provenance that is never
+  translated.
+- **Multilingual notes**: a note may be written in any language. Extraction
+  copies `quote` verbatim in the note's original language, writes `value`
+  summaries in English, and stamps the note's ISO-639-1 `language` on the
+  entry (`null` only when undetectable).
+- **Guideline context** (`GET /cases/{case_id}/guidance`): a context card,
+  NOT an explanation of the score. The explanation of the score stays
+  deterministic: `RiskAssessment.drivers` with signed log-odds
+  contributions. The guidance call never receives the score, CI, drivers,
+  or imputed fields — only demographics and present risk factors — so it
+  cannot restate or reinterpret them.
+- Guidance retrieval reuses the guideline RAG index (chunk → Embed v5 →
+  Chroma → Rerank v5): the query is built from the present factors and the
+  top-4 passages ground one `command-a-plus-05-2026` call
+  (`COHERE_CHAT_MODEL`; temperature 0; JSON-schema-forced output).
+- **Citations are machine-validated verbatim**: each citation must quote an
+  exact substring of the retrieved passage it names; the backend drops any
+  citation that fails and renumbers the narrative markers. A citation
+  cannot be fabricated.
+- Guidance narrative rules (prompt-enforced): ground every guideline
+  statement in a provided passage; never mention scores, probabilities, or
+  risk levels; never evaluate the patient's risk; English only; address the
+  clinician.
+- Guidance display: citation `quote`s are verbatim guideline text and are
+  never translated; the narrative may be translated client-side via
+  `POST /translate` (canonical English is the source of truth).
+- Guidance errors: unknown case → 404; empty retrieval or upstream Cohere
+  failure → 502; still rate-limited after retries → 503.
 - Frontend may run against a mock adapter when the backend is unreachable,
-  but the types and endpoints must match this contract exactly.
+  but the types and endpoints must match this contract exactly. The mock
+  adapter serves a canned `Guidance` with `model: "mock"`.

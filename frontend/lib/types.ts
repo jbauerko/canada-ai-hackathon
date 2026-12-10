@@ -29,6 +29,7 @@ export interface Entry {
   title: string; // e.g. "Initial intake", "Cardiology follow-up"
   content: string; // the original note text
   created_at: string; // ISO timestamp
+  language?: string | null; // ISO-639-1 code of the note's detected language, null/omitted when unknown
 }
 
 export interface Driver {
@@ -59,6 +60,13 @@ export interface PatientCase {
 
 export interface TranscribeResponse {
   text: string; // transcript of the submitted audio
+}
+
+// ---- Endpoint-specific responses (contract: POST /translate) ----
+
+export interface TranslateResponse {
+  translations: string[]; // translations[i] corresponds to texts[i]
+  model: string; // Cohere translate model id; "identity" for target "en"
 }
 
 // ---- Request bodies (contract: POST /cases, POST /cases/{id}/entries) ----
