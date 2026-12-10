@@ -1,8 +1,12 @@
 """Handbook §5.2 smoke test + stream check. Run from backend/ with CO_API_KEY
 set:  .venv/Scripts/python.exe scripts/smoke_test.py
 Exits non-zero on failure."""
+import io
+import math
 import os
+import struct
 import sys
+import wave
 
 import cohere
 
@@ -55,6 +59,31 @@ def main() -> int:
     print(f"[rerank] top index={top.index} score={top.relevance_score:.3f}")
     if top.index != 0:
         print("WARN: rerank picked the off-topic document")
+
+    wav_buf = io.BytesIO()
+    with wave.open(wav_buf, "wb") as wav:  # 1s of 16 kHz mono sine: zero PHI
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(16000)
+        wav.writeframes(
+            b"".join(
+                struct.pack(
+                    "<h", int(8192 * math.sin(2 * math.pi * 440 * i / 16000))
+                )
+                for i in range(16000)
+            )
+        )
+    tr_model = os.environ.get("COHERE_TRANSCRIBE_MODEL", "cohere-transcribe-03-2026")
+    tr = co.audio.transcriptions.create(
+        model=tr_model,
+        language="en",
+        file=("smoke.wav", wav_buf.getvalue()),
+        temperature=0.0,
+    )
+    print(f"[transcribe:{tr_model}] -> text={tr.text!r}")
+    if not isinstance(tr.text, str):
+        print("FAIL: transcript is not a string")
+        return 1
 
     print("SMOKE OK")
     return 0

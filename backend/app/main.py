@@ -4,12 +4,16 @@ Run: .venv/Scripts/uvicorn app.main:app --reload --port 8000
 """
 from __future__ import annotations
 
+import logging
+import re
 import uuid
 
-from fastapi import FastAPI, HTTPException
+from cohere.core import ApiError, ParsingError
+from cohere.errors import TooManyRequestsError
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import agent, ml_tool
+from . import agent, ml_tool, transcribe
 from .case_store import CaseStore
 from .schemas import (
     CaseCreate,
@@ -19,10 +23,15 @@ from .schemas import (
     PatientCase,
     PatientProfile,
     RiskAssessment,
+    TranscribeResponse,
     utcnow,
 )
 
 app = FastAPI(title="MI Risk Assessment API")
+logger = logging.getLogger(__name__)
+
+MAX_AUDIO_BYTES = 25 * 1024 * 1024  # contract cap: 25 MB
+ISO_639_1 = re.compile(r"^[a-z]{2}$")
 
 app.add_middleware(
     CORSMiddleware,
@@ -75,6 +84,34 @@ def add_entry(case_id: str, body: EntryCreate) -> PatientCase:
     )
     _extract_and_assess(case_id, body.content)
     return _case_or_404(case_id)
+
+
+@app.post("/transcribe", response_model=TranscribeResponse)
+async def transcribe_note(
+    file: UploadFile = File(...), language: str = Form("en")
+) -> TranscribeResponse:
+    audio = await file.read()
+    if not audio:
+        raise HTTPException(status_code=422, detail="Audio file is empty")
+    if len(audio) > MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=413, detail="Audio file too large (max 25 MB)")
+    lang = language.strip().lower()
+    if not ISO_639_1.match(lang):
+        raise HTTPException(
+            status_code=422, detail="language must be an ISO-639-1 code like 'en'"
+        )
+    filename = file.filename or "audio.webm"  # extension helps format detection
+    try:
+        text = transcribe.transcribe(audio, filename, lang)
+    except TooManyRequestsError:
+        raise HTTPException(
+            status_code=503,
+            detail="Transcription service rate-limited; try again shortly",
+        )
+    except (ApiError, ParsingError) as e:
+        logger.exception("Transcription failed")
+        raise HTTPException(status_code=502, detail=f"Transcription failed: {e}")
+    return TranscribeResponse(text=text)
 
 
 @app.get("/cases/{case_id}/risk", response_model=RiskAssessment)

@@ -26,6 +26,7 @@ import type {
   RiskAssessment,
   RiskFactor,
   CreateCaseRequest,
+  TranscribeResponse,
 } from "./types";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000").replace(/\/+$/, "");
@@ -56,6 +57,26 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     // the callers below translate into a mock-adapter fallback.
     throw new ApiError(-1, "Backend unreachable");
   }
+  return unwrapResponse<T>(response);
+}
+
+/**
+ * Multipart POST. Unlike `request`, no Content-Type header is set: the
+ * browser must generate the multipart boundary itself.
+ */
+async function requestForm<T>(path: string, form: FormData): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, { method: "POST", body: form });
+  } catch {
+    // Network-level failure — same sentinel as `request`.
+    throw new ApiError(-1, "Backend unreachable");
+  }
+  return unwrapResponse<T>(response);
+}
+
+/** Shared success/error handling: non-2xx → ApiError with the detail. */
+async function unwrapResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
     let detail = `${response.status} ${response.statusText}`;
     try {
@@ -111,6 +132,18 @@ export async function addEntry(caseId: string, body: AddEntryRequest): Promise<P
   }
 }
 
+export async function transcribeAudio(file: Blob, language: string): Promise<TranscribeResponse> {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("language", language);
+  try {
+    return await requestForm<TranscribeResponse>("/transcribe", form);
+  } catch (err) {
+    if (isUnreachable(err)) return mockTranscribe();
+    throw err;
+  }
+}
+
 export async function getRisk(caseId: string): Promise<RiskAssessment> {
   try {
     return await request<RiskAssessment>(`/cases/${encodeURIComponent(caseId)}/risk`);
@@ -156,6 +189,15 @@ const MOCK_INTAKE_NOTE =
 const MOCK_LAB_CONTENT =
   "Fasting lipid panel: total cholesterol 6.7 mmol/L, LDL 4.9 mmol/L, " +
   "HDL 0.9 mmol/L, triglycerides 2.1 mmol/L. Fasting glucose 5.6 mmol/L.";
+
+const MOCK_TRANSCRIPT =
+  "Patient is a 67-year-old male. Reports exertional chest pressure relieved by rest. " +
+  "Blood pressure 140/90. Former smoker: one pack per day for 20 years, quit 8 years ago.";
+
+function mockTranscribe(): TranscribeResponse {
+  mockActive = true;
+  return { text: MOCK_TRANSCRIPT };
+}
 
 function mockFactors(updatedAt: string): RiskFactor[] {
   return [

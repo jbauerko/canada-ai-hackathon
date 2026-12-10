@@ -55,6 +55,12 @@ export interface PatientCase {
   risk: RiskAssessment | null; // null until first assessment
 }
 
+// ---- Endpoint-specific responses (contract: POST /transcribe) ----
+
+export interface TranscribeResponse {
+  text: string; // transcript of the submitted audio
+}
+
 // ---- Request bodies (contract: POST /cases, POST /cases/{id}/entries) ----
 
 export interface CreateCaseRequest {

@@ -86,6 +86,10 @@ class PatientCase(BaseModel):
     risk: RiskAssessment | None = None
 
 
+class TranscribeResponse(BaseModel):
+    text: str  # transcript of the submitted audio
+
+
 # ---------- request bodies ----------
 
 class CaseCreate(BaseModel):

@@ -61,6 +61,10 @@ interface PatientCase {
   entries: Entry[];             // oldest first (timeline grows)
   risk: RiskAssessment | null;  // null until first assessment
 }
+
+interface TranscribeResponse {
+  text: string;            // transcript of the submitted audio
+}
 ```
 
 ## Endpoints (base URL: `http://localhost:8000`)
@@ -70,6 +74,7 @@ interface PatientCase {
 | POST | `/cases` | `{ name?, age?, sex?, intake_note: string }` | `PatientCase` — creates profile, adds intake entry, extracts risk factors (Cohere), first risk assessment |
 | GET | `/cases/{case_id}` | — | `PatientCase` |
 | POST | `/cases/{case_id}/entries` | `{ type: "visit"\|"lab"\|"diagnostic", title, content }` | `PatientCase` — appends entry, re-extracts/merges factors, re-assesses risk |
+| POST | `/transcribe` | multipart/form-data: `file` (audio recording), `language` (ISO-639-1 code, default `"en"`) | `TranscribeResponse` — dictation: speech-to-text via Cohere Transcribe; the transcript fills the Add-entry form's content for clinician review |
 | GET | `/cases/{case_id}/risk` | — | `RiskAssessment` |
 | GET | `/health` | — | `{ ok: true }` |
 
@@ -84,5 +89,13 @@ Errors: unknown case → 404; invalid body → 422.
   `imputed_fields` and widen the confidence interval.
 - **Risk score** comes from the mock scorer (clearly labeled `model:
   "mock"`); the real Stage 1 artifact must satisfy the same shape.
+- **Dictation**: `POST /transcribe` sends one
+  `co.audio.transcriptions.create` call (`COHERE_TRANSCRIBE_MODEL` =
+  `cohere-transcribe-03-2026`, ISO-639-1 `language`), retrying HTTP 429 with
+  exponential backoff. The transcript is reviewable text that fills the
+  Add-entry form's content field — the clinician commits it as an entry, never
+  the system (human-in-the-loop).
+- Transcribe errors: empty audio → 422; audio > 25 MB → 413; upstream Cohere
+  failure → 502; still rate-limited after retries → 503.
 - Frontend may run against a mock adapter when the backend is unreachable,
   but the types and endpoints must match this contract exactly.

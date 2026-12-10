@@ -18,6 +18,7 @@ backend/    FastAPI + Cohere (Python 3.12)
     case_store.py    In-memory case store: merge rules (quotes = evidence)
     main.py         Case API per docs/api-contract.md (intake -> entries -> risk)
     rag.py          Guideline RAG: chunk -> Embed v5 index (Chroma) -> Rerank v5
+    transcribe.py   Cohere Transcribe: audio -> text (POST /transcribe, dictation)
   data/guidelines/  CCS corpus dev seeds (see its README; copyright CCS/CJC)
   scripts/smoke_test.py   Handbook §5.2 API verification (passes)
 frontend/   Next.js patient profile UI (growing profile, risk panel, mock fallback)
