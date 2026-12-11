@@ -2,7 +2,7 @@
   "schema_version": 1,
   "name": "mock",
   "format": "logistic_json",
-  "description": "Hand-tuned placeholder, NOT trained. Replace by dropping the exported Stage 1 model into backend/models/stage1/ (see docs/model-plugin.md).",
+  "description": "Hand-tuned placeholder, NOT trained. Used only when the Second Look model in backend/model/ cannot load (see docs/model-plugin.md).",
   "logistic": {
     "intercept": -4.0,
     "coefficients": {

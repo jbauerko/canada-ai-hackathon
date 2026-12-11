@@ -14,9 +14,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import numpy as np  # noqa: E402
 
 from app import agent  # noqa: E402
-from app.model import features as F  # noqa: E402
-from app.model import service  # noqa: E402
-from app.model.manifest import Manifest  # noqa: E402
+from app.scoring import features as F  # noqa: E402
+from app.scoring import service  # noqa: E402
+from app.scoring.manifest import Manifest  # noqa: E402
 from app.schemas import ExtractedObservation, ObservationExtraction  # noqa: E402
 from fixtures import NOTE_PATH, low_risk_minimal, mr_shah  # noqa: E402
 

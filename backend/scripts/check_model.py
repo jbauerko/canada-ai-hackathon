@@ -14,8 +14,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from app.model import service  # noqa: E402
-from app.model import features as F  # noqa: E402
+from app.scoring import service  # noqa: E402
+from app.scoring import features as F  # noqa: E402
 from fixtures import low_risk_minimal, mr_shah  # noqa: E402
 
 

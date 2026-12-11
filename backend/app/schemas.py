@@ -87,6 +87,20 @@ class RiskAssessment(BaseModel):
     # imputed_fields; the frontend's localized slug maps take precedence)
     feature_labels: dict[str, str] = Field(default_factory=dict)
     threshold: float | None = None  # model's screening threshold, if exported
+    # Second Look model extras (empty for manifest models):
+    baseline: float | None = None  # model's average-patient probability (SHAP base)
+    driver_groups: dict[str, float] = Field(default_factory=dict)  # group -> probability points
+    trajectory: list["TrajectoryPoint"] = Field(default_factory=list)  # score as of hour h
+    as_of_hours: float | None = None  # cutoff the headline score is computed at
+    notes: list[str] = Field(default_factory=list)  # degraded-mode caveats (e.g. no BGE)
+
+
+class TrajectoryPoint(BaseModel):
+    hours: float  # hours after presentation
+    score: float  # calibrated probability with the evidence available by then
+
+
+RiskAssessment.model_rebuild()
 
 
 class Observation(BaseModel):
@@ -102,6 +116,64 @@ class Observation(BaseModel):
     recorded_at: datetime
 
 
+# ---------- encounter data in the Stage 1 model's own vocabularies ----------
+# Values are spelled exactly as in the GEMINI-Vital tables the model was
+# trained on (backend/model/models/*/manifest.json "vocab").
+
+ComorbidityCategory = Literal[
+    "AIDS/HIV", "Cerebrovascular disease", "Chronic kidney disease",
+    "Chronic pulmonary disease, including COPD", "Congestive heart failure", "Dementia",
+    "Diabetes", "Hemiplegia or paraplegia", "Malignancy", "Mild liver disease",
+    "Moderate or severe liver disease", "Peptic ulcer disease", "Peripheral vascular disease",
+    "Rheumatic/connective-tissue disease",
+]
+AdmissionReason = Literal[
+    "Abdominal pain", "Chest discomfort", "Chills", "Cough", "Diarrhea", "Fatigue or weakness",
+    "Feeling feverish", "Heartburn", "Leg swelling", "Lightheadedness", "Nausea", "Palpitations",
+    "Reduced exercise tolerance", "Reduced urine output", "Shortness of breath", "Sweating",
+    "Vomiting",
+]
+EcgRhythm = Literal["Atrial fibrillation", "Normal sinus", "Sinus bradycardia", "Sinus tachycardia"]
+EcgSt = Literal["Depression", "Elevation", "Normal"]
+EcgT = Literal["Inverted", "Nonspecific abnormality", "Normal", "Peaked"]
+EcgQ = Literal["Normal", "Pathological"]
+EcgRegion = Literal["Anterior", "Diffuse", "Inferior", "Lateral", "None"]
+EcgConduction = Literal["LBBB", "None", "RBBB"]
+ImagingModality = Literal["CT", "Echocardiography", "MRI", "Ultrasound", "X-ray"]
+
+
+class CodedItem(BaseModel):
+    value: str  # vocabulary value (comorbidity category / admission reason / modality)
+    quote: str  # verbatim evidence
+    entry_id: str
+    time_hours: float | None = None  # imaging order time, when stated
+
+
+class EcgReading(BaseModel):
+    time_hours: float | None = None
+    rhythm: EcgRhythm | None = None
+    st_segment: EcgSt | None = None
+    t_wave: EcgT | None = None
+    q_wave: EcgQ | None = None
+    affected_region: EcgRegion | None = None
+    conduction_abnormality: EcgConduction | None = None
+    quote: str
+    entry_id: str
+
+
+class ComplaintText(BaseModel):
+    text: str  # verbatim presenting-complaint excerpt
+    entry_id: str
+
+
+class Encounter(BaseModel):
+    complaints: list[ComplaintText] = Field(default_factory=list)
+    comorbidities: list[CodedItem] = Field(default_factory=list)
+    admission_reasons: list[CodedItem] = Field(default_factory=list)
+    ecgs: list[EcgReading] = Field(default_factory=list)
+    imaging: list[CodedItem] = Field(default_factory=list)
+
+
 class PatientCase(BaseModel):
     case_id: str
     profile: PatientProfile
@@ -109,6 +181,7 @@ class PatientCase(BaseModel):
     entries: list[Entry]
     risk: RiskAssessment | None = None
     observations: list[Observation] = Field(default_factory=list)  # oldest first
+    encounter: Encounter = Field(default_factory=Encounter)
 
 
 class MissingInput(BaseModel):
@@ -179,9 +252,75 @@ class EntryCreate(BaseModel):
     content: str
 
 
+class WhatIfObservation(BaseModel):
+    key: str  # observation catalogue key, e.g. "hs_troponin_i"
+    value: bool | float  # canonical units (catalogue); bool for findings
+    time_hours: float | None = None  # hours after presentation (result time for labs)
+
+    @field_validator("key")
+    @classmethod
+    def _known(cls, key: str) -> str:
+        if key not in OBSERVATION_KEYS:
+            raise ValueError(f"unknown observation key {key!r}")
+        return key
+
+
+class WhatIfEcg(BaseModel):
+    time_hours: float | None = None
+    rhythm: str | None = None
+    st_segment: str | None = None
+    t_wave: str | None = None
+    q_wave: str | None = None
+    affected_region: str | None = None
+    conduction_abnormality: str | None = None
+
+
 class WhatIfRequest(BaseModel):
-    # model feature name -> raw (pre-transform) value; null forces "unknown"
+    """Hypothetical evidence added to a copy of the case (the case is unchanged)."""
+    observations: list[WhatIfObservation] = Field(default_factory=list)
+    ecg: WhatIfEcg | None = None
+    as_of_hours: float | None = None  # score as of this hour (Second Look model)
+    # manifest models only: model feature name -> raw value; null forces "unknown"
     overrides: dict[str, float | None] = Field(default_factory=dict)
+
+
+class CopilotTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=8000)
+
+
+class CopilotRequest(BaseModel):
+    messages: list[CopilotTurn] = Field(min_length=1, max_length=40)  # oldest first; last = user
+
+
+class CopilotStep(BaseModel):
+    tool: str
+    arguments: dict
+    summary: str  # one-line description for the agent-trace UI
+    plan: str | None = None  # the model's stated plan before calling tools
+
+
+class CopilotSource(BaseModel):
+    id: str
+    kind: Literal["guideline", "tool"]
+    source: str | None = None  # guideline file name
+    section: str | None = None
+    url: str | None = None
+    excerpt: str | None = None  # guideline passage text (verbatim)
+
+
+class CopilotCitation(BaseModel):
+    start: int  # character span of the answer this citation backs
+    end: int
+    text: str
+    sources: list[CopilotSource]
+
+
+class CopilotReply(BaseModel):
+    answer: str
+    citations: list[CopilotCitation]
+    steps: list[CopilotStep]
+    model: str
 
 
 class TranslateRequest(BaseModel):
@@ -249,3 +388,40 @@ class ExtractedObservation(BaseModel):
 
 class ObservationExtraction(BaseModel):
     observations: list[ExtractedObservation]
+
+
+# ---------- encounter extraction (agent output; not part of the HTTP contract) ----------
+
+class _QuotedComorbidity(BaseModel):
+    category: ComorbidityCategory
+    quote: str
+
+
+class _QuotedReason(BaseModel):
+    reason: AdmissionReason
+    quote: str
+
+
+class _QuotedImaging(BaseModel):
+    modality: ImagingModality
+    time_hours: float | None = None
+    quote: str
+
+
+class _ExtractedEcg(BaseModel):
+    time_hours: float | None = None
+    rhythm: EcgRhythm | None = None
+    st_segment: EcgSt | None = None
+    t_wave: EcgT | None = None
+    q_wave: EcgQ | None = None
+    affected_region: EcgRegion | None = None
+    conduction_abnormality: EcgConduction | None = None
+    quote: str
+
+
+class EncounterExtraction(BaseModel):
+    complaint_text: str | None = None
+    comorbidities: list[_QuotedComorbidity]
+    admission_reasons: list[_QuotedReason]
+    ecgs: list[_ExtractedEcg]
+    imaging: list[_QuotedImaging]

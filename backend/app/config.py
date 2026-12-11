@@ -16,3 +16,7 @@ TRANSCRIBE_MODEL = os.getenv("COHERE_TRANSCRIBE_MODEL", "cohere-transcribe-03-20
 # Optional explicit model manifest. Unset = backend/models/stage1/manifest.json
 # when present, else the mock (see app/model/service.py and docs/model-plugin.md).
 EXPORTED_MODEL_PATH = os.getenv("EXPORTED_MODEL_PATH", "")
+
+# Stage 1 engine: a Second Look model folder under backend/model/models/
+# ("embedding" | "embedding-narrow"), or "mock" for the manifest fallback.
+SCORING_MODEL = os.getenv("SCORING_MODEL", "embedding")

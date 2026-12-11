@@ -15,10 +15,12 @@ from cohere.errors import BadRequestError, TooManyRequestsError
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import agent, config, guidance, ml_tool, translate, transcribe
+from . import agent, config, copilot, guidance, ml_tool, translate, transcribe
 from .case_store import CaseStore
 from .schemas import (
     CaseCreate,
+    CopilotReply,
+    CopilotRequest,
     Entry,
     EntryCreate,
     EntryType,
@@ -202,13 +204,25 @@ def get_missing_inputs(case_id: str) -> list[MissingInput]:
 
 @app.post("/cases/{case_id}/what-if", response_model=RiskAssessment)
 def what_if(case_id: str, body: WhatIfRequest) -> RiskAssessment:
-    """Re-score with raw feature overrides; the stored case is unchanged."""
+    """Re-score with hypothetical evidence; the stored case is unchanged."""
     case = _case_or_404(case_id)
-    known = {f.name for f in ml_tool.model_info().features}
-    unknown = sorted(set(body.overrides) - known)
-    if unknown:
-        raise HTTPException(status_code=422, detail=f"Unknown model features: {unknown}")
-    return ml_tool.assess(case, body.overrides)
+    if body.overrides:
+        known = {f.name for f in ml_tool.model_info().features}
+        unknown = sorted(set(body.overrides) - known)
+        if unknown:
+            raise HTTPException(status_code=422, detail=f"Unknown model features: {unknown}")
+    return ml_tool.what_if(case, body)
+
+
+@app.post("/cases/{case_id}/copilot", response_model=CopilotReply)
+def ask_copilot(case_id: str, body: CopilotRequest) -> CopilotReply:
+    """Agentic clinician Q&A: Command A+ with tools over the model, what-if
+    scenarios, missing-test ranking, guideline RAG and translation."""
+    case = _case_or_404(case_id)
+    if body.messages[-1].role != "user":
+        raise HTTPException(status_code=422, detail="The last message must be from the user")
+    with _cohere_errors("Copilot"):
+        return copilot.ask(case, body.messages)
 
 
 @contextmanager
@@ -224,15 +238,18 @@ def _cohere_errors(action: str):
 
 
 def _extract_and_assess(case_id: str, note: str, entry_id: str) -> Extraction:
-    """Risk-factor and observation extraction run in parallel over the new
-    note; merge both, then re-assess."""
-    with _cohere_errors("Extraction"), ThreadPoolExecutor(max_workers=2) as pool:
+    """Three extraction calls run in parallel over the new note (risk-factor
+    chips, measurements, model-vocabulary encounter data); merge, re-assess."""
+    with _cohere_errors("Extraction"), ThreadPoolExecutor(max_workers=3) as pool:
         factors_job = pool.submit(agent.extract, note)
         obs_job = pool.submit(agent.extract_observations, note, entry_id)
+        enc_job = pool.submit(agent.extract_encounter, note, entry_id)
         extraction = factors_job.result()
         observations = obs_job.result()
+        encounter = enc_job.result()
     store.merge_extraction(case_id, extraction)
     store.append_observations(case_id, observations)
+    store.merge_encounter(case_id, encounter)
     case = store.get(case_id)
     assert case is not None
     store.set_risk(case_id, ml_tool.assess(case))

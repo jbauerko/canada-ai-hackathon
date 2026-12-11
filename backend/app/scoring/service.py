@@ -2,8 +2,9 @@
 
 Lookup order for the manifest (first that exists wins):
   1. EXPORTED_MODEL_PATH (env; relative paths resolve against backend/)
-  2. backend/models/stage1/manifest.json   <- drop the real model here
-  3. backend/models/mock/manifest.json     <- hand-tuned placeholder
+  2. backend/models/stage1/manifest.json   <- a manifest-format export (export_stage1.py)
+  3. app/scoring/mock_manifest.json        <- hand-tuned placeholder
+(The Second Look kit in backend/model/ is served by second_look.py instead.)
 
 Outputs:
 - score: calibrated probability at the imputed point estimate
@@ -40,7 +41,7 @@ logger = logging.getLogger(__name__)
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 STAGE1_MANIFEST = BACKEND_DIR / "models" / "stage1" / "manifest.json"
-MOCK_MANIFEST = BACKEND_DIR / "models" / "mock" / "manifest.json"
+MOCK_MANIFEST = Path(__file__).resolve().parent / "mock_manifest.json"
 VOI_QUANTILES = np.array([0.05, 0.25, 0.5, 0.75, 0.95])  # plausible values of an unknown input
 
 

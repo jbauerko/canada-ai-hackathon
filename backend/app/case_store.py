@@ -18,6 +18,7 @@ import threading
 import uuid
 
 from .schemas import (
+    Encounter,
     Entry,
     Extraction,
     Observation,
@@ -84,6 +85,22 @@ class CaseStore:
                 if sig not in seen:
                     case.observations.append(o)
                     seen.add(sig)
+
+    def merge_encounter(self, case_id: str, new: Encounter) -> None:
+        """Encounter items accumulate across entries; exact repeats are skipped
+        and a comorbidity / admission reason is recorded once."""
+        with self._lock:
+            enc = self._cases[case_id].encounter  # KeyError if unknown
+            texts = {c.text for c in enc.complaints}
+            enc.complaints += [c for c in new.complaints if c.text not in texts]
+            for field in ("comorbidities", "admission_reasons"):
+                have = {i.value for i in getattr(enc, field)}
+                getattr(enc, field).extend(i for i in getattr(new, field) if i.value not in have)
+            sig = lambda e: e.model_dump(exclude={"entry_id"})  # noqa: E731
+            have_ecg = [sig(e) for e in enc.ecgs]
+            enc.ecgs += [e for e in new.ecgs if sig(e) not in have_ecg]
+            have_img = {(i.value, i.quote) for i in enc.imaging}
+            enc.imaging += [i for i in new.imaging if (i.value, i.quote) not in have_img]
 
     def set_entry_language(self, case_id: str, entry_id: str, language: str | None) -> None:
         with self._lock:

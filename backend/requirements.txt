@@ -8,3 +8,6 @@ python-dotenv>=1.0
 chromadb>=0.5
 pypdf>=4.0
 fonttools>=4.5  # pypdf optional: CFF font parsing for guideline PDFs (STEMI doc)
+# Second Look model kit (backend/model): xgboost booster, TF-IDF text models, BGE-large via ONNX.
+-r model/requirements.txt
+scikit-learn==1.7.2  # text_models.joblib was pickled with 1.7.2; other versions may not load it

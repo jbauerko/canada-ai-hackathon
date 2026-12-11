@@ -12,8 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.observations import BY_KEY  # noqa: E402
 from app.schemas import (  # noqa: E402
-    RISK_FACTOR_LABELS, Entry, EntryType, Observation, PatientCase,
-    PatientProfile, RiskFactor, utcnow,
+    RISK_FACTOR_LABELS, CodedItem, ComplaintText, EcgReading, Encounter, Entry, EntryType,
+    Observation, PatientCase, PatientProfile, RiskFactor, utcnow,
 )
 
 NOTE_PATH = Path(__file__).resolve().parents[1] / "data" / "demo" / "mr_shah_admission_note.txt"
@@ -43,7 +43,7 @@ def _case(age, sex, present: dict[str, str], denied: dict[str, str], obs: list[t
 
 
 def mr_shah() -> PatientCase:
-    return _case(
+    case = _case(
         64, "male",
         present={
             "smoking": "Former smoker with a 30-pack-year history, quit 5 years ago.",
@@ -98,6 +98,27 @@ def mr_shah() -> PatientCase:
             ("syncope", True, 0.0, "lightheadedness"),
         ],
     )
+    c = lambda v, q: CodedItem(value=v, quote=q, entry_id="e0")  # noqa: E731
+    case.encounter = Encounter(
+        complaints=[ComplaintText(entry_id="e0", text=(
+            "Mr. Shah is a 64-year-old man presenting with acute onset of shortness of breath and "
+            "profuse sweating that began approximately 3 hours prior to presentation while walking "
+            "to his car. He reports associated nausea and lightheadedness but denies chest pain or "
+            "pressure. Over the preceding week, he has experienced increasing fatigue and "
+            "exertional dyspnea."))],
+        comorbidities=[c("Diabetes", "Type 2 diabetes mellitus"),
+                       c("Chronic kidney disease", "Chronic kidney disease, stage G3b"),
+                       c("Peripheral vascular disease", "Peripheral arterial disease")],
+        admission_reasons=[c("Shortness of breath", "Shortness of breath"),
+                           c("Sweating", "diaphoresis"), c("Nausea", "nausea"),
+                           c("Lightheadedness", "lightheadedness")],
+        ecgs=[EcgReading(entry_id="e0", rhythm="Normal sinus", st_segment="Normal",
+                         t_wave="Inverted", q_wave="Pathological",
+                         quote="Normal sinus rhythm at 96 beats/min. T-wave inversions and "
+                               "pathological Q waves. No ST-segment elevation.")],
+        imaging=[CodedItem(value="X-ray", quote="Chest X-ray", entry_id="e0")],
+    )
+    return case
 
 
 def low_risk_minimal() -> PatientCase:
