@@ -2,12 +2,15 @@
 
 /**
  * Empty-state intake card: shown when no patient case exists yet.
- * Collects an optional name/age/sex plus the required intake note.
+ * Collects an optional name/age/sex plus the required intake note. A shared
+ * DictationBlock records or uploads audio and transcribes it into the note
+ * — the clinician reviews and edits before creating the profile.
  */
 
 import { useState, type FormEvent } from "react";
 import type { CreateCaseRequest, Sex } from "@/lib/types";
 import { useI18n } from "@/lib/i18n";
+import { DictationBlock } from "@/components/DictationBlock";
 
 export function IntakeForm({
   onSubmit,
@@ -83,6 +86,13 @@ export function IntakeForm({
             </label>
           </div>
         </div>
+
+        {/* Dictation: record or upload audio → transcript fills the note field. */}
+        <DictationBlock
+          onTranscribed={(text) => setNote((prev) => (prev.trim() ? `${prev}\n\n${text}` : text))}
+          disabled={busy}
+        />
+
         <label className="block">
           <span className="mb-1 block text-sm font-medium text-slate-700">
             {t("intakeNoteLabel")} <span className="text-red-600">*</span>

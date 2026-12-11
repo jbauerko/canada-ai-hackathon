@@ -59,9 +59,10 @@ export const fr: Dictionary = {
   record: "Enregistrer",
   uploadAudio: "ou téléverser un fichier audio",
   dictationHint:
-    "Enregistrez ou téléversez une note — la transcription remplit le champ de contenu ci-dessous pour révision.",
+    "Enregistrez ou téléversez une note — la transcription remplit le champ ci-dessous pour révision.",
   transcribe: "Transcrire",
   transcribing: "Transcription…",
+  dictationReset: "Réinitialiser",
   contentLabel: "Contenu",
   contentPlaceholder: "Le texte de la note — constatations, résultats, observations…",
   addToProfile: "Ajouter au profil",
