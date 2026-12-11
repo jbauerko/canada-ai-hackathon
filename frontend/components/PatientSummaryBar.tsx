@@ -8,7 +8,7 @@
  * lines to the clipboard as plain text.
  */
 
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { fallbackDecision, HIGH_RISK_DISPLAY } from "@/lib/flags";
 import type { Decision, PatientProfile, RiskAssessment, RiskFactor, Snapshot } from "@/lib/types";
 import { driverTerms, riskFactorTerms } from "@/lib/i18n/terms";
@@ -103,14 +103,6 @@ export function PatientSummaryBar({
 }) {
   const { locale, t } = useI18n();
   const terms = riskFactorTerms[locale];
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
   const name = profile.name ?? t("unnamedPatient");
   const demographics =
     [
@@ -164,23 +156,6 @@ export function PatientSummaryBar({
   const call = risk ? (decision ?? fallbackDecision(risk.score)) : null;
   const high = !!call && call.probability >= HIGH_RISK_DISPLAY;
 
-  // Copy what the bar shows — the same lines, in the active locale.
-  const copyText = [
-    name,
-    demographics,
-    call ? `${t("confidenceLabel")}: ${formatPercent(call.probability)}` : null,
-    ...driverLines,
-    risk ? null : factorsSentence ?? t("noDocumentedFactors"),
-  ]
-    .filter(Boolean)
-    .join("\n");
-
-  const copy = () => {
-    void navigator.clipboard?.writeText(copyText).then(() => setCopied(true)).catch(() => {
-      // Clipboard unavailable: the button simply doesn't flip.
-    });
-  };
-
   return (
     <section className="rounded-md border border-stone-200 bg-white px-4 py-3">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
@@ -207,40 +182,6 @@ export function PatientSummaryBar({
           )}
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={copy}
-            aria-label={copied ? t("summaryCopied") : t("copySummary")}
-            title={copied ? t("summaryCopied") : t("copySummary")}
-            className="rounded-[4px] border border-stone-300 p-1.5 text-stone-600 transition hover:bg-stone-100 hover:text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/20"
-          >
-            {copied ? (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="currentColor"
-                aria-hidden="true"
-                className="h-4 w-4"
-              >
-                <path d="M20 6 9 17l-5-5" />
-              </svg>
-            ) : (
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.5}
-                stroke="currentColor"
-                aria-hidden="true"
-                className="h-4 w-4"
-              >
-                <rect width="14" height="14" x="8" y="8" rx="2" />
-                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-              </svg>
-            )}
-          </button>
           {action}
         </div>
       </div>

@@ -464,17 +464,6 @@ export function AddEntrySection({
   const fieldLabel = "mb-1 block text-sm font-medium text-stone-700";
 
   if (!open) {
-    if (slim) {
-      return (
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="shrink-0 rounded-[4px] border border-stone-900 px-3.5 py-1.5 text-sm font-semibold text-stone-900 transition hover:bg-stone-100"
-        >
-          {t("addInfoButton")}
-        </button>
-      );
-    }
     return (
       <section className="rounded-md border border-stone-200 bg-white p-6 lg:px-4 lg:py-3">
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -494,7 +483,7 @@ export function AddEntrySection({
     );
   }
 
-  return (
+  const dialog = (
     <>
       {/* Backdrop: click to close */}
       <div
@@ -789,4 +778,22 @@ export function AddEntrySection({
       </div>
     </>
   );
+
+  if (slim) {
+    // The slim trigger stays mounted while the dialog is open — the action
+    // keeps its place in the summary bar instead of vanishing behind the modal.
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="shrink-0 rounded-[4px] border border-stone-900 px-3.5 py-1.5 text-sm font-semibold text-stone-900 transition hover:bg-stone-100"
+        >
+          {t("addInfoButton")}
+        </button>
+        {open && dialog}
+      </>
+    );
+  }
+  return open ? dialog : null;
 }
