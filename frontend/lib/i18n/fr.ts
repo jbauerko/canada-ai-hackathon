@@ -213,6 +213,8 @@ export const fr: Dictionary = {
   unnamedPatient: "Patient sans nom",
   ageYears: (age: number) => `${age} ans`,
   ageSexUnknown: "Âge et sexe inconnus",
+  copySummary: "Copier",
+  summaryCopied: "Copié",
 
   // --- Patient face sheet ---
   patientLabel: "Patient",

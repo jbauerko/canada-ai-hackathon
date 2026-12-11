@@ -211,6 +211,8 @@ export const en = {
   unnamedPatient: "Unnamed patient",
   ageYears: (age: number) => `${age} years`,
   ageSexUnknown: "Age and sex unknown",
+  copySummary: "Copy",
+  summaryCopied: "Copied",
 
   // --- Patient face sheet ---
   patientLabel: "Patient",

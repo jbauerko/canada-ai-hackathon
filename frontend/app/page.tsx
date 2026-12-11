@@ -345,9 +345,11 @@ export default function Home() {
       ) : (
         <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
           <PatientSummaryBar
-            caseId={caseData.case_id}
             profile={caseData.profile}
             factors={caseData.risk_factors}
+            risk={primaryRisk}
+            decision={decision}
+            snapshot={snapshot}
             action={
               <AddEntrySection
                 slim

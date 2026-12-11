@@ -78,28 +78,6 @@
   background: var(--foreground);
 }
 
-/* The patient summary strip: a line longer than the strip scrolls as a
-   seamless ticker (content doubled, translated -50%), pausing on hover;
-   short lines sit still. */
-@theme {
-  --animate-ticker: ticker 24s linear infinite;
-
-  @keyframes ticker {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --animate-ticker: none;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
