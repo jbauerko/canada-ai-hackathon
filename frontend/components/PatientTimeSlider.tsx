@@ -17,7 +17,7 @@ export function PatientRecordTicks({
 }) {
   const span = to - from;
   const step = span <= 2 ? 0.5 : 1;
-  const ticks: number[] = [];
+  const ticks: number[] = span > 0 ? [] : [from];
   if (span > 0) {
     for (let index = Math.ceil(from / step - 1e-9); index * step <= to + 1e-9; index += 1) {
       ticks.push(index * step);
@@ -29,7 +29,7 @@ export function PatientRecordTicks({
         <span
           key={at}
           className="absolute -translate-x-1/2"
-          style={{ left: `${((at - from) / span) * 100}%` }}
+          style={{ left: span > 0 ? `${((at - from) / span) * 100}%` : "0%" }}
         >
           {at % 1 === 0 ? `${at}h` : `${at * 60}m`}
         </span>
@@ -41,15 +41,20 @@ export function PatientRecordTicks({
 export function PatientTimeSlider({
   startsAt,
   asOf,
+  endHours = PATIENT_RECORD_HOURS,
   onSeek,
 }: {
   startsAt: number;
   asOf: number;
+  /** The patient's latest recorded moment (hours after presentation). A patient with nothing past triage has
+   *  nowhere to scrub to, so the slider stops there instead of running on to the full six hours. */
+  endHours?: number;
   onSeek: (timestamp: number) => void;
 }) {
   const { locale, t } = useI18n();
-  const minutes = Math.min(RECORD_MINUTES, Math.max(0, (asOf - startsAt) / MINUTE_MS));
-  const elapsedWidth = `${(minutes / RECORD_MINUTES) * 100}%`;
+  const endMinutes = Math.round(Math.min(RECORD_MINUTES, Math.max(0, endHours * 60)));
+  const minutes = Math.min(endMinutes, Math.max(0, (asOf - startsAt) / MINUTE_MS));
+  const elapsedWidth = endMinutes > 0 ? `${(minutes / endMinutes) * 100}%` : "100%";
 
   return (
     <div className="shrink-0">
@@ -64,7 +69,8 @@ export function PatientTimeSlider({
           aria-label={t("scrubSliderLabel")}
           type="range"
           min={0}
-          max={RECORD_MINUTES}
+          max={endMinutes}
+          disabled={endMinutes === 0}
           step={1}
           value={minutes}
           aria-valuetext={t("scrubElapsed")(formatElapsedTime(minutes / 60, locale))}
@@ -72,7 +78,7 @@ export function PatientTimeSlider({
           className="patient-record-scrubber relative block h-5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
         />
       </div>
-      <PatientRecordTicks />
+      <PatientRecordTicks to={endMinutes / 60} />
     </div>
   );
 }

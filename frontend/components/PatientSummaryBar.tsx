@@ -25,14 +25,15 @@ export function PatientSummaryBar({
   caseId,
   profile,
   factors,
+  limitBriefToKnownFactors = false,
   action,
 }: {
   /** The open case: the brief is fetched for it (null = nothing to describe). */
   caseId: string | null;
   profile: PatientProfile;
   factors: RiskFactor[];
-  /** Compact action on the right (the add-information button). */
-  action?: ReactNode;
+  limitBriefToKnownFactors?: boolean;
+  action?: (brief: string | null) => ReactNode;
 }) {
   const { locale, t } = useI18n();
   const terms = riskFactorTerms[locale];
@@ -41,7 +42,11 @@ export function PatientSummaryBar({
   const [overflow, setOverflow] = useState(false);
   const findings = factors.filter(({ key, present }) => present && key !== "age_over_65");
   const hasFindings = findings.length > 0;
-  const key = JSON.stringify([caseId, profile.age, profile.sex, findings.map(({ key, label, value }) => [key, label, value])]);
+  const briefAsOf = limitBriefToKnownFactors
+    ? findings.map(({ updated_at }) => updated_at).sort((a, b) => Date.parse(a) - Date.parse(b) || a.localeCompare(b)).at(-1)
+    : undefined;
+  const key = JSON.stringify([caseId, briefAsOf, profile.age, profile.sex,
+    findings.map(({ key, label, value }) => [key, label, value])]);
   const [brief, setBrief] = useState<{ key: string; text: string } | null>(null);
   const currentBrief = brief?.key === key ? brief.text : null;
   const localizedBrief = useTranslatedText(currentBrief, locale);
@@ -49,13 +54,13 @@ export function PatientSummaryBar({
   useEffect(() => {
     if (!caseId || !hasFindings) return;
     const controller = new AbortController();
-    void getPatientBrief(caseId, controller.signal).then(({ text }) => {
+    void getPatientBrief(caseId, controller.signal, briefAsOf).then(({ text }) => {
       if (!controller.signal.aborted) setBrief({ key, text: text.trim() });
     }).catch(() => {
       // Keep the documented summary visible if the generated brief is unavailable.
     });
     return () => controller.abort();
-  }, [caseId, hasFindings, key]);
+  }, [caseId, hasFindings, key, briefAsOf]);
 
   const demographics =
     [
@@ -94,7 +99,7 @@ export function PatientSummaryBar({
   );
 
   return (
-    <section className="flex items-center gap-4 rounded-md border border-stone-200 bg-white px-4 py-2">
+    <section className="flex flex-wrap items-center gap-2 rounded-md border border-stone-200 bg-white px-4 py-2 sm:gap-4">
       <div ref={containerRef} className="relative min-w-0 flex-1 overflow-hidden" title={plain}>
         <div
           className={`flex w-max items-baseline gap-4 ${
@@ -117,7 +122,7 @@ export function PatientSummaryBar({
           )}
         </div>
       </div>
-      {action}
+      {action?.(currentBrief ? localizedBrief : null)}
     </section>
   );
 }

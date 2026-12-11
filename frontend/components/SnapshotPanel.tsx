@@ -174,7 +174,7 @@ function Predictions({ snapshot }: { snapshot: Snapshot }) {
   const [fullModel, narrowModel] = MODELS;
   // When both models scored the moment, the narrow card is always shown; its
   // call comes from the disagreement record (which exists whenever both scored).
-  const narrowFlagged = disagreement ? disagreement.narrow_flagged : (decision?.flagged ?? false);
+  const narrowFlagged = snapshot.narrow_decision?.flagged ?? disagreement?.narrow_flagged ?? false;
   return (
     <ul className="space-y-2">
       {embedding && decision && (

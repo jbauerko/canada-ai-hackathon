@@ -7,14 +7,14 @@
  * family) pre-filled from the patient's intake note — plus the structured
  * measurements a follow-up note adds: vital signs, lab results, ECG
  * findings, and a free-text box. Pasting, dictating, or photographing an
- * ECG printout / lab report auto-fills the empty fields (the shared
+ * ECG printout / lab report fills the draft fields (the shared
  * DictationBlock and PhotoBlock transcripts run through POST
  * /entry-parse); the leftover stays in the free-text box. On success the
  * dialog closes, resetting to the pre-filled baseline; unmounting stops
  * any live dictation.
  */
 
-import { useCallback, useEffect, useMemo, useState, type ClipboardEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent, type FormEvent } from "react";
 import type { AddEntryRequest, AddEntryType } from "@/lib/types";
 import { parseEntryNote } from "@/lib/api";
 import { entryTypeTerms } from "@/lib/i18n/terms";
@@ -95,6 +95,17 @@ function toLines(value: string): string[] {
     .filter(Boolean);
 }
 
+function appendNew(current: string, additions: string[]): string {
+  const known = new Set(toLines(current).map((line) => line.toLowerCase()));
+  const fresh = additions.map((line) => line.trim()).filter((line) => {
+    const key = line.toLowerCase();
+    if (!key || known.has(key)) return false;
+    known.add(key);
+    return true;
+  });
+  return fresh.length ? [...(current.trim() ? [current.trim()] : []), ...fresh].join("\n") : current;
+}
+
 export function AddEntrySection({
   onAdd,
   busy,
@@ -131,10 +142,15 @@ export function AddEntrySection({
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [extracting, setExtracting] = useState(false);
+  const [dictating, setDictating] = useState(false);
   const [extractError, setExtractError] = useState<string | null>(null);
+  const parseRequest = useRef<AbortController | null>(null);
 
   const closeDialog = useCallback(() => {
     if (busy || submitting) return; // don't abandon an in-flight add
+    parseRequest.current?.abort();
+    parseRequest.current = null;
+    setExtracting(false);
     setOpen(false);
   }, [busy, submitting]);
 
@@ -154,77 +170,59 @@ export function AddEntrySection({
     };
   }, [open, closeDialog]);
 
+  useEffect(() => () => parseRequest.current?.abort(), []);
+
   /**
-   * Parse pasted/dictated follow-up note text: fill every EMPTY field (the
-   * pre-filled baseline is never overwritten) and keep the leftover in the
-   * free-text box. On failure the raw text lands in the box — nothing lost.
+   * Fill empty measurements and append new history to the existing draft.
    */
   const applyParsed = useCallback(
     async (text: string) => {
       const trimmed = text.trim();
-      if (!trimmed || busy || submitting || extracting) return;
+      if (!trimmed || busy || submitting || parseRequest.current) return;
+      const controller = new AbortController();
+      parseRequest.current = controller;
       setExtracting(true);
       setExtractError(null);
       try {
-        const parsed = await parseEntryNote(trimmed);
-        if (parsed.reason && !reason.trim()) setReason(parsed.reason);
-        if (parsed.presenting_illness && !hpi.trim()) setHpi(parsed.presenting_illness);
-        if (parsed.medical_history.length > 0 && !pmh.trim()) {
-          setPmh(parsed.medical_history.join("\n"));
-        }
-        if (parsed.medications.length > 0 && !meds.trim()) {
-          setMeds(parsed.medications.join("\n"));
-        }
-        if (parsed.allergies && !allergies.trim()) setAllergies(parsed.allergies);
-        if (parsed.social_history && !social.trim()) setSocial(parsed.social_history);
-        if (parsed.family_history && !family.trim()) setFamily(parsed.family_history);
-        if (parsed.vitals.blood_pressure && !bp.trim()) setBp(parsed.vitals.blood_pressure);
-        if (parsed.vitals.heart_rate && !hr.trim()) setHr(parsed.vitals.heart_rate);
-        if (parsed.vitals.respiratory_rate && !rr.trim()) setRr(parsed.vitals.respiratory_rate);
-        if (parsed.vitals.temperature && !temp.trim()) setTemp(parsed.vitals.temperature);
-        if (parsed.vitals.spo2 && !spo2.trim()) setSpo2(parsed.vitals.spo2);
-        if (parsed.lab_results.length > 0 && !labs.trim()) {
-          setLabs(parsed.lab_results.join("\n"));
-        }
-        if (parsed.ecg_findings && !ecg.trim()) setEcg(parsed.ecg_findings);
+        const parsed = await parseEntryNote(trimmed, controller.signal);
+        if (controller.signal.aborted) return;
+        const fill = (value: string | null | undefined) => (current: string) => current.trim() ? current : value ?? "";
+        setTitle(fill(parsed.reason ?? entryTypeTerms[locale][type]));
+        setReason(fill(parsed.reason));
+        setHpi((current) => appendNew(current, parsed.presenting_illness ? [parsed.presenting_illness] : []));
+        setPmh((current) => appendNew(current, parsed.medical_history));
+        setMeds((current) => appendNew(current, parsed.medications));
+        setAllergies(fill(parsed.allergies));
+        setSocial(fill(parsed.social_history));
+        setFamily(fill(parsed.family_history));
+        setBp(fill(parsed.vitals.blood_pressure));
+        setHr(fill(parsed.vitals.heart_rate));
+        setRr(fill(parsed.vitals.respiratory_rate));
+        setTemp(fill(parsed.vitals.temperature));
+        setSpo2(fill(parsed.vitals.spo2));
+        setLabs((current) => appendNew(current, parsed.lab_results));
+        setEcg((current) => appendNew(current, parsed.ecg_findings ? [parsed.ecg_findings] : []));
         const remaining = parsed.remaining_text.trim();
-        if (remaining) {
-          setNote((prev) => (prev.trim() ? `${prev}\n\n${remaining}` : remaining));
-        }
+        if (remaining) setNote((current) => current.trim() ? `${current}\n\n${remaining}` : remaining);
       } catch {
+        if (controller.signal.aborted) return;
         setExtractError(t("extractFailed"));
         setNote((prev) => (prev.trim() ? `${prev}\n\n${trimmed}` : trimmed));
       } finally {
-        setExtracting(false);
+        if (parseRequest.current === controller) {
+          parseRequest.current = null;
+          if (!controller.signal.aborted) setExtracting(false);
+        }
       }
     },
-    [
-      busy,
-      submitting,
-      extracting,
-      reason,
-      hpi,
-      pmh,
-      meds,
-      allergies,
-      social,
-      family,
-      bp,
-      hr,
-      rr,
-      temp,
-      spo2,
-      labs,
-      ecg,
-      t,
-    ],
+    [busy, submitting, locale, type, t],
   );
 
   /** Paste: parse instead of letting the raw text land (it would duplicate
    * what the fields hold after parsing); the leftover stays in the box. */
   function handlePaste(event: ClipboardEvent<HTMLTextAreaElement>) {
     const pasted = event.clipboardData.getData("text");
-    if (!pasted.trim() || busy || submitting || extracting) return; // normal paste
+    if (!pasted.trim() || busy || submitting || extracting || dictating) return; // normal paste
     event.preventDefault();
     void applyParsed(pasted);
   }
@@ -232,7 +230,7 @@ export function AddEntrySection({
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const trimmedTitle = title.trim();
-    if (!trimmedTitle || busy || submitting) return;
+    if (!trimmedTitle || busy || submitting || extracting || dictating) return;
     const sections: string[] = [];
     if (reason.trim()) sections.push(`Reason for visit: ${reason.trim()}`);
     if (hpi.trim()) sections.push(`History of presenting illness: ${hpi.trim()}`);
@@ -369,6 +367,10 @@ export function AddEntrySection({
         >
           <h2 className="text-base font-semibold text-stone-900">{t("addInfoTitle")}</h2>
           <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+            <PhotoBlock onTranscribed={(text) => void applyParsed(text)} disabled={busy || submitting || extracting || dictating} />
+            <DictationBlock onTranscribed={applyParsed} onProcessingChange={setDictating} disabled={busy || submitting || extracting} />
+            {extracting && <p role="status" className="text-xs text-stone-700">{t("extractBusy")}</p>}
+            {extractError && <p role="status" className="text-xs text-red-600">{extractError}</p>}
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
                 <span className={fieldLabel}>{t("typeLabel")}</span>
@@ -395,7 +397,6 @@ export function AddEntrySection({
                   placeholder={t("titlePlaceholder")}
                   className={inputClass}
                   required
-                  autoFocus
                 />
               </label>
             </div>
@@ -548,29 +549,12 @@ export function AddEntrySection({
                 placeholder={t("intakeNotePlaceholder")}
                 className={inputClass}
               />
-              {extracting && (
-                <span className="mt-1 flex items-center gap-1.5 text-xs text-stone-700">
-                  <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-stone-900 border-t-transparent" />
-                  {t("extractBusy")}
-                </span>
-              )}
-              {extractError && <span className="mt-1 block text-xs text-red-600">{extractError}</span>}
             </label>
-
-            <DictationBlock
-              onTranscribed={(text) => void applyParsed(text)}
-              disabled={busy || submitting}
-            />
-
-            {/* Photo intake: attach or capture an ECG/lab photo → its transcript
-                runs through the same structured parse as dictation (fields fill,
-                leftover stays in the free-text box). */}
-            <PhotoBlock onTranscribed={(text) => void applyParsed(text)} disabled={busy || submitting} />
 
             <div className="flex gap-3">
               <button
                 type="submit"
-                disabled={busy || submitting}
+                disabled={busy || submitting || extracting || dictating}
                 className="rounded-[4px] bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:bg-stone-300"
               >
                 {busy || submitting ? t("adding") : t("addToProfile")}
@@ -586,7 +570,7 @@ export function AddEntrySection({
               <button
                 type="button"
                 onClick={handleReset}
-                disabled={busy || submitting}
+                disabled={busy || submitting || extracting || dictating}
                 className="rounded-[4px] px-4 py-2 text-sm font-medium text-stone-600 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {t("resetForm")}

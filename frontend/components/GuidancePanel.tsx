@@ -33,7 +33,11 @@ function Narrative({ text }: { text: string }) {
   );
 }
 
-export function GuidancePanel({ caseId, refreshToken }: { caseId: string; refreshToken: string }) {
+export function GuidancePanel({ caseId, refreshToken, onLoaded }: {
+  caseId: string;
+  refreshToken: string;
+  onLoaded?: (guidance: Guidance) => void;
+}) {
   const { locale, t } = useI18n();
   const { outcome, load } = useRequestedContext<Guidance>(JSON.stringify([caseId, refreshToken]));
   const guidance = outcome?.status === "loaded" ? outcome.value : null;
@@ -114,7 +118,11 @@ export function GuidancePanel({ caseId, refreshToken }: { caseId: string; refres
           {outcome?.status === "failed" && <p role="status" className="mb-2 text-sm text-stone-500">{t("guidanceError")}</p>}
           <button
             type="button"
-            onClick={() => void load((signal) => getGuidance(caseId, signal))}
+            onClick={() => void load(async (signal) => {
+              const result = await getGuidance(caseId, signal);
+              if (!signal.aborted) onLoaded?.(result);
+              return result;
+            })}
             className="rounded border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-100"
           >
             {t("guidanceLoad")}

@@ -26,15 +26,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { addEntry, createCase, getCase, isMockAdapter, retryScore, ApiError } from "@/lib/api";
-import type { AddEntryRequest, CreateCaseRequest, PatientCase, TriageAssessmentInput } from "@/lib/types";
+import type { AddEntryRequest, CreateCaseRequest, Guidance, PatientCase, TriageAssessmentInput } from "@/lib/types";
 import { AddEntrySection } from "@/components/AddEntrySection";
 import { AppShell } from "@/components/AppShell";
 import { GuidancePanel } from "@/components/GuidancePanel";
 import { IntakeForm } from "@/components/IntakeForm";
 import { PatientSidebar } from "@/components/PatientSidebar";
+import { PatientExport } from "@/components/PatientExport";
 import { PatientSummaryBar } from "@/components/PatientSummaryBar";
 import { PatientTimeSlider } from "@/components/PatientTimeSlider";
-import { OutcomeReveal } from "@/components/OutcomeReveal";
 import { RiskPanel } from "@/components/RiskPanel";
 import { ReviewControls } from "@/components/ReviewControls";
 import { ReviewedEvidence } from "@/components/ReviewedEvidence";
@@ -149,11 +149,13 @@ export default function Home() {
       ? risksAt(snapshot)
       : clock.asOf === null ? (caseData?.model_risks ?? []) : [];
   const primaryRisk = shownRisks.find((r) => r.model === "embedding") ?? null;
+  const narrowRisk = shownRisks.find((r) => r.model === "embedding-narrow");
+  const displayRisk = primaryRisk ?? narrowRisk;
   const scoreNote = scoreStatus?.status === "pending" ? t("scorePending")
     : scoreStatus?.status === "failed" ? t("scoreFailed")
-    : !primaryRisk ? t("scoreUnavailable") : null;
-  const narrowRisk = shownRisks.find((r) => r.model === "embedding-narrow");
+    : !displayRisk ? t("scoreUnavailable") : null;
   const decision = snapshot ? snapshot.decision : caseData?.decision;
+  const narrowDecision = snapshot ? snapshot.narrow_decision : caseData?.narrow_decision;
   const disagreement = snapshot ? snapshot.disagreement : caseData?.disagreement;
   const hasTrend = latest !== null && scrub.trajectory.some(({ model }) => model === "embedding");
   const otherNotes = hasTrend && latest
@@ -165,12 +167,15 @@ export default function Home() {
     : [];
   const timelineNotes = !hasTrend ? caseData?.entries.filter((entry) => clock.asOf === null ||
     Date.parse(entry.recorded_at ?? entry.created_at) <= clock.asOf) ?? [] : [];
-  const showNotesColumn = timelineNotes.length > 0 || otherNotes.length > 0;
   const [intakeBusy, setIntakeBusy] = useState(false);
   const [addBusy, setAddBusy] = useState(false);
   const [selectBusy, setSelectBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mockMode, setMockMode] = useState(false);
+  const [exportGuidance, setExportGuidance] = useState<{ key: string; value: Guidance } | null>(null);
+  const guidanceVersion = `${caseData?.case_id}:${caseData?.entries.length}:${caseData?.risk?.assessed_at ?? ""}`;
+  const visibleFactors = caseData?.risk_factors.filter(({ updated_at }) => clock.asOf === null ||
+    Date.parse(updated_at) <= clock.asOf) ?? [];
 
   /** Source-text → translated-text for clinical content in the active locale. */
   const translations = useTranslations(caseData, locale);
@@ -295,6 +300,7 @@ export default function Home() {
       <PatientTimeSlider
         startsAt={patientStart}
         asOf={clock.asOf}
+        endHours={latest?.hours}
         onSeek={(timestamp) => {
           if (!chosenCase) setCaseData(caseData);
           clock.seek(timestamp);
@@ -333,26 +339,36 @@ export default function Home() {
           <PatientSummaryBar
             caseId={caseData.case_id}
             profile={caseData.profile}
-            factors={caseData.risk_factors}
-            action={
-              <AddEntrySection
-                slim
-                onAdd={handleAdd}
-                busy={addBusy}
-                intakeContent={
-                  caseData.entries.find((entry) => entry.type === "intake")?.content ?? ""
-                }
-              />
-            }
+            factors={visibleFactors}
+            limitBriefToKnownFactors={clock.asOf !== null}
+            action={(brief) => (
+              <div className="flex flex-wrap items-center gap-2">
+                <PatientExport
+                  patient={{ ...caseData, risk_factors: visibleFactors }}
+                  brief={brief}
+                  asOf={asOfIso}
+                  snapshot={snapshot}
+                  risks={shownRisks}
+                  disagreement={disagreement}
+                  trajectory={scrub.trajectory}
+                  guidance={exportGuidance?.key === guidanceVersion &&
+                    visibleFactors.length === caseData.risk_factors.length ? exportGuidance.value : null}
+                  busy={scrub.loading}
+                />
+                <AddEntrySection
+                  key={caseData.case_id}
+                  slim
+                  onAdd={handleAdd}
+                  busy={addBusy}
+                  intakeContent={caseData.entries.find((entry) => entry.type === "intake")?.content ?? ""}
+                />
+              </div>
+            )}
           />
 
-          <div className={`grid gap-4 lg:min-h-0 lg:flex-1 ${showNotesColumn
-            ? "lg:grid-cols-3" : "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"}`}>
-            {/* Column A: the call (sticky at the column's top), with the
-                narrow model's comparison folded in as a permanent line —
-                no separate popup when the models' relationship changes —
-                and the guideline context beneath it. */}
-            <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
+          <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-3">
+            {/* Column A: the risk assessment and model comparison. */}
+            <div className="flex min-w-0 flex-col gap-4 lg:min-h-0 lg:overflow-y-auto lg:pr-1">
               {scoreNote && (
                 <div className="rounded-md border border-stone-200 bg-white px-4 py-2 text-xs text-stone-700">
                   <p role="status">{scoreNote}</p>
@@ -364,26 +380,19 @@ export default function Home() {
                   )}
                 </div>
               )}
-              {primaryRisk ? (
+              {displayRisk ? (
                 <div className="lg:sticky lg:top-0 lg:z-10 lg:shrink-0">
                   <RiskPanel
-                    risk={primaryRisk}
-                    decision={decision}
-                    narrowRisk={narrowRisk}
+                    risk={displayRisk}
+                    decision={primaryRisk ? decision : narrowDecision}
+                    narrowRisk={primaryRisk ? narrowRisk : undefined}
+                    narrowDecision={narrowDecision}
                     narrowDisagreement={disagreement}
                     profile={caseData.profile}
                     recordedValues={snapshot?.driver_values}
                   />
                 </div>
               ) : null}
-              {/* The guideline context fills the rest of the call's column. */}
-              <div className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
-                <GuidancePanel
-                  key={`${caseData.case_id}:${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
-                  caseId={caseData.case_id}
-                  refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
-                />
-              </div>
             </div>
 
             {/* Column B: everything known at the slider's moment. */}
@@ -397,23 +406,24 @@ export default function Home() {
                       onSaved={() => { refreshQueue(); refreshClock(); }} />
                   </div>
                 )}
-                <div className="mb-2 flex justify-end">
-                  <OutcomeReveal key={caseData.case_id} caseId={caseData.case_id} />
-                </div>
                 <SnapshotData scrub={scrub} />
               </div>
             </div>
 
-            {showNotesColumn && (
-              <div className="min-w-0 lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto lg:pr-1">
-                {timelineNotes.length > 0 && <Timeline entries={timelineNotes} translations={translations} />}
-                {otherNotes.length > 0 && (
-                  <Disclosure summary={t("scrubOtherNotes")}>
-                    <Timeline entries={otherNotes} translations={translations} />
-                  </Disclosure>
-                )}
-              </div>
-            )}
+            <div className="flex min-w-0 flex-col gap-4 lg:min-h-0 lg:overflow-y-auto lg:pr-1">
+              <GuidancePanel
+                key={guidanceVersion}
+                caseId={caseData.case_id}
+                refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
+                onLoaded={(value) => setExportGuidance({ key: guidanceVersion, value })}
+              />
+              {timelineNotes.length > 0 && <Timeline entries={timelineNotes} translations={translations} />}
+              {otherNotes.length > 0 && (
+                <Disclosure summary={t("scrubOtherNotes")}>
+                  <Timeline entries={otherNotes} translations={translations} />
+                </Disclosure>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-col gap-2 lg:shrink-0">

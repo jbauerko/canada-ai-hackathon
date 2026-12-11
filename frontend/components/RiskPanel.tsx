@@ -58,6 +58,7 @@ export function RiskPanel({
   risk,
   decision,
   narrowRisk,
+  narrowDecision,
   narrowDisagreement,
   recordedValues,
   profile,
@@ -67,21 +68,22 @@ export function RiskPanel({
   decision?: Decision | null;
   /** The narrow model's score, when it scored the patient: shown as a permanent comparison line, never a popup. */
   narrowRisk?: RiskAssessment | undefined;
+  narrowDecision?: Decision | null;
   /** Narrow-vs-embedding state at the same moment (kind/delta/narrow_flagged). */
   narrowDisagreement?: Disagreement | null;
   recordedValues?: Record<string, string>;
   profile: PatientProfile;
 }) {
   const { locale, t } = useI18n();
-  const call = decision ?? fallbackDecision(risk.score);
-  // A 50%+ probability is the alarm tier: red over the ordinary blue accent.
+  const primaryCall = decision ?? fallbackDecision(risk.score);
+  const useNarrow = !primaryCall.flagged && narrowRisk &&
+    (narrowDecision?.flagged ?? narrowDisagreement?.narrow_flagged);
+  const displayedRisk = useNarrow ? narrowRisk : risk;
+  const call = useNarrow
+    ? narrowDecision ?? { ...primaryCall, flagged: true, probability: narrowRisk.score }
+    : primaryCall;
   const high = call.probability >= HIGH_RISK_DISPLAY;
-  // The narrow comparison line's state: identical height in every state so the document never resizes.
-  const mismatch = !!narrowDisagreement && narrowDisagreement.kind !== "none";
-  const narrowFlagged = narrowDisagreement ? narrowDisagreement.narrow_flagged : call.flagged;
-  const raised = mismatch && !!narrowDisagreement?.raises_flag;
-  const delta = narrowDisagreement?.delta ?? 0;
-  const drivers = [...risk.drivers].sort(
+  const drivers = [...displayedRisk.drivers].sort(
     (a, b) => Math.abs(b.contribution) - Math.abs(a.contribution),
   );
   const topDrivers = drivers.slice(0, 3);
@@ -94,15 +96,15 @@ export function RiskPanel({
     return recordedValues?.[feature];
   };
   const maxAbs = drivers.length > 0 ? Math.max(...drivers.map((d) => Math.abs(d.contribution))) : 0;
-  const isMockModel = risk.model === "mock";
-  const inPoints = risk.driver_unit === "probability_points";
+  const isMockModel = displayedRisk.model === "mock";
+  const inPoints = displayedRisk.driver_unit === "probability_points";
   const terms = driverTerms[locale];
-  const imputedLabels = risk.imputed_fields.map((field) => terms[field] ?? field);
+  const imputedLabels = displayedRisk.imputed_fields.map((field) => terms[field] ?? field);
 
   return (
     <ChartSection
       label={t("riskTitle")}
-      note={t("assessedAt")(formatTimestamp(risk.assessed_at, locale))}
+      note={t("assessedAt")(formatTimestamp(displayedRisk.assessed_at, locale))}
       noteClassName="hidden 2xl:block"
       action={
         // Only the mock scorer is badged; trained models don't need a stamp.
@@ -119,7 +121,7 @@ export function RiskPanel({
             high ? "text-red-700" : call.flagged ? "text-blue-700" : "text-stone-900"
           }`}
         >
-          {call.flagged ? t("verdictInvestigate") : t("verdictNotFlagged")}
+          {call.flagged ? t("queuePriorityFlagged") : t("verdictNotFlagged")}
         </p>
         <div className="mt-1.5 flex items-baseline gap-3">
           <span className="text-xs text-stone-500">{t("confidenceLabel")}</span>
@@ -137,27 +139,10 @@ export function RiskPanel({
         </div>
         <p className="mt-1.5 text-xs text-stone-400">{t("flaggedAtNote")(formatPercent(call.threshold))}</p>
 
-      {/* The narrow model as a permanent comparison line inside this document —
-          never a separate popup, so nothing appears or resizes when the two
-          models' relationship changes while scrubbing. One line in every
-          state; amber only when the narrow model is the more concerned one. */}
       {narrowRisk && (
         <p className="mt-2 min-h-[2.5rem] text-xs leading-5">
-          <span className="text-stone-500">{t("scrubModelNarrow")}</span>{" "}
-          <span
-            className={`font-semibold ${
-              raised ? "text-amber-800" : narrowFlagged ? "text-stone-800" : "text-stone-500"
-            }`}
-          >
-            {narrowFlagged ? t("verdictInvestigate") : t("verdictNotFlagged")}
-          </span>{" "}
-          <span className="font-mono text-stone-600">{formatPercent(narrowRisk.score)}</span>
-          {mismatch && (
-            <span className={`ml-1.5 font-mono ${raised ? "text-amber-800" : "text-stone-500"}`}>
-              Δ {delta >= 0 ? "+" : ""}
-              {Math.round(delta * 100)} pp
-            </span>
-          )}
+          <span className="text-stone-500">{t(useNarrow ? "scrubModelFull" : "scrubModelNarrow")}</span>{" "}
+          <span className="font-mono text-stone-600">{formatPercent(useNarrow ? risk.score : narrowRisk.score)}</span>
         </p>
       )}
       </div>
