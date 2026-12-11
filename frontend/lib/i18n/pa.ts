@@ -193,6 +193,7 @@ export const pa: Dictionary = {
   scrubTrend: "ਪਹਿਲੇ 6 ਘੰਟਿਆਂ ਵਿੱਚ ਅਨੁਮਾਨਿਤ ਸੰਭਾਵਨਾ",
   scrubLegendEcg: "ਈਸੀਜੀ",
   scrubLegendTroponin: "ਟ੍ਰੋਪੋਨਿਨ ਨਤੀਜਾ",
+  scrubLegendBaseline: "ਮਾਸਕਿੰਗ ਤੋਂ ਬਿਨਾਂ ਆਧਾਰ ਮਾਡਲ (ਸਿਰਫ਼ ਤੁਲਨਾ ਲਈ)",
   scrubSliderLabel: "ਪੇਸ਼ਕਾਰੀ ਤੋਂ ਬਾਅਦ ਦਾ ਸਮਾਂ",
   scrubHour: (hour: string) => `ਘੰਟਾ ${hour}`,
   scrubPlay: "ਚਲਾਓ",

@@ -190,6 +190,7 @@ export const en = {
   scrubTrend: "Predicted probability over the first 6 hours",
   scrubLegendEcg: "ECG",
   scrubLegendTroponin: "troponin result",
+  scrubLegendBaseline: "Unmasked baseline (comparison only)",
   scrubSliderLabel: "Time since presentation",
   scrubHour: (hour: string) => `Hour ${hour}`,
   scrubPlay: "Play",

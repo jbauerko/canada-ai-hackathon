@@ -21,13 +21,14 @@ sys.path.insert(0, str(BACKEND / "model"))
 
 import run_models  # noqa: E402  (also puts the kit's modules on sys.path)
 
-from app import config, evaluation, model_input, predictions  # noqa: E402
+from app import benchmarks, config, evaluation, model_input, predictions  # noqa: E402
 from app.case_store import CaseStore  # noqa: E402
-from app.schemas import utcnow  # noqa: E402
+from app.schemas import BaselineBenchmark, BaselineCutoff, utcnow  # noqa: E402
 
 DEFAULT_SOURCE = "gemmi_synth_fresh2"  # the `source` the importer recorded: the dataset folder's name
 DEFAULT_LABELS = os.environ.get("SYNTHETIC_DATA_DIR")  # the dataset folder; it also holds the label files
 MODELS = ("embedding", "embedding-narrow")
+BASELINE = "base-unmasked"  # the same kind of model trained without masking; run on every patient for the footnote
 
 
 def format_table(model: str, results: dict[float, dict]) -> list[str]:
@@ -44,6 +45,37 @@ def format_table(model: str, results: dict[float, dict]) -> list[str]:
     return lines
 
 
+def cohort_footnote(args, by_model, labels, patient_to_encounter, export, cutoffs):
+    """Cohort-wide context for the footnote: the share of MIs each model finds in its top 10% of patients, per cutoff.
+    (Each patient's own baseline score is stored with the other models' predictions; this is only the overall figure.)"""
+    if args.baseline not in by_model:
+        return None
+    by_cutoff = []
+    for hours in cutoffs:
+        found = {}
+        for name, model_rows in by_model.items():
+            pairs = [(labels[patient_to_encounter[r[0]]], r[3]) for r in model_rows
+                     if r[2] == hours and patient_to_encounter[r[0]] in labels]
+            y, v = zip(*pairs)
+            found[name] = round(evaluation.share_of_mi_in_top(y, v), 1)
+        by_cutoff.append(BaselineCutoff(hours=hours, found=found))
+    mi = sum(labels[e] for e in export.encounter_to_patient if e in labels)
+    benchmark = BaselineBenchmark(baseline=args.baseline, metric=benchmarks.METRIC, patients=export.patients,
+                                  mi_cases=mi, by_cutoff=by_cutoff)
+    benchmarks.save(benchmark)
+    print(f"\nCohort figures saved to {benchmarks.PATH}")
+    return benchmark
+
+
+def format_footnote(benchmark) -> list[str]:
+    names = list(benchmark.by_cutoff[0].found)
+    lines = [f"\n† {benchmark.baseline}: the same kind of model trained WITHOUT masking. Percent of MIs found in each "
+             f"model's top 10% of patients:", f"{'cutoff':>7} " + " ".join(f"{n:>17}" for n in names)]
+    for cutoff in benchmark.by_cutoff:
+        lines.append(f"{cutoff.hours:>6g}h " + " ".join(f"{cutoff.found[n]:>16.1f}%" for n in names))
+    return lines
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--db", type=Path, default=Path(config.DATABASE_PATH))
@@ -54,6 +86,7 @@ def main() -> int:
     parser.add_argument("--models-dir", type=Path, default=BACKEND / "model" / "models")
     parser.add_argument("--work-dir", type=Path, default=BACKEND / "model" / "work")
     parser.add_argument("--report", type=Path, default=BACKEND / "model" / "output" / "accuracy_report.json")
+    parser.add_argument("--baseline", default=BASELINE, help="unmasked baseline, run on every patient for the footnote; '' to skip")
     parser.add_argument("--as-of", type=float, nargs="+", metavar="HOURS")
     parser.add_argument("--limit", type=int, help="score only the first N patients (dry run)")
     parser.add_argument("--threads", type=int, default=4)
@@ -73,7 +106,12 @@ def main() -> int:
     if export.patients == 0:
         raise SystemExit(f"No patients with source {args.source!r}; run scripts/import_synthetic.py first")
 
-    manifests = run_models.find_models(args.models_dir, args.models)
+    names = list(args.models)
+    if args.baseline and (args.models_dir / args.baseline / "manifest.json").exists():
+        names.append(args.baseline)  # the unmasked baseline runs and is stored per patient like the other models
+    elif args.baseline:
+        print(f"(no {args.baseline!r} artifact in {args.models_dir}: the footnote will have no baseline)")
+    manifests = run_models.find_models(args.models_dir, names)
     for name, manifest in manifests.items():
         run_models.check_versions(name, manifest)
     bge_dir = run_models.ensure_bge(manifests, run_models.BGE_DIR, not args.no_download)
@@ -108,6 +146,10 @@ def main() -> int:
         print("\n".join(format_table(name, results)))
     first = next(iter(report["models"].values()))
     n = next(iter(first.values()))
+    footnote = cohort_footnote(args, by_model, labels, patient_to_encounter, export, cutoffs)
+    if footnote:
+        report["footnote_unmasked_baseline"] = json.loads(footnote.model_dump_json())
+        print("\n".join(format_footnote(footnote)))
     print(f"\n{n['n']} patients, {n['mi_cases']} with an MI ({n['prevalence']:.1%}). Always answering 'no MI' would be "
           f"right {n['accuracy_if_nobody_flagged']:.1%} of the time.")
     args.report.parent.mkdir(parents=True, exist_ok=True)

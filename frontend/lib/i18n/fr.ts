@@ -195,6 +195,7 @@ export const fr: Dictionary = {
   scrubTrend: "Probabilité prédite pendant les 6 premières heures",
   scrubLegendEcg: "ECG",
   scrubLegendTroponin: "résultat de troponine",
+  scrubLegendBaseline: "Référence sans masquage (comparaison seulement)",
   scrubSliderLabel: "Temps écoulé depuis la présentation",
   scrubHour: (hour: string) => `Heure ${hour}`,
   scrubPlay: "Lecture",

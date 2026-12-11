@@ -47,6 +47,8 @@ Assess = Callable[[PatientCase], RiskAssessment]
 # prediction is also returned, in MODEL_ORDER, as `model_risks`.
 PRIMARY_MODEL = "embedding"
 MODEL_ORDER = ("embedding", "embedding-narrow")  # display order; any other model follows alphabetically
+# Stored per patient like the others, but shown only as a footnote under the comparisons, never as a panel or a list score.
+COMPARISON_ONLY = frozenset({"base-unmasked"})
 PRIMARY_CUTOFF_HOURS = 6.0  # the full information window
 
 SUMMARY_CHARS = 140
@@ -172,7 +174,8 @@ def _model_risks(conn: sqlite3.Connection, case_id: str) -> list[RiskAssessment]
         "SELECT * FROM model_predictions WHERE patient_id = ? AND cutoff_hours = ?",
         (case_id, PRIMARY_CUTOFF_HOURS),
     ).fetchall()
-    return [_prediction_risk(r) for r in sorted(rows, key=lambda r: _order(r["model"]))]
+    shown = [r for r in rows if r["model"] not in COMPARISON_ONLY]
+    return [_prediction_risk(r) for r in sorted(shown, key=lambda r: _order(r["model"]))]
 
 
 def _primary_risk(conn: sqlite3.Connection, case_id: str) -> RiskAssessment | None:
@@ -305,7 +308,8 @@ class CaseStore:
                     f"WHERE cutoff_hours = ? AND patient_id IN ({marks})",
                     [PRIMARY_CUTOFF_HOURS, *[r["id"] for r in rows]],
                 ):
-                    scores.setdefault(pr["patient_id"], []).append((pr["model"], pr["probability"]))
+                    if pr["model"] not in COMPARISON_ONLY:
+                        scores.setdefault(pr["patient_id"], []).append((pr["model"], pr["probability"]))
         items = [
             PatientSummary(
                 case_id=row["id"], name=row["name"], age=row["age"], sex=row["sex"], source=row["source"],

@@ -193,6 +193,7 @@ export const hi: Dictionary = {
   scrubTrend: "पहले 6 घंटों में अनुमानित संभावना",
   scrubLegendEcg: "ईसीजी",
   scrubLegendTroponin: "ट्रोपोनिन परिणाम",
+  scrubLegendBaseline: "बिना मास्किंग का आधार मॉडल (केवल तुलना के लिए)",
   scrubSliderLabel: "प्रस्तुति के बाद का समय",
   scrubHour: (hour: string) => `घंटा ${hour}`,
   scrubPlay: "चलाएँ",

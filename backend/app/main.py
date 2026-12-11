@@ -17,9 +17,10 @@ from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFi
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import agent, config, guidance, intake_parse, ml_tool, snapshot, translate, transcribe, vision
+from . import agent, benchmarks, config, guidance, intake_parse, ml_tool, snapshot, translate, transcribe, vision
 from .case_store import CaseNotFound, CaseStore
 from .schemas import (
+    BaselineBenchmark,
     CaseCreate,
     DeleteResult,
     Entry,
@@ -82,6 +83,16 @@ async def database_unavailable(_: Request, exc: sqlite3.OperationalError) -> JSO
 def health() -> dict:
     store.ping()  # a broken database fails the health check instead of passing it
     return {"ok": True}
+
+
+@app.get("/benchmarks/unmasked-baseline", response_model=BaselineBenchmark)
+def get_unmasked_baseline() -> BaselineBenchmark:
+    """Footnote data: how the unmasked baseline compares with the trained models (percentages only). 404 until
+    scripts/score_patients.py has computed it."""
+    benchmark = benchmarks.load()
+    if benchmark is None:
+        raise HTTPException(status_code=404, detail="Baseline benchmark not computed yet")
+    return benchmark
 
 
 @app.get("/patients", response_model=PatientList)
