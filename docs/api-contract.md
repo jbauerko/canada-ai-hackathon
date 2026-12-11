@@ -72,7 +72,9 @@ interface PatientCase {
   profile: PatientProfile;
   risk_factors: RiskFactor[];   // all tracked factors; highlighted = present
   entries: Entry[];             // oldest first (timeline grows)
-  risk: RiskAssessment | null;  // null until first assessment
+  risk: RiskAssessment | null;  // null until first assessment; the embedding model's when it has scored the patient
+  model_risks: RiskAssessment[];// every trained model's full-window prediction, embedding first, for side-by-side
+                            // display; [] for a patient the models have not scored
 }
 
 interface PatientSummary {
@@ -84,8 +86,8 @@ interface PatientSummary {
   source_ref: string | null;// the dataset's own id for an imported patient
   hospital_num: number | null;
   summary: string | null;   // admission reason, or the first 140 chars of the intake note
-  risk_score: number | null;// latest assessment; null until one exists
-  risk_model: string | null;
+  risks: { model: string; score: number }[];  // one per model with a stored prediction, embedding first; the
+                            // mock assessment's score for a patient the models cannot score yet; [] until any
   created_at: string;       // ISO timestamp
   updated_at: string;       // last note or assessment; the list is sorted by this, newest first
 }
@@ -180,11 +182,13 @@ Errors: unknown case → 404; database busy or unavailable → 503; invalid body
   record into the tables the Second Look models were trained on (`app/model_input.py`: only values with a real
   counterpart in the model's vocabulary are kept, everything else is dropped and counted, nothing is guessed),
   runs both models at every cutoff hour, and stores the result in `model_predictions` (one row per patient, model
-  and cutoff; recomputing replaces it). `embedding` is the primary model: its full-window (6 h) prediction is the
-  patient's displayed `risk` (also in the picker's `risk_score`), with `ci_lower`/`ci_upper` null and drivers in
-  percentage points per evidence group. `embedding-narrow` is stored and available at
-  `/cases/{id}/predictions` but not shown. New notes on such a patient do not change the displayed risk yet,
-  because notes cannot be fed to these models until extraction produces their table schema.
+  and cutoff; recomputing replaces it). Both models' full-window (6 h) predictions are shown side by side, the
+  embedding model first: `model_risks` on the case (rendered as one risk panel per model) and `risks` on each
+  picker row. `risk` stays the primary (embedding) model's prediction. Each prediction has `ci_lower`/`ci_upper`
+  null and drivers in percentage points per evidence group; `embedding-narrow` is the same model blind to the
+  ECG and troponin. Other cutoff hours are available at `/cases/{id}/predictions`. New notes on such a patient
+  do not change these risks yet, because notes cannot be fed to the models until extraction produces their raw
+  table schema.
 - **No outcome is stored.** Whether a patient actually had an MI is never written to the database. The scoring
   script reads it from the dataset's label files only to compute the aggregate accuracy report.
 

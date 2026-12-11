@@ -31,6 +31,7 @@ from .schemas import (
     EntryType,
     Extraction,
     ModelPrediction,
+    ModelScore,
     PatientCase,
     PatientProfile,
     PatientSummary,
@@ -42,9 +43,10 @@ from .schemas import (
 
 Assess = Callable[[PatientCase], RiskAssessment]
 
-# The model whose precomputed prediction is the patient's displayed risk. Every other model's predictions are
-# stored alongside it but not shown yet.
+# The model whose precomputed prediction is the patient's primary risk (`risk`). Every trained model's full-window
+# prediction is also returned, in MODEL_ORDER, as `model_risks`.
 PRIMARY_MODEL = "embedding"
+MODEL_ORDER = ("embedding", "embedding-narrow")  # display order; any other model follows alphabetically
 PRIMARY_CUTOFF_HOURS = 6.0  # the full information window
 
 SUMMARY_CHARS = 140
@@ -146,15 +148,13 @@ def _apply_extraction(conn: sqlite3.Connection, case_id: str, extraction: Extrac
         )
 
 
-def _primary_risk(conn: sqlite3.Connection, case_id: str) -> RiskAssessment | None:
-    """The primary model's precomputed prediction as the displayed risk. It gives a point probability only, and
-    its drivers are the evidence groups' contributions in percentage points."""
-    row = conn.execute(
-        "SELECT * FROM model_predictions WHERE patient_id = ? AND model = ? AND cutoff_hours = ?",
-        (case_id, PRIMARY_MODEL, PRIMARY_CUTOFF_HOURS),
-    ).fetchone()
-    if row is None:
-        return None
+def _order(model: str) -> tuple[int, str]:
+    return (MODEL_ORDER.index(model) if model in MODEL_ORDER else len(MODEL_ORDER), model)
+
+
+def _prediction_risk(row: sqlite3.Row) -> RiskAssessment:
+    """A stored prediction as a displayed risk. The trained models give a point probability only, and their drivers
+    are the evidence groups' contributions in percentage points."""
     groups = sorted(json.loads(row["group_drivers"]).items(), key=lambda kv: abs(kv[1]), reverse=True)
     return RiskAssessment(
         score=row["probability"],
@@ -164,6 +164,23 @@ def _primary_risk(conn: sqlite3.Connection, case_id: str) -> RiskAssessment | No
         model=row["model"],
         assessed_at=row["computed_at"],
     )
+
+
+def _model_risks(conn: sqlite3.Connection, case_id: str) -> list[RiskAssessment]:
+    """Every trained model's full-window prediction for the patient, in display order."""
+    rows = conn.execute(
+        "SELECT * FROM model_predictions WHERE patient_id = ? AND cutoff_hours = ?",
+        (case_id, PRIMARY_CUTOFF_HOURS),
+    ).fetchall()
+    return [_prediction_risk(r) for r in sorted(rows, key=lambda r: _order(r["model"]))]
+
+
+def _primary_risk(conn: sqlite3.Connection, case_id: str) -> RiskAssessment | None:
+    row = conn.execute(
+        "SELECT * FROM model_predictions WHERE patient_id = ? AND model = ? AND cutoff_hours = ?",
+        (case_id, PRIMARY_MODEL, PRIMARY_CUTOFF_HOURS),
+    ).fetchone()
+    return _prediction_risk(row) if row is not None else None
 
 
 def _load_case(conn: sqlite3.Connection, case_id: str) -> PatientCase | None:
@@ -200,6 +217,7 @@ def _load_case(conn: sqlite3.Connection, case_id: str) -> PatientCase | None:
         risk_factors=[factors[key] for key in RISK_FACTOR_LABELS if key in factors],
         entries=entries,
         risk=risk,
+        model_risks=_model_risks(conn, case_id),
     )
 
 
@@ -256,11 +274,8 @@ class CaseStore:
                    COALESCE(p.admission_reason,
                             (SELECT substr(e.content, 1, {SUMMARY_CHARS}) FROM entries e
                               WHERE e.patient_id = p.id AND e.type = 'intake')) AS summary,
-                   COALESCE(mp.probability, r.score) AS risk_score,
-                   CASE WHEN mp.id IS NOT NULL THEN mp.model ELSE r.model END AS risk_model
+                   r.score AS mock_score, r.model AS mock_model
               FROM patients p
-              LEFT JOIN model_predictions mp
-                     ON mp.patient_id = p.id AND mp.model = ? AND mp.cutoff_hours = ?
               LEFT JOIN risk_assessments r
                      ON r.id = (SELECT MAX(id) FROM risk_assessments WHERE patient_id = p.id)
               {where}
@@ -268,12 +283,24 @@ class CaseStore:
              LIMIT ? OFFSET ?"""
         with self._conn() as conn, db.transaction(conn, write=False):
             total = conn.execute(f"SELECT COUNT(*) FROM patients p {where}", params).fetchone()[0]
-            rows = conn.execute(sql, [PRIMARY_MODEL, PRIMARY_CUTOFF_HOURS, *params, limit, offset]).fetchall()
+            rows = conn.execute(sql, [*params, limit, offset]).fetchall()
+            scores: dict[str, list[tuple[str, float]]] = {}
+            if rows:
+                marks = ", ".join("?" * len(rows))
+                for pr in conn.execute(
+                    f"SELECT patient_id, model, probability FROM model_predictions "
+                    f"WHERE cutoff_hours = ? AND patient_id IN ({marks})",
+                    [PRIMARY_CUTOFF_HOURS, *[r["id"] for r in rows]],
+                ):
+                    scores.setdefault(pr["patient_id"], []).append((pr["model"], pr["probability"]))
         items = [
             PatientSummary(
                 case_id=row["id"], name=row["name"], age=row["age"], sex=row["sex"], source=row["source"],
                 source_ref=row["source_ref"], hospital_num=row["hospital_num"], summary=row["summary"],
-                risk_score=row["risk_score"], risk_model=row["risk_model"],
+                risks=([ModelScore(model=m, score=v) for m, v in sorted(scores[row["id"]], key=lambda x: _order(x[0]))]
+                       if row["id"] in scores
+                       else [ModelScore(model=row["mock_model"], score=row["mock_score"])]
+                       if row["mock_score"] is not None else []),
                 created_at=row["created_at"], updated_at=row["updated_at"],
             )
             for row in rows

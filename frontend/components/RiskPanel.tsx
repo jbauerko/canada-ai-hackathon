@@ -11,7 +11,7 @@
  */
 
 import type { Driver, RiskAssessment } from "@/lib/types";
-import { driverTerms } from "@/lib/i18n/terms";
+import { driverTerms, modelTerms } from "@/lib/i18n/terms";
 import { useI18n } from "@/lib/i18n";
 import { SectionCard, formatPercent, formatTimestamp } from "./ui";
 
@@ -110,6 +110,7 @@ export function RiskPanel({ risk }: { risk: RiskAssessment }) {
   const isMockModel = risk.model === "mock";
   const inPoints = risk.driver_unit === "probability_points"; // evidence-group contributions, no per-feature value
   const terms = driverTerms[locale];
+  const named = modelTerms[locale][risk.model]; // a trained model has a short name and a description
   const imputedLabels = risk.imputed_fields.map((field) => terms[field] ?? field);
 
   return (
@@ -123,9 +124,9 @@ export function RiskPanel({ risk }: { risk: RiskAssessment }) {
               ? "border-amber-300 bg-amber-100 text-amber-800"
               : "border-slate-300 bg-slate-100 text-slate-600"
           }`}
-          title={isMockModel ? t("mockModelTitle") : t("modelTitle")(risk.model)}
+          title={isMockModel ? t("mockModelTitle") : (named?.description ?? t("modelTitle")(risk.model))}
         >
-          {isMockModel ? t("mockModelBadge") : risk.model}
+          {isMockModel ? t("mockModelBadge") : (named?.label ?? risk.model)}
         </span>
       }
       className="h-full"

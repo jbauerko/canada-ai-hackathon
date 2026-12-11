@@ -99,7 +99,16 @@ class PatientCase(BaseModel):
     profile: PatientProfile
     risk_factors: list[RiskFactor]
     entries: list[Entry]
-    risk: RiskAssessment | None = None
+    risk: RiskAssessment | None = None  # the primary risk (the embedding model's when it has scored the patient)
+    # Every trained model's full-window prediction, in display order, for side-by-side display. Empty for a patient
+    # the models have not scored.
+    model_risks: list[RiskAssessment] = Field(default_factory=list)
+
+
+class ModelScore(BaseModel):
+    """A model's full-window risk for one patient: one entry per model in the picker."""
+    model: str
+    score: float
 
 
 class PatientSummary(BaseModel):
@@ -112,8 +121,9 @@ class PatientSummary(BaseModel):
     source_ref: str | None = None  # the dataset's own id for an imported patient
     hospital_num: int | None = None
     summary: str | None = None  # admission reason, or the start of the intake note
-    risk_score: float | None = None  # latest assessment, null until one exists
-    risk_model: str | None = None
+    # One entry per model with a stored prediction, in display order (embedding first). A patient the models cannot
+    # score yet has the mock assessment's score instead; none until any assessment exists.
+    risks: list[ModelScore] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
 

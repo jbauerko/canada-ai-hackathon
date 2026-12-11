@@ -274,20 +274,32 @@ export default function Home() {
             the new entry refreshes the panels below. */}
           <AddEntrySection onAdd={handleAdd} busy={addBusy} />
 
-          <div className="grid gap-6 lg:grid-cols-5">
-            <div className="lg:col-span-2">
+          {(caseData.model_risks?.length ?? 0) > 1 ? (
+            // Several trained models: factors on top, then each model's risk side by side with the same layout.
+            <>
               <RiskFactorPanel factors={caseData.risk_factors} translations={translations} />
+              <div className="grid gap-6 md:grid-cols-2">
+                {caseData.model_risks!.map((risk) => (
+                  <RiskPanel key={risk.model} risk={risk} />
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="grid gap-6 lg:grid-cols-5">
+              <div className="lg:col-span-2">
+                <RiskFactorPanel factors={caseData.risk_factors} translations={translations} />
+              </div>
+              <div className="lg:col-span-3">
+                {caseData.risk ? (
+                  <RiskPanel risk={caseData.risk} />
+                ) : (
+                  <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500 shadow-sm">
+                    {t("noRiskYet")}
+                  </div>
+                )}
+              </div>
             </div>
-            <div className="lg:col-span-3">
-              {caseData.risk ? (
-                <RiskPanel risk={caseData.risk} />
-              ) : (
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500 shadow-sm">
-                  {t("noRiskYet")}
-                </div>
-              )}
-            </div>
-          </div>
+          )}
 
           {/* Guideline context refetches after each new entry re-assessment:
               entries count and assessment timestamp both key the refresh. */}

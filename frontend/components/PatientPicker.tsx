@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import { listPatients } from "@/lib/api";
 import type { PatientList, PatientSummary } from "@/lib/types";
 import { useI18n } from "@/lib/i18n";
+import { modelTerms } from "@/lib/i18n/terms";
 import { formatPercent } from "./ui";
 
 const PAGE_SIZE = 20;
@@ -39,7 +40,7 @@ export function PatientPicker({
    *  (useCallback): it is an effect dependency, so a new function each render would refetch in a loop. */
   onListed?: () => void;
 }) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
   const [offset, setOffset] = useState(0);
@@ -168,14 +169,21 @@ export function PatientPicker({
                           .join(" · ")}
                       </span>
                       <span className="block text-slate-400">
-                        {[
-                          patient.hospital_num !== null ? t("hospitalLabel")(patient.hospital_num) : null,
-                          patient.risk_score !== null
-                            ? t("riskShort")(formatPercent(patient.risk_score))
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
+                        {patient.hospital_num !== null ? t("hospitalLabel")(patient.hospital_num) : null}
+                      </span>
+                      <span className="block">
+                        {patient.risks.map((risk, index) => {
+                          const named = modelTerms[locale][risk.model];
+                          return (
+                            <span key={risk.model} title={named?.description}>
+                              {index > 0 && <span className="text-slate-300"> · </span>}
+                              <span className="text-slate-400">
+                                {risk.model === "mock" ? t("mockModelBadge") : (named?.label ?? risk.model)}
+                              </span>{" "}
+                              <span className="font-medium text-slate-700">{formatPercent(risk.score)}</span>
+                            </span>
+                          );
+                        })}
                       </span>
                     </>
                   )}

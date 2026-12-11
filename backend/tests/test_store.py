@@ -241,7 +241,7 @@ class SearchTests(DatabaseCase):
         self.assertEqual(self.store.list_patients("_")[1], 1)
         self.assertEqual(self.store.list_patients("no such patient")[1], 0)
         self.assertEqual(self.store.list_patients("x' OR 1=1 --")[1], 0)  # parameterised, not interpolated
-        self.assertIsNotNone(items[0].risk_score)
+        self.assertEqual([r.model for r in items[0].risks], ["mock"])  # no trained model has scored them
 
     def test_most_recently_active_patient_comes_first(self):
         old, new = self.make(name="Old"), self.make(name="New")
@@ -600,13 +600,37 @@ class PredictionStoreTests(DatabaseCase):
                          ("embedding", 0.3, None, "probability_points"))
         self.assertEqual([d.feature for d in risk.drivers], ["ECG", "Vitals"])
 
-    def test_the_picker_shows_the_same_risk_as_the_opened_case(self):
+    def test_every_trained_model_is_returned_side_by_side(self):
         case = self.make()
-        self.assertEqual(self.store.list_patients()[0][0].risk_model, "mock")
-        self.save(self.rows(case.case_id, probability=0.3))
+        self.assertEqual(self.store.get(case.case_id).model_risks, [])  # mock-only patients have none
+        # stored in the "wrong" order and with a non-full-window row, which must not appear
+        self.save(self.rows(case.case_id, model="embedding-narrow", probability=0.1)
+                  + self.rows(case.case_id, model="embedding", probability=0.3)
+                  + self.rows(case.case_id, model="some-other-model", probability=0.2, hours=(6.0,)))
+        loaded = self.store.get(case.case_id)
+        self.assertEqual([(r.model, r.score) for r in loaded.model_risks],
+                         [("embedding", 0.3), ("embedding-narrow", 0.1), ("some-other-model", 0.2)])
+        for risk in loaded.model_risks:
+            self.assertEqual((risk.ci_lower, risk.driver_unit), (None, "probability_points"))
+            self.assertEqual([d.feature for d in risk.drivers], ["ECG", "Vitals"])
+        self.assertEqual((loaded.risk.model, loaded.risk.score), ("embedding", 0.3))  # `risk` stays the primary
+
+    def test_the_picker_shows_the_same_risks_as_the_opened_case(self):
+        case = self.make()
+        self.assertEqual([(r.model) for r in self.store.list_patients()[0][0].risks], ["mock"])
+        self.save(self.rows(case.case_id, probability=0.3)
+                  + self.rows(case.case_id, model="embedding-narrow", probability=0.1))
         (item,), _ = self.store.list_patients()
-        self.assertEqual((item.risk_model, item.risk_score), ("embedding", 0.3))
-        self.assertEqual(self.store.get(case.case_id).risk.score, item.risk_score)
+        self.assertEqual([(r.model, r.score) for r in item.risks], [("embedding", 0.3), ("embedding-narrow", 0.1)])
+        self.assertEqual([(r.model, r.score) for r in self.store.get(case.case_id).model_risks],
+                         [(r.model, r.score) for r in item.risks])
+
+    def test_a_patient_with_only_the_narrow_model_still_lists_and_orders_correctly(self):
+        a, b = self.make(name="A"), self.make(name="B")
+        self.save(self.rows(a.case_id, model="embedding-narrow", probability=0.1))
+        self.save(self.rows(b.case_id, probability=0.3) + self.rows(b.case_id, model="embedding-narrow", probability=0.2))
+        by_name = {i.name: [r.model for r in i.risks] for i in self.store.list_patients()[0]}
+        self.assertEqual(by_name, {"A": ["embedding-narrow"], "B": ["embedding", "embedding-narrow"]})
 
     def test_new_notes_do_not_replace_a_trained_models_risk(self):
         case = self.make()
@@ -649,6 +673,11 @@ class PredictionStoreTests(DatabaseCase):
             self.assertEqual(body[0]["group_drivers"], {"ECG": 20.0, "Vitals": 5.0})
             self.assertEqual(client.get("/cases/" + "0" * 32 + "/predictions").status_code, 404)
             self.assertEqual(client.get(f"/cases/{case.case_id}").json()["risk"]["model"], "embedding")
+            self.save(self.rows(case.case_id, model="embedding-narrow", probability=0.1))
+            body = client.get(f"/cases/{case.case_id}").json()
+            self.assertEqual([r["model"] for r in body["model_risks"]], ["embedding", "embedding-narrow"])
+            listing = client.get("/patients").json()["items"][0]
+            self.assertEqual([r["model"] for r in listing["risks"]], ["embedding", "embedding-narrow"])
 
 
 class EvaluationTests(unittest.TestCase):
