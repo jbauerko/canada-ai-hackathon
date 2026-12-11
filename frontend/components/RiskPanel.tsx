@@ -2,7 +2,7 @@
 
 /**
  * Risk assessment as the page's hero document — the first thing seen. The
- * score in ECG red (the one red figure on the page), the chart's rhythm
+ * score in ECG blue (the one blue figure on the page), the chart's rhythm
  * strip, and the confidence band stand alone; the deterministic
  * explanation (drivers, unknown inputs) collapses behind disclosure rows —
  * discoverable, never thrown at the reader. The score is set in mono: it
@@ -39,11 +39,11 @@ function CiBand({ risk }: { risk: WithInterval }) {
     <div>
       <div className="relative h-2 w-full rounded-[2px] border border-stone-200 bg-stone-50">
         <div
-          className="absolute top-0 h-full border-x border-red-800/40 bg-red-700/10"
+          className="absolute top-0 h-full border-x border-blue-800/40 bg-blue-700/10"
           style={{ left: `${left}%`, width: `${Math.max(right - left, 1)}%` }}
         />
         <div
-          className="absolute -top-[3px] h-[calc(100%+6px)] w-[2px] -translate-x-1/2 bg-red-700"
+          className="absolute -top-[3px] h-[calc(100%+6px)] w-[2px] -translate-x-1/2 bg-blue-700"
           style={{ left: `${score}%` }}
           title={t("pointEstimate")(formatPercent(risk.score))}
         />
@@ -132,9 +132,9 @@ export function RiskPanel({ risk }: { risk: RiskAssessment }) {
         </Stamp>
       }
     >
-      {/* The estimate — the one red figure on the page. */}
+      {/* The estimate — the one blue figure on the page. */}
       <div className="flex flex-wrap items-baseline gap-3">
-        <span className="font-mono text-7xl font-semibold tracking-tighter text-red-700">
+        <span className="font-mono text-7xl font-semibold tracking-tighter text-blue-700">
           {formatPercent(risk.score)}
         </span>
         <span className="text-sm text-stone-500">{t("predictedProbability")}</span>

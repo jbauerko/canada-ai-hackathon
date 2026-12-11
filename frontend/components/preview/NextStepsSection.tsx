@@ -4,7 +4,7 @@
  * DESIGN MOCK (route /preview) — "Guideline-based next steps" document.
  *
  * Structured guideline suggestions grouped by category, each a ruled card
- * with a priority bar (red = high, amber = moderate, grey = routine — risk
+ * with a priority bar (blue = high, amber = moderate, grey = routine — risk
  * marks, not decoration), a tracked-factor stamp, a disclosure toggle
  * revealing the verbatim guideline passage, and a "Reviewed" checkbox
  * (local state only). Pure presentation over canned fixture data — the
@@ -31,8 +31,8 @@ const CATEGORY_ORDER: ReadonlyArray<{ category: NextStepCategory; heading: strin
 // Priority: a risk mark on the card's edge, plus a stamped label.
 const PRIORITY_STYLES: Record<NextStepPriority, { bar: string; stamp: string; label: string }> = {
   high: {
-    bar: "bg-red-700",
-    stamp: "border-red-800/30 bg-red-50 text-red-800",
+    bar: "bg-blue-700",
+    stamp: "border-blue-800/30 bg-blue-50 text-blue-800",
     label: "High priority",
   },
   moderate: {
@@ -118,7 +118,7 @@ function StepCard({
                   <p className="mt-2 font-mono text-[11px] text-stone-400">
                     {citation.source} · {citation.section}
                   </p>
-                  <blockquote className="mt-1.5 border-l-2 border-red-800 pl-3 text-sm italic text-stone-600">
+                  <blockquote className="mt-1.5 border-l-2 border-blue-800 pl-3 text-sm italic text-stone-600">
                     {citation.quote}
                   </blockquote>
                 </div>

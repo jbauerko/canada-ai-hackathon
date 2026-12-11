@@ -2,9 +2,9 @@
 
 /**
  * DESIGN MOCK (/preview): risk assessment as the chart's "rhythm strip"
- * document — the score in ECG red with an inline strip under it, the
+ * document — the score in ECG blue with an inline strip under it, the
  * confidence band, and three ruled disclosure rows (drivers, evidence
- * quotes, unknown inputs). Red appears only as a risk mark here; chrome
+ * quotes, unknown inputs). Blue appears only as a risk mark here; chrome
  * stays ink. The score is set in mono: it is data.
  *
  * English-only by design; the /preview mock intentionally skips lib/i18n.
@@ -42,11 +42,11 @@ function CiBand({ risk }: { risk: WithInterval }) {
     <div>
       <div className="relative h-2 w-full rounded-[2px] border border-stone-200 bg-stone-50">
         <div
-          className="absolute top-0 h-full border-x border-red-800/40 bg-red-700/10"
+          className="absolute top-0 h-full border-x border-blue-800/40 bg-blue-700/10"
           style={{ left: `${left}%`, width: `${Math.max(right - left, 1)}%` }}
         />
         <div
-          className="absolute -top-[3px] h-[calc(100%+6px)] w-[2px] -translate-x-1/2 bg-red-700"
+          className="absolute -top-[3px] h-[calc(100%+6px)] w-[2px] -translate-x-1/2 bg-blue-700"
           style={{ left: `${score}%` }}
           title={`Point estimate ${Math.round(risk.score * 100)}%`}
         />
@@ -172,9 +172,9 @@ export function RiskScorePanel({
       }
       className="h-full"
     >
-      {/* The score is the one red number on the page: it is the risk mark. */}
+      {/* The score is the one blue number on the page: it is the risk mark. */}
       <div className="flex items-baseline gap-3">
-        <span className="font-mono text-6xl font-semibold tracking-tight text-red-700">
+        <span className="font-mono text-6xl font-semibold tracking-tight text-blue-700">
           {Math.round(risk.score * 100)}%
         </span>
         <span className="max-w-[16ch] text-sm leading-snug text-stone-500">
@@ -213,7 +213,7 @@ export function RiskScorePanel({
                 )}
               </div>
               {factor.quote !== null && (
-                <blockquote className="mt-1.5 border-l-2 border-red-800 pl-3 text-sm italic text-stone-600">
+                <blockquote className="mt-1.5 border-l-2 border-blue-800 pl-3 text-sm italic text-stone-600">
                   &ldquo;{factor.quote}&rdquo;
                 </blockquote>
               )}

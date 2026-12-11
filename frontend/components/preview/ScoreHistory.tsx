@@ -2,8 +2,8 @@
 
 /**
  * DESIGN MOCK (/preview/patient): the risk-estimate evolution as evidence
- * arrived — a small inline SVG in the printed-chart language. One red
- * trace through the assessments, a soft red confidence span per point,
+ * arrived — a small inline SVG in the printed-chart language. One blue
+ * trace through the assessments, a soft blue confidence span per point,
  * mono axis labels, and the current estimate emphasized. This is the
  * picture of the product's core claim: the profile grows, the estimate
  * moves, the interval narrows.
@@ -12,7 +12,7 @@
  */
 
 import type { ScoreHistoryPoint } from "@/lib/preview-data";
-import { ECG_RED } from "../chart";
+import { ECG_BLUE } from "../chart";
 
 const WIDTH = 640;
 const HEIGHT = 210;
@@ -24,7 +24,7 @@ const x = (index: number, count: number): number =>
   PAD.left + (count > 1 ? (index / (count - 1)) * PLOT_W : PLOT_W / 2);
 const y = (value: number): number => PAD.top + (1 - value) * PLOT_H;
 
-/** Soft red confidence span behind each point. */
+/** Soft blue confidence span behind each point. */
 function ConfidenceSpan({ point, index, count }: { point: ScoreHistoryPoint; index: number; count: number }) {
   const cx = x(index, count);
   return (
@@ -33,7 +33,7 @@ function ConfidenceSpan({ point, index, count }: { point: ScoreHistoryPoint; ind
       x2={cx}
       y1={y(point.ci_upper)}
       y2={y(point.ci_lower)}
-      stroke={ECG_RED}
+      stroke={ECG_BLUE}
       strokeOpacity={0.14}
       strokeWidth={10}
       strokeLinecap="butt"
@@ -84,7 +84,7 @@ export function ScoreHistory({ history }: { history: ScoreHistoryPoint[] }) {
       <polyline
         points={trace}
         fill="none"
-        stroke={ECG_RED}
+        stroke={ECG_BLUE}
         strokeWidth={1.5}
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -93,7 +93,7 @@ export function ScoreHistory({ history }: { history: ScoreHistoryPoint[] }) {
       {/* Points; the current estimate is the emphasized one */}
       {history.map((point, i) =>
         i === count - 1 ? (
-          <circle key={point.label} cx={x(i, count)} cy={y(point.score)} r={3.5} fill={ECG_RED} />
+          <circle key={point.label} cx={x(i, count)} cy={y(point.score)} r={3.5} fill={ECG_BLUE} />
         ) : (
           <circle
             key={point.label}
@@ -101,7 +101,7 @@ export function ScoreHistory({ history }: { history: ScoreHistoryPoint[] }) {
             cy={y(point.score)}
             r={2.5}
             fill="#ffffff"
-            stroke={ECG_RED}
+            stroke={ECG_BLUE}
             strokeWidth={1.5}
           />
         ),
@@ -115,7 +115,7 @@ export function ScoreHistory({ history }: { history: ScoreHistoryPoint[] }) {
         className="font-mono"
         fontSize="11"
         fontWeight={600}
-        fill={ECG_RED}
+        fill={ECG_BLUE}
       >
         {Math.round(last.score * 100)}%
       </text>

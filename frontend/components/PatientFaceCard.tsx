@@ -3,7 +3,7 @@
 /**
  * Patient face sheet: identity, and the factor list where each present
  * factor discloses its verbatim provenance quote on click — evidence is
- * discoverable, not thrown at the reader. Present factors carry a red dot
+ * discoverable, not thrown at the reader. Present factors carry a blue dot
  * (a risk mark); absent ones fold into one muted line.
  *
  * Labels come from the localized slug map (riskFactorTerms) with the
@@ -65,9 +65,9 @@ export function PatientFaceCard({
                   className="flex cursor-pointer list-none items-baseline gap-2.5 py-2 [&::-webkit-details-marker]:hidden"
                   title={t("verbatimEvidence")}
                 >
-                  {/* A risk mark, not decoration: red flags this factor. */}
+                  {/* A risk mark, not decoration: blue flags this factor. */}
                   <span
-                    className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-red-700"
+                    className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-blue-700"
                     aria-hidden="true"
                   />
                   <p className="min-w-0 flex-1 text-sm text-stone-800">
@@ -86,7 +86,7 @@ export function PatientFaceCard({
                   )}
                 </summary>
                 {factor.quote !== null && (
-                  <blockquote className="mb-2 border-l-2 border-red-800 pl-3 text-sm italic text-stone-600">
+                  <blockquote className="mb-2 border-l-2 border-blue-800 pl-3 text-sm italic text-stone-600">
                     &ldquo;{factor.quote}&rdquo;
                   </blockquote>
                 )}

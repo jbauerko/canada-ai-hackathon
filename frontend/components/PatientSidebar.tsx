@@ -9,9 +9,9 @@
  * stays visible, dimmed, while the next one loads.
  *
  * Printed-chart system (components/chart.tsx): ink chrome, stone
- * neutrals, squared corners, stamps for badges — chrome stays ink; red
+ * neutrals, squared corners, stamps for badges — chrome stays ink; blue
  * appears only as a risk mark on data (the high-score triage tint and
- * the SMS alert bell) or the app-wide error red of the failure note.
+ * the SMS alert bell); red only for the failure note's error styling.
  */
 
 import { useEffect, useState } from "react";
@@ -23,7 +23,7 @@ import { formatPercent, formatRelativeTime } from "./ui";
 
 const PAGE_SIZE = 20;
 const SEARCH_DELAY_MS = 300;
-/** Display-only triage tint: a score at/above this renders in ECG red — a
+/** Display-only triage tint: a score at/above this renders in ECG blue — a
  * scanning aid for the list, not a clinical cutoff (the number is unchanged). */
 const HIGH_RISK_THRESHOLD = 0.5;
 /** The picker's sort orders, in display order (contract: GET /patients?sort=). */
@@ -35,8 +35,8 @@ const SORTS: { value: PatientSort; key: "sortRecent" | "sortRisk" | "sortName" }
 
 type Loaded = { key: string; data: PatientList } | { key: string; error: true };
 
-/** The SMS-alert bell glyph: a small outline bell in ECG red (DESIGN.md:
- *  red flags risk), drawn inline — text glyphs stay for chrome marks. */
+/** The SMS-alert bell glyph: a small outline bell in ECG blue (DESIGN.md:
+ *  blue flags risk), drawn inline — text glyphs stay for chrome marks. */
 function AlertBell() {
   return (
     <svg
@@ -273,7 +273,7 @@ export function PatientSidebar({
                               <span
                                 className={`block font-mono text-sm font-medium ${
                                   patient.risks[0].score >= HIGH_RISK_THRESHOLD
-                                    ? "text-red-700"
+                                    ? "text-blue-700"
                                     : "text-stone-900"
                                 }`}
                               >
@@ -286,7 +286,7 @@ export function PatientSidebar({
                       {/* SMS alert: a small bell at the row's trailing edge —
                           the tooltip carries the alert's relative time. */}
                       {alertTitle && (
-                        <span title={alertTitle} className="shrink-0 text-red-700">
+                        <span title={alertTitle} className="shrink-0 text-blue-700">
                           <AlertBell />
                           <span className="sr-only">{alertTitle}</span>
                         </span>

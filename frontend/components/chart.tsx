@@ -8,7 +8,7 @@
  * label, stamp, disclosure or the rhythm strip, it comes from here.
  *
  * Verbs: warm paper, white documents with hairline rules (no shadows),
- * ink chrome, chart-stamp section labels, and ECG red reserved for risk
+ * ink chrome, chart-stamp section labels, and ECG blue reserved for risk
  * marks (score, trace, high-priority, abnormal flags) — never chrome.
  */
 
@@ -18,7 +18,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 export const PAPER = "#FBFAF7";
 export const INK = "#1C1917";
-export const ECG_RED = "#B91C1C";
+export const ECG_BLUE = "#1D4ED8";
 
 /** IBM Plex Sans, set on the /preview page container. */
 export const sansFont: CSSProperties = { fontFamily: "var(--plex-sans), system-ui, sans-serif" };
@@ -70,12 +70,12 @@ export function ChartSection({
 
 // --- Stamp (badge) --------------------------------------------------------------
 
-export type StampTone = "ink" | "amber" | "red";
+export type StampTone = "ink" | "amber" | "blue";
 
 const STAMP_TONES: Record<StampTone, string> = {
   ink: "border-stone-300 bg-white text-stone-600",
   amber: "border-amber-600/40 bg-amber-50 text-amber-800",
-  red: "border-red-800/30 bg-red-50 text-red-800",
+  blue: "border-blue-800/30 bg-blue-50 text-blue-800",
 };
 
 /** Squared small-caps mono tag for types, statuses and badges. */
@@ -154,7 +154,7 @@ function tracePoints(beats: number): string {
 }
 
 /**
- * ECG rhythm strip: red trace over a faint red grid, like the paper strip
+ * ECG rhythm strip: blue trace over a faint blue grid, like the paper strip
  * from a chart. Decorative (aria-hidden); flat, no animation.
  */
 export function EcgStrip({ beats = 4, className = "" }: { beats?: number; className?: string }) {
@@ -167,12 +167,12 @@ export function EcgStrip({ beats = 4, className = "" }: { beats?: number; classN
       className={`block h-16 w-full rounded-[4px] border border-stone-200 bg-white ${className}`}
     >
       <defs>
-        {/* ECG-paper grid: 6px minor, 30px major, both faint red */}
+        {/* ECG-paper grid: 6px minor, 30px major, both faint blue */}
         <pattern id="ecg-minor" width="6" height="6" patternUnits="userSpaceOnUse">
-          <path d="M6 0H0V6" fill="none" stroke={ECG_RED} strokeWidth="0.5" opacity="0.08" />
+          <path d="M6 0H0V6" fill="none" stroke={ECG_BLUE} strokeWidth="0.5" opacity="0.08" />
         </pattern>
         <pattern id="ecg-major" width="30" height="30" patternUnits="userSpaceOnUse">
-          <path d="M30 0H0V30" fill="none" stroke={ECG_RED} strokeWidth="0.75" opacity="0.12" />
+          <path d="M30 0H0V30" fill="none" stroke={ECG_BLUE} strokeWidth="0.75" opacity="0.12" />
         </pattern>
       </defs>
       <rect width={width} height="64" fill="url(#ecg-minor)" />
@@ -180,7 +180,7 @@ export function EcgStrip({ beats = 4, className = "" }: { beats?: number; classN
       <polyline
         points={tracePoints(beats)}
         fill="none"
-        stroke={ECG_RED}
+        stroke={ECG_BLUE}
         strokeWidth="1.5"
         strokeLinejoin="round"
         strokeLinecap="round"
