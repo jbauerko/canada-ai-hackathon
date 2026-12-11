@@ -9,7 +9,6 @@
 import { useEffect, useState } from "react";
 import { getGuidance, getNextSteps } from "@/lib/api";
 import type { Guidance, NextStep, NextStepCategory, NextSteps, NextStepPriority } from "@/lib/types";
-import { riskFactorTerms } from "@/lib/i18n/terms";
 import { useI18n } from "@/lib/i18n";
 import { useTranslatedText, useTranslatedTexts } from "@/lib/i18n/translations";
 import { useRequestedContext } from "@/lib/useRequestedContext";
@@ -25,32 +24,12 @@ const CATEGORY_ORDER: ReadonlyArray<{
   { category: "lifestyle", key: "nextStepsCategoryLifestyle" },
 ];
 
-// Priority: a mark on the card's edge, plus a stamped label — the design
-// mock's ladder (blue = high, amber = moderate, grey = routine). Red stays
-// reserved for risk contributions, so priority never masquerades as risk.
-const PRIORITY_STYLES: Record<
-  NextStepPriority,
-  {
-    bar: string;
-    stamp: string;
-    key: "nextStepsPriorityHigh" | "nextStepsPriorityModerate" | "nextStepsPriorityRoutine";
-  }
-> = {
-  high: {
-    bar: "bg-blue-700",
-    stamp: "border-blue-800/30 bg-blue-50 text-blue-800",
-    key: "nextStepsPriorityHigh",
-  },
-  moderate: {
-    bar: "bg-amber-600",
-    stamp: "border-amber-600/40 bg-amber-50 text-amber-800",
-    key: "nextStepsPriorityModerate",
-  },
-  routine: {
-    bar: "bg-stone-300",
-    stamp: "border-stone-300 bg-white text-stone-500",
-    key: "nextStepsPriorityRoutine",
-  },
+// Priority is a mark on the card's left edge only — blue = high, amber = moderate, grey =
+// routine. Red stays reserved for risk contributions, so priority never masquerades as risk.
+const PRIORITY_STYLES: Record<NextStepPriority, { bar: string }> = {
+  high: { bar: "bg-blue-700" },
+  moderate: { bar: "bg-amber-600" },
+  routine: { bar: "bg-stone-300" },
 };
 
 /** Copy of `set` with `id` removed when present, added when absent. */
@@ -101,11 +80,9 @@ function Narrative({ text, clamped }: { text: string; clamped: boolean }) {
 }
 
 /** One compact suggestion row (renders as an <li> — always used inside a
- *  <ul>): stamp, action and factor share the first line — the title carries
- *  the step — and the citation toggle rides beneath it. */
+ *  <ul>): the title carries the step, the citation toggle rides beneath it. */
 function StepCard({
   step,
-  factorLabel,
   translations,
   citationOpen,
   reviewed,
@@ -113,7 +90,6 @@ function StepCard({
   onToggleReviewed,
 }: {
   step: NextStep;
-  factorLabel: string | null;
   translations: Record<string, string>;
   citationOpen: boolean;
   reviewed: boolean;
@@ -135,19 +111,7 @@ function StepCard({
       <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-[2px] ${priority.bar}`} />
       <div className="flex items-start gap-2.5">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span
-              className={`inline-flex items-center rounded-[3px] border px-1 py-px font-mono text-[10px] font-medium uppercase tracking-[0.06em] ${priority.stamp}`}
-            >
-              {t(priority.key)}
-            </span>
-            <h4 className="text-sm font-semibold leading-snug text-stone-900">{action}</h4>
-            {factorLabel !== null && (
-              <span className="rounded-[3px] border border-stone-200 bg-stone-50 px-1 py-px text-[10px] font-medium text-stone-600">
-                {factorLabel}
-              </span>
-            )}
-          </div>
+          <h4 className="text-sm font-semibold leading-snug text-stone-900">{action}</h4>
 
           {/* The title carries the step; the citation (and its rationale) stays
               behind the toggle until asked for. */}
@@ -238,7 +202,6 @@ export function GuidelinesPanel({
     locale,
   );
 
-  const terms = riskFactorTerms[locale];
   const loading = context.outcome?.status === "loading" || checklist.outcome?.status === "loading";
   const failed = context.outcome?.status === "failed" || checklist.outcome?.status === "failed";
   const hasNarrative = guidance !== null && guidance.narrative.trim().length > 0 && guidance.citations.length > 0;
@@ -284,9 +247,6 @@ export function GuidelinesPanel({
                     <StepCard
                       key={step.id}
                       step={step}
-                      factorLabel={
-                        step.factor_key !== null ? terms[step.factor_key] ?? step.factor_key : null
-                      }
                       translations={translations}
                       citationOpen={openCitations.has(step.id)}
                       reviewed={reviewedIds.has(step.id)}

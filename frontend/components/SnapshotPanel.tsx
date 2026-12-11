@@ -261,10 +261,10 @@ export function SnapshotData({ scrub }: { scrub: TimeScrub }) {
   if (!scrub.available || !snapshot) return null;
   return (
     <ChartSection
-      // Past the six-hour record the moment cannot follow the clock further;
-      // the title names the last information update instead of an hour.
-      label={snapshot.hours > PATIENT_RECORD_HOURS
-        ? t("scrubTitleLastUpdate")
+      // Past the six-hour record the snapped hour cannot follow the clock further — it stays
+      // at the last grid stop — so the title says the moment lies beyond that threshold.
+      label={snapshot.requested_hours > PATIENT_RECORD_HOURS
+        ? t("scrubTitleBeyond")(formatElapsedTime(PATIENT_RECORD_HOURS, locale))
         : t("scrubTitle")(formatElapsedTime(snapshot.hours, locale))}
       note={scrub.pastLastCutoff ? undefined : t("scrubSubtitle")}
       className="flex-1 min-h-0"
