@@ -240,8 +240,15 @@ export default function Home() {
           <PatientHeader profile={caseData.profile} caseId={caseData.case_id} />
 
           {/* Add information sits on top: the action opens a modal dialog and
-            the new entry refreshes the panels below. */}
-          <AddEntrySection onAdd={handleAdd} busy={addBusy} />
+            the new entry refreshes the panels below. The form pre-fills the
+            history sections from the intake note. */}
+          <AddEntrySection
+            onAdd={handleAdd}
+            busy={addBusy}
+            intakeContent={
+              caseData.entries.find((entry) => entry.type === "intake")?.content ?? ""
+            }
+          />
 
           <div className="grid gap-6 lg:grid-cols-5">
             <div className="lg:col-span-2">
