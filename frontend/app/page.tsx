@@ -343,7 +343,7 @@ export default function Home() {
             : beforeTriage ? t("scrubBeforeTriage") : t("selectPatient")
         } />
       ) : (
-        <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1">
+        <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
           <PatientSummaryBar
             caseId={caseData.case_id}
             profile={caseData.profile}
@@ -360,73 +360,71 @@ export default function Home() {
             }
           />
 
-          <div className={`grid gap-4 lg:min-h-0 lg:flex-1 ${showNotesColumn
-            ? "lg:grid-cols-3" : "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"}`}>
-            {/* Column A: the call (sticky at the column's top), with the
-                narrow model's comparison folded in as a permanent line —
-                no separate popup when the models' relationship changes —
-                and the guideline context beneath it. */}
-            <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
-              {scoreNote && (
-                <div className="rounded-md border border-stone-200 bg-white px-4 py-2 text-xs text-stone-700">
-                  <p role="status">{scoreNote}</p>
-                  {scoreStatus?.status === "failed" && (
-                    <button type="button" className="mt-1 underline"
-                      onClick={() => void retryScore(caseData.case_id).then(refreshQueue).catch((err) => setError(messageFrom(err, t)))}>
-                      {t("scoreRetry")}
-                    </button>
-                  )}
-                </div>
+          {/* One scroll for the whole page: the columns render at their natural
+              height and this container scrolls, like the mobile layout always
+              has. The narrow model's comparison stays folded into the call
+              behind its toggle — no separate popup when the models'
+              relationship changes while scrubbing. */}
+          {scoreNote && (
+            <div className="rounded-md border border-stone-200 bg-white px-4 py-2 text-xs text-stone-700">
+              <p role="status">{scoreNote}</p>
+              {scoreStatus?.status === "failed" && (
+                <button type="button" className="mt-1 underline"
+                  onClick={() => void retryScore(caseData.case_id).then(refreshQueue).catch((err) => setError(messageFrom(err, t)))}>
+                  {t("scoreRetry")}
+                </button>
               )}
-              {primaryRisk ? (
-                <div className="lg:sticky lg:top-0 lg:z-10 lg:shrink-0">
-                  <RiskPanel
-                    risk={primaryRisk}
-                    decision={decision}
-                    narrowRisk={narrowRisk}
-                    narrowDisagreement={disagreement}
-                    profile={caseData.profile}
-                    recordedValues={snapshot?.driver_values}
-                  />
-                </div>
-              ) : null}
-              {/* The guideline context fills the rest of the call's column, and
-                  the next-steps checklist follows it: score → guideline
-                  context → what to do next. */}
-              <div className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:gap-4">
-                <GuidancePanel
-                  key={`${caseData.case_id}:${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
-                  caseId={caseData.case_id}
-                  refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
-                />
-                <NextStepsPanel
-                  key={`steps:${caseData.case_id}:${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
-                  caseId={caseData.case_id}
-                  refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
-                />
-              </div>
+            </div>
+          )}
+          {primaryRisk ? (
+            <RiskPanel
+              risk={primaryRisk}
+              decision={decision}
+              narrowRisk={narrowRisk}
+              narrowDisagreement={disagreement}
+              profile={caseData.profile}
+              recordedValues={snapshot?.driver_values}
+              recordedSources={snapshot?.driver_sources}
+            />
+          ) : null}
+
+          <div className={`grid gap-4 ${showNotesColumn
+            ? "lg:grid-cols-3" : "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"}`}>
+            {/* Column A: the guideline context, with the guideline-based
+                next-steps checklist beneath it: score → guideline
+                context → what to do next. */}
+            <div className="flex min-w-0 flex-col gap-4">
+              <GuidancePanel
+                key={`${caseData.case_id}:${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
+                caseId={caseData.case_id}
+                refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
+              />
+              <NextStepsPanel
+                key={`steps:${caseData.case_id}:${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
+                caseId={caseData.case_id}
+                refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
+              />
+
             </div>
 
             {/* Column B: everything known at the slider's moment. */}
-            <div className="min-w-0 lg:min-h-0">
-              <div className="lg:h-full lg:overflow-y-auto lg:pr-1">
-                {!mockMode && (
-                  <div className="mb-3 rounded-md border border-stone-200 bg-white p-3">
-                    <p className="mb-2 text-xs leading-relaxed text-stone-700">{t("reviewClinicalNotice")}</p>
-                    <ReviewControls key={`review:${caseData.case_id}`} caseId={caseData.case_id} asOf={asOfIso} onSaved={refreshQueue} />
-                    <ReviewedEvidence key={`evidence:${caseData.case_id}`} caseId={caseData.case_id}
-                      onSaved={() => { refreshQueue(); refreshClock(); }} />
-                  </div>
-                )}
-                <div className="mb-2 flex justify-end">
-                  <OutcomeReveal key={caseData.case_id} caseId={caseData.case_id} />
+            <div className="min-w-0">
+              {!mockMode && (
+                <div className="mb-3 rounded-md border border-stone-200 bg-white p-3">
+                  <p className="mb-2 text-xs leading-relaxed text-stone-700">{t("reviewClinicalNotice")}</p>
+                  <ReviewControls key={`review:${caseData.case_id}`} caseId={caseData.case_id} asOf={asOfIso} onSaved={refreshQueue} />
+                  <ReviewedEvidence key={`evidence:${caseData.case_id}`} caseId={caseData.case_id}
+                    onSaved={() => { refreshQueue(); refreshClock(); }} />
                 </div>
-                <SnapshotData scrub={scrub} />
+              )}
+              <div className="mb-2 flex justify-end">
+                <OutcomeReveal key={caseData.case_id} caseId={caseData.case_id} />
               </div>
+              <SnapshotData scrub={scrub} />
             </div>
 
             {showNotesColumn && (
-              <div className="min-w-0 lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto lg:pr-1">
+              <div className="min-w-0">
                 {timelineNotes.length > 0 && <Timeline entries={timelineNotes} translations={translations} />}
                 {otherNotes.length > 0 && (
                   <Disclosure summary={t("scrubOtherNotes")}>
@@ -437,7 +435,7 @@ export default function Home() {
             )}
           </div>
 
-          <div className="flex flex-col gap-2 lg:shrink-0">
+          <div className="flex flex-col gap-2">
             {scrub.failed && <p role="status" className="text-sm text-red-700">{t("scrubError")}</p>}
             <RiskTrend
               key={caseData.case_id}

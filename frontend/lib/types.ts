@@ -107,6 +107,7 @@ export interface Snapshot {
   imaging: SnapshotImaging[];
   predictions: ModelPrediction[];
   driver_values?: Record<string, string>; // recorded evidence by model evidence group
+  driver_sources?: Record<string, string>; // provenance for driver_values: the recorded resource behind each group's value (hover)
   decision?: Decision | null; // the embedding model's call at `hours`
   disagreement?: Disagreement | null; // narrow vs embedding at `hours`
 }

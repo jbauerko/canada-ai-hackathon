@@ -137,6 +137,7 @@ class Snapshot(BaseModel):
     imaging: list[SnapshotImaging]
     predictions: list[ModelPrediction]  # one per model, at `hours`
     driver_values: dict[str, str] = Field(default_factory=dict)  # recorded evidence by model evidence group
+    driver_sources: dict[str, str] = Field(default_factory=dict)  # provenance for driver_values: the recorded resource (lab, ECG, vitals, triage) behind each group's value
     decision: Decision | None = None  # the embedding model's call at `hours`
     disagreement: Disagreement | None = None  # narrow vs embedding at `hours`
 
