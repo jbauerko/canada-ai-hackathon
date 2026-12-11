@@ -388,13 +388,13 @@ export default function Home() {
             />
           ) : null}
 
-          <div className={`grid gap-4 lg:items-start ${showNotesColumn
+          <div className={`grid gap-4 ${showNotesColumn
             ? "lg:grid-cols-3" : "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"}`}>
-            {/* Each column is capped near the viewport height and scrolls
-                internally (the pre-deslop card behavior); items-start stops
-                the grid from stretching a short column to the tallest one's
-                height, which elongated cards and left voids. The page scroll
-                carries the risk document above and the trend below. */}
+            {/* Each column is capped near the viewport height; the grid
+                stretches them equal so the columns' cards align along the
+                bottom, and each scrolls internally (the pre-deslop card
+                behavior). The page scroll carries the risk document above
+                and the trend below. */}
             {/* Column A: the guideline context, with the guideline-based
                 next-steps checklist beneath it: score → guideline
                 context → what to do next. */}
