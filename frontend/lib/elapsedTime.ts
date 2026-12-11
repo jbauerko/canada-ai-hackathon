@@ -17,3 +17,12 @@ export function formatElapsedTime(hours: number, locale: keyof typeof elapsedUni
   const minuteLabel = minutes === 1 ? units.minute : units.minutes;
   return `${wholeHours} ${hourLabel} ${String(minutes).padStart(2, "0")} ${minuteLabel}`;
 }
+
+/** Compact elapsed label for dense tables and serial values ("4h07").
+ * Locale-independent by design: the surrounding labels carry the unit words. */
+export function formatElapsedShort(hours: number): string {
+  const totalMinutes = Math.round(hours * 60);
+  const wholeHours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${wholeHours}h${String(minutes).padStart(2, "0")}`;
+}

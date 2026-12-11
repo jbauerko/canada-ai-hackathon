@@ -6,7 +6,7 @@ import type { ModelPrediction, Snapshot, SnapshotLab } from "@/lib/types";
 import type { TimeScrub } from "@/lib/useTimeScrub";
 import { HIGH_RISK_DISPLAY } from "@/lib/flags";
 import { useI18n } from "@/lib/i18n";
-import { formatElapsedTime } from "@/lib/elapsedTime";
+import { formatElapsedTime, formatElapsedShort } from "@/lib/elapsedTime";
 import { ChartSection } from "./chart";
 import { formatPercent, pointsTone } from "./ui";
 
@@ -50,39 +50,91 @@ function Chips({ items, empty }: { items: string[]; empty: string }) {
 }
 
 function Labs({ labs }: { labs: SnapshotLab[] }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   if (labs.length === 0) return <p className="text-sm text-stone-400">{t("scrubNone")}</p>;
-  const ordered = [...labs].sort(
-    (a, b) => Number(b.test_name === TROPONIN) - Number(a.test_name === TROPONIN) || a.collected_hours - b.collected_hours,
+
+  // Serial draws (troponin every few hours) collapse into one block per
+  // analyte instead of repeating the test name per line; troponin stays
+  // first, everything else follows its earliest collection.
+  const groups = new Map<string, SnapshotLab[]>();
+  for (const lab of labs) {
+    const bucket = groups.get(lab.test_name) ?? [];
+    bucket.push(lab);
+    groups.set(lab.test_name, bucket);
+  }
+  const names = [...groups.keys()].sort((a, b) => {
+    const troponinFirst = Number(b === TROPONIN) - Number(a === TROPONIN);
+    if (troponinFirst !== 0) return troponinFirst;
+    const earliest = (name: string) => Math.min(...(groups.get(name) ?? []).map((l) => l.collected_hours));
+    return earliest(a) - earliest(b);
+  });
+  for (const bucket of groups.values()) bucket.sort((a, b) => a.collected_hours - b.collected_hours);
+
+  const pending = () => (
+    <span className="rounded-[3px] bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800">
+      {t("scrubPending")}
+    </span>
   );
+
   return (
-    <ul className="space-y-1 text-sm">
-      {ordered.map((lab, index) => (
-        <li key={`${lab.test_name}-${lab.collected_hours}-${index}`} className="flex items-baseline gap-2">
-          <span className={lab.test_name === TROPONIN ? "font-semibold text-stone-900" : "text-stone-700"}>
-            {lab.test_name}
-          </span>
-          {lab.status === "resulted" ? (
-            <span className="font-mono text-stone-900 motion-safe:animate-timeline-in">
-              {lab.value} <span className="text-xs text-stone-500">{lab.unit}</span>
-            </span>
-          ) : (
-            <span className="rounded-[3px] bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800">
-              {t("scrubPending")}
-            </span>
-          )}
-          <span className="ml-auto text-xs text-stone-400">
-            {formatElapsedTime(lab.status === "resulted" ? lab.resulted_hours : lab.collected_hours, locale)}
-          </span>
-        </li>
-      ))}
+    <ul className="space-y-2 text-sm">
+      {names.map((name) => {
+        const bucket = groups.get(name) ?? [];
+        const troponin = name === TROPONIN;
+        // The block header: test name, and for serial results the first→last
+        // delta — the rise is the clinical signal, in the app's tone for
+        // signed numbers (red up, blue down).
+        const resulted = bucket.filter((l) => l.status === "resulted" && l.value !== null);
+        const rise =
+          resulted.length >= 2
+            ? (resulted[resulted.length - 1].value as number) - (resulted[0].value as number)
+            : null;
+        return (
+          <li key={name} className="motion-safe:animate-timeline-in">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className={troponin ? "font-semibold text-stone-900" : "text-stone-700"}>{name}</span>
+              {rise !== null && (
+                <span className={`shrink-0 font-mono text-xs font-semibold ${pointsTone(rise)}`}>
+                  Δ {rise >= 0 ? "+" : "−"}
+                  {Math.abs(rise).toFixed(1)}
+                </span>
+              )}
+            </div>
+            <div className="mt-0.5 flex flex-wrap items-end gap-x-3 gap-y-1">
+              {bucket.map((lab, index) => {
+                const latest = index === bucket.length - 1;
+                return (
+                  <span key={`${lab.collected_hours}-${index}`} className="flex items-end">
+                    {index > 0 && <span className="mr-2 pb-3 text-stone-300">→</span>}
+                    {lab.status === "resulted" ? (
+                      <span className="text-center">
+                        <span
+                          className={`block font-mono ${latest ? "font-semibold text-stone-900" : "text-stone-600"}`}
+                        >
+                          {lab.value} <span className="text-[10px] font-normal text-stone-500">{lab.unit}</span>
+                        </span>
+                        <span className="block text-[10px] leading-3 text-stone-400">
+                          {formatElapsedShort(lab.resulted_hours)}
+                        </span>
+                      </span>
+                    ) : (
+                      <span className="pb-2">{pending()}</span>
+                    )}
+                  </span>
+                );
+              })}
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
 function Vitals({ snapshot }: { snapshot: Snapshot }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   if (snapshot.vitals.length === 0) return <p className="text-sm text-stone-400">{t("scrubNone")}</p>;
+  const latest = snapshot.vitals.length - 1;
   return (
     <table className="w-full text-left text-xs">
       <thead>
@@ -95,12 +147,16 @@ function Vitals({ snapshot }: { snapshot: Snapshot }) {
           ))}
         </tr>
       </thead>
-      <tbody className="font-mono text-stone-800">
-        {snapshot.vitals.map((row) => (
-          <tr key={row.hours} className="motion-safe:animate-timeline-in">
-            <td className="py-0.5 pr-2 font-sans text-stone-400">{formatElapsedTime(row.hours, locale)}</td>
+      <tbody className="font-mono">
+        {snapshot.vitals.map((row, index) => (
+          <tr
+            key={row.hours}
+            // The latest row is the current patient; earlier rows dim to history.
+            className={`motion-safe:animate-timeline-in ${index === latest ? "text-stone-900" : "text-stone-400"}`}
+          >
+            <td className="py-0.5 pr-2 font-sans">{formatElapsedShort(row.hours)}</td>
             {VITAL_ORDER.map((k) => (
-              <td key={k} className="py-0.5 pr-2 text-right">
+              <td key={k} className={`py-0.5 pr-2 text-right ${index === latest ? "font-semibold" : ""}`}>
                 {row.values[k] ?? "–"}
               </td>
             ))}
@@ -228,16 +284,38 @@ export function SnapshotData({ scrub }: { scrub: TimeScrub }) {
             {snapshot.ecgs.length === 0 ? (
               <p className="text-sm text-stone-400">{t("scrubNone")}</p>
             ) : (
-              <ul className="space-y-1 text-sm text-stone-700">
-                {snapshot.ecgs.map((ecg) => (
-                  <li key={ecg.hours}>
-                    <span className="text-xs text-stone-400">{formatElapsedTime(ecg.hours, locale)} · </span>
-                    {Object.entries(ecg.findings)
-                      .filter(([, v]) => v !== "Normal" && v !== "None")
-                      .map(([k, v]) => `${words(k)}: ${v}`)
-                      .join(", ") || "Normal"}
-                  </li>
-                ))}
+              <ul className="space-y-2 text-sm text-stone-700">
+                {snapshot.ecgs.map((ecg) => {
+                  // Chips instead of a comma-dense line: each finding reads at
+                  // a glance, and an abnormal ST segment — the alarm finding —
+                  // carries the red tone.
+                  const findings = Object.entries(ecg.findings)
+                    .filter(([, v]) => v !== "Normal" && v !== "None")
+                    .map(([k, v]) => ({ key: k, value: v, alarming: k === "st_segment" }));
+                  return (
+                    <li key={ecg.hours} className="motion-safe:animate-timeline-in">
+                      <span className="text-xs text-stone-400">{formatElapsedShort(ecg.hours)}</span>
+                      {findings.length === 0 ? (
+                        <span className="ml-1.5 text-stone-700">Normal</span>
+                      ) : (
+                        <ul className="mt-1 flex flex-wrap gap-1.5">
+                          {findings.map(({ key, value, alarming }) => (
+                            <li
+                              key={key}
+                              className={`rounded-[3px] border px-1.5 py-0.5 text-xs ${
+                                alarming
+                                  ? "border-red-800/30 bg-red-50 text-red-800"
+                                  : "border-stone-200 bg-stone-50 text-stone-700"
+                              }`}
+                            >
+                              {words(key)}: <span className={alarming ? "font-semibold" : ""}>{value}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </Block>
@@ -249,7 +327,7 @@ export function SnapshotData({ scrub }: { scrub: TimeScrub }) {
                 {snapshot.imaging.map((order) => (
                   <li key={order.order_id}>
                     {order.modality}
-                    <span className="text-xs text-stone-400"> · {formatElapsedTime(order.hours, locale)}</span>
+                    <span className="text-xs text-stone-400"> · {formatElapsedShort(order.hours)}</span>
                   </li>
                 ))}
               </ul>
