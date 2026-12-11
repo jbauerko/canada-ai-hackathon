@@ -255,23 +255,10 @@ export const en = {
   noIntervalCaption: "This model gives a point estimate only (no confidence interval).",
   unknownInputs: (count: number) => `Unknown inputs (${count})`,
 
-  // --- Guidance panel (guideline context card) ---
+  // --- Guideline card (context over the checklist); guidanceTitle heads the export's guideline section ---
   guidanceTitle: "Guideline context",
-  contextLoading: "Loading…",
-  contextError: "Couldn’t load context. Try again.",
-  guidanceLoad: "Load guideline context",
-  guidanceSubtitle: "Not a risk estimate",
-  guidanceLoading: "Retrieving guideline context…",
-  guidanceError: "Guideline context is unavailable right now.",
-  guidanceEmpty: "No guideline passages matched the documented factors.",
-  guidanceCitations: "Supporting guideline excerpts",
-  guidanceModelTitle: (model: string) => `Context model: ${model}`,
-
-  // --- Next steps panel (guideline-based suggestions for the clinician) ---
   nextStepsTitle: "Guideline-based next steps",
   nextStepsSubtitle: "Suggestions, not a prescription",
-  nextStepsLoad: "Load next steps",
-  nextStepsLoading: "Preparing guideline suggestions…",
   nextStepsError: "Next steps are unavailable right now.",
   nextStepsEmpty: "No guideline next steps matched the documented factors.",
   nextStepsCategoryMedication: "Medications",
@@ -280,6 +267,7 @@ export const en = {
   nextStepsPriorityHigh: "High priority",
   nextStepsPriorityModerate: "Moderate",
   nextStepsPriorityRoutine: "Routine",
+  guidelinesSources: (count: number, open: boolean) => `${open ? "Hide" : "Show"} ${count} source${count === 1 ? "" : "s"} ${open ? "▾" : "▸"}`,
   nextStepsRationaleToggle: (open: boolean) => `Rationale & citation ${open ? "▾" : "▸"}`,
   nextStepsReviewed: "Reviewed",
   nextStepsDisclaimer: "AI-generated suggestions — clinician judgement required.",

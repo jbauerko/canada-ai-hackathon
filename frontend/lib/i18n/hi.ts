@@ -257,23 +257,10 @@ export const hi: Dictionary = {
   noIntervalCaption: "यह मॉडल केवल एक बिंदु अनुमान देता है (कोई विश्वास अंतराल नहीं)।",
   unknownInputs: (count: number) => `अज्ञात इनपुट (${count})`,
 
-  // --- Guidance panel (guideline context card) ---
+  // --- Guideline card (context over the checklist); guidanceTitle heads the export's guideline section ---
   guidanceTitle: "दिशा-निर्देश संदर्भ",
-  contextLoading: "लोड हो रहा है…",
-  contextError: "संदर्भ लोड नहीं हुआ। फिर से कोशिश करें।",
-  guidanceLoad: "दिशा-निर्देश संदर्भ लोड करें",
-  guidanceSubtitle: "यह जोखिम अनुमान नहीं है",
-  guidanceLoading: "दिशा-निर्देश संदर्भ प्राप्त किया जा रहा है…",
-  guidanceError: "दिशा-निर्देश संदर्भ इस समय उपलब्ध नहीं है।",
-  guidanceEmpty: "दर्ज कारकों से मेल खाता कोई दिशा-निर्देश अंश नहीं मिला।",
-  guidanceCitations: "सहायक दिशा-निर्देश अंश",
-  guidanceModelTitle: (model: string) => `संदर्भ मॉडल: ${model}`,
-
-  // --- Next steps panel (guideline-based suggestions for the clinician) ---
   nextStepsTitle: "दिशानिर्देश-आधारित अगले कदम",
   nextStepsSubtitle: "सुझाव, पर्चे नहीं",
-  nextStepsLoad: "अगले कदम लोड करें",
-  nextStepsLoading: "दिशानिर्देश-आधारित सुझाव तैयार किए जा रहे हैं…",
   nextStepsError: "अगले कदम अभी उपलब्ध नहीं हैं।",
   nextStepsEmpty: "दर्ज कारकों से मेल खाते कोई दिशानिर्देश-कदम नहीं मिले।",
   nextStepsCategoryMedication: "दवाइयाँ",
@@ -282,6 +269,7 @@ export const hi: Dictionary = {
   nextStepsPriorityHigh: "उच्च प्राथमिकता",
   nextStepsPriorityModerate: "मध्यम",
   nextStepsPriorityRoutine: "नियमित",
+  guidelinesSources: (count: number, open: boolean) => `${count} स्रोत ${open ? "छिपाएँ ▾" : "दिखाएँ ▸"}`,
   nextStepsRationaleToggle: (open: boolean) => `तर्क और संदर्भ ${open ? "▾" : "▸"}`,
   nextStepsReviewed: "समीक्षित",
   nextStepsDisclaimer: "AI-निर्मित सुझाव — नैदानिक निर्णय आवश्यक है।",

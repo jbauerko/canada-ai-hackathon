@@ -259,23 +259,10 @@ export const fr: Dictionary = {
   noIntervalCaption: "Ce modèle fournit seulement une estimation ponctuelle (pas d'intervalle de confiance).",
   unknownInputs: (count: number) => `Entrées inconnues (${count})`,
 
-  // --- Guidance panel (guideline context card) ---
+  // --- Guideline card (context over the checklist); guidanceTitle heads the export's guideline section ---
   guidanceTitle: "Contexte des lignes directrices",
-  contextLoading: "Chargement…",
-  contextError: "Impossible de charger le contexte. Réessayez.",
-  guidanceLoad: "Charger le contexte des lignes directrices",
-  guidanceSubtitle: "N'est pas une estimation du risque",
-  guidanceLoading: "Récupération du contexte des lignes directrices…",
-  guidanceError: "Le contexte des lignes directrices est indisponible pour le moment.",
-  guidanceEmpty: "Aucun passage des lignes directrices ne correspond aux facteurs documentés.",
-  guidanceCitations: "Extraits des lignes directrices à l'appui",
-  guidanceModelTitle: (model: string) => `Modèle de contexte : ${model}`,
-
-  // --- Next steps panel (guideline-based suggestions for the clinician) ---
   nextStepsTitle: "Prochaines étapes fondées sur les lignes directrices",
   nextStepsSubtitle: "Des suggestions, pas une prescription",
-  nextStepsLoad: "Charger les prochaines étapes",
-  nextStepsLoading: "Préparation des suggestions fondées sur les lignes directrices…",
   nextStepsError: "Les prochaines étapes sont indisponibles pour le moment.",
   nextStepsEmpty: "Aucune étape des lignes directrices ne correspond aux facteurs documentés.",
   nextStepsCategoryMedication: "Médicaments",
@@ -284,6 +271,7 @@ export const fr: Dictionary = {
   nextStepsPriorityHigh: "Priorité élevée",
   nextStepsPriorityModerate: "Modérée",
   nextStepsPriorityRoutine: "Routinière",
+  guidelinesSources: (count: number, open: boolean) => `${open ? "Masquer" : "Afficher"} ${count} source${count === 1 ? "" : "s"} ${open ? "▾" : "▸"}`,
   nextStepsRationaleToggle: (open: boolean) => `Justification et citation ${open ? "▾" : "▸"}`,
   nextStepsReviewed: "Révisée",
   nextStepsDisclaimer: "Suggestions générées par IA — jugement clinique requis.",

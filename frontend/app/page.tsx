@@ -29,8 +29,7 @@ import { addEntry, createCase, getCase, isMockAdapter, retryScore, ApiError } fr
 import type { AddEntryRequest, CreateCaseRequest, Guidance, PatientCase, TriageAssessmentInput } from "@/lib/types";
 import { AddEntrySection } from "@/components/AddEntrySection";
 import { AppShell } from "@/components/AppShell";
-import { GuidancePanel } from "@/components/GuidancePanel";
-import { NextStepsPanel } from "@/components/NextStepsPanel";
+import { GuidelinesPanel } from "@/components/GuidelinesPanel";
 import { IntakeForm } from "@/components/IntakeForm";
 import { PatientSidebar } from "@/components/PatientSidebar";
 import { PatientExport } from "@/components/PatientExport";
@@ -444,28 +443,22 @@ export default function Home() {
           ) : null}
 
           <div className={`grid gap-4 ${showNotesColumn
-            ? "lg:grid-cols-3" : "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"}`}>
+            ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)]" : "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"}`}>
             {/* Each column is capped near the viewport height and the grid
                 stretches them equal so the columns' cards align along the
                 bottom. Every card is bounded by its column and scrolls
                 INTERNALLY - no column scrolls its cards as a group (the
                 column overflow is only an edge-case safety). The page scroll
                 carries the risk document above and the trend below. */}
-            {/* Column A: the guideline context, with the guideline-based
-                next-steps checklist beneath it: score → guideline
-                context → what to do next. The loaded guidance also feeds
-                the clinical handoff export. */}
+            {/* Column A: one guideline card, loaded automatically: a short
+                guideline context over the next-steps checklist. It gets the
+                widest column; the loaded context also feeds the handoff export. */}
             <div className="flex min-w-0 flex-col gap-4 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
-              <GuidancePanel
+              <GuidelinesPanel
                 key={guidanceVersion}
                 caseId={caseData.case_id}
                 refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
-                onLoaded={(value) => setExportGuidance({ key: guidanceVersion, value })}
-              />
-              <NextStepsPanel
-                key={`steps:${caseData.case_id}:${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
-                caseId={caseData.case_id}
-                refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
+                onGuidance={(value) => setExportGuidance({ key: guidanceVersion, value })}
               />
             </div>
 

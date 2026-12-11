@@ -257,23 +257,10 @@ export const pa: Dictionary = {
   noIntervalCaption: "ਇਹ ਮਾਡਲ ਸਿਰਫ਼ ਇੱਕ ਬਿੰਦੂ ਅੰਦਾਜ਼ਾ ਦਿੰਦਾ ਹੈ (ਕੋਈ ਭਰੋਸਾ ਅੰਤਰਾਲ ਨਹੀਂ)।",
   unknownInputs: (count: number) => `ਅਗਿਆਤ ਇਨਪੁੱਟ (${count})`,
 
-  // --- Guidance panel (guideline context card) ---
+  // --- Guideline card (context over the checklist); guidanceTitle heads the export's guideline section ---
   guidanceTitle: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ",
-  contextLoading: "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…",
-  contextError: "ਪ੍ਰਸੰਗ ਲੋਡ ਨਹੀਂ ਹੋਇਆ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
-  guidanceLoad: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ ਲੋਡ ਕਰੋ",
-  guidanceSubtitle: "ਇਹ ਜੋਖਮ ਅਨੁਮਾਨ ਨਹੀਂ ਹੈ",
-  guidanceLoading: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ ਪ੍ਰਾਪਤ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ…",
-  guidanceError: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ ਇਸ ਸਮੇਂ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
-  guidanceEmpty: "ਦਰਜ ਕਾਰਕਾਂ ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਕੋਈ ਗਾਈਡਲਾਈਨ ਅੰਸ਼ ਨਹੀਂ ਮਿਲਿਆ।",
-  guidanceCitations: "ਸਹਾਇਕ ਗਾਈਡਲਾਈਨ ਅੰਸ਼",
-  guidanceModelTitle: (model: string) => `ਪ੍ਰਸੰਗ ਮਾਡਲ: ${model}`,
-
-  // --- Next steps panel (guideline-based suggestions for the clinician) ---
   nextStepsTitle: "ਦਿਸ਼ਾ-ਨਿਰਦੇਸ਼-ਅਧਾਰਿਤ ਅਗਲੇ ਕਦਮ",
   nextStepsSubtitle: "ਸੁਝਾਅ, ਪਰਚੇ ਨਹੀਂ",
-  nextStepsLoad: "ਅਗਲੇ ਕਦਮ ਲੋਡ ਕਰੋ",
-  nextStepsLoading: "ਦਿਸ਼ਾ-ਨਿਰਦੇਸ਼ ਸੁਝਾਵ ਤਿਆਰ ਕੀਤੇ ਜਾ ਰਹੇ ਹਨ…",
   nextStepsError: "ਅਗਲੇ ਕਦਮ ਇਸ ਸਮੇਂ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।",
   nextStepsEmpty: "ਦਰਜ ਕਾਰਕਾਂ ਨਾਲ ਮੇਲ ਖਾਂਦੇ ਕੋਈ ਦਿਸ਼ਾ-ਨਿਰਦੇਸ਼ ਕਦਮ ਨਹੀਂ ਮਿਲੇ।",
   nextStepsCategoryMedication: "ਦਵਾਈਆਂ",
@@ -282,6 +269,7 @@ export const pa: Dictionary = {
   nextStepsPriorityHigh: "ਉੱਚ ਤਰਜੀਹ",
   nextStepsPriorityModerate: "ਮੱਧਮ",
   nextStepsPriorityRoutine: "ਨਿਯਮਿਤ",
+  guidelinesSources: (count: number, open: boolean) => `${count} ਸਰੋਤ ${open ? "ਲੁਕਾਓ ▾" : "ਵੇਖੋ ▸"}`,
   nextStepsRationaleToggle: (open: boolean) => `ਤਰਕ ਅਤੇ ਹਵਾਲਾ ${open ? "▾" : "▸"}`,
   nextStepsReviewed: "ਸਮੀਖਿਆ ਕੀਤੀ",
   nextStepsDisclaimer: "AI-ਨਿਰਮਿਤ ਸੁਝਾਵ — ਕਲੀਨਿਕਲ ਫੈਸਲਾ ਲੋੜੀਂਦਾ ਹੈ।",

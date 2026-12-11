@@ -26,6 +26,8 @@ const elapsedUnits = {
 };
 
 export function formatElapsedTime(hours: number, locale: keyof typeof elapsedUnits): string {
+  // The record covers the first six hours; anything later reads as "6+ hours".
+  if (hours > PATIENT_RECORD_HOURS) return `${PATIENT_RECORD_HOURS}+ ${elapsedUnits[locale].hours}`;
   const totalMinutes = Math.round(hours * 60);
   const wholeHours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
