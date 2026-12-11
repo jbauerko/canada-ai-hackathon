@@ -241,14 +241,16 @@ export function RiskTrend({
                   style={{ left: `${x(hour)}%`, bottom: `${bottom(prediction.probability)}%` }}
                 >
                   <span className={`rounded-full border border-white shadow-sm transition-[transform,box-shadow] group-hover:scale-125 motion-reduce:transition-none ${significant ? "size-3 bg-blue-700" : "size-2 bg-stone-700"} ${showingDetails ? "ring-2 ring-stone-600 ring-offset-2 ring-offset-white" : ""}`} />
-                  {/* The probability stays at its dot — always visible, not
-                      hover-only — lifting slightly on hover. */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded border border-stone-300 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-stone-800 shadow-sm transition-transform duration-150 group-hover:-translate-y-0.5 motion-reduce:transition-none"
-                  >
-                    {formatPercent(prediction.probability)}
-                  </span>
+                  {/* The probability rides only the blue marked-change dots — always
+                      visible, not hover-only — lifting slightly on hover. */}
+                  {significant && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded border border-stone-300 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-stone-800 shadow-sm transition-transform duration-150 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+                    >
+                      {formatPercent(prediction.probability)}
+                    </span>
+                  )}
                 </button>
               );
             })}
