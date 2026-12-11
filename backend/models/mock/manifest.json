@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "name": "mock",
+  "format": "logistic_json",
+  "description": "Hand-tuned placeholder, NOT trained. Replace by dropping the exported Stage 1 model into backend/models/stage1/ (see docs/model-plugin.md).",
+  "logistic": {
+    "intercept": -4.0,
+    "coefficients": {
+      "age": 0.03,
+      "sex": 0.3,
+      "smoking": 0.9,
+      "diabetes": 0.8,
+      "hypertension": 0.7,
+      "hyperlipidemia": 0.6,
+      "family_history_cad": 0.9,
+      "prior_mi": 1.2,
+      "obesity": 0.5,
+      "ckd": 0.6,
+      "age_over_65": 1.0,
+      "alcohol_use": 0.4,
+      "troponin_elevated": 1.6,
+      "troponin_rising": 0.9,
+      "ecg_st_elevation": 2.0,
+      "ecg_st_depression": 0.8,
+      "ecg_t_wave_inversion": 0.5,
+      "chest_pain": 0.6
+    }
+  },
+  "features": [
+    {
+      "name": "age",
+      "source": "profile.age",
+      "transforms": [
+        "sub:55"
+      ],
+      "impute": 60,
+      "impute_range": [
+        40,
+        85
+      ]
+    },
+    {
+      "name": "sex",
+      "label": "Male sex",
+      "source": "profile.male",
+      "impute": 0.5,
+      "impute_range": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "smoking",
+      "source": "factor.smoking",
+      "impute": 0.25,
+      "impute_range": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "diabetes",
+      "source": "factor.diabetes",
+      "impute": 0.15,
+      "impute_range": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "hypertension",
+      "source": "factor.hypertension",
+      "impute": 0.3,
+      "impute_range": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "hyperlipidemia",
+      "source": "factor.hyperlipidemia",
+      "impute": 0.3,
+      "impute_range": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "family_history_cad",
+      "source": "factor.family_history_cad",
+      "impute": 0.15,
+      "impute_range": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "prior_mi",
+      "source": "factor.prior_mi",
+      "impute": 0.08,
+      "impute_range": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "obesity",
+      "source": "factor.obesity",
+      "impute": 0.3,
+      "impute_range": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "ckd",
+      "source": "factor.ckd",
+      "impute": 0.12,
+      "impute_range": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "age_over_65",
+      "source": "factor.age_over_65",
+      "impute": 0.2,
+      "impute_range": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "alcohol_use",
+      "source": "factor.alcohol_use",
+      "impute": 0.2,
+      "impute_range": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "troponin_elevated",
+      "label": "Troponin above 26 ng/L (peak)",
+      "source": "obs.hs_troponin_i|obs.hs_troponin_t|obs.troponin",
+      "agg": "max",
+      "transforms": [
+        "gt:26"
+      ],
+      "impute": 5,
+      "impute_range": [
+        2,
+        60
+      ],
+      "impute_dist": [
+        [
+          0,
+          1
+        ],
+        [
+          0.5,
+          5
+        ],
+        [
+          0.9,
+          20
+        ],
+        [
+          0.97,
+          60
+        ],
+        [
+          1,
+          200
+        ]
+      ]
+    },
+    {
+      "name": "troponin_rising",
+      "label": "Troponin rise over 10 ng/L",
+      "source": "obs.hs_troponin_i|obs.hs_troponin_t|obs.troponin",
+      "agg": "delta",
+      "transforms": [
+        "gt:10"
+      ],
+      "impute": 0,
+      "impute_range": [
+        -5,
+        30
+      ],
+      "impute_dist": [
+        [
+          0,
+          -5
+        ],
+        [
+          0.5,
+          0
+        ],
+        [
+          0.95,
+          5
+        ],
+        [
+          1,
+          40
+        ]
+      ]
+    },
+    {
+      "name": "ecg_st_elevation",
+      "source": "obs.ecg_st_elevation",
+      "agg": "any",
+      "impute": 0.05,
+      "impute_range": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "ecg_st_depression",
+      "source": "obs.ecg_st_depression",
+      "agg": "any",
+      "impute": 0.1,
+      "impute_range": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "ecg_t_wave_inversion",
+      "source": "obs.ecg_t_wave_inversion",
+      "agg": "any",
+      "impute": 0.1,
+      "impute_range": [
+        0,
+        1
+      ]
+    },
+    {
+      "name": "chest_pain",
+      "source": "obs.chest_pain",
+      "agg": "any",
+      "impute": 0.5,
+      "impute_range": [
+        0,
+        1
+      ]
+    }
+  ],
+  "uncertainty": {
+    "base_se_logit": 0.45,
+    "samples": 256,
+    "seed": 0
+  },
+  "metrics": {}
+}

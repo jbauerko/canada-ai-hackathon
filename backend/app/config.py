@@ -13,4 +13,6 @@ PARSE_MODEL = os.getenv("COHERE_PARSE_MODEL", "parse-v5.0")
 TRANSLATE_MODEL = os.getenv("COHERE_TRANSLATE_MODEL", "north-small-translate-1.0")
 TRANSCRIBE_MODEL = os.getenv("COHERE_TRANSCRIBE_MODEL", "cohere-transcribe-03-2026")
 
-EXPORTED_MODEL_PATH = os.getenv("EXPORTED_MODEL_PATH", "./models/mock_model.json")
+# Optional explicit model manifest. Unset = backend/models/stage1/manifest.json
+# when present, else the mock (see app/model/service.py and docs/model-plugin.md).
+EXPORTED_MODEL_PATH = os.getenv("EXPORTED_MODEL_PATH", "")

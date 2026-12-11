@@ -8,6 +8,9 @@ Merge rules (newest evidence wins, silence never negates):
   present=false with a quote is an explicit negation and overwrites;
   present=false without a quote means "not mentioned here" and is a no-op.
 - Untouched factors keep their updated_at; overwritten ones get a new one.
+- Observations (vitals/labs/ECG/symptoms) accumulate: serial values are
+  data, not conflicts. An exact repeat (same key, value, timing and quote)
+  is skipped so re-submitting a note does not double-count it.
 """
 from __future__ import annotations
 
@@ -17,6 +20,7 @@ import uuid
 from .schemas import (
     Entry,
     Extraction,
+    Observation,
     PatientCase,
     PatientProfile,
     RISK_FACTOR_LABELS,
@@ -70,6 +74,16 @@ class CaseStore:
                 factor.value = rec.value
                 factor.quote = rec.quote
                 factor.updated_at = utcnow()
+
+    def append_observations(self, case_id: str, observations: list[Observation]) -> None:
+        with self._lock:
+            case = self._cases[case_id]  # KeyError if unknown
+            seen = {(o.key, o.value, o.time_hours, o.quote) for o in case.observations}
+            for o in observations:
+                sig = (o.key, o.value, o.time_hours, o.quote)
+                if sig not in seen:
+                    case.observations.append(o)
+                    seen.add(sig)
 
     def set_entry_language(self, case_id: str, entry_id: str, language: str | None) -> None:
         with self._lock:

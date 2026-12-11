@@ -7,6 +7,8 @@ from __future__ import annotations
 import logging
 import re
 import uuid
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 
 from cohere.core import ApiError, ParsingError
 from cohere.errors import BadRequestError, TooManyRequestsError
@@ -22,12 +24,15 @@ from .schemas import (
     EntryType,
     Extraction,
     Guidance,
+    MissingInput,
+    ModelInfo,
     PatientCase,
     PatientProfile,
     RiskAssessment,
     TranscribeResponse,
     TranslateRequest,
     TranslateResponse,
+    WhatIfRequest,
     utcnow,
 )
 
@@ -65,7 +70,7 @@ def create_case(body: CaseCreate) -> PatientCase:
         profile=PatientProfile(name=body.name, age=body.age, sex=body.sex),
         intake=intake,
     )
-    extraction = _extract_and_assess(case.case_id, body.intake_note)
+    extraction = _extract_and_assess(case.case_id, body.intake_note, intake.entry_id)
     if extraction.language is not None:
         store.set_entry_language(case.case_id, intake.entry_id, extraction.language)
     return _case_or_404(case.case_id)
@@ -87,7 +92,7 @@ def add_entry(case_id: str, body: EntryCreate) -> PatientCase:
         created_at=utcnow(),
     )
     store.append_entry(case_id, entry)
-    extraction = _extract_and_assess(case_id, body.content)
+    extraction = _extract_and_assess(case_id, body.content, entry.entry_id)
     if extraction.language is not None:
         store.set_entry_language(case_id, entry.entry_id, extraction.language)
     return _case_or_404(case_id)
@@ -173,10 +178,61 @@ def get_guidance(case_id: str) -> Guidance:
         raise HTTPException(status_code=502, detail=f"Guidance failed: {e}")
 
 
-def _extract_and_assess(case_id: str, note: str) -> Extraction:
-    """One extraction call over the new note, merge, re-assess."""
-    extraction = agent.extract(note)
+@app.get("/model", response_model=ModelInfo)
+def get_model_info() -> ModelInfo:
+    return ml_tool.model_info()
+
+
+@app.post("/model/reload", response_model=ModelInfo)
+def reload_model_artifact() -> ModelInfo:
+    """Re-read the manifest after dropping a new model in (no restart)."""
+    try:
+        ml_tool.reload_model()
+    except Exception as e:  # bad manifest / artifact: keep serving the old one
+        logger.exception("Model reload failed")
+        raise HTTPException(status_code=422, detail=f"Model reload failed: {e}")
+    return ml_tool.model_info()
+
+
+@app.get("/cases/{case_id}/missing-inputs", response_model=list[MissingInput])
+def get_missing_inputs(case_id: str) -> list[MissingInput]:
+    """Unknown model inputs ranked by how far they could move the score."""
+    return ml_tool.missing_inputs(_case_or_404(case_id))
+
+
+@app.post("/cases/{case_id}/what-if", response_model=RiskAssessment)
+def what_if(case_id: str, body: WhatIfRequest) -> RiskAssessment:
+    """Re-score with raw feature overrides; the stored case is unchanged."""
+    case = _case_or_404(case_id)
+    known = {f.name for f in ml_tool.model_info().features}
+    unknown = sorted(set(body.overrides) - known)
+    if unknown:
+        raise HTTPException(status_code=422, detail=f"Unknown model features: {unknown}")
+    return ml_tool.assess(case, body.overrides)
+
+
+@contextmanager
+def _cohere_errors(action: str):
+    """Contract error mapping for Cohere calls on the case endpoints."""
+    try:
+        yield
+    except TooManyRequestsError:
+        raise HTTPException(status_code=503, detail=f"{action} rate-limited; try again shortly")
+    except (ApiError, ParsingError, ValueError) as e:
+        logger.exception("%s failed", action)
+        raise HTTPException(status_code=502, detail=f"{action} failed: {e}")
+
+
+def _extract_and_assess(case_id: str, note: str, entry_id: str) -> Extraction:
+    """Risk-factor and observation extraction run in parallel over the new
+    note; merge both, then re-assess."""
+    with _cohere_errors("Extraction"), ThreadPoolExecutor(max_workers=2) as pool:
+        factors_job = pool.submit(agent.extract, note)
+        obs_job = pool.submit(agent.extract_observations, note, entry_id)
+        extraction = factors_job.result()
+        observations = obs_job.result()
     store.merge_extraction(case_id, extraction)
+    store.append_observations(case_id, observations)
     case = store.get(case_id)
     assert case is not None
     store.set_risk(case_id, ml_tool.assess(case))

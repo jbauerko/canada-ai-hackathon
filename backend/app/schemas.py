@@ -8,6 +8,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from .observations import OBSERVATION_KEYS, ObservationGroup
+
 Sex = Literal["male", "female"]
 
 # Stable risk-factor taxonomy: key -> display label. One RiskFactor per key
@@ -23,6 +25,10 @@ RISK_FACTOR_LABELS: dict[str, str] = {
     "ckd": "Chronic kidney disease",
     "age_over_65": "Age over 65",
     "alcohol_use": "Alcohol use",
+    "peripheral_arterial_disease": "Peripheral arterial disease",
+    "heart_failure": "Heart failure",
+    "prior_stroke": "Prior stroke or TIA",
+    "prior_revascularization": "Prior PCI or CABG",
 }
 RISK_FACTOR_KEYS = tuple(RISK_FACTOR_LABELS)
 FactorKey = Literal[RISK_FACTOR_KEYS]  # type: ignore[valid-type]
@@ -77,6 +83,23 @@ class RiskAssessment(BaseModel):
     imputed_fields: list[str]
     model: str = "mock"
     assessed_at: datetime
+    # model feature name -> English display label (covers drivers and
+    # imputed_fields; the frontend's localized slug maps take precedence)
+    feature_labels: dict[str, str] = Field(default_factory=dict)
+    threshold: float | None = None  # model's screening threshold, if exported
+
+
+class Observation(BaseModel):
+    """One validated measurement or finding, in canonical (SI) units."""
+    key: str  # catalogue key (app/observations.py), e.g. "hs_troponin_i"
+    label: str
+    group: ObservationGroup
+    unit: str | None  # canonical unit; None for boolean findings
+    value: bool | float  # bool for ECG findings/symptoms, float otherwise
+    quote: str  # verbatim evidence from the note (validated)
+    entry_id: str  # the entry whose note it came from
+    time_hours: float | None = None  # hours after presentation, when stated
+    recorded_at: datetime
 
 
 class PatientCase(BaseModel):
@@ -85,6 +108,37 @@ class PatientCase(BaseModel):
     risk_factors: list[RiskFactor]
     entries: list[Entry]
     risk: RiskAssessment | None = None
+    observations: list[Observation] = Field(default_factory=list)  # oldest first
+
+
+class MissingInput(BaseModel):
+    """An unknown model input and how much knowing it could move the score."""
+    source: str  # e.g. "obs.hs_troponin_i", "factor.smoking", "profile.age"
+    label: str
+    group: str  # vital | lab | ecg | symptom | history | demographic
+    features: list[str]  # model features fed by this source
+    score_low: float  # lowest score over the input's plausible range
+    score_high: float  # highest score over the input's plausible range
+    swing: float  # score_high - score_low
+
+
+class ModelFeature(BaseModel):
+    name: str
+    label: str
+    source: str
+    agg: str
+
+
+class ModelInfo(BaseModel):
+    name: str
+    format: str
+    is_mock: bool
+    description: str | None = None
+    metrics: dict[str, float] = Field(default_factory=dict)
+    threshold: float | None = None
+    calibration: str | None = None
+    manifest_path: str
+    features: list[ModelFeature]
 
 
 class TranscribeResponse(BaseModel):
@@ -123,6 +177,11 @@ class EntryCreate(BaseModel):
     type: Literal["visit", "lab", "diagnostic"]
     title: str
     content: str
+
+
+class WhatIfRequest(BaseModel):
+    # model feature name -> raw (pre-transform) value; null forces "unknown"
+    overrides: dict[str, float | None] = Field(default_factory=dict)
 
 
 class TranslateRequest(BaseModel):
@@ -173,3 +232,20 @@ class CitationDraft(BaseModel):
 class GuidanceDraft(BaseModel):
     narrative: str  # claims carry markers [1]..[n]
     citations: list[CitationDraft]  # citations[i] backs marker [i+1]
+
+# ---------- observation extraction (agent output; not part of the HTTP contract) ----------
+
+ObservationKey = Literal[OBSERVATION_KEYS]  # type: ignore[valid-type]
+
+
+class ExtractedObservation(BaseModel):
+    key: ObservationKey
+    value: float | None = None  # numeric result exactly as written (number kinds)
+    present: bool | None = None  # finding/symptom: true found, false explicitly absent
+    unit: str | None = None  # unit exactly as written in the note
+    time_hours: float | None = None  # hours after presentation (0 = initial), if stated
+    quote: str  # verbatim substring of the note containing the value/finding
+
+
+class ObservationExtraction(BaseModel):
+    observations: list[ExtractedObservation]
