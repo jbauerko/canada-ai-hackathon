@@ -77,8 +77,9 @@ follow-up entries. Extract structured fields when present:
 - family_history: relevant family history, condensed
 - vitals: initial vital signs — blood_pressure (e.g. "148/92 mmHg"), heart_rate \
 (e.g. "98/min"), respiratory_rate, temperature, spo2; null when absent
-- lab_results: each laboratory result as its own item with value and unit \
-(e.g. "High-sensitivity troponin I 342 ng/L")
+- lab_results: each laboratory result as its own item with value and unit. \
+Preserve any stated collection or result time exactly; keep repeated tests as \
+separate items, even when the test name is the same.
 - ecg_findings: the ECG interpretation, condensed
 Every field is always present in the output: use null for unknown scalars and \
 empty lists for unknown lists; never guess. Keep extracted wording close to \
