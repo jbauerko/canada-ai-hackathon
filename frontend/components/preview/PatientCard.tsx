@@ -10,7 +10,7 @@
  */
 
 import type { PatientProfile, RiskFactor } from "@/lib/types";
-import { ChartSection } from "./chart";
+import { ChartSection } from "../chart";
 
 // TODO(i18n): "Unnamed patient", "years", "Male"/"Female", the factor-count
 // summary and the "Not documented" line all need i18n keys in production.
@@ -42,7 +42,7 @@ export function PatientCard({
         </p>
       </div>
 
-      <div className="mt-5 border-t border-stone-100 pt-4">
+      <div className="mt-6">
         <p className="text-xs text-stone-500">
           <span className="font-semibold text-stone-700">
             {present.length} of {factors.length}
@@ -51,7 +51,7 @@ export function PatientCard({
         </p>
         {/* Each factor row discloses its verbatim provenance on click —
             evidence is discoverable, not thrown at the reader. */}
-        <ul className="divide-y divide-stone-100">
+        <ul className="mt-2">
           {present.map((factor) => (
             <li key={factor.key}>
               <details className="group">

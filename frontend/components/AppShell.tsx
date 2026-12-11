@@ -44,13 +44,13 @@ export function AppShell({
       {/* Backdrop: click to close (mobile drawer only) */}
       {open && (
         <div
-          className="fixed inset-0 z-30 bg-slate-900/40 lg:hidden"
+          className="fixed inset-0 z-30 bg-stone-900/40 lg:hidden"
           onClick={close}
           aria-hidden="true"
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-72 shrink-0 flex-col border-r border-slate-200 bg-white transition-transform duration-150 lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-72 shrink-0 flex-col border-r border-stone-200 bg-white transition-transform duration-150 lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -58,16 +58,16 @@ export function AppShell({
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Compact top bar (mobile only): opens the drawer. */}
-        <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
+        <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-stone-200 bg-white px-4 py-3 lg:hidden">
           <button
             type="button"
             onClick={() => setOpen(true)}
             aria-label={t("menuLabel")}
-            className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            className="rounded-[4px] border border-stone-300 px-2.5 py-1.5 text-sm font-medium text-stone-700 transition hover:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-stone-900/20"
           >
             <span aria-hidden="true">☰</span>
           </button>
-          <span className="truncate text-sm font-semibold text-slate-900">{t("appTitle")}</span>
+          <span className="truncate text-sm font-semibold text-stone-900">{t("appTitle")}</span>
         </div>
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">{children}</main>
       </div>

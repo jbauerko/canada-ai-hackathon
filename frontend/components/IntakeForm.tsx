@@ -173,15 +173,15 @@ export function IntakeForm({
     );
 
   const inputClass =
-    "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20";
+    "w-full rounded-[4px] border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/20";
 
-  const fieldLabel = "mb-1 block text-sm font-medium text-slate-700";
+  const fieldLabel = "mb-1 block text-sm font-medium text-stone-700";
 
   return (
-    <div className="mx-auto w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+    <div className="mx-auto w-full max-w-2xl rounded-md border border-stone-200 bg-white p-8">
       <div className="mb-6 text-center">
-        <h1 className="text-xl font-semibold text-slate-900">{t("intakeHeading")}</h1>
-        <p className="mt-1 text-sm text-slate-500">{t("intakeIntro")}</p>
+        <h1 className="text-xl font-semibold text-stone-900">{t("intakeHeading")}</h1>
+        <p className="mt-1 text-sm text-stone-500">{t("intakeIntro")}</p>
       </div>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-3">
@@ -303,8 +303,8 @@ export function IntakeForm({
             className={inputClass}
           />
           {extracting && (
-            <span className="mt-1 flex items-center gap-1.5 text-xs text-teal-700">
-              <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" />
+            <span className="mt-1 flex items-center gap-1.5 text-xs text-stone-700">
+              <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-stone-900 border-t-transparent" />
               {t("extractBusy")}
             </span>
           )}
@@ -317,7 +317,7 @@ export function IntakeForm({
           <button
             type="submit"
             disabled={busy || !hasContent}
-            className="flex-1 rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+            className="flex-1 rounded-[4px] bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:bg-stone-300"
           >
             {busy ? t("creatingProfile") : t("createProfile")}
           </button>
@@ -325,7 +325,7 @@ export function IntakeForm({
             type="button"
             onClick={handleReset}
             disabled={busy}
-            className="rounded-lg px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-[4px] px-4 py-2.5 text-sm font-medium text-stone-600 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t("resetForm")}
           </button>

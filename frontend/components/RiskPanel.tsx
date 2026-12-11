@@ -1,20 +1,27 @@
 "use client";
 
 /**
- * Risk assessment panel: score, confidence-interval band, top drivers with
- * signed contributions, imputed-fields note, and the model badge
- * ("MOCK MODEL" for the placeholder scorer, otherwise the model's name). Trained models give a point estimate only
- * (no interval) and report drivers as evidence-group contributions in percentage points.
+ * Risk assessment as the page's hero document — the first thing seen. The
+ * score in ECG red (the one red figure on the page), the chart's rhythm
+ * strip, and the confidence band stand alone; the deterministic
+ * explanation (drivers, unknown inputs) collapses behind disclosure rows —
+ * discoverable, never thrown at the reader. The score is set in mono: it
+ * is data.
  *
- * Driver features and imputed fields are stable slugs; they display localized
- * labels from driverTerms with the raw slug as fallback.
+ * Driver features and imputed fields are stable slugs; they display
+ * localized labels from driverTerms with the raw slug as fallback. The
+ * interval is null for trained models that give a point estimate only;
+ * evidence-group models (driver_unit "probability_points") hide the
+ * per-feature value column.
  */
 
 import type { Driver, RiskAssessment } from "@/lib/types";
 import { driverTerms } from "@/lib/i18n/terms";
 import { useI18n } from "@/lib/i18n";
-import { SectionCard, formatPercent, formatTimestamp } from "./ui";
+import { ChartSection, Disclosure, EcgStrip, Stamp } from "./chart";
+import { formatPercent, formatTimestamp } from "./ui";
 
+// The interval is null for trained models that give a point estimate only (see lib/types.ts).
 type WithInterval = RiskAssessment & { ci_lower: number; ci_upper: number };
 
 function hasInterval(risk: RiskAssessment): risk is WithInterval {
@@ -27,19 +34,19 @@ function CiBand({ risk }: { risk: WithInterval }) {
   const right = Math.max(0, Math.min(100, risk.ci_upper * 100));
   const score = Math.max(0, Math.min(100, risk.score * 100));
   return (
-    <div className="mt-4">
-      <div className="relative h-3 w-full rounded-full bg-slate-200">
+    <div>
+      <div className="relative h-2 w-full rounded-[2px] border border-stone-200 bg-stone-50">
         <div
-          className="absolute top-0 h-3 rounded-full bg-teal-300"
+          className="absolute top-0 h-full border-x border-red-800/40 bg-red-700/10"
           style={{ left: `${left}%`, width: `${Math.max(right - left, 1)}%` }}
         />
         <div
-          className="absolute -top-1 h-5 w-1 -translate-x-1/2 rounded-full bg-teal-800"
+          className="absolute -top-[3px] h-[calc(100%+6px)] w-[2px] -translate-x-1/2 bg-red-700"
           style={{ left: `${score}%` }}
           title={t("pointEstimate")(formatPercent(risk.score))}
         />
       </div>
-      <div className="relative mt-1.5 h-4 text-[11px] text-slate-500">
+      <div className="relative mt-1.5 h-4 font-mono text-[11px] text-stone-500">
         <span className="absolute" style={{ left: `${left}%` }}>
           {formatPercent(risk.ci_lower)}
         </span>
@@ -47,9 +54,6 @@ function CiBand({ risk }: { risk: WithInterval }) {
           {formatPercent(risk.ci_upper)}
         </span>
       </div>
-      <p className="mt-3 text-xs text-slate-500">
-        {t("ciCaption")(formatPercent(risk.ci_lower), formatPercent(risk.ci_upper))}
-      </p>
     </div>
   );
 }
@@ -77,26 +81,26 @@ function DriverRow({
   const label = driverTerms[locale][driver.feature] ?? driver.feature;
   return (
     <li className="flex items-center gap-3 text-sm">
-      <span className="w-32 shrink-0 truncate text-slate-700" title={label}>
+      <span className="w-36 shrink-0 truncate text-stone-700" title={label}>
         {label}
       </span>
-      <div className="h-2 flex-1 rounded-full bg-slate-100">
+      <div className="h-[3px] flex-1 border-t border-dotted border-stone-300">
         <div
-          className={`h-2 rounded-full ${increases ? "bg-teal-600" : "bg-slate-400"}`}
+          className={`-mt-[2px] h-[4px] ${increases ? "bg-stone-800" : "bg-stone-400"}`}
           style={{ width: `${Math.max(width, 2)}%` }}
         />
       </div>
       <span
         className={`w-14 shrink-0 text-right font-mono text-xs ${
-          increases ? "text-teal-700" : "text-slate-500"
+          increases ? "text-stone-800" : "text-stone-400"
         }`}
       >
         {driver.contribution >= 0 ? "+" : ""}
         {driver.contribution.toFixed(2)}
       </span>
-      {showValue && (
-        <span className="w-14 shrink-0 text-right text-xs text-slate-400">{valueText}</span>
-      )}
+      <span className="w-14 shrink-0 text-right font-mono text-xs text-stone-400">
+        {showValue ? valueText : ""}
+      </span>
     </li>
   );
 }
@@ -113,54 +117,67 @@ export function RiskPanel({ risk }: { risk: RiskAssessment }) {
   const imputedLabels = risk.imputed_fields.map((field) => terms[field] ?? field);
 
   return (
-    <SectionCard
-      title={t("riskTitle")}
-      subtitle={t("assessedAt")(formatTimestamp(risk.assessed_at, locale))}
+    <ChartSection
+      label={t("riskTitle")}
+      note={t("assessedAt")(formatTimestamp(risk.assessed_at, locale))}
       action={
-        <span
-          className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${
-            isMockModel
-              ? "border-amber-300 bg-amber-100 text-amber-800"
-              : "border-slate-300 bg-slate-100 text-slate-600"
-          }`}
+        <Stamp
+          tone={isMockModel ? "amber" : "ink"}
           title={isMockModel ? t("mockModelTitle") : t("modelTitle")(risk.model)}
         >
           {isMockModel ? t("mockModelBadge") : risk.model}
-        </span>
+        </Stamp>
       }
-      className="h-full"
     >
-      <div className="flex items-baseline gap-2">
-        <span className="text-4xl font-bold tracking-tight text-teal-700">
+      {/* The estimate — the one red figure on the page. */}
+      <div className="flex flex-wrap items-baseline gap-3">
+        <span className="font-mono text-7xl font-semibold tracking-tighter text-red-700">
           {formatPercent(risk.score)}
         </span>
-        <span className="text-sm text-slate-500">{t("predictedProbability")}</span>
+        <span className="text-sm text-stone-500">{t("predictedProbability")}</span>
       </div>
 
-      {hasInterval(risk) ? (
-        <CiBand risk={risk} />
-      ) : (
-        <p className="mt-3 text-xs text-slate-500">{t("noIntervalCaption")}</p>
-      )}
-
-      <div className="mt-6">
-        <h3 className="mb-2 text-sm font-semibold text-slate-900">{t("topDrivers")}</h3>
-        <ul className="space-y-2">
-          {drivers.map((driver) => (
-            <DriverRow key={driver.feature} driver={driver} maxAbs={maxAbs} showValue={!inPoints} />
-          ))}
-        </ul>
-        <p className="mt-2 text-xs text-slate-400">
-          {inPoints ? t("driversCaptionPoints") : t("driversCaption")}
-        </p>
+      {/* Signature detail: the chart's rhythm strip under the score. */}
+      <div className="mt-4">
+        <EcgStrip beats={6} />
       </div>
 
-      {risk.imputed_fields.length > 0 && (
-        <p className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-          {t("imputedNote")(risk.imputed_fields.length)}{" "}
-          <span className="font-mono">{imputedLabels.join(", ")}</span>
-        </p>
-      )}
-    </SectionCard>
+      <div className="mt-4">
+        {hasInterval(risk) ? (
+          <CiBand risk={risk} />
+        ) : (
+          <p className="text-xs text-stone-500">{t("noIntervalCaption")}</p>
+        )}
+      </div>
+
+      <div className="mt-2">
+        <Disclosure summary={t("topDrivers")}>
+          <ul className="space-y-2">
+            {drivers.map((driver) => (
+              <DriverRow
+                key={driver.feature}
+                driver={driver}
+                maxAbs={maxAbs}
+                showValue={!inPoints}
+              />
+            ))}
+          </ul>
+        </Disclosure>
+        {imputedLabels.length > 0 && (
+          <Disclosure summary={t("unknownInputs")(imputedLabels.length)}>
+            <div className="flex flex-wrap gap-2">
+              {imputedLabels.map((label) => (
+                <span
+                  key={label}
+                  className="rounded-[3px] border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[11px] text-stone-500"
+                >
+                  {label}
+                </span>
+              ))}
+            </div>
+          </Disclosure>
+        )}
+      </div>
+    </ChartSection>
   );
 }

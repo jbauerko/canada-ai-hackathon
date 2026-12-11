@@ -12,7 +12,7 @@
 
 import { useState, type ReactNode } from "react";
 import type { Driver, RiskAssessment, RiskFactor } from "@/lib/types";
-import { ChartSection, EcgStrip, Stamp } from "./chart";
+import { ChartSection, EcgStrip, Stamp } from "../chart";
 
 // TODO(i18n): every literal string in this file needs an i18n key in production.
 
@@ -114,7 +114,7 @@ function Accordion({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="mt-4 border-t border-stone-100 pt-3">
+    <div className="mt-4">
       <button
         type="button"
         onClick={() => setOpen((previous) => !previous)}

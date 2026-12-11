@@ -4,19 +4,20 @@
  * Patient sidebar: the site's navigation. Brand, "New patient" action, a
  * debounced search over GET /patients, and a compact paged list of saved
  * patients — the open patient is highlighted, every other patient is one
- * click away. Selecting is no longer a start-screen mode, it's the chrome.
- * The list is fetched in an effect and stored together with the query it
- * answers, so "loading" is derived and the previous page stays visible,
- * dimmed, while the next one loads.
+ * click away. The list is fetched in an effect and stored together with
+ * the query it answers, so "loading" is derived and the previous page
+ * stays visible, dimmed, while the next one loads.
  *
- * Legacy teal/slate system (DESIGN.md: printed-chart tokens are /preview
- * only).
+ * Printed-chart system (components/chart.tsx): ink chrome, stone
+ * neutrals, squared corners, stamps for badges — the sidebar is chrome,
+ * so no red here.
  */
 
 import { useEffect, useState } from "react";
 import { listPatients } from "@/lib/api";
 import type { PatientList, PatientSummary } from "@/lib/types";
 import { LOCALES, languageNames, useI18n } from "@/lib/i18n";
+import { Stamp } from "./chart";
 import { formatPercent } from "./ui";
 
 const PAGE_SIZE = 20;
@@ -110,10 +111,10 @@ export function PatientSidebar({
     <div className="flex h-full min-h-0 flex-col">
       {/* Brand */}
       <div className="px-5 pt-5 pb-4">
-        <p className="text-xs font-semibold uppercase tracking-widest text-teal-700">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">
           {t("eyebrow")}
         </p>
-        <h1 className="mt-0.5 text-lg font-bold tracking-tight text-slate-900">
+        <h1 className="mt-0.5 text-lg font-bold tracking-tight text-stone-900">
           {t("appTitle")}
         </h1>
       </div>
@@ -123,7 +124,7 @@ export function PatientSidebar({
         <button
           type="button"
           onClick={startNew}
-          className="w-full rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+          className="w-full rounded-[4px] bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700 focus:outline-none focus:ring-2 focus:ring-stone-900/20"
         >
           {t("newPatient")}
         </button>
@@ -139,7 +140,7 @@ export function PatientSidebar({
             onChange={(e) => setInput(e.target.value)}
             placeholder={t("searchPlaceholder")}
             maxLength={100}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            className="w-full rounded-[4px] border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/20"
           />
         </label>
       </div>
@@ -150,17 +151,17 @@ export function PatientSidebar({
         aria-busy={loading}
         className={`mt-2 flex min-h-0 flex-1 flex-col transition-opacity ${loading ? "opacity-60" : ""}`}
       >
-        <div className="flex items-center justify-between px-5 pb-1 text-xs text-slate-500">
+        <div className="flex items-center justify-between px-5 pb-1 text-xs text-stone-500">
           <span>{data ? t("patientCount")(total) : loading ? t("loadingPatients") : ""}</span>
           {data && total > 0 && <span>{t("patientRange")(from, to, total)}</span>}
         </div>
 
         {failed ? (
-          <p className="mx-4 mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">
+          <p className="mx-4 mt-2 rounded-[4px] bg-red-50 px-3 py-2 text-xs text-red-700">
             {t("patientListError")}
           </p>
         ) : data && data.items.length === 0 && !loading ? (
-          <p className="px-5 py-8 text-center text-xs text-slate-400">
+          <p className="px-5 py-8 text-center text-xs text-stone-400">
             {query ? t("noPatientsFound") : t("noPatientsYet")}
           </p>
         ) : (
@@ -174,30 +175,27 @@ export function PatientSidebar({
                     disabled={selectBusy}
                     onClick={() => pick(patient.case_id)}
                     aria-current={active ? "true" : undefined}
-                    className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition focus:outline-none focus:ring-2 focus:ring-teal-600/20 disabled:cursor-wait disabled:opacity-60 ${
+                    className={`flex w-full items-center gap-3 rounded-[4px] border px-3 py-2.5 text-left transition focus:outline-none focus:ring-2 focus:ring-stone-900/20 disabled:cursor-wait disabled:opacity-60 ${
                       active
-                        ? "border-teal-200 bg-teal-50"
-                        : "border-transparent hover:bg-slate-50"
+                        ? "border-stone-300 bg-stone-100"
+                        : "border-transparent hover:bg-stone-50"
                     }`}
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-100 text-sm font-semibold text-teal-700">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px] bg-stone-100 font-mono text-sm font-semibold text-stone-600">
                       {displayName(patient).charAt(0).toUpperCase()}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-1.5">
-                        <span className="truncate text-sm font-medium text-slate-900">
+                        <span className="truncate text-sm font-medium text-stone-900">
                           {displayName(patient)}
                         </span>
                         {patient.source !== "app" && (
-                          <span
-                            className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide text-slate-500"
-                            title={patient.source}
-                          >
-                            {t("syntheticBadge")}
+                          <span title={patient.source}>
+                            <Stamp tone="ink">{t("syntheticBadge")}</Stamp>
                           </span>
                         )}
                       </span>
-                      <span className="mt-0.5 block truncate text-xs text-slate-500">
+                      <span className="mt-0.5 block truncate text-xs text-stone-500">
                         {[
                           patient.age !== null ? t("ageYears")(patient.age) : null,
                           patient.sex === "male"
@@ -212,16 +210,16 @@ export function PatientSidebar({
                     </span>
                     <span className="shrink-0 text-right text-xs">
                       {chosen === patient.case_id && selectBusy ? (
-                        <span className="font-medium text-teal-700">{t("openingPatient")}</span>
+                        <span className="font-medium text-stone-700">{t("openingPatient")}</span>
                       ) : (
                         <>
                           {patient.hospital_num !== null && (
-                            <span className="block text-slate-500">
+                            <span className="block text-stone-500">
                               {t("hospitalLabel")(patient.hospital_num)}
                             </span>
                           )}
                           {patient.risk_score !== null && (
-                            <span className="block font-medium text-slate-700">
+                            <span className="block font-medium text-stone-700">
                               {t("riskShort")(formatPercent(patient.risk_score))}
                             </span>
                           )}
@@ -241,7 +239,7 @@ export function PatientSidebar({
               type="button"
               onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
               disabled={offset === 0 || loading}
-              className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-[4px] border border-stone-300 px-2.5 py-1 text-xs font-medium text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {t("previousPage")}
             </button>
@@ -249,7 +247,7 @@ export function PatientSidebar({
               type="button"
               onClick={() => setOffset(offset + PAGE_SIZE)}
               disabled={offset + PAGE_SIZE >= total || loading}
-              className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-[4px] border border-stone-300 px-2.5 py-1 text-xs font-medium text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {t("nextPage")}
             </button>
@@ -258,20 +256,17 @@ export function PatientSidebar({
       </nav>
 
       {/* Footer: status + language */}
-      <div className="space-y-2 border-t border-slate-200 px-4 py-3">
+      <div className="space-y-2 px-4 py-3">
         {mockMode && (
-          <span
-            className="inline-block rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800"
-            title={t("mockBadgeTitle")}
-          >
+          <Stamp tone="amber" title={t("mockBadgeTitle")}>
             {t("mockBadge")}
-          </span>
+          </Stamp>
         )}
         <select
           value={locale}
           onChange={(e) => setLocale(e.target.value as (typeof LOCALES)[number])}
           aria-label={t("languageLabel")}
-          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+          className="w-full rounded-[4px] border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 focus:border-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/20"
         >
           {LOCALES.map((option) => (
             <option key={option} value={option}>

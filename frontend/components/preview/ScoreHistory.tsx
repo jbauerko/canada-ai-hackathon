@@ -12,7 +12,7 @@
  */
 
 import type { ScoreHistoryPoint } from "@/lib/preview-data";
-import { ECG_RED } from "./chart";
+import { ECG_RED } from "../chart";
 
 const WIDTH = 640;
 const HEIGHT = 210;

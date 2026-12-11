@@ -34,9 +34,10 @@ backend/    FastAPI + Cohere (Python 3.12)
   scripts/score_patients.py     Run both models on every imported patient, store predictions, report accuracy
   tests/          Database, import and API tests (python -m unittest discover -s tests)
   model/          Second Look models (embedding, embedding-narrow) and their runner (run_models.py)
-frontend/   Next.js patient profile UI (patient sidebar with search over
-  saved patients, growing profile, risk panel, mock fallback, dictation +
-  ECG/lab photo intake; i18n in en/fr/hi/pa via lib/i18n + POST /translate)
+frontend/   Next.js patient profile UI in the printed-chart design system
+  (DESIGN.md; shared primitives in components/chart.tsx): patient sidebar
+  with search, risk-first profile, dictation + ECG/lab photo intake, mock
+  fallback; i18n in en/fr/hi/pa via lib/i18n + POST /translate
 ```
 
 ## Quick start

@@ -17,7 +17,7 @@
 import { useState } from "react";
 import type { RiskFactor } from "@/lib/types";
 import type { NextStep, NextStepCategory, NextStepPriority } from "@/lib/preview-data";
-import { ChartSection, SectionLabel, Stamp } from "./chart";
+import { ChartSection, SectionLabel, Stamp } from "../chart";
 
 // TODO(i18n): user-facing strings in this file are intentionally English-only
 // for design review; the production rebuild wires them into lib/i18n (en/fr/hi/pa).
@@ -187,7 +187,7 @@ export function NextStepsSection({ steps, factors }: { steps: NextStep[]; factor
           );
         })}
       </div>
-      <p className="mt-4 border-t border-stone-100 pt-3 text-xs text-stone-400">
+      <p className="mt-4 text-xs text-stone-400">
         AI-generated suggestions — clinician judgement required.
       </p>
     </ChartSection>

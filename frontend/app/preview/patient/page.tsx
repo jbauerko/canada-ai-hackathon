@@ -14,18 +14,16 @@
  * backend. English-only by design; TODO(i18n) — the production rebuild
  * wires the lib/i18n system back in.
  *
- * Typography is scoped like /preview: IBM Plex Sans on the container, and
- * IBM Plex Mono by overriding the theme's --font-geist-mono variable for
- * this subtree, so `font-mono` renders Plex Mono here without touching the
- * root layout the live pages share.
+ * Typography note: the root layout now loads IBM Plex (the shared system);
+ * this page's own font instances re-declare the same variables, so it
+ * renders identically standalone.
  */
 
-import type { ReactNode } from "react";
 import type { Driver, Entry, EntryType, RiskAssessment } from "@/lib/types";
 import { PREVIEW_CASE, PREVIEW_NEXT_STEPS, PREVIEW_RISK, PREVIEW_RISK_HISTORY } from "@/lib/preview-data";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import Link from "next/link";
-import { EcgStrip, PAPER, ChartSection, Stamp, sansFont } from "@/components/preview/chart";
+import { EcgStrip, PAPER, ChartSection, Disclosure, Stamp, sansFont } from "@/components/chart";
 import { NextStepsSection } from "@/components/preview/NextStepsSection";
 import { PatientCard } from "@/components/preview/PatientCard";
 import { ScoreHistory } from "@/components/preview/ScoreHistory";
@@ -91,25 +89,6 @@ function CiBand({ risk }: { risk: RiskAssessment }) {
         </span>
       </div>
     </div>
-  );
-}
-
-/** A collapsed explanation row: ruled, with a chevron that turns on open.
- *  Native <details> — discoverable on click, no JS state. */
-function Disclosure({ summary, children }: { summary: string; children: ReactNode }) {
-  return (
-    <details className="group border-t border-stone-100">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-2.5 text-left text-sm font-semibold text-stone-800 [&::-webkit-details-marker]:hidden">
-        {summary}
-        <span
-          className="shrink-0 text-xs text-stone-400 transition-transform group-open:rotate-90"
-          aria-hidden="true"
-        >
-          ▸
-        </span>
-      </summary>
-      <div className="pb-3">{children}</div>
-    </details>
   );
 }
 
@@ -296,9 +275,9 @@ export default function PatientPagePreview() {
                 </div>
               }
             >
-              <ul className="divide-y divide-stone-100">
-                {PREVIEW_CASE.entries.map((entry: Entry) => (
-                  <li key={entry.entry_id} className="flex items-baseline gap-4 py-2.5 first:pt-0 last:pb-0">
+            <ul className="space-y-2.5">
+              {PREVIEW_CASE.entries.map((entry: Entry) => (
+                <li key={entry.entry_id} className="flex items-baseline gap-4">
                     <span className="w-24 shrink-0 font-mono text-[11px] text-stone-400">
                       {entryDate(entry.created_at)}
                     </span>
@@ -328,7 +307,7 @@ export default function PatientPagePreview() {
           <NextStepsSection steps={PREVIEW_NEXT_STEPS} factors={PREVIEW_CASE.risk_factors} />
         </div>
 
-        <p className="mt-6 border-t border-stone-200 pt-3 text-xs text-stone-400">
+        <p className="mt-6 text-xs text-stone-400">
           Design mock — canned fixture; the production page wires lib/api.ts. The history
           chart awaits a risk-history endpoint.
         </p>

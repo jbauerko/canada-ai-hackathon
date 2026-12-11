@@ -1,10 +1,11 @@
 "use client";
 
 /**
- * DESIGN MOCK (/preview): design primitives for the "printed chart"
- * direction (see frontend/DESIGN.md). Scoped to the preview page — the
- * live app's components/ui.tsx stays untouched until the production
- * migration, which adopts these as the shared system.
+ * Design primitives for the "printed chart" direction (see
+ * frontend/DESIGN.md) — the app's shared design system. The /preview mocks
+ * prototyped these; the live pages (app/page.tsx and its components)
+ * adopted them at design sign-off. If a live component needs a card,
+ * label, stamp, disclosure or the rhythm strip, it comes from here.
  *
  * Verbs: warm paper, white documents with hairline rules (no shadows),
  * ink chrome, chart-stamp section labels, and ECG red reserved for risk
@@ -36,9 +37,9 @@ export function SectionLabel({ children }: { children: ReactNode }) {
 // --- Document section ----------------------------------------------------------
 
 /**
- * A "document": white surface, hairline border, no shadow, with a
- * stamp-style label row on a bottom rule. The preview counterpart of the
- * live app's SectionCard.
+ * A "document": white surface, hairline border, no shadow, no rules inside —
+ * the label row floats on the content (density over decoration; the frame
+ * is the only line a document needs).
  */
 export function ChartSection({
   label,
@@ -55,7 +56,7 @@ export function ChartSection({
 }) {
   return (
     <section className={`rounded-md border border-stone-200 bg-white ${className}`}>
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-stone-200 px-5 py-3">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3">
         <div className="flex items-baseline gap-3">
           <SectionLabel>{label}</SectionLabel>
           {note && <p className="text-xs text-stone-400">{note}</p>}
@@ -94,6 +95,30 @@ export function Stamp({
     >
       {children}
     </span>
+  );
+}
+
+// --- Disclosure (progressive explanation) ---------------------------------------
+
+/**
+ * A collapsed explanation row: no rules — spacing, weight and the chevron
+ * carry the affordance. Native <details> — explainability is discoverable
+ * on click, not thrown at the reader (DESIGN.md: density over decoration).
+ */
+export function Disclosure({ summary, children }: { summary: string; children: ReactNode }) {
+  return (
+    <details className="group">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-2.5 text-left text-sm font-semibold text-stone-800 [&::-webkit-details-marker]:hidden">
+        {summary}
+        <span
+          className="shrink-0 text-xs text-stone-400 transition-transform group-open:rotate-90"
+          aria-hidden="true"
+        >
+          ▸
+        </span>
+      </summary>
+      <div className="pb-3">{children}</div>
+    </details>
   );
 }
 

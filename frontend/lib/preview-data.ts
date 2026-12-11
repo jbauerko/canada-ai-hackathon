@@ -19,11 +19,9 @@
 
 import type {
   AddEntryType,
-  Entry,
   PatientCase,
   PatientProfile,
   RiskAssessment,
-  RiskFactor,
 } from "./types";
 
 // ---------------------------------------------------------------------------
