@@ -203,17 +203,16 @@ export function NextStepsPanel({
   const terms = riskFactorTerms[locale];
 
   return (
-    // The card fills the column's leftover height (flex-1) so its bottom
-    // edge aligns with the snapshot card's in the neighboring column —
-    // no dead space beneath when the steps aren't loaded. The 10rem floor
-    // keeps it visible when the guidance card crowds the column; between
-    // floor and fill, the steps scroll inside the card (ChartSection pins
-    // its header while the content div scrolls).
+    // The card is a fixed two-step-card window (measured: header + group
+    // label + card 1 + most of card 2 ≈ 20rem): loaded, the first two steps
+    // show and the rest scroll inside with the header pinned; unloaded,
+    // the panel keeps its size instead of collapsing and leaving a gap.
+    // shrink-0 keeps the flex column from ever squishing it.
     <ChartSection
       label={t("nextStepsTitle")}
       note={t("nextStepsSubtitle")}
       action={modelBadge}
-      className="flex-1 min-h-[10rem]"
+      className="h-[20rem] shrink-0"
     >
       {outcome?.status === "loading" ? (
         <p role="status" className="text-sm text-stone-500">{t("nextStepsLoading")}</p>
