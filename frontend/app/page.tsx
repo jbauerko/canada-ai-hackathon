@@ -26,9 +26,12 @@ import { PatientHeader } from "@/components/PatientHeader";
 import { PatientStart } from "@/components/PatientStart";
 import { RiskFactorPanel } from "@/components/RiskFactorPanel";
 import { RiskPanel } from "@/components/RiskPanel";
+import { SnapshotPanel } from "@/components/SnapshotPanel";
+import { TimeSlider } from "@/components/TimeSlider";
 import { Timeline } from "@/components/Timeline";
 import { LOCALES, languageNames, useI18n, type Translator } from "@/lib/i18n";
 import { useTranslations } from "@/lib/i18n/translations";
+import { risksAt, useTimeScrub } from "@/lib/useTimeScrub";
 
 // --- Patient-case store (module-level external store) -------------------------
 // localStorage is client-only external state, read through
@@ -110,6 +113,13 @@ export default function Home() {
   const [override, setOverride] = useState<{ value: PatientCase | null } | null>(null);
 
   const caseData = override ? override.value : storedCase;
+  // Scrubbing through the first hours after presentation, for patients that have a time-resolved record. Away from
+  // the latest moment the risk panels show each model's prediction at the slider's hour instead of the full-window one.
+  const scrub = useTimeScrub(caseData?.case_id ?? null);
+  const scrubbedRisks =
+    scrub.available && !scrub.isLatest && scrub.snapshot ? risksAt(scrub.snapshot) : [];
+  const modelRisks = scrubbedRisks.length > 0 ? scrubbedRisks : caseData?.model_risks;
+  const singleRisk = scrubbedRisks[0] ?? caseData?.risk;
   const [intakeBusy, setIntakeBusy] = useState(false);
   const [addBusy, setAddBusy] = useState(false);
   const [selectBusy, setSelectBusy] = useState(false);
@@ -274,12 +284,15 @@ export default function Home() {
             the new entry refreshes the panels below. */}
           <AddEntrySection onAdd={handleAdd} busy={addBusy} />
 
-          {(caseData.model_risks?.length ?? 0) > 1 ? (
+          {/* The patient as of the moment the slider (pinned at the bottom of the screen) is on. */}
+          <SnapshotPanel scrub={scrub} />
+
+          {(modelRisks?.length ?? 0) > 1 ? (
             // Several trained models: factors on top, then each model's risk side by side with the same layout.
             <>
               <RiskFactorPanel factors={caseData.risk_factors} translations={translations} />
               <div className="grid gap-6 md:grid-cols-2">
-                {caseData.model_risks!.map((risk) => (
+                {modelRisks!.map((risk) => (
                   <RiskPanel key={risk.model} risk={risk} />
                 ))}
               </div>
@@ -290,8 +303,8 @@ export default function Home() {
                 <RiskFactorPanel factors={caseData.risk_factors} translations={translations} />
               </div>
               <div className="lg:col-span-3">
-                {caseData.risk ? (
-                  <RiskPanel risk={caseData.risk} />
+                {singleRisk ? (
+                  <RiskPanel risk={singleRisk} />
                 ) : (
                   <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500 shadow-sm">
                     {t("noRiskYet")}
@@ -309,6 +322,9 @@ export default function Home() {
           />
 
           <Timeline entries={caseData.entries} translations={translations} />
+
+          {/* Last child, so the sticky bar rests at the end of the page and floats above it while scrolling. */}
+          <TimeSlider scrub={scrub} />
         </div>
       )}
     </main>

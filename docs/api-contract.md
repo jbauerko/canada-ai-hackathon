@@ -144,6 +144,7 @@ interface Guidance {
 | POST | `/vision` | multipart/form-data: `file` (photo: png, jpeg, webp, or non-animated gif) | `VisionResponse` — photo intake: the vision model transcribes the text visible in an ECG/lab photo; the transcription fills the Add-entry form's content for clinician review |
 | POST | `/translate` | `TranslateRequest` | `TranslateResponse` — batched translation for UI display via the Cohere translate model; canonical data stays English |
 | GET | `/cases/{case_id}/predictions` | — | `ModelPrediction[]` — every stored prediction (all models, all cutoff hours); empty for a patient with no structured record |
+| GET | `/cases/{case_id}/snapshot?hours=h` | — | `Snapshot` — the patient `h` hours after presentation (0–6, default 6): only the data known by then and each model's prediction at that moment. `h` snaps down to the latest scored cutoff and the data uses the snapped time, so the two always agree. A lab counts once collected **and** resulted; one not yet resulted is `pending` with `value: null`. 404 for an unknown patient or one with no time-resolved record (e.g. created from a note); 422 for `h` outside 0–6 |
 | GET | `/cases/{case_id}/risk` | — | `RiskAssessment` |
 | GET | `/cases/{case_id}/guidance` | — | `Guidance` — guideline-context card: retrieves corpus passages for the present factors, Command+ writes the narrative, every citation machine-validated verbatim |
 | GET | `/health` | — | `{ ok: true }`; 503 when the patient database is unavailable |

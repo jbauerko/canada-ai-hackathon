@@ -29,6 +29,7 @@ import type {
   PatientProfile,
   PatientSummary,
   RiskAssessment,
+  Snapshot,
   RiskFactor,
   CreateCaseRequest,
   TranscribeResponse,
@@ -161,6 +162,21 @@ export async function getPredictions(caseId: string): Promise<ModelPrediction[]>
     return await request<ModelPrediction[]>(`/cases/${encodeURIComponent(caseId)}/predictions`);
   } catch (err) {
     if (isUnreachable(err)) return [];
+    throw err;
+  }
+}
+
+/**
+ * The patient as of `hours` after presentation (contract: GET /cases/{id}/snapshot). Resolves to null when the
+ * patient has no time-resolved record to scrub through (a 404) or the backend is unreachable, so the caller can
+ * simply not offer the slider.
+ */
+export async function getSnapshot(caseId: string, hours?: number): Promise<Snapshot | null> {
+  const query = hours === undefined ? "" : `?hours=${encodeURIComponent(String(hours))}`;
+  try {
+    return await request<Snapshot>(`/cases/${encodeURIComponent(caseId)}/snapshot${query}`);
+  } catch (err) {
+    if (isUnreachable(err) || (err instanceof ApiError && err.status === 404)) return null;
     throw err;
   }
 }

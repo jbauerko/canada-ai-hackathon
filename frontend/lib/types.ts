@@ -61,6 +61,51 @@ export interface ModelPrediction {
   computed_at: string;
 }
 
+// ---- Time scrubbing (contract: GET /cases/{id}/snapshot) ----
+
+export interface SnapshotVitals {
+  hours: number;
+  values: Record<string, number>; // hr, sbp, dbp, respiratory_rate, temperature
+}
+
+export interface SnapshotLab {
+  test_name: string;
+  unit: string;
+  collected_hours: number;
+  resulted_hours: number;
+  status: "resulted" | "pending";
+  value: number | null; // null while pending: a result is never shown before it is available
+}
+
+export interface SnapshotEcg {
+  hours: number;
+  findings: Record<string, string>; // only the fields the tracing states
+}
+
+export interface SnapshotImaging {
+  order_id: string;
+  modality: string;
+  hours: number;
+}
+
+/** The patient as they stood `hours` after presentation, with each model's prediction at that moment. */
+export interface Snapshot {
+  case_id: string;
+  hours: number; // the requested time snapped down to the prediction grid; data and predictions both use it
+  requested_hours: number;
+  cutoffs: number[]; // the grid the patient has predictions for, ascending (the slider's stops)
+  presentation_time: string;
+  as_of_time: string;
+  complaint: string | null;
+  admission_reasons: string[];
+  comorbidities: string[];
+  vitals: SnapshotVitals[];
+  labs: SnapshotLab[];
+  ecgs: SnapshotEcg[];
+  imaging: SnapshotImaging[];
+  predictions: ModelPrediction[];
+}
+
 export interface PatientCase {
   case_id: string;
   profile: PatientProfile;

@@ -94,6 +94,49 @@ class ModelPrediction(BaseModel):
     computed_at: datetime
 
 
+class SnapshotVitals(BaseModel):
+    hours: float
+    values: dict[str, float]  # vital type (hr, sbp, ...) -> value, for one measurement time
+
+
+class SnapshotLab(BaseModel):
+    test_name: str
+    unit: str
+    collected_hours: float
+    resulted_hours: float
+    status: Literal["resulted", "pending"]
+    value: float | None  # null while pending: a result is never shown before it is available
+
+
+class SnapshotEcg(BaseModel):
+    hours: float
+    findings: dict[str, str]  # only the fields the tracing states
+
+
+class SnapshotImaging(BaseModel):
+    order_id: str
+    modality: str
+    hours: float
+
+
+class Snapshot(BaseModel):
+    """What was known about a patient `hours` after presentation, with each model's prediction at that moment."""
+    case_id: str
+    hours: float  # the requested time snapped down to the prediction grid; data and predictions both use it
+    requested_hours: float
+    cutoffs: list[float]  # the grid the patient has predictions for, ascending (the slider's stops)
+    presentation_time: str
+    as_of_time: str
+    complaint: str | None
+    admission_reasons: list[str]
+    comorbidities: list[str]
+    vitals: list[SnapshotVitals]
+    labs: list[SnapshotLab]
+    ecgs: list[SnapshotEcg]
+    imaging: list[SnapshotImaging]
+    predictions: list[ModelPrediction]  # one per model, at `hours`
+
+
 class PatientCase(BaseModel):
     case_id: str
     profile: PatientProfile
