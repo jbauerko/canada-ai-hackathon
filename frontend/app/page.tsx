@@ -221,6 +221,18 @@ export default function Home() {
     setMockMode(false);
   }, [mockMode, caseData, t]);
 
+  /** A patient was deleted from the sidebar: clear the profile if it was the open one. */
+  const handleDeleted = useCallback(
+    (caseId: string) => {
+      if (caseData?.case_id === caseId) {
+        setOverride({ value: null });
+        setError(null);
+        setMockMode(false);
+      }
+    },
+    [caseData],
+  );
+
   const sidebar = useCallback(
     (close: () => void) => (
       <PatientSidebar
@@ -229,11 +241,12 @@ export default function Home() {
         selectBusy={selectBusy}
         onNewPatient={handleNewPatient}
         onListed={handleListed}
+        onDeleted={handleDeleted}
         onNavigated={close}
         mockMode={mockMode}
       />
     ),
-    [caseData, handleSelect, selectBusy, handleNewPatient, handleListed, mockMode],
+    [caseData, handleSelect, selectBusy, handleNewPatient, handleListed, handleDeleted, mockMode],
   );
 
   return (

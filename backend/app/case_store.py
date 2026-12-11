@@ -345,6 +345,15 @@ class CaseStore:
                 _insert_risk(conn, case_id, assess(_load_case(conn, case_id)))
             return _load_case(conn, case_id)
 
+    def delete_case(self, case_id: str) -> bool:
+        """Delete a patient and, via ON DELETE CASCADE, every stored row about them.
+
+        Returns False when the patient is unknown; nothing is written either way.
+        """
+        with self._conn() as conn, db.transaction(conn):
+            cursor = conn.execute("DELETE FROM patients WHERE id = ?", (case_id,))
+            return cursor.rowcount > 0
+
     # --- precomputed model predictions ---
 
     def get_predictions(self, case_id: str) -> list[ModelPrediction] | None:

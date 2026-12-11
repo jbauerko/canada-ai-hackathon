@@ -147,6 +147,7 @@ interface Guidance {
 | POST | `/cases` | `{ name?, age?, sex?, intake_note: string }` | `PatientCase` — creates profile, adds intake entry, extracts risk factors (Cohere), first risk assessment |
 | GET | `/cases/{case_id}` | — | `PatientCase` |
 | POST | `/cases/{case_id}/entries` | `{ type: "visit"\|"lab"\|"diagnostic", title, content }` | `PatientCase` — appends entry, re-extracts/merges factors, re-assesses risk |
+| DELETE | `/cases/{case_id}` | — | `{ ok: true }` — deletes the patient and every stored row about them (entries, factors, assessments, predictions, structured record) |
 | GET | `/patients?q=&limit=50&offset=0` | — | `PatientList` — the patient picker. `q` (max 100 chars) matches name, case id prefix, source id, admission reason or intake note, case-insensitively; `limit` 1..200; `offset` >= 0 |
 | POST | `/transcribe` | multipart/form-data: `file` (audio recording), `language` (ISO-639-1 code, default `"en"`) | `TranscribeResponse` — dictation: speech-to-text via Cohere Transcribe; the transcript fills the Add-entry form's content for clinician review |
 | POST | `/vision` | multipart/form-data: `file` (photo: png, jpeg, webp, or non-animated gif) | `VisionResponse` — photo intake: the vision model transcribes the text visible in an ECG/lab photo; the transcription fills the Add-entry form's content for clinician review |

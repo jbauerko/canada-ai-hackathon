@@ -193,6 +193,10 @@ class PatientList(BaseModel):
     offset: int
 
 
+class DeleteResult(BaseModel):
+    ok: bool
+
+
 class TranscribeResponse(BaseModel):
     text: str  # transcript of the submitted audio
 

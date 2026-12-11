@@ -42,6 +42,10 @@ export const hi: Dictionary = {
   noPatientsYet: "अभी कोई सहेजा गया मरीज़ नहीं है। शुरू करने के लिए नया मरीज़ जोड़ें।",
   loadingPatients: "मरीज़ लोड हो रहे हैं…",
   patientListError: "मरीज़ों की सूची लोड नहीं हो सकी।",
+  deletePatient: "मरीज़ हटाएँ",
+  deletePatientConfirm: (name: string) =>
+    `${name} को हटाएँ? उनकी प्रोफ़ाइल, प्रविष्टियाँ और जोखिम इतिहास स्थायी रूप से हट जाएँगे।`,
+  deletePatientFailed: "मरीज़ हटाया नहीं जा सका — फिर कोशिश करें।",
   openingPatient: "खुल रहा है…",
   hospitalLabel: (n: number) => `अस्पताल ${n}`,
   riskShort: (percent: string) => `जोखिम ${percent}`,

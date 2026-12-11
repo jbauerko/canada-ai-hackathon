@@ -143,6 +143,16 @@ export async function addEntry(caseId: string, body: AddEntryRequest): Promise<P
   }
 }
 
+/** Delete a saved patient and every stored row about them (contract: DELETE /cases/{id}). */
+export async function deletePatient(caseId: string): Promise<void> {
+  try {
+    await request<{ ok: boolean }>(`/cases/${encodeURIComponent(caseId)}`, { method: "DELETE" });
+  } catch (err) {
+    if (isUnreachable(err)) return mockDeleteCase(caseId);
+    throw err;
+  }
+}
+
 /** One page of saved patients, most recently active first (contract: GET /patients). */
 export async function listPatients(
   params: { q?: string; limit?: number; offset?: number } = {},
@@ -537,6 +547,13 @@ function mockAddEntry(caseId: string, body: AddEntryRequest): PatientCase {
   // timestamp moves so the refresh is visible in the risk panel.
   mockCase.risk = { ...mockRisk(now) };
   return clone(mockCase);
+}
+
+function mockDeleteCase(caseId: string): void {
+  mockActive = true;
+  // The mock list shows only this session's mock case; deleting anything else
+  // is a no-op (the row could not have come from the mock adapter).
+  if (mockCase?.case_id === caseId) mockCase = null;
 }
 
 function mockListPatients(params: { q?: string; limit?: number; offset?: number }): PatientList {

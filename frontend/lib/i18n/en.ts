@@ -45,6 +45,10 @@ export const en = {
   noPatientsYet: "No saved patients yet. Add a new patient to begin.",
   loadingPatients: "Loading patients…",
   patientListError: "Couldn't load the patient list.",
+  deletePatient: "Delete patient",
+  deletePatientConfirm: (name: string) =>
+    `Delete ${name}? Their profile, entries and risk history will be permanently removed.`,
+  deletePatientFailed: "Couldn't delete the patient — try again.",
   openingPatient: "Opening…",
   hospitalLabel: (n: number) => `Hospital ${n}`,
   riskShort: (percent: string) => `Risk ${percent}`,
