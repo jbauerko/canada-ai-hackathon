@@ -6,7 +6,7 @@ import { DRIVER_LABELS, riskMoments, traceProbabilityAt, type RiskMoment } from 
 import type { Entry } from "@/lib/types";
 import type { TimeScrub } from "@/lib/useTimeScrub";
 import { MODELS } from "./SnapshotPanel";
-import { formatElapsedTime, PATIENT_RECORD_HOURS } from "@/lib/elapsedTime";
+import { formatElapsedTime, PATIENT_RECORD_HOURS, recordSpan } from "@/lib/elapsedTime";
 import { PatientRecordTicks } from "./PatientTimeSlider";
 import { ChartSection } from "./chart";
 import { formatPercent, pointsTone } from "./ui";
@@ -115,9 +115,11 @@ export function RiskTrend({
   // the clock's moment — and the trace rides to its very end: the line's edge
   // connects to a point at the window's edge, so the drawn data always reaches
   // the graph's edge, even between scored cutoffs.
+  // It never runs past the patient's last recorded timestamp: a fresh intake has no hours of nothing ahead.
+  const recordEnd = recordSpan(latest).end;
   const windowEnd = asOf !== null && latest
-    ? Math.min(PATIENT_RECORD_HOURS, Math.max(first, (asOf - Date.parse(latest.presentation_time)) / 3_600_000))
-    : here;
+    ? Math.max(first, Math.min(PATIENT_RECORD_HOURS, recordEnd, (asOf - Date.parse(latest.presentation_time)) / 3_600_000))
+    : Math.max(first, Math.min(here, recordEnd));
   const visible = moments.filter(({ prediction }) => prediction.cutoff_hours <= windowEnd);
   const markers = visible.filter(({ groups, significant }, index) =>
     index === 0 || significant || groups.some((group) => group.observations.length > 0),

@@ -1,4 +1,22 @@
+import type { Snapshot } from "@/lib/types";
+
 export const PATIENT_RECORD_HOURS = 6;
+
+/** The patient's real record, in hours after presentation: from their first recorded timestamp to their last
+ *  (vitals, labs collected or resulted, ECGs, imaging). The scored grid runs the full window for everyone, so a
+ *  patient with only triage on file would otherwise show hours of nothing; their timeline stops where their data does. */
+export function recordSpan(latest: Snapshot | null): { start: number; end: number } {
+  if (!latest) return { start: 0, end: PATIENT_RECORD_HOURS };
+  const stamps = [
+    ...latest.vitals.map((item) => item.hours),
+    ...latest.labs.flatMap((lab) => lab.status === "resulted" ? [lab.collected_hours, lab.resulted_hours] : [lab.collected_hours]),
+    ...latest.ecgs.map((item) => item.hours),
+    ...latest.imaging.map((item) => item.hours),
+  ].filter((hours) => Number.isFinite(hours));
+  if (stamps.length === 0) return { start: 0, end: 0 };
+  const clamp = (hours: number) => Math.min(PATIENT_RECORD_HOURS, Math.max(0, hours));
+  return { start: clamp(Math.min(...stamps)), end: clamp(Math.max(...stamps)) };
+}
 
 const elapsedUnits = {
   en: { hour: "hour", hours: "hours", minute: "min", minutes: "mins" },

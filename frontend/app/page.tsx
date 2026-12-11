@@ -24,8 +24,9 @@
  * The selected chart stays in memory for this page session.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { addEntry, createCase, getCase, isMockAdapter, retryScore, ApiError } from "@/lib/api";
+import { recordSpan } from "@/lib/elapsedTime";
 import type { AddEntryRequest, CreateCaseRequest, Guidance, PatientCase, TriageAssessmentInput } from "@/lib/types";
 import { AddEntrySection } from "@/components/AddEntrySection";
 import { AppShell } from "@/components/AppShell";
@@ -137,6 +138,7 @@ export default function Home() {
     clock.asOf);
   const snapshot = scrub.snapshot;
   const latest = scrub.latest;
+  const span = useMemo(() => recordSpan(latest), [latest]);
   const patientStart = clock.admissions.find(({ caseId }) => caseId === caseData?.case_id)?.start
     ?? (latest ? Date.parse(latest.presentation_time) : null);
   // While the clock is earlier than the patient's first scored moment they have
@@ -314,7 +316,8 @@ export default function Home() {
       <PatientTimeSlider
         startsAt={patientStart}
         asOf={clock.asOf}
-        endHours={latest?.hours}
+        startHours={span.start}
+        endHours={span.end}
         onSeek={(timestamp) => {
           if (!chosenCase) setCaseData(caseData);
           clock.seek(timestamp);

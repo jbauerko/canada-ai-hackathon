@@ -41,19 +41,22 @@ export function PatientRecordTicks({
 export function PatientTimeSlider({
   startsAt,
   asOf,
+  startHours = 0,
   endHours = PATIENT_RECORD_HOURS,
   onSeek,
 }: {
   startsAt: number;
   asOf: number;
-  /** The patient's latest recorded moment (hours after presentation). A patient with nothing past triage has
-   *  nowhere to scrub to, so the slider stops there instead of running on to the full six hours. */
+  /** The patient's first and last recorded moments (hours after presentation). A patient with nothing past
+   *  triage has nowhere to scrub to, so the slider spans only their record, not the full six hours. */
+  startHours?: number;
   endHours?: number;
   onSeek: (timestamp: number) => void;
 }) {
   const { locale, t } = useI18n();
-  const endMinutes = Math.round(Math.min(RECORD_MINUTES, Math.max(0, endHours * 60)));
-  const minutes = Math.min(endMinutes, Math.max(0, (asOf - startsAt) / MINUTE_MS));
+  const beginMs = startsAt + startHours * 60 * MINUTE_MS;
+  const endMinutes = Math.round(Math.min(RECORD_MINUTES, Math.max(startHours, endHours)) * 60 - startHours * 60);
+  const minutes = Math.min(endMinutes, Math.max(0, (asOf - beginMs) / MINUTE_MS));
   const elapsedWidth = endMinutes > 0 ? `${(minutes / endMinutes) * 100}%` : "100%";
 
   return (
@@ -73,12 +76,12 @@ export function PatientTimeSlider({
           disabled={endMinutes === 0}
           step={1}
           value={minutes}
-          aria-valuetext={t("scrubElapsed")(formatElapsedTime(minutes / 60, locale))}
-          onChange={(event) => onSeek(startsAt + event.currentTarget.valueAsNumber * MINUTE_MS)}
+          aria-valuetext={t("scrubElapsed")(formatElapsedTime(startHours + minutes / 60, locale))}
+          onChange={(event) => onSeek(beginMs + event.currentTarget.valueAsNumber * MINUTE_MS)}
           className="patient-record-scrubber relative block h-5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
         />
       </div>
-      <PatientRecordTicks to={endMinutes / 60} />
+      <PatientRecordTicks from={startHours} to={startHours + endMinutes / 60} />
     </div>
   );
 }
