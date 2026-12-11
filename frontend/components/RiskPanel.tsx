@@ -130,6 +130,9 @@ export function RiskPanel({
     (a, b) => Math.abs(b.contribution) - Math.abs(a.contribution),
   );
   const topDrivers = drivers.slice(0, VISIBLE_DRIVERS);
+  // The big movers fill the grid's cells; everything smaller packs into the space they leave.
+  const majorDrivers = topDrivers.filter((driver) => Math.abs(driver.contribution) > MAJOR_CONTRIBUTION);
+  const minorDrivers = topDrivers.filter((driver) => Math.abs(driver.contribution) <= MAJOR_CONTRIBUTION);
   const restDrivers = drivers.slice(VISIBLE_DRIVERS);
   const recordedAge = profile.age == null ? undefined : t("ageYears")(profile.age);
   const recordedSex = profile.sex === "male" ? t("male") : profile.sex === "female" ? t("female") : undefined;
@@ -244,14 +247,26 @@ export function RiskPanel({
         )}
       </div>
 
-      {/* The explanation is on the board, not behind a click: the top drivers
-          show directly, the rest stay one disclosure away. */}
+      {/* The explanation is on the board, not behind a click: the big movers
+          show directly in full cells, the smaller drivers pack into the
+          half-spaces they leave — one column when an odd count of majors
+          frees a single cell, both columns when the majors end evenly — and
+          everything past the top ten stays one disclosure away. */}
       <div className="mt-4">
         <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">{t("topDrivers")}</h3>
         <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
-          {topDrivers.map((driver) => (
+          {majorDrivers.map((driver) => (
             <DriverRow key={driver.feature} {...rowProps(driver)} />
           ))}
+          {minorDrivers.length > 0 && (
+            <li className={`min-w-0 ${majorDrivers.length % 2 === 0 ? "sm:col-span-2" : ""}`}>
+              <ul className={`grid gap-x-6 gap-y-1 ${majorDrivers.length % 2 === 0 ? "sm:grid-cols-2" : "grid-cols-1"}`}>
+                {minorDrivers.map((driver) => (
+                  <DriverRow key={driver.feature} {...rowProps(driver)} />
+                ))}
+              </ul>
+            </li>
+          )}
         </ul>
         {restDrivers.length > 0 && (
           <Disclosure summary={t("remainingDrivers")(restDrivers.length)}>
