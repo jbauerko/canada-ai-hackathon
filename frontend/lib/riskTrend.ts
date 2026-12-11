@@ -110,8 +110,11 @@ export function riskMoments(
       if (Math.abs(delta) >= 0.05) groups.set(group, { group, change: delta, observations: [] });
     }
     if (previous) {
+      // The baseline moves with time alone (the calibration is interpolated per grid hour), so any
+      // movement at all marks a drift bend — the gate the evidence groups face would hide the very
+      // group that explains moments where nothing clinical happened.
       const delta = (prediction.baseline - previous.baseline) * 100;
-      if (Math.abs(delta) >= 0.05) groups.set("Model baseline", { group: "Model baseline", change: delta, observations: [] });
+      if (delta !== 0) groups.set("Model baseline", { group: "Model baseline", change: delta, observations: [] });
     }
     while (nextEvent < events.length && events[nextEvent].hours <= prediction.cutoff_hours + HOUR_EPSILON) {
       const event = events[nextEvent++];
