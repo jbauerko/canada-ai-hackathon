@@ -6,18 +6,14 @@ factors arrive as typed Extraction data with verbatim provenance quotes.
 from __future__ import annotations
 
 import logging
-import time
 
-import cohere
-from cohere.errors import TooManyRequestsError
+from cohere_kit.extract import extract as extract_structured
+from cohere_kit.grounding import find_span
 
 from . import config
-from .schemas import Extraction
+from .schemas import ExtractedFactor, Extraction
 
 logger = logging.getLogger(__name__)
-
-MAX_RETRIES = 3
-FIRST_RETRY_DELAY = 2.0  # seconds; doubles per attempt
 
 SYSTEM_PROMPT = """You extract structured clinical facts from a single clinician note.
 Respond with a JSON object matching the given schema, nothing else.
@@ -31,6 +27,12 @@ Rules:
   present=false and quote the denial or the normal result.
 - If the note does not mention a factor, set present=false with null value/quote.
 - age_over_65: present=true only when the note states an age over 65; quote the age text.
+- hyperlipidemia includes dyslipidemia, hypercholesterolemia and "high cholesterol"; hypertension includes "HTN";
+  ckd includes chronic kidney disease of any stage and "CKD".
+- smoking: present=true for current or former tobacco smoking (say which in value, with pack-years if given);
+  present=false with the quote only when the note says the patient never smoked.
+- alcohol_use: present=true only for heavy or harmful drinking (e.g. daily heavy use, binge drinking, alcohol
+  use disorder). Occasional, rare, social or no drinking is present=false, quoting that statement.
 - Fill name, age (in years), and sex ("male"/"female") only when the note states them; otherwise null.
 - The note may be written in any language; extract from it regardless.
 - quote is copied verbatim from the note, in the note's original language.
@@ -40,46 +42,31 @@ Rules:
 
 
 def extract(note: str) -> Extraction:
-    """Run one extraction call over the note and return the typed result."""
-    response = _chat(note)
-    text, thinking = _text_and_thinking(response)
-    logger.debug("extraction thinking trace: %s", thinking)  # reasoning-trace UI later
-    return Extraction.model_validate_json(text)
+    raw = extract_structured(note, Extraction, model=config.FAST_CHAT_MODEL,
+                             system=SYSTEM_PROMPT, operation="risk-factor extraction")
+    return ground(raw, note)
 
 
-def _chat(note: str) -> cohere.V2ChatResponse:
-    client = cohere.ClientV2()  # CO_API_KEY comes from the env loaded by config
-    messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": f'Clinical note:\n"""\n{note}\n"""'},
-    ]
-    delay = FIRST_RETRY_DELAY
-    for attempt in range(MAX_RETRIES + 1):
-        try:
-            return client.chat(
-                model=config.FAST_CHAT_MODEL,
-                messages=messages,
-                response_format={
-                    "type": "json_object",
-                    "json_schema": Extraction.model_json_schema(),
-                },
-                temperature=0.0,
-            )
-        except TooManyRequestsError:
-            if attempt == MAX_RETRIES:
-                raise
-            logger.warning("Cohere rate-limited; retrying in %.0fs", delay)
-            time.sleep(delay)
-            delay *= 2
-    raise AssertionError("unreachable")
+def ground(extraction: Extraction, note: str) -> Extraction:
+    """Keep a factor's quote only when it is found in the note, replaced by the note's own span.
 
-
-def _text_and_thinking(response: cohere.V2ChatResponse) -> tuple[str, str]:
-    """The fast model emits thinking content blocks before the text block,
-    so filter by block type instead of assuming an order."""
-    blocks = response.message.content
-    text = "".join(getattr(b, "text", "") for b in blocks if b.type == "text")
-    thinking = "".join(
-        getattr(b, "thinking", "") for b in blocks if b.type == "thinking"
-    )
-    return text, thinking
+    The store treats a quote as evidence (a positive needs one; a negative with one overwrites), so an
+    ungrounded quote must not survive: its factor falls back to "not mentioned in this note". Duplicate keys
+    keep the first grounded record."""
+    grounded: dict[str, ExtractedFactor] = {}
+    dropped = []
+    for factor in extraction.risk_factors:
+        span = find_span(factor.quote, note)
+        if factor.quote is not None and span is None:
+            if factor.quote.strip():
+                dropped.append(factor.key)
+            factor = factor.model_copy(update={"present": False, "value": None, "quote": None})
+        elif span is not None:
+            factor = factor.model_copy(update={"quote": span})
+        existing = grounded.get(factor.key)
+        if existing is None or (existing.quote is None and factor.quote is not None):
+            grounded[factor.key] = factor
+    if dropped:
+        logger.warning("Risk-factor extraction: dropped %d quote(s) not found in the note: %s",
+                       len(dropped), ", ".join(dropped))
+    return extraction.model_copy(update={"risk_factors": list(grounded.values())})

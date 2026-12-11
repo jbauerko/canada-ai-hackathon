@@ -20,16 +20,21 @@ import re
 import sqlite3
 import uuid
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Callable, Iterator, Sequence
 
-from . import db
-from .hdn_schema import ECG_COLUMNS, RawRecord
+from . import config, db, flags, vocabulary
+from .hdn_schema import ADMISSION_REASONS, COMORBIDITIES, ECG_COLUMNS, VITAL_UNITS, RawRecord
+from .vocabulary import TriageCategories
 from .schemas import (
+    AdmissionWindow,
+    Decision,
+    Disagreement,
     Driver,
     Entry,
     EntryType,
     Extraction,
+    ModelFlags,
     ModelPrediction,
     ModelScore,
     PatientCase,
@@ -38,6 +43,10 @@ from .schemas import (
     RISK_FACTOR_LABELS,
     RiskAssessment,
     RiskFactor,
+    SimulationClock,
+    Thresholds,
+    TriageAssessmentInput,
+    TriageChartMatch,
     utcnow,
 )
 
@@ -126,6 +135,60 @@ def _insert_risk(conn: sqlite3.Connection, case_id: str, risk: RiskAssessment) -
     conn.execute("UPDATE patients SET updated_at = ? WHERE id = ?", (risk.assessed_at.isoformat(), case_id))
 
 
+def _triage_stamp(assessment: TriageAssessmentInput) -> str:
+    return assessment.assessed_at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def request_score(conn: sqlite3.Connection, case_id: str) -> None:
+    conn.execute(
+        """INSERT INTO score_jobs (patient_id, revision, status, updated_at) VALUES (?, 1, 'pending', ?)
+           ON CONFLICT(patient_id) DO UPDATE SET revision=revision+1, status='pending', updated_at=excluded.updated_at""",
+        (case_id, utcnow().isoformat()),
+    )
+
+
+def _insert_triage(
+    conn: sqlite3.Connection, case_id: str, entry_id: str, assessment: TriageAssessmentInput
+) -> None:
+    stamp = _triage_stamp(assessment)
+    conn.execute(
+        """INSERT INTO triage_assessments
+           (entry_id, assessed_at, complaint, narrative, medical_history, medications, allergies,
+            social_history, family_history, other_findings, oxygen_saturation, additional_findings, source_text)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (entry_id, stamp, assessment.complaint, assessment.narrative, json.dumps(assessment.medical_history),
+         json.dumps(assessment.medications), assessment.allergies, assessment.social_history,
+         assessment.family_history, assessment.other_findings, assessment.oxygen_saturation,
+         json.dumps([finding.model_dump() for finding in assessment.additional_findings]), assessment.source_text),
+    )
+    measures = {
+        "sbp": assessment.systolic_bp, "dbp": assessment.diastolic_bp, "hr": assessment.heart_rate,
+        "respiratory_rate": assessment.respiratory_rate, "temperature": assessment.temperature_c,
+    }
+    conn.executemany(
+        "INSERT INTO vitals (patient_id, measurement_time, vital_type, value, unit, triage_entry_id)"
+        " VALUES (?, ?, ?, ?, ?, ?)",
+        [(case_id, stamp, kind, value, VITAL_UNITS[kind], entry_id)
+         for kind, value in measures.items() if value is not None],
+    )
+
+
+def _insert_initial_triage_categories(
+    conn: sqlite3.Connection, case_id: str, assessment: TriageAssessmentInput,
+    categories: TriageCategories | None = None,
+) -> None:
+    """Store the triage record's admission reasons and comorbidities in the model's vocabulary.
+
+    `categories` comes from vocabulary.map_categories (exact matches plus Cohere's grounded mappings), computed
+    by the caller before the transaction. Without it, exact vocabulary matches and explicit synonyms only.
+    Free text is retained in the assessment either way."""
+    categories = categories or vocabulary.exact(assessment)
+    conn.executemany("INSERT OR IGNORE INTO admission_reasons VALUES (?, ?)",
+                     [(case_id, reason) for reason in categories.admission_reasons if reason in ADMISSION_REASONS])
+    conn.executemany("INSERT OR IGNORE INTO comorbidities VALUES (?, ?)",
+                     [(case_id, value) for value in categories.comorbidities if value in COMORBIDITIES])
+
+
 def _apply_extraction(conn: sqlite3.Connection, case_id: str, extraction: Extraction, now: datetime) -> None:
     current = conn.execute("SELECT name, age, sex FROM patients WHERE id = ?", (case_id,)).fetchone()
     fills: dict[str, object] = {}
@@ -187,7 +250,10 @@ def _primary_risk(conn: sqlite3.Connection, case_id: str) -> RiskAssessment | No
 
 
 def _load_case(conn: sqlite3.Connection, case_id: str) -> PatientCase | None:
-    patient = conn.execute("SELECT name, age, sex FROM patients WHERE id = ?", (case_id,)).fetchone()
+    patient = conn.execute(
+        "SELECT name, age, sex, COALESCE(presentation_time, created_at) AS entered_at FROM patients WHERE id = ?",
+        (case_id,),
+    ).fetchone()
     if patient is None:
         return None
     factors = {
@@ -200,8 +266,12 @@ def _load_case(conn: sqlite3.Connection, case_id: str) -> PatientCase | None:
     }
     entries = [
         Entry(entry_id=row["id"], type=EntryType(row["type"]), title=row["title"], content=row["content"],
-              language=row["language"], created_at=row["created_at"])
-        for row in conn.execute("SELECT * FROM entries WHERE patient_id = ? ORDER BY seq", (case_id,))
+              language=row["language"], created_at=row["created_at"], recorded_at=row["recorded_at"])
+        for row in conn.execute(
+            """SELECT e.*, t.assessed_at AS recorded_at FROM entries e
+               LEFT JOIN triage_assessments t ON t.entry_id = e.id WHERE e.patient_id = ? ORDER BY e.seq""",
+            (case_id,),
+        )
     ]
     latest = conn.execute(
         "SELECT * FROM risk_assessments WHERE patient_id = ? ORDER BY id DESC LIMIT 1", (case_id,)
@@ -214,14 +284,37 @@ def _load_case(conn: sqlite3.Connection, case_id: str) -> PatientCase | None:
             imputed_fields=json.loads(latest["imputed_fields"]),
             model=latest["model"], assessed_at=latest["assessed_at"],
         )
+    model_risks = _model_risks(conn, case_id)
     return PatientCase(
         case_id=case_id,
+        entered_at=patient["entered_at"],
         profile=PatientProfile(name=patient["name"], age=patient["age"], sex=patient["sex"]),
         risk_factors=[factors[key] for key in RISK_FACTOR_LABELS if key in factors],
         entries=entries,
         risk=risk,
-        model_risks=_model_risks(conn, case_id),
+        model_risks=model_risks,
+        decision=flags.decide(risk.score) if risk is not None else None,
+        disagreement=_disagreement({r.model: r.score for r in model_risks}),
     )
+
+
+def _disagreement(scores: dict[str, float], thresholds: Thresholds | None = None) -> Disagreement | None:
+    """Narrow vs embedding from a model -> probability map; None unless both have scored."""
+    if flags.EMBEDDING not in scores or flags.NARROW not in scores:
+        return None
+    return flags.compare(scores[flags.EMBEDDING], scores[flags.NARROW], thresholds)
+
+
+def _waiting(presentation: str | None, clock: float | None) -> bool | None:
+    """True while the shared clock is inside the patient's scored window (presentation + 6h): the waiting queue.
+    False once it has closed (a recorded patient), for a patient with a presentation time; False for a patient
+    without one (no scored window to wait through). None without a clock."""
+    if clock is None:
+        return None
+    if presentation is None:
+        return False
+    entered = datetime.strptime(presentation, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    return entered.timestamp() + PRIMARY_CUTOFF_HOURS * 3600 > clock
 
 
 def _like(text: str) -> str:
@@ -258,25 +351,74 @@ class CaseStore:
         with self._conn() as conn, db.transaction(conn, write=False):
             return _load_case(conn, case_id)
 
+    def simulation_clock(self) -> SimulationClock:
+        with self._conn() as conn, db.transaction(conn, write=False):
+            row = conn.execute(
+                """SELECT MIN(unixepoch(COALESCE(presentation_time, created_at), 'subsec')) AS starts_at,
+                          MAX(unixepoch(presentation_time, 'subsec') + ? * 3600) AS model_end,
+                          MAX(unixepoch(created_at, 'subsec')) FILTER (WHERE presentation_time IS NULL) AS untimed_end,
+                          (SELECT MAX(unixepoch(COALESCE(t.assessed_at, e.created_at), 'subsec'))
+                           FROM entries e LEFT JOIN triage_assessments t ON t.entry_id = e.id) AS notes_end,
+                          (SELECT MAX(time) FROM (
+                              SELECT MAX(result_available_time) AS time FROM labs UNION ALL
+                              SELECT MAX(performed_date_time) FROM ecg UNION ALL
+                              SELECT MAX(measurement_time) FROM vitals UNION ALL
+                              SELECT MAX(order_time) FROM imaging
+                           )) AS raw_end
+                   FROM patients""",
+                (PRIMARY_CUTOFF_HOURS,),
+            ).fetchone()
+            admissions = []
+            for patient in conn.execute(
+                """SELECT id, presentation_time FROM patients WHERE presentation_time IS NOT NULL
+                   ORDER BY presentation_time DESC, id"""
+            ):
+                start = datetime.fromisoformat(patient["presentation_time"])
+                admissions.append(AdmissionWindow(case_id=patient["id"], starts_at=start,
+                                                 ends_at=start + timedelta(hours=PRIMARY_CUTOFF_HOURS)))
+        raw_end = datetime.fromisoformat(row["raw_end"]).timestamp() if row["raw_end"] else None
+        ends_at = max((value for value in (row["model_end"], row["untimed_end"], row["notes_end"], raw_end)
+                       if value is not None), default=None)
+        return SimulationClock(
+            starts_at=datetime.fromtimestamp(row["starts_at"], timezone.utc) if row["starts_at"] is not None else None,
+            ends_at=datetime.fromtimestamp(ends_at, timezone.utc) if ends_at is not None else None,
+            admissions=admissions,
+        )
+
     def list_patients(
-        self, query: str | None = None, limit: int = 50, offset: int = 0, sort: str = "recent"
+        self, query: str | None = None, limit: int = 50, offset: int = 0, sort: str = "recent",
+        as_of: datetime | None = None,
     ) -> tuple[list[PatientSummary], int]:
         """One page of patients plus the total number of matches. Sorts: "recent"
         (default) is most-recently-active first; "risk" is the primary model's
         full-window prediction first — falling back to the latest assessment —
-        with unscored patients last; "name" is alphabetical, unnamed last."""
+        with unscored patients last; "name" is alphabetical, unnamed last.
+        With as_of (the shared clock's moment) the page is time-aware instead:
+        a patient enters at their own recorded triage time, each score is the
+        one saved latest by then, and the order follows entry time."""
         text = (query or "").strip()[:MAX_QUERY_CHARS]
-        where, params = "", []
+        where, params = [], []
+        clock = as_of.timestamp() if as_of is not None else None
+        entered_at = "unixepoch(COALESCE(p.presentation_time, p.created_at), 'subsec')"
+        if clock is not None:
+            where.append(f"{entered_at} <= ?")
+            params.append(clock)
         if text:
             contains, prefix = f"%{_like(text)}%", f"{_like(text)}%"
-            where = (
-                "WHERE (p.name LIKE ? ESCAPE '\\' OR p.source_ref LIKE ? ESCAPE '\\' OR p.id LIKE ? ESCAPE '\\' "
+            where.append(
+                "(p.name LIKE ? ESCAPE '\\' OR p.source_ref LIKE ? ESCAPE '\\' OR p.id LIKE ? ESCAPE '\\' "
                 "OR p.admission_reason LIKE ? ESCAPE '\\' OR EXISTS (SELECT 1 FROM entries e "
                 "WHERE e.patient_id = p.id AND e.type = 'intake' AND e.content LIKE ? ESCAPE '\\'))"
             )
-            params = [contains, prefix, prefix, contains, contains]
+            params.extend([contains, prefix, prefix, contains, contains])
+        conditions = "WHERE " + " AND ".join(where) if where else ""
+        risk_time = " AND unixepoch(assessed_at, 'subsec') <= ?" if clock is not None else ""
+        # With the clock, entry time is the story; the sorts belong to the
+        # time-agnostic list.
         order, sort_params = "p.updated_at DESC, p.rowid ASC", []
-        if sort == "risk":
+        if clock is not None:
+            order = f"{entered_at} DESC, p.rowid ASC"
+        elif sort == "risk":
             order = (
                 "COALESCE((SELECT mp.probability FROM model_predictions mp "
                 "          WHERE mp.patient_id = p.id AND mp.model = ? AND mp.cutoff_hours = ?), "
@@ -287,29 +429,57 @@ class CaseStore:
             order = "p.name IS NULL, p.name COLLATE NOCASE, p.updated_at DESC, p.rowid ASC"
         sql = f"""
             SELECT p.id, p.name, p.age, p.sex, p.source, p.source_ref, p.hospital_num, p.created_at, p.updated_at,
+                   p.presentation_time,
                    COALESCE(p.admission_reason,
                             (SELECT substr(e.content, 1, {SUMMARY_CHARS}) FROM entries e
                               WHERE e.patient_id = p.id AND e.type = 'intake')) AS summary,
                    r.score AS mock_score, r.model AS mock_model
               FROM patients p
               LEFT JOIN risk_assessments r
-                     ON r.id = (SELECT MAX(id) FROM risk_assessments WHERE patient_id = p.id)
-              {where}
+                     ON r.id = (SELECT MAX(id) FROM risk_assessments WHERE patient_id = p.id{risk_time})
+              {conditions}
              ORDER BY {order}
              LIMIT ? OFFSET ?"""
         with self._conn() as conn, db.transaction(conn, write=False):
-            total = conn.execute(f"SELECT COUNT(*) FROM patients p {where}", params).fetchone()[0]
-            rows = conn.execute(sql, [*params, *sort_params, limit, offset]).fetchall()
+            total = conn.execute(f"SELECT COUNT(*) FROM patients p {conditions}", params).fetchone()[0]
+            rows = conn.execute(sql, [*([clock] if clock is not None else []), *params, *sort_params, limit, offset]).fetchall()
             scores: dict[str, list[tuple[str, float]]] = {}
             if rows:
                 marks = ", ".join("?" * len(rows))
-                for pr in conn.execute(
-                    f"SELECT patient_id, model, probability FROM model_predictions "
-                    f"WHERE cutoff_hours = ? AND patient_id IN ({marks})",
-                    [PRIMARY_CUTOFF_HOURS, *[r["id"] for r in rows]],
-                ):
+                ids = [r["id"] for r in rows]
+                if clock is None:
+                    predictions = conn.execute(
+                        f"SELECT patient_id, model, probability FROM model_predictions "
+                        f"WHERE cutoff_hours = ? AND patient_id IN ({marks})",
+                        [PRIMARY_CUTOFF_HOURS, *ids],
+                    )
+                else:
+                    predictions = conn.execute(
+                        f"""WITH current_cutoffs AS (
+                                SELECT mp.patient_id, MAX(mp.cutoff_hours) AS cutoff_hours
+                                FROM model_predictions mp JOIN patients p ON p.id = mp.patient_id
+                                WHERE mp.patient_id IN ({marks})
+                                  AND unixepoch(p.presentation_time, 'subsec') + mp.cutoff_hours * 3600 <= ?
+                                GROUP BY mp.patient_id
+                            )
+                            SELECT mp.patient_id, mp.model, mp.probability FROM model_predictions mp
+                            JOIN current_cutoffs c ON c.patient_id = mp.patient_id AND c.cutoff_hours = mp.cutoff_hours""",
+                        [*ids, clock],
+                    )
+                for pr in predictions:
                     if pr["model"] not in COMPARISON_ONLY:
                         scores.setdefault(pr["patient_id"], []).append((pr["model"], pr["probability"]))
+        thresholds = flags.current()
+
+        def verdict(row):
+            """(flagged, flag kind) for a list row: the embedding model's call, or the mock scorer's for a patient the
+            trained models have not scored."""
+            by_model = dict(scores.get(row["id"], []))
+            primary = by_model.get(flags.EMBEDDING, row["mock_score"] if not by_model else None)
+            disagreement = _disagreement(by_model, thresholds)
+            return (flags.decide(primary, thresholds).flagged if primary is not None else None,
+                    disagreement.kind if disagreement else None)
+
         items = [
             PatientSummary(
                 case_id=row["id"], name=row["name"], age=row["age"], sex=row["sex"], source=row["source"],
@@ -318,16 +488,35 @@ class CaseStore:
                        if row["id"] in scores
                        else [ModelScore(model=row["mock_model"], score=row["mock_score"])]
                        if row["mock_score"] is not None else []),
+                flagged=verdict(row)[0], flag=verdict(row)[1],
+                waiting=_waiting(row["presentation_time"], clock),
                 created_at=row["created_at"], updated_at=row["updated_at"],
             )
             for row in rows
         ]
         return items, total
 
+    def find_triage_name_matches(self, name: str | None) -> list[TriageChartMatch]:
+        """Return possible charts for manual review using only the documented name."""
+        def normalize(value: str | None) -> str:
+            return " ".join((value or "").casefold().split())
+
+        key = normalize(name)
+        if not key:
+            return []
+        with self._conn() as conn:
+            conn.create_function("normalized_name", 1, normalize, deterministic=True)
+            rows = conn.execute(
+                "SELECT id, name, age, sex FROM patients WHERE normalized_name(name) = ? "
+                "ORDER BY updated_at DESC LIMIT 10", (key,)
+            ).fetchall()
+        return [TriageChartMatch(case_id=row["id"], name=row["name"], age=row["age"], sex=row["sex"]) for row in rows]
+
     # --- writes: each is one atomic transaction ---
 
     def create_case(
-        self, profile: PatientProfile, intake: Entry, extraction: Extraction, assess: Assess
+        self, profile: PatientProfile, intake: Entry, extraction: Extraction, assess: Assess,
+        triage: TriageAssessmentInput | None = None, categories: TriageCategories | None = None,
     ) -> PatientCase:
         """Create a patient with its intake note, merged extraction and first risk assessment, or nothing at all."""
         now = utcnow()
@@ -338,16 +527,27 @@ class CaseStore:
             entries=[intake.model_copy(update={"language": intake.language or extraction.language})],
         )
         with self._conn() as conn, db.transaction(conn):
-            _insert_case(conn, case, created_at=now)
+            complaint = " ".join(value for value in (triage.complaint, triage.narrative) if value) if triage else None
+            _insert_case(conn, case, created_at=now, hospital_num=config.HOSPITAL_NUM,
+                         presenting_complaint=complaint or None,
+                         presentation_time=_triage_stamp(triage) if triage else None)
+            if triage:
+                _insert_triage(conn, case.case_id, intake.entry_id, triage)
+                _insert_initial_triage_categories(conn, case.case_id, triage, categories)
+                request_score(conn, case.case_id)
             _apply_extraction(conn, case.case_id, extraction, now)
             _insert_risk(conn, case.case_id, assess(_load_case(conn, case.case_id)))
             return _load_case(conn, case.case_id)
 
-    def add_entry(self, case_id: str, entry: Entry, extraction: Extraction, assess: Assess) -> PatientCase:
+    def add_entry(
+        self, case_id: str, entry: Entry, extraction: Extraction, assess: Assess,
+        triage: TriageAssessmentInput | None = None, categories: TriageCategories | None = None,
+    ) -> PatientCase:
         """Append a note, merge its extraction and re-assess, or change nothing. Raises CaseNotFound."""
         now = utcnow()
         with self._conn() as conn, db.transaction(conn):
-            if conn.execute("SELECT 1 FROM patients WHERE id = ?", (case_id,)).fetchone() is None:
+            patient = conn.execute("SELECT presentation_time FROM patients WHERE id = ?", (case_id,)).fetchone()
+            if patient is None:
                 raise CaseNotFound(case_id)
             conn.execute(
                 "INSERT INTO entries (id, patient_id, type, title, content, language, created_at) "
@@ -355,12 +555,26 @@ class CaseStore:
                 (entry.entry_id, case_id, entry.type.value, entry.title, entry.content,
                  _clean_language(entry.language or extraction.language), entry.created_at.isoformat()),
             )
+            if triage:
+                _insert_triage(conn, case_id, entry.entry_id, triage)
+                if patient["presentation_time"] is None:
+                    complaint = " ".join(value for value in (triage.complaint, triage.narrative) if value)
+                    conn.execute("UPDATE patients SET presentation_time=?, presenting_complaint=? WHERE id=?",
+                                 (_triage_stamp(triage), complaint or None, case_id))
+                    _insert_initial_triage_categories(conn, case_id, triage, categories)
+                request_score(conn, case_id)
             _apply_extraction(conn, case_id, extraction, now)
             conn.execute("UPDATE patients SET updated_at = ? WHERE id = ?", (now.isoformat(), case_id))
             if _primary_risk(conn, case_id) is None:
                 # A patient scored by the trained model keeps that prediction until new notes can be fed to it.
                 _insert_risk(conn, case_id, assess(_load_case(conn, case_id)))
             return _load_case(conn, case_id)
+
+    def source_ref(self, case_id: str) -> str | None:
+        """The dataset's own id for an imported patient (None for an app-created or unknown patient)."""
+        with self._conn() as conn:
+            row = conn.execute("SELECT source_ref FROM patients WHERE id = ?", (case_id,)).fetchone()
+        return row["source_ref"] if row else None
 
     def delete_case(self, case_id: str) -> bool:
         """Delete a patient and, via ON DELETE CASCADE, every stored row about them.
@@ -387,6 +601,60 @@ class CaseStore:
                 baseline=r["baseline"], group_drivers=json.loads(r["group_drivers"]),
                 top_features=[tuple(x) for x in json.loads(r["top_features"])],
                 artifact_sha256=r["artifact_sha256"], computed_at=r["computed_at"],
+            )
+            for r in rows
+        ]
+
+    @staticmethod
+    def recompute_flags(conn: sqlite3.Connection, thresholds: Thresholds | None = None,
+                        *, patient_id: str | None = None) -> dict[str, int]:
+        """(Re)write the narrow-vs-embedding flag for every patient and cutoff hour that has both predictions, from
+        the stored probabilities and the given (default: configured) thresholds, inside the caller's transaction.
+        Returns how many rows of each kind were written. Run after scoring, and after changing a threshold."""
+        th = thresholds or flags.current()
+        now = utcnow().isoformat()
+        counts: dict[str, int] = {}
+        patient_filter = " AND e.patient_id = ?" if patient_id else ""
+        params = (flags.NARROW, flags.EMBEDDING, patient_id) if patient_id else (flags.NARROW, flags.EMBEDDING)
+        rows = conn.execute(
+            "SELECT e.patient_id, e.cutoff_hours, e.probability AS ep, n.probability AS np FROM model_predictions e "
+            "JOIN model_predictions n ON n.patient_id = e.patient_id AND n.cutoff_hours = e.cutoff_hours "
+            "AND n.model = ? WHERE e.model = ?" + patient_filter, params).fetchall()
+        batch = []
+        for r in rows:
+            d = flags.compare(r["ep"], r["np"], th)
+            counts[d.kind] = counts.get(d.kind, 0) + 1
+            batch.append((r["patient_id"], r["cutoff_hours"], th.investigate, th.margin, r["ep"], r["np"],
+                          int(d.embedding_flagged), int(d.narrow_flagged), d.delta, int(d.narrow_exceeds), d.kind,
+                          int(d.raises_flag), now))
+        conn.executemany(
+            "INSERT INTO model_flags (patient_id, cutoff_hours, investigate_threshold, disagreement_margin, "
+            "embedding_probability, narrow_probability, embedding_flagged, narrow_flagged, delta, narrow_exceeds, kind, "
+            "raises_flag, computed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT (patient_id, cutoff_hours) DO UPDATE SET investigate_threshold = excluded.investigate_threshold, "
+            "disagreement_margin = excluded.disagreement_margin, embedding_probability = excluded.embedding_probability, "
+            "narrow_probability = excluded.narrow_probability, embedding_flagged = excluded.embedding_flagged, "
+            "narrow_flagged = excluded.narrow_flagged, delta = excluded.delta, narrow_exceeds = excluded.narrow_exceeds, "
+            "kind = excluded.kind, raises_flag = excluded.raises_flag, computed_at = excluded.computed_at", batch)
+        return counts
+
+    def get_flags(self, case_id: str) -> list[ModelFlags] | None:
+        """The stored disagreement flags for a patient (all cutoffs), or None if the patient is unknown. `stale` marks
+        rows cached under thresholds that differ from the current configuration."""
+        th = flags.current()
+        with self._conn() as conn, db.transaction(conn, write=False):
+            if conn.execute("SELECT 1 FROM patients WHERE id = ?", (case_id,)).fetchone() is None:
+                return None
+            rows = conn.execute("SELECT * FROM model_flags WHERE patient_id = ? ORDER BY cutoff_hours",
+                                (case_id,)).fetchall()
+        return [
+            ModelFlags(
+                kind=r["kind"], embedding_flagged=bool(r["embedding_flagged"]), narrow_flagged=bool(r["narrow_flagged"]),
+                delta=r["delta"], narrow_exceeds=bool(r["narrow_exceeds"]), raises_flag=bool(r["raises_flag"]),
+                threshold=r["investigate_threshold"], margin=r["disagreement_margin"], cutoff_hours=r["cutoff_hours"],
+                embedding_probability=r["embedding_probability"], narrow_probability=r["narrow_probability"],
+                computed_at=r["computed_at"],
+                stale=abs(r["investigate_threshold"] - th.investigate) > 1e-12 or abs(r["disagreement_margin"] - th.margin) > 1e-12,
             )
             for r in rows
         ]

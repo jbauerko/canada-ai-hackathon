@@ -51,15 +51,19 @@ class ExportReport:
         return [f"exported {self.patients} patients: " + ", ".join(f"{t} {n}" for t, n in sorted(self.rows.items()))]
 
 
-def export_tables(conn: sqlite3.Connection, source: str, out_dir: str | Path, limit: int | None = None) -> ExportReport:
+def export_tables(conn: sqlite3.Connection, source: str, out_dir: str | Path,
+                  limit: int | None = None, *, patient_id: str | None = None) -> ExportReport:
     """Write the kit's eight tables for the patients of `source` that have a raw record (a presentation time)."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     report = ExportReport()
+    patient_filter = " AND p.id = ?" if patient_id else ""
+    params = (source, patient_id) if patient_id else (source,)
     sql = ("SELECT id, COALESCE(source_ref, id) AS encounter, hospital_num, presentation_time, age, sex, "
-           "income_quintile, presenting_complaint FROM patients WHERE source = ? AND presentation_time IS NOT NULL "
+           "income_quintile, presenting_complaint FROM patients p WHERE source = ? AND presentation_time IS NOT NULL"
+           + patient_filter + " "
            "ORDER BY CAST(source_ref AS INTEGER), encounter" + (" LIMIT ?" if limit else ""))
-    patients = conn.execute(sql, (source, limit) if limit else (source,)).fetchall()
+    patients = conn.execute(sql, (*params, limit) if limit else params).fetchall()
     report.patients = len(patients)
     report.encounter_to_patient = {p["encounter"]: p["id"] for p in patients}
     encounter_of = {p["id"]: p["encounter"] for p in patients}
@@ -82,7 +86,7 @@ def export_tables(conn: sqlite3.Connection, source: str, out_dir: str | Path, li
         for table, (columns, order) in _QUERIES.items():
             for row in conn.execute(
                 f"SELECT t.patient_id, {columns} FROM {table} t JOIN patients p ON p.id = t.patient_id "
-                f"WHERE p.source = ? AND p.presentation_time IS NOT NULL ORDER BY {order}", (source,)):
+                f"WHERE p.source = ? AND p.presentation_time IS NOT NULL{patient_filter} ORDER BY {order}", params):
                 if row["patient_id"] in encounter_of:  # honours `limit`
                     write(table, [encounter_of[row["patient_id"]], *tuple(row)[1:]])
     finally:

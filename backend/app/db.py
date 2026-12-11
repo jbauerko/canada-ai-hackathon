@@ -242,11 +242,89 @@ CREATE TABLE imaging (
 CREATE INDEX ix_imaging_patient ON imaging (patient_id, order_time);
 """
 
+# Version 4: the narrow-vs-embedding disagreement, cached when predictions are stored so it can be parsed as its own flag
+# (for example by a reranker) without recomputing it from probabilities.
+SCHEMA_V4 = """
+CREATE TABLE model_flags (
+    id                    INTEGER PRIMARY KEY,
+    patient_id            TEXT NOT NULL REFERENCES patients (id) ON DELETE CASCADE,
+    cutoff_hours          REAL NOT NULL CHECK (cutoff_hours BETWEEN 0 AND 6),
+    investigate_threshold REAL NOT NULL CHECK (investigate_threshold > 0 AND investigate_threshold < 1),
+    disagreement_margin   REAL NOT NULL CHECK (disagreement_margin > 0 AND disagreement_margin < 1),
+    embedding_probability REAL NOT NULL CHECK (embedding_probability BETWEEN 0 AND 1),
+    narrow_probability    REAL NOT NULL CHECK (narrow_probability BETWEEN 0 AND 1),
+    embedding_flagged     INTEGER NOT NULL CHECK (embedding_flagged IN (0, 1)),
+    narrow_flagged        INTEGER NOT NULL CHECK (narrow_flagged IN (0, 1)),
+    delta                 REAL NOT NULL,
+    narrow_exceeds        INTEGER NOT NULL CHECK (narrow_exceeds IN (0, 1)),
+    kind                  TEXT NOT NULL CHECK (kind IN ('none', 'narrow_exceeds', 'narrow_only', 'embedding_only')),
+    raises_flag           INTEGER NOT NULL CHECK (raises_flag IN (0, 1)),
+    computed_at           TEXT NOT NULL,
+    UNIQUE (patient_id, cutoff_hours)
+);
+CREATE INDEX ix_flags_kind ON model_flags (kind, cutoff_hours);
+"""
+
+SCHEMA_V5 = """
+CREATE TABLE triage_assessments (
+    entry_id              TEXT PRIMARY KEY REFERENCES entries (id) ON DELETE CASCADE,
+    assessed_at           TEXT NOT NULL,
+    complaint             TEXT,
+    narrative             TEXT,
+    medical_history       TEXT NOT NULL CHECK (json_valid(medical_history) AND json_type(medical_history) = 'array'),
+    medications           TEXT NOT NULL CHECK (json_valid(medications) AND json_type(medications) = 'array'),
+    allergies             TEXT,
+    social_history        TEXT,
+    family_history        TEXT,
+    other_findings        TEXT,
+    oxygen_saturation     REAL CHECK (oxygen_saturation BETWEEN 0 AND 100),
+    additional_findings   TEXT NOT NULL CHECK (json_valid(additional_findings) AND json_type(additional_findings) = 'array'),
+    source_text           TEXT
+);
+"""
+
+SCHEMA_V6 = """
+ALTER TABLE vitals ADD COLUMN triage_entry_id TEXT REFERENCES triage_assessments (entry_id) ON DELETE CASCADE;
+CREATE INDEX ix_vitals_triage_entry ON vitals (triage_entry_id) WHERE triage_entry_id IS NOT NULL;
+"""
+
+SCHEMA_V7 = """
+CREATE TABLE review_events (
+    id INTEGER PRIMARY KEY,
+    patient_id TEXT NOT NULL REFERENCES patients (id) ON DELETE CASCADE,
+    action TEXT NOT NULL CHECK (action IN ('review', 'acknowledge', 'escalate', 'return_to_queue', 'left')),
+    operator_label TEXT NOT NULL,
+    reason TEXT,
+    effective_at TEXT NOT NULL,
+    recorded_at TEXT NOT NULL,
+    model_probability REAL,
+    model_cutoff_hours REAL,
+    model_artifact TEXT
+);
+CREATE INDEX ix_review_patient_time ON review_events (patient_id, effective_at DESC, id DESC);
+CREATE TABLE score_jobs (
+    patient_id TEXT PRIMARY KEY REFERENCES patients (id) ON DELETE CASCADE,
+    revision INTEGER NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('pending', 'ready', 'failed')),
+    updated_at TEXT NOT NULL
+);
+"""
+
+SCHEMA_V8 = """
+ALTER TABLE review_events ADD COLUMN clinician_confirmed_mi INTEGER CHECK (clinician_confirmed_mi IN (0, 1));
+ALTER TABLE review_events ADD COLUMN received_mi_attention INTEGER CHECK (received_mi_attention IN (0, 1));
+"""
+
 # Append-only. Never edit an entry that has shipped; add a new version instead.
 MIGRATIONS: list[tuple[int, str, str]] = [
     (1, "initial_schema", SCHEMA_V1),
     (2, "model_predictions", SCHEMA_V2),
     (3, "raw_hdn_tables", SCHEMA_V3),
+    (4, "model_flags", SCHEMA_V4),
+    (5, "triage_assessments", SCHEMA_V5),
+    (6, "triage_vitals", SCHEMA_V6),
+    (7, "review_queue", SCHEMA_V7),
+    (8, "review_outcomes", SCHEMA_V8),
 ]
 
 

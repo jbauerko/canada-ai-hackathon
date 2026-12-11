@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
 Sex = Literal["male", "female"]
 
@@ -61,6 +61,7 @@ class Entry(BaseModel):
     content: str
     language: str | None = None  # ISO-639-1 of the note's detected language
     created_at: datetime
+    recorded_at: datetime | None = None  # clinical assessment time when supplied separately
 
 
 class Driver(BaseModel):
@@ -135,10 +136,14 @@ class Snapshot(BaseModel):
     ecgs: list[SnapshotEcg]
     imaging: list[SnapshotImaging]
     predictions: list[ModelPrediction]  # one per model, at `hours`
+    driver_values: dict[str, str] = Field(default_factory=dict)  # recorded evidence by model evidence group
+    decision: Decision | None = None  # the embedding model's call at `hours`
+    disagreement: Disagreement | None = None  # narrow vs embedding at `hours`
 
 
 class PatientCase(BaseModel):
     case_id: str
+    entered_at: datetime | None = None  # recorded presentation or, for an untimed chart, its creation time
     profile: PatientProfile
     risk_factors: list[RiskFactor]
     entries: list[Entry]
@@ -146,6 +151,50 @@ class PatientCase(BaseModel):
     # Every trained model's full-window prediction, in display order, for side-by-side display. Empty for a patient
     # the models have not scored.
     model_risks: list[RiskAssessment] = Field(default_factory=list)
+    decision: Decision | None = None  # the primary risk as a binary call with a confidence
+    disagreement: Disagreement | None = None  # narrow vs embedding at the full window; null unless both have scored
+
+
+FlagKind = Literal["none", "narrow_exceeds", "narrow_only", "embedding_only"]
+
+
+class Thresholds(BaseModel):
+    """The two configurable cut-offs (backend env INVESTIGATE_THRESHOLD and DISAGREEMENT_MARGIN)."""
+    investigate: float = Field(gt=0, lt=1)  # embedding probability at or above this = worth investigating
+    margin: float = Field(gt=0, lt=1)  # narrow exceeds embedding when higher by at least this (probability points)
+
+
+class Decision(BaseModel):
+    """A model's call as a binary with a confidence, instead of a point estimate."""
+    flagged: bool  # worth investigating
+    confidence: float  # chance the call is right: the probability when flagged, one minus it when not
+    probability: float
+    threshold: float
+
+
+class Disagreement(BaseModel):
+    """How the narrow model (no ECG, no troponin) compares with the embedding model at one moment.
+
+    kind, in precedence order: "narrow_exceeds" (narrow is higher by at least the margin: something other than the ECG
+    and troponin may be driving risk), "narrow_only" (narrow flags, embedding does not), "embedding_only" (embedding
+    flags, narrow does not: the flag rests on those tests), "none". raises_flag is true for the first two."""
+    kind: FlagKind
+    embedding_flagged: bool
+    narrow_flagged: bool
+    delta: float  # narrow probability minus embedding probability
+    narrow_exceeds: bool
+    raises_flag: bool
+    threshold: float
+    margin: float
+
+
+class ModelFlags(Disagreement):
+    """A stored disagreement flag (table model_flags): what scoring cached, for consumers such as a reranker."""
+    cutoff_hours: float
+    embedding_probability: float
+    narrow_probability: float
+    computed_at: datetime
+    stale: bool = False  # the stored thresholds differ from the current configuration; run scripts/recompute_flags.py
 
 
 class BaselineCutoff(BaseModel):
@@ -162,6 +211,11 @@ class BaselineBenchmark(BaseModel):
     patients: int
     mi_cases: int
     by_cutoff: list[BaselineCutoff]
+
+
+class Outcome(BaseModel):
+    """The patient's actual outcome, revealed on request. `had_mi` is null when no label is available."""
+    had_mi: bool | None
 
 
 class ModelScore(BaseModel):
@@ -183,6 +237,12 @@ class PatientSummary(BaseModel):
     # One entry per model with a stored prediction, in display order (embedding first). A patient the models cannot
     # score yet has the mock assessment's score instead; none until any assessment exists.
     risks: list[ModelScore] = Field(default_factory=list)
+    flagged: bool | None = None  # worth investigating, on the primary model's full-window score
+    flag: FlagKind | None = None  # narrow-vs-embedding disagreement at the full window
+    # With as_of (the shared clock): True while the clock is still inside the patient's scored window
+    # (presentation + 6h) — the waiting queue; False once the window has closed — a recorded patient.
+    # None without as_of: no clock, so there is no queue to belong to.
+    waiting: bool | None = None
     created_at: datetime
     updated_at: datetime
 
@@ -192,6 +252,18 @@ class PatientList(BaseModel):
     total: int  # matches for the query, across all pages
     limit: int
     offset: int
+
+
+class AdmissionWindow(BaseModel):
+    case_id: str
+    starts_at: datetime
+    ends_at: datetime
+
+
+class SimulationClock(BaseModel):
+    starts_at: datetime | None
+    ends_at: datetime | None
+    admissions: list[AdmissionWindow] = Field(default_factory=list)
 
 
 class DeleteResult(BaseModel):
@@ -211,6 +283,16 @@ class TranslateResponse(BaseModel):
     model: str  # translate model id, or "identity" when target is "en"
 
 
+class FactorOverview(BaseModel):
+    text: str | None
+    factor_keys: list[str]
+
+
+class BriefResponse(BaseModel):
+    """The one-line patient brief for the summary ticker. Canonical English; the client translates for display."""
+    text: str
+
+
 class Citation(BaseModel):
     factor_key: str | None = None  # tracked factor key this passage speaks to, or null for general context
     quote: str  # verbatim excerpt of a retrieved guideline chunk (machine-validated)
@@ -225,19 +307,76 @@ class Guidance(BaseModel):
     model: str  # Command+ chat model id, or "mock" from the frontend mock adapter
 
 
+class DriverNoteDriver(BaseModel):
+    """One top driver of a risk assessment, as scored."""
+    model_config = ConfigDict(extra="forbid")
+
+    feature: str  # evidence group (trained models) or factor slug (mock scorer)
+    value: float | bool | None = None  # the scored value, when the driver has one
+    contribution: float | None = None  # signed, in the assessment's driver unit
+
+
+class DriverNoteRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    drivers: list[DriverNoteDriver] = Field(min_length=1, max_length=8)
+    hours: float | None = Field(default=None, ge=0, le=6)  # the moment; null = the full window
+    language: str | None = None  # accepted for compatibility; evidence text preserves recorded values
+
+
+class DriverNote(BaseModel):
+    feature: str  # matches the request's driver feature
+    note: str  # recorded evidence for this driver, empty if unavailable
+
+
+class DriverNoteResponse(BaseModel):
+    notes: list[DriverNote]
+
+
 # ---------- request bodies ----------
+
+class TriageFinding(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    label: str
+    value: str
+
+
+class TriageAssessmentInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    assessed_at: AwareDatetime
+    complaint: str | None = None
+    narrative: str | None = None
+    medical_history: list[str] = Field(default_factory=list)
+    medications: list[str] = Field(default_factory=list)
+    allergies: str | None = None
+    social_history: str | None = None
+    family_history: str | None = None
+    other_findings: str | None = None
+    systolic_bp: float | None = Field(None, gt=0, allow_inf_nan=False)
+    diastolic_bp: float | None = Field(None, gt=0, allow_inf_nan=False)
+    heart_rate: float | None = Field(None, gt=0, allow_inf_nan=False)
+    respiratory_rate: float | None = Field(None, gt=0, allow_inf_nan=False)
+    temperature_c: float | None = Field(None, gt=0, allow_inf_nan=False)
+    oxygen_saturation: float | None = Field(None, ge=0, le=100)
+    additional_findings: list[TriageFinding] = Field(default_factory=list, max_length=200)
+    source_text: str | None = Field(None, max_length=20_000)
+
 
 class CaseCreate(BaseModel):
     name: str | None = None
     age: int | None = Field(None, ge=0, le=130)
     sex: Sex | None = None
     intake_note: str
+    triage: TriageAssessmentInput | None = None
 
 
 class EntryCreate(BaseModel):
     type: Literal["visit", "lab", "diagnostic"]
     title: str
     content: str
+    triage: TriageAssessmentInput | None = None
 
 
 class TranslateRequest(BaseModel):
@@ -302,6 +441,31 @@ class IntakeParse(BaseModel):
     # Always present (possibly empty): keeps the JSON schema's required-fields
     # constraint satisfied and signals "nothing left over" explicitly.
     remaining_text: str
+
+
+class TriageChartMatch(BaseModel):
+    case_id: str
+    name: str
+    age: int | None
+    sex: Sex | None
+
+
+class TriageIntakeParse(IntakeParse):
+    # The draft's local time requires review before conversion to UTC.
+    assessed_at_local: str | None = None
+    systolic_bp: float | None = None
+    diastolic_bp: float | None = None
+    heart_rate: float | None = None
+    respiratory_rate: float | None = None
+    temperature_c: float | None = None
+    oxygen_saturation: float | None = None
+    additional_findings: list[TriageFinding] = Field(default_factory=list)
+
+
+class TriageDraft(BaseModel):
+    source_text: str
+    intake: TriageIntakeParse | None = None
+    matches: list[TriageChartMatch]
 
 
 # --- Structured follow-up entry parsing (contract: POST /entry-parse) ---------
