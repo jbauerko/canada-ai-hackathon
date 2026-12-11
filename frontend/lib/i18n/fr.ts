@@ -324,6 +324,8 @@ export const fr: Dictionary = {
   docAlreadyRecorded: "déjà enregistré",
   docNoTime: "heure introuvable",
   docOtherMethods: "Dicter ou photographier plutôt",
+  otherNoteLabel: "Note",
+  otherNotePlaceholder: "Tout ce qui mérite d’être consigné et n’est ni une visite, ni un test de laboratoire, ni un examen diagnostique.",
   docManyTitleText: "documents",
   docEvidenceFailedText: "La note a été ajoutée, mais ces résultats n’ont pas été enregistrés",
   glanceTitle: "En un coup d’œil",

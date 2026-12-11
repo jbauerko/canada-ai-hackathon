@@ -34,6 +34,7 @@ const TYPE_STAMPS: Record<EntryType, string> = {
   visit: "Visit",
   lab: "Lab",
   diagnostic: "Diagnostic",
+  other: "Other",
 };
 
 function formatTimestamp(iso: string): string {

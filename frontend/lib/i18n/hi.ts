@@ -322,6 +322,8 @@ export const hi: Dictionary = {
   docAlreadyRecorded: "पहले से दर्ज",
   docNoTime: "समय नहीं मिला",
   docOtherMethods: "इसके बजाय बोलकर या फ़ोटो से जोड़ें",
+  otherNoteLabel: "नोट",
+  otherNotePlaceholder: "कोई भी बात जो दर्ज करने लायक हो और विज़िट, प्रयोगशाला जाँच या निदानात्मक जाँच न हो।",
   docManyTitleText: "दस्तावेज़",
   docEvidenceFailedText: "नोट जोड़ा गया, लेकिन ये परिणाम सहेजे नहीं गए",
   glanceTitle: "एक नज़र में",

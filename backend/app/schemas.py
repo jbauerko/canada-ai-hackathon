@@ -69,6 +69,7 @@ class EntryType(str, Enum):
     visit = "visit"
     lab = "lab"
     diagnostic = "diagnostic"
+    other = "other"
 
 
 class Entry(BaseModel):
@@ -433,7 +434,7 @@ class CaseCreate(BaseModel):
 
 
 class EntryCreate(BaseModel):
-    type: Literal["visit", "lab", "diagnostic"]
+    type: Literal["visit", "lab", "diagnostic", "other"]
     title: str
     content: str
     triage: TriageAssessmentInput | None = None

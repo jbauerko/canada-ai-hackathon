@@ -98,7 +98,7 @@ class MigrationTests(DatabaseCase):
             for version, name, sql in db.MIGRATIONS if version != 4
         ]
         with mock.patch.object(db, "MIGRATIONS", legacy):
-            self.assertEqual(db.migrate(path), 8)
+            self.assertEqual(db.migrate(path), len(legacy))
             patient = CaseStore(str(path)).create_case(PatientProfile(name="Kept"), entry(), extraction(), ml_tool.assess)
 
         self.assertEqual(db.migrate(path), db.MIGRATIONS[-1][0])

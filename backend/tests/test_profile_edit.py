@@ -40,6 +40,13 @@ class ProfileEditTest(unittest.TestCase):
             p.stop()
         self.tmp.cleanup()
 
+    def test_other_entry_type_is_stored_and_listed(self):
+        response = self.api.post(f"/cases/{self.case_id}/entries",
+                                 json={"type": "other", "title": "Family call", "content": "Daughter phoned; arriving at 14:00."})
+        self.assertEqual(response.status_code, 200, response.text)
+        entries = self.api.get(f"/cases/{self.case_id}").json()["entries"]
+        self.assertEqual(entries[-1]["type"], "other")
+
     def test_edit_changes_only_what_is_sent_and_rewrites_bmi(self):
         before = self.api.get(f"/cases/{self.case_id}").json()
         self.assertEqual(before["measurements"], {"weight_kg": 80.0, "height_cm": None})

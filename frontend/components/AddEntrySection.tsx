@@ -23,7 +23,7 @@ import { useI18n } from "@/lib/i18n";
 import { DictationBlock } from "@/components/DictationBlock";
 import { PhotoBlock } from "@/components/PhotoBlock";
 
-const TYPE_OPTIONS: AddEntryType[] = ["visit", "lab", "diagnostic"];
+const TYPE_OPTIONS: AddEntryType[] = ["visit", "lab", "diagnostic", "other"];
 
 const ENTRY_TYPE: Record<DocumentKind, AddEntryType> = {
   triage: "visit", history_physical: "visit", medications: "visit", other: "visit",
@@ -195,6 +195,13 @@ export function AddEntrySection({
   const entryAdded = useRef(false);
   const parseRequest = useRef<AbortController | null>(null);
   const readingNow = readings.some((reading) => reading.status === "reading");
+  // Only what belongs to the kind of entry is shown: a visit has the full history and vitals, a lab test its results,
+  // a diagnostic its findings, and "other" is a single text box.
+  const showUpload = type !== "other";
+  const showVitals = type === "visit";
+  const showHistory = type === "visit";
+  const showLabs = type === "visit" || type === "lab";
+  const showEcg = type === "visit" || type === "diagnostic";
 
   const closeDialog = useCallback(() => {
     if (busy || submitting) return; // don't abandon an in-flight add
@@ -330,7 +337,7 @@ export function AddEntrySection({
    * what the fields hold after parsing); the leftover stays in the box. */
   function handlePaste(event: ClipboardEvent<HTMLTextAreaElement>) {
     const pasted = event.clipboardData.getData("text");
-    if (!pasted.trim() || busy || submitting || extracting || dictating) return; // normal paste
+    if (type === "other" || !pasted.trim() || busy || submitting || extracting || dictating) return; // normal paste
     event.preventDefault();
     void applyParsed(pasted);
   }
@@ -349,33 +356,43 @@ export function AddEntrySection({
     const trimmedTitle = title.trim();
     if (!trimmedTitle || busy || submitting || extracting || dictating || readingNow) return;
     const sections: string[] = [];
-    if (reason.trim()) sections.push(`Reason for visit: ${reason.trim()}`);
-    if (hpi.trim()) sections.push(`History of presenting illness: ${hpi.trim()}`);
-    const pmhLines = toLines(pmh);
-    if (pmhLines.length > 0) {
-      sections.push(`Past medical history:\n${pmhLines.map((l) => `- ${l}`).join("\n")}`);
+    if (type === "other") {
+      if (note.trim()) sections.push(note.trim());
+    } else {
+      if (showHistory) {
+        if (reason.trim()) sections.push(`Reason for visit: ${reason.trim()}`);
+        if (hpi.trim()) sections.push(`History of presenting illness: ${hpi.trim()}`);
+        const pmhLines = toLines(pmh);
+        if (pmhLines.length > 0) {
+          sections.push(`Past medical history:\n${pmhLines.map((l) => `- ${l}`).join("\n")}`);
+        }
+        const medLines = toLines(meds);
+        if (medLines.length > 0) {
+          sections.push(`Home medications:\n${medLines.map((l) => `- ${l}`).join("\n")}`);
+        }
+        if (allergies.trim()) sections.push(`Allergies: ${allergies.trim()}`);
+        if (social.trim()) sections.push(`Social history: ${social.trim()}`);
+        if (family.trim()) sections.push(`Family history: ${family.trim()}`);
+      }
+      if (showVitals) {
+        const vitalParts = [
+          bp.trim() ? `Blood pressure ${bp.trim()}` : "",
+          hr.trim() ? `Heart rate ${hr.trim()}` : "",
+          rr.trim() ? `Respiratory rate ${rr.trim()}` : "",
+          temp.trim() ? `Temperature ${temp.trim()}` : "",
+          spo2.trim() ? `SpO2 ${spo2.trim()}` : "",
+        ].filter(Boolean);
+        if (vitalParts.length > 0) sections.push(`Vital signs: ${vitalParts.join(", ")}.`);
+      }
+      if (showLabs) {
+        const labLines = toLines(labs);
+        if (labLines.length > 0) {
+          sections.push(`Laboratory results:\n${labLines.map((l) => `- ${l}`).join("\n")}`);
+        }
+      }
+      if (showEcg && ecg.trim()) sections.push(`ECG findings: ${ecg.trim()}`);
+      if (note.trim()) sections.push(`Other findings:\n${note.trim()}`);
     }
-    const medLines = toLines(meds);
-    if (medLines.length > 0) {
-      sections.push(`Home medications:\n${medLines.map((l) => `- ${l}`).join("\n")}`);
-    }
-    if (allergies.trim()) sections.push(`Allergies: ${allergies.trim()}`);
-    if (social.trim()) sections.push(`Social history: ${social.trim()}`);
-    if (family.trim()) sections.push(`Family history: ${family.trim()}`);
-    const vitalParts = [
-      bp.trim() ? `Blood pressure ${bp.trim()}` : "",
-      hr.trim() ? `Heart rate ${hr.trim()}` : "",
-      rr.trim() ? `Respiratory rate ${rr.trim()}` : "",
-      temp.trim() ? `Temperature ${temp.trim()}` : "",
-      spo2.trim() ? `SpO2 ${spo2.trim()}` : "",
-    ].filter(Boolean);
-    if (vitalParts.length > 0) sections.push(`Vital signs: ${vitalParts.join(", ")}.`);
-    const labLines = toLines(labs);
-    if (labLines.length > 0) {
-      sections.push(`Laboratory results:\n${labLines.map((l) => `- ${l}`).join("\n")}`);
-    }
-    if (ecg.trim()) sections.push(`ECG findings: ${ecg.trim()}`);
-    if (note.trim()) sections.push(`Other findings:\n${note.trim()}`);
     const content = sections.join("\n\n");
     if (!content) return;
     setSubmitting(true);
@@ -383,13 +400,13 @@ export function AddEntrySection({
     let added = entryAdded.current; // a retry after the note went in saves only the results
     try {
       if (!added) {
-        const triage = vitalsAssessment(documentTime, bp, hr, rr, temp, spo2);
+        const triage = showVitals ? vitalsAssessment(documentTime, bp, hr, rr, temp, spo2) : null;
         added = await onAdd({ type, title: trimmedTitle, content, ...(triage ? { triage } : {}) });
         entryAdded.current = added;
       }
       if (added) {
         // Results the clinician left checked go to the models in time order, then everything rescores once.
-        const chosen = evidence.filter((item) => item.include && !item.disabled && item.payload)
+        const chosen = (showUpload ? evidence : []).filter((item) => item.include && !item.disabled && item.payload)
           .sort((a, b) => (a.at ?? "").localeCompare(b.at ?? ""));
         const failed: string[] = [];
         for (const item of chosen) {
@@ -512,6 +529,38 @@ export function AddEntrySection({
         >
           <h2 className="text-base font-semibold text-stone-900">{t("addInfoTitle")}</h2>
           <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block">
+                <span className={fieldLabel}>{t("typeLabel")}</span>
+                <select
+                  value={type}
+                  onChange={(e) => setType(e.target.value as AddEntryType)}
+                  className={inputClass}
+                >
+                  {TYPE_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {entryTypeTerms[locale][option] ?? option}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block">
+                <span className={fieldLabel}>
+                  {t("titleLabel")} <span className="text-red-600">*</span>
+                </span>
+                <input
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder={t("titlePlaceholder")}
+                  className={inputClass}
+                  required
+                />
+              </label>
+            </div>
+
+            {showUpload && (
+              <>
             <div
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => { event.preventDefault(); void readFiles(event.dataTransfer.files); }}
@@ -576,39 +625,12 @@ export function AddEntrySection({
                 <DictationBlock onTranscribed={applyParsed} onProcessingChange={setDictating} disabled={busy || submitting || extracting} />
               </div>
             </details>
+              </>
+            )}
             {extracting && <p role="status" className="text-xs text-stone-700">{t("extractBusy")}</p>}
             {extractError && <p role="status" className="text-xs text-red-600">{extractError}</p>}
             {saveError && <p role="alert" className="text-xs text-red-700">{saveError}</p>}
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block">
-                <span className={fieldLabel}>{t("typeLabel")}</span>
-                <select
-                  value={type}
-                  onChange={(e) => setType(e.target.value as AddEntryType)}
-                  className={inputClass}
-                >
-                  {TYPE_OPTIONS.map((option) => (
-                    <option key={option} value={option}>
-                      {entryTypeTerms[locale][option] ?? option}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="block">
-                <span className={fieldLabel}>
-                  {t("titleLabel")} <span className="text-red-600">*</span>
-                </span>
-                <input
-                  type="text"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  placeholder={t("titlePlaceholder")}
-                  className={inputClass}
-                  required
-                />
-              </label>
-            </div>
-
+            {showVitals && (
             <fieldset>
               <legend className={fieldLabel}>{t("vitalsLabel")}</legend>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
@@ -654,8 +676,11 @@ export function AddEntrySection({
                 />
               </div>
             </fieldset>
+            )}
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            {(showLabs || showEcg) && (
+            <div className={`grid gap-4 ${showLabs && showEcg ? "sm:grid-cols-2" : ""}`}>
+              {showLabs && (
               <label className="block">
                 <span className={fieldLabel}>{t("labsLabel")}</span>
                 <textarea
@@ -665,6 +690,8 @@ export function AddEntrySection({
                   className={inputClass}
                 />
               </label>
+              )}
+              {showEcg && (
               <label className="block">
                 <span className={fieldLabel}>{t("ecgLabel")}</span>
                 <textarea
@@ -674,8 +701,12 @@ export function AddEntrySection({
                   className={inputClass}
                 />
               </label>
+              )}
             </div>
+            )}
 
+            {showHistory && (
+              <>
             <label className="block">
               <span className={fieldLabel}>{t("reasonLabel")}</span>
               <input
@@ -747,14 +778,17 @@ export function AddEntrySection({
               </label>
             </div>
 
+              </>
+            )}
+
             <label className="block">
-              <span className={fieldLabel}>{t("intakeNoteLabel")}</span>
+              <span className={fieldLabel}>{type === "other" ? t("otherNoteLabel") : t("intakeNoteLabel")}</span>
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 onPaste={handlePaste}
-                rows={4}
-                placeholder={t("intakeNotePlaceholder")}
+                rows={type === "other" ? 8 : 4}
+                placeholder={type === "other" ? t("otherNotePlaceholder") : t("intakeNotePlaceholder")}
                 className={inputClass}
               />
             </label>

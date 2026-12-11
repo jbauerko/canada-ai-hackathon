@@ -322,6 +322,8 @@ export const pa: Dictionary = {
   docAlreadyRecorded: "ਪਹਿਲਾਂ ਤੋਂ ਦਰਜ",
   docNoTime: "ਸਮਾਂ ਨਹੀਂ ਮਿਲਿਆ",
   docOtherMethods: "ਇਸ ਦੀ ਬਜਾਏ ਬੋਲ ਕੇ ਜਾਂ ਫ਼ੋਟੋ ਨਾਲ ਜੋੜੋ",
+  otherNoteLabel: "ਨੋਟ",
+  otherNotePlaceholder: "ਕੋਈ ਵੀ ਗੱਲ ਜੋ ਦਰਜ ਕਰਨ ਯੋਗ ਹੋਵੇ ਅਤੇ ਮੁਲਾਕਾਤ, ਲੈਬ ਜਾਂਚ ਜਾਂ ਨਿਦਾਨਕ ਜਾਂਚ ਨਾ ਹੋਵੇ।",
   docManyTitleText: "ਦਸਤਾਵੇਜ਼",
   docEvidenceFailedText: "ਨੋਟ ਜੋੜਿਆ ਗਿਆ, ਪਰ ਇਹ ਨਤੀਜੇ ਸੰਭਾਲੇ ਨਹੀਂ ਗਏ",
   glanceTitle: "ਇੱਕ ਨਜ਼ਰ ਵਿੱਚ",
