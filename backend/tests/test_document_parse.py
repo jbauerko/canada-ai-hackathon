@@ -1,7 +1,9 @@
 """Document reading that needs no model: classification, header stamps, combined-PDF splitting."""
 import io
 import unittest
+from contextlib import contextmanager
 from datetime import timezone
+from unittest import mock
 
 from app import document_parse
 from app.triage import text_layer
@@ -48,6 +50,21 @@ class DocumentParseTests(unittest.TestCase):
         documents = document_parse.read(_pdf([TRIAGE, LAB]))
         self.assertEqual(len(documents), 2)
         self.assertEqual(document_parse.classify(documents[1][0]), "laboratory")
+
+    def test_a_triage_form_is_timed_by_its_triage_time_not_its_arrival(self):
+        class Rows(list):
+            def fetchone(self):
+                return None
+
+        class Store:
+            @contextmanager
+            def _conn(self):
+                yield mock.Mock(execute=lambda *args: Rows())
+
+        with mock.patch.object(document_parse.intake_parse, "parse_entry_note", return_value=None):
+            draft = document_parse.parse_one(Store(), "case", "\n".join(TRIAGE), "\n".join(TRIAGE))
+        self.assertEqual(draft.document_type, "triage")
+        self.assertEqual(draft.document_time.astimezone(timezone.utc).strftime("%H:%M"), "13:05")  # 08:05 EST, not 08:00
 
     def test_text_layer_none_for_blank_pdf(self):
         self.assertIsNone(text_layer(_pdf([[]])))

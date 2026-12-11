@@ -47,6 +47,7 @@ LABEL_ROW = re.compile(r"^[A-Z][A-Z0-9 /().&'-]*$")
 COLLECTED = ("INITIAL COLLECTION", "COLLECTION", "COLLECTED", "SPECIMEN", "DRAWN")
 RESULTED = ("REPORTED", "REPORT TIME", "RESULTED")
 PERFORMED = ("ACQUISITION", "ECG TIME", "PERFORMED", "EXAM TIME")
+ASSESSED = ("TRIAGE TIME", "TIME OF TRIAGE", "ASSESSMENT TIME", "ASSESSED")  # a triage form's own moment
 
 
 class Stamp(BaseModel):
@@ -307,6 +308,8 @@ def parse_one(store, case_id: str, text: str, layout: str) -> DocumentDraft:
                 logger.warning("Document evidence drafting failed: %s", type(exc).__name__)
                 warnings.append("Lab and ECG results could not be drafted from this document.")
 
+    if kind == "triage":  # the triage time is the assessment time: the card's time, ahead of the header's
+        document_time = _stamp_for(found, ASSESSED) or document_time
     collected, resulted = _stamp_for(found, COLLECTED), _stamp_for(found, RESULTED)
     performed = _stamp_for(found, PERFORMED)
     labs: list[DocumentLab] = []
