@@ -28,6 +28,7 @@ import type {
   ModelPrediction,
   PatientCase,
   PatientList,
+  PatientSort,
   PatientProfile,
   PatientSummary,
   RiskAssessment,
@@ -152,14 +153,15 @@ export async function deletePatient(caseId: string): Promise<void> {
   }
 }
 
-/** One page of saved patients, most recently active first (contract: GET /patients). */
+/** One page of saved patients (contract: GET /patients), sorted as requested. */
 export async function listPatients(
-  params: { q?: string; limit?: number; offset?: number } = {},
+  params: { q?: string; limit?: number; offset?: number; sort?: PatientSort } = {},
 ): Promise<PatientList> {
   const query = new URLSearchParams();
   if (params.q?.trim()) query.set("q", params.q.trim());
   query.set("limit", String(params.limit ?? 20));
   query.set("offset", String(params.offset ?? 0));
+  query.set("sort", params.sort ?? "recent");
   try {
     return await request<PatientList>(`/patients?${query.toString()}`);
   } catch (err) {
@@ -545,7 +547,12 @@ function mockDeleteCase(caseId: string): void {
   if (mockCase?.case_id === caseId) mockCase = null;
 }
 
-function mockListPatients(params: { q?: string; limit?: number; offset?: number }): PatientList {
+function mockListPatients(params: {
+  q?: string;
+  limit?: number;
+  offset?: number;
+  sort?: PatientSort;
+}): PatientList {
   mockActive = true;
   // Only the patient created in this session exists in mock mode.
   const summaries: PatientSummary[] = mockCase

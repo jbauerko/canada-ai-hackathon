@@ -141,9 +141,21 @@ export function AppShell({
           type="button"
           onClick={collapse}
           aria-label={t("sidebarCollapse")}
-          className="absolute right-2 top-2 z-10 hidden rounded-[4px] px-2 py-1 text-sm text-stone-400 transition hover:bg-stone-100 hover:text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/20 lg:inline-flex"
+          className="absolute right-2 top-2 z-10 hidden rounded-[4px] p-1.5 text-stone-400 transition hover:bg-stone-100 hover:text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/20 lg:inline-flex"
         >
-          <span aria-hidden="true">«</span>
+          {/* Panel toggle: a rectangle with its left column marked. */}
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth={1.5}
+            stroke="currentColor"
+            aria-hidden="true"
+            className="h-4 w-4"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="1.5" />
+            <path d="M9 3v18" />
+          </svg>
         </button>
         {sidebar(close)}
         {/* Drag-to-resize (desktop). */}

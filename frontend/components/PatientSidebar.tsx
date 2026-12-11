@@ -16,7 +16,7 @@
 
 import { useEffect, useState } from "react";
 import { listPatients } from "@/lib/api";
-import type { PatientList, PatientSummary } from "@/lib/types";
+import type { PatientList, PatientSort, PatientSummary } from "@/lib/types";
 import { LOCALES, languageNames, useI18n } from "@/lib/i18n";
 import { Stamp } from "./chart";
 import { formatPercent } from "./ui";
@@ -26,6 +26,12 @@ const SEARCH_DELAY_MS = 300;
 /** Display-only triage tint: a score at/above this renders in ECG red — a
  * scanning aid for the list, not a clinical cutoff (the number is unchanged). */
 const HIGH_RISK_THRESHOLD = 0.5;
+/** The picker's sort orders, in display order (contract: GET /patients?sort=). */
+const SORTS: { value: PatientSort; key: "sortRecent" | "sortRisk" | "sortName" }[] = [
+  { value: "recent", key: "sortRecent" },
+  { value: "risk", key: "sortRisk" },
+  { value: "name", key: "sortName" },
+];
 
 type Loaded = { key: string; data: PatientList } | { key: string; error: true };
 
@@ -58,10 +64,11 @@ export function PatientSidebar({
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
   const [offset, setOffset] = useState(0);
+  const [sort, setSort] = useState<PatientSort>("recent");
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
 
-  const key = `${query}|${offset}`;
+  const key = `${query}|${offset}|${sort}`;
 
   // Debounce the search box into the applied query.
   useEffect(() => {
@@ -75,7 +82,7 @@ export function PatientSidebar({
 
   useEffect(() => {
     let cancelled = false;
-    listPatients({ q: query, limit: PAGE_SIZE, offset })
+    listPatients({ q: query, limit: PAGE_SIZE, offset, sort })
       .then((data) => {
         if (cancelled) return;
         setLoaded({ key, data });
@@ -87,7 +94,7 @@ export function PatientSidebar({
     return () => {
       cancelled = true;
     };
-  }, [key, query, offset, onListed]);
+  }, [key, query, offset, sort, onListed]);
 
   const current = loaded && loaded.key === key ? loaded : null;
   const loading = current === null;
@@ -104,6 +111,13 @@ export function PatientSidebar({
   const startNew = () => {
     onNewPatient();
     onNavigated();
+  };
+
+  /** Sorting is the server's job; switching it refetches from the first page. */
+  const changeSort = (next: PatientSort) => {
+    if (next === sort) return;
+    setSort(next);
+    setOffset(0);
   };
 
   const displayName = (patient: PatientSummary): string =>
@@ -144,6 +158,22 @@ export function PatientSidebar({
         </label>
       </div>
 
+      {/* Sort order (server-side; the dropdown names the order it applies). */}
+      <div className="mt-2 px-4">
+        <select
+          value={sort}
+          onChange={(e) => changeSort(e.target.value as PatientSort)}
+          aria-label={t("patientsSort")}
+          className="w-full rounded-[4px] border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 focus:border-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/20"
+        >
+          {SORTS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {t(option.key)}
+            </option>
+          ))}
+        </select>
+      </div>
+
       {/* List */}
       <nav
         aria-label={t("patientsTitle")}
@@ -181,7 +211,7 @@ export function PatientSidebar({
                     onClick={() => pick(patient.case_id)}
                     aria-current={active ? "true" : undefined}
                     title={demographics || undefined}
-                    className={`flex w-full items-center gap-3 rounded-[4px] border px-3 py-2.5 text-left transition focus:outline-none focus:ring-2 focus:ring-stone-900/20 disabled:cursor-wait disabled:opacity-60 ${
+                    className={`flex w-full items-center gap-3 rounded-[4px] border px-3 py-2.5 text-left transition focus:outline-none focus:ring-2 focus:ring-stone-900/20 disabled:cursor-wait ${
                       active
                         ? "border-stone-300 bg-stone-100"
                         : "border-transparent hover:bg-stone-50"
