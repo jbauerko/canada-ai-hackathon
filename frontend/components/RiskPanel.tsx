@@ -101,6 +101,10 @@ export function RiskPanel({
   const narrowThreshold = narrowDisagreement?.threshold ?? call.threshold;
   const narrowFlagged = narrowRisk ? narrowRisk.score >= narrowThreshold : call.flagged;
   const narrowHigh = narrowRisk ? narrowRisk.score >= HIGH_RISK_DISPLAY : false;
+  // Either model can flag the patient. The headline follows whichever does; the score and bar stay the full model's
+  // own, so a narrow-only flag is named under the headline rather than shown as a contradiction.
+  const raisedByNarrow = Boolean(narrowRisk) && narrowFlagged && !call.flagged;
+  const flagged = call.flagged || raisedByNarrow;
   // The narrow model's figures open by themselves when it flags the patient. A clinician's own choice holds until the
   // narrow call itself changes (a new result, or the clock moving), then the default applies again.
   const [narrowChoice, setNarrowChoice] = useState<{ flagged: boolean; show: boolean } | null>(null);
@@ -149,13 +153,16 @@ export function RiskPanel({
           the drivers fill the width beneath it in two columns. */}
       <div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
-          <p
-            className={`text-2xl font-semibold leading-tight tracking-tight transition-colors 2xl:text-3xl ${
-              high ? "text-red-700" : call.flagged ? "text-blue-700" : "text-stone-900"
-            }`}
-          >
-            {call.flagged ? t("verdictInvestigate") : t("verdictNotFlagged")}
-          </p>
+          <div>
+            <p
+              className={`text-2xl font-semibold leading-tight tracking-tight transition-colors 2xl:text-3xl ${
+                high ? "text-red-700" : flagged ? "text-blue-700" : "text-stone-900"
+              }`}
+            >
+              {flagged ? t("verdictInvestigate") : t("verdictNotFlagged")}
+            </p>
+            {raisedByNarrow && <p className="mt-0.5 text-xs text-stone-600">{t("flaggedByNarrow")}</p>}
+          </div>
           <div className="flex items-baseline gap-3">
             <span className="text-xs text-stone-500">{t("confidenceLabel")}</span>
             <span

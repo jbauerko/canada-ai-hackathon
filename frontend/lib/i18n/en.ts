@@ -409,6 +409,7 @@ export const en = {
   outcomeUnknown: "Actual outcome: not available",
   verdictInvestigate: "Elevated risk",
   verdictNotFlagged: "Low risk",
+  flaggedByNarrow: "Raised by the model without ECG and troponin",
   confidenceLabel: "MI Risk Factor",
   flagStamp: "Flag",
   flagBadge: "Models differ",

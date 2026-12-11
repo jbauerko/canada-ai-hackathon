@@ -413,6 +413,7 @@ export const fr: Dictionary = {
   outcomeUnknown: "Résultat réel : non disponible",
   verdictInvestigate: "Risque élevé",
   verdictNotFlagged: "Risque faible",
+  flaggedByNarrow: "Signalé par le modèle sans ECG ni troponine",
   confidenceLabel: "Facteur de risque d’IM",
   flagStamp: "Alerte",
   flagBadge: "Modèles en désaccord",

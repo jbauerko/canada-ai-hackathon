@@ -411,6 +411,7 @@ export const pa: Dictionary = {
   outcomeUnknown: "ਅਸਲ ਨਤੀਜਾ: ਉਪਲਬਧ ਨਹੀਂ",
   verdictInvestigate: "ਉੱਚ ਜੋਖਮ",
   verdictNotFlagged: "ਘੱਟ ਜੋਖਮ",
+  flaggedByNarrow: "ਈਸੀਜੀ ਅਤੇ ਟ੍ਰੋਪੋਨਿਨ ਤੋਂ ਬਿਨਾਂ ਵਾਲੇ ਮਾਡਲ ਵੱਲੋਂ ਨਿਸ਼ਾਨਬੱਧ",
   confidenceLabel: "ਐਮਆਈ ਜੋਖਮ ਕਾਰਕ",
   flagStamp: "ਚੇਤਾਵਨੀ",
   flagBadge: "ਮਾਡਲ ਅਸਹਿਮਤ",

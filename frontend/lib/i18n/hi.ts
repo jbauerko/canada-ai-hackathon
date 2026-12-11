@@ -411,6 +411,7 @@ export const hi: Dictionary = {
   outcomeUnknown: "वास्तविक परिणाम: उपलब्ध नहीं",
   verdictInvestigate: "उच्च जोखिम",
   verdictNotFlagged: "कम जोखिम",
+  flaggedByNarrow: "ईसीजी और ट्रोपोनिन के बिना वाले मॉडल द्वारा चिह्नित",
   confidenceLabel: "एमआई जोखिम कारक",
   flagStamp: "चेतावनी",
   flagBadge: "मॉडल असहमत",
