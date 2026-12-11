@@ -4,6 +4,7 @@ Run from backend/:  python -m unittest discover -s tests -v
 No network and no Cohere key needed: extraction is replaced with hand-built results.
 """
 import csv
+from collections import Counter
 import sqlite3
 import sys
 import tempfile
@@ -15,7 +16,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app import db, importer, ml_tool  # noqa: E402
+from app import db, gemmi_mapping, hdn_schema, importer, ml_tool  # noqa: E402
 from app.case_store import CaseNotFound, CaseStore  # noqa: E402
 from app.schemas import (  # noqa: E402
     Entry, EntryType, ExtractedFactor, Extraction, PatientProfile, RISK_FACTOR_KEYS, utcnow,
@@ -57,12 +58,12 @@ class DatabaseCase(unittest.TestCase):
 
 class MigrationTests(DatabaseCase):
     def test_init_is_idempotent_and_sets_pragmas(self):
-        self.assertEqual(self.store.init(), 2)
+        self.assertEqual(self.store.init(), 3)
         conn = db.connect(self.path)
         try:
             self.assertEqual(conn.execute("PRAGMA journal_mode").fetchone()[0], "wal")
             self.assertEqual(conn.execute("PRAGMA foreign_keys").fetchone()[0], 1)
-            self.assertEqual(conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], 2)
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], 3)
         finally:
             conn.close()
 
@@ -81,7 +82,7 @@ class MigrationTests(DatabaseCase):
             db.migrate(self.path)
 
     def test_failed_migration_leaves_no_trace(self):
-        bad = [*db.MIGRATIONS, (3, "broken", "CREATE TABLE ok_table (x INTEGER);\nCREATE TABLE ok_table (x INTEGER);")]
+        bad = [*db.MIGRATIONS, (4, "broken", "CREATE TABLE ok_table (x INTEGER);\nCREATE TABLE ok_table (x INTEGER);")]
         with mock.patch.object(db, "MIGRATIONS", bad):
             with self.assertRaises(sqlite3.OperationalError):
                 db.migrate(self.path)
@@ -89,7 +90,7 @@ class MigrationTests(DatabaseCase):
         try:
             names = {r[0] for r in conn.execute("SELECT name FROM sqlite_master")}
             self.assertNotIn("ok_table", names)
-            self.assertEqual(conn.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0], 2)
+            self.assertEqual(conn.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0], 3)
         finally:
             conn.close()
 
@@ -283,8 +284,13 @@ class ImportTests(DatabaseCase):
         self.assertEqual(len(report.rejected), 3)  # age 999, sex X, hospital 0
         self.assertEqual(dict(report.dropped_rows), {"comorbidities": 1, "ecg": 1, "vitals": 1, "labs": 2})
         self.assertEqual(self.count("patients"), 3)
-        self.assertEqual((self.count("vitals"), self.count("lab_results"), self.count("ecg_findings"),
-                          self.count("imaging_orders"), self.count("patient_conditions")), (1, 1, 1, 1, 4))
+        # vitals: 5 types at t=0 (SpO2 is not a raw vital); labs 1 (the "n/a" value was dropped); comorbidities
+        # keep only diabetes and dementia (smoker and hypertension have no raw equivalent)
+        self.assertEqual((self.count("vitals"), self.count("labs"), self.count("ecg"), self.count("imaging"),
+                          self.count("comorbidities"), self.count("admission_reasons")), (5, 1, 1, 1, 2, 0))
+        self.assertEqual(report.unmapped["comorbidities", "current_smoker"], 1)
+        self.assertEqual(report.unmapped["comorbidities", "hypertension"], 1)
+        self.assertEqual(report.unmapped["admission_reasons", "reason 1 -- workup"], 1)
 
         again = importer.import_dataset(self.store, directory)
         self.assertEqual((again.imported, again.already_present), (0, 3))
@@ -391,11 +397,9 @@ from app import evaluation, model_input, predictions  # noqa: E402
 MODEL_DIR = Path(__file__).resolve().parent.parent / "model" / "models" / "embedding"
 
 
-class ModelInputTests(ImportTests):
-    """Reuses the mini dataset from ImportTests (its own tests are inherited and run again; they are cheap)."""
-
-    def exported(self):
-        directory = self.dataset(Path(self.tmp.name) / "synth_cohort")
+class ModelInputTests(DatabaseCase):
+    def imported(self):
+        directory = ImportTests.dataset(self, Path(self.tmp.name) / "synth_cohort")
         importer.import_dataset(self.store, directory)
         out = Path(self.tmp.name) / "tables"
         with self.store._conn() as conn:
@@ -406,38 +410,112 @@ class ModelInputTests(ImportTests):
         with (out / f"{name}.csv").open(newline="") as f:
             return list(csv.DictReader(f))
 
-    def test_tables_have_the_models_shape_and_drop_what_has_no_equivalent(self):
-        report, out = self.exported()
+    def test_export_is_a_plain_dump_in_the_models_shape(self):
+        report, out = self.imported()
         self.assertEqual(report.patients, 3)
         for name, header in model_input.HEADERS.items():
-            self.assertEqual(list(self.read(out, name)[0].keys()) if self.read(out, name) else header, header)
+            with (out / f"{name}.csv").open() as f:
+                self.assertEqual(next(csv.reader(f)), header)
         enc = {r["encounter_num"]: r for r in self.read(out, "encounters")}
         self.assertEqual((enc["1"]["sex"], enc["1"]["age"], enc["1"]["hospital_num"], enc["1"]["income_quintile"]),
-                         ("M", "71", "2", ""))
-        # diabetes and dementia exist in the model vocabulary; current_smoker does not
+                         ("M", "71", "2", "NA"))
+        self.assertEqual(enc["1"]["presentation_time"], "2024-01-01T08:00:00Z")
         self.assertEqual({r["comorbidity"] for r in self.read(out, "comorbidities") if r["encounter_num"] == "1"},
                          {"Diabetes", "Dementia"})
-        self.assertEqual(report.dropped["comorbidities"], {"current_smoker": 1, "hypertension": 1})  # the duplicate row was merged on import
-        self.assertEqual(self.read(out, "admission_reasons"), [])  # none of the mini dataset's reasons map
         ecg = self.read(out, "ecg")[0]
         self.assertEqual((ecg["st_segment"], ecg["rhythm"], ecg["t_wave"]), ("Elevation", "", ""))  # only what it states
         vitals = self.read(out, "vitals")
         self.assertEqual({r["vital_type"] for r in vitals}, {"hr", "sbp", "dbp", "respiratory_rate", "temperature"})
-        self.assertEqual(self.read(out, "labs")[0]["test_name"], "High-sensitivity troponin I")
-        self.assertEqual(self.read(out, "labs")[0]["collection_time"], self.read(out, "labs")[0]["result_available_time"])
+        self.assertEqual({r["unit"] for r in vitals if r["vital_type"] == "temperature"}, {"°C"})
+        lab = self.read(out, "labs")[0]
+        self.assertEqual((lab["test_name"], lab["unit"], lab["collection_time"] == lab["result_available_time"]),
+                         ("High-sensitivity troponin I", "ng/L", True))
         self.assertEqual(self.read(out, "imaging")[0]["modality"], "X-ray")
 
-    def test_every_mapped_value_exists_in_the_trained_models_vocabulary(self):
+    def test_the_raw_vocabularies_are_exactly_the_trained_models_vocabulary(self):
         manifest_path = MODEL_DIR / "manifest.json"
         if not manifest_path.exists():
             self.skipTest("model artifacts not imported")
         vocab = json.loads(manifest_path.read_text())["vocab"]
-        self.assertLessEqual(set(model_input.COMORBIDITY.values()), set(vocab["comorb"]))
-        self.assertLessEqual(set(model_input.ADMISSION_REASON.values()), set(vocab["reason"]))
-        self.assertLessEqual(set(model_input.IMAGING.values()), set(vocab["imaging"]))
-        self.assertLessEqual({v[0].lower() for v in model_input.LAB.values()}, set(vocab["labs"]))
-        for column, value in model_input.ECG.values():
-            self.assertIn(value, vocab["ecg"][column])
+        self.assertEqual(set(hdn_schema.COMORBIDITIES), set(vocab["comorb"]))
+        self.assertEqual(set(hdn_schema.ADMISSION_REASONS), set(vocab["reason"]))
+        self.assertEqual(set(hdn_schema.IMAGING_MODALITIES), set(vocab["imaging"]))
+        self.assertEqual({t.lower() for t in hdn_schema.LAB_UNITS}, set(vocab["labs"]))
+        for column, values in hdn_schema.ECG_VALUES.items():
+            self.assertEqual(set(values), set(vocab["ecg"][column]), column)
+
+    def test_database_enforces_the_vocabulary_frozen_in_the_migration(self):
+        """Every vocabulary value is accepted and a value outside it is rejected, so the frozen SQL lists and
+        hdn_schema cannot drift apart unnoticed."""
+        case = self.make()
+        pid, t = case.case_id, "2024-01-01T08:00:00Z"
+        conn = db.connect(self.path)
+        ok = lambda sql, *args: conn.execute(sql, (pid, *args))
+        try:
+            for c in hdn_schema.COMORBIDITIES:
+                ok("INSERT INTO comorbidities VALUES (?, ?)", c)
+            for r in hdn_schema.ADMISSION_REASONS:
+                ok("INSERT INTO admission_reasons VALUES (?, ?)", r)
+            for column, values in hdn_schema.ECG_VALUES.items():
+                for v in values:
+                    ok(f"INSERT INTO ecg (patient_id, performed_date_time, {column}) VALUES (?, ?, ?)", t, v)
+            for m in hdn_schema.IMAGING_MODALITIES:
+                ok("INSERT INTO imaging (patient_id, order_id, modality, order_time) VALUES (?, ?, ?, ?)", f"o-{m}", m, t)
+            for n, (test, unit) in enumerate(hdn_schema.LAB_UNITS.items()):
+                ok("INSERT INTO labs (patient_id, lab_id, test_name, value, unit, collection_time, "
+                   "result_available_time) VALUES (?, ?, ?, 1, ?, ?, ?)", f"l{n}", test, unit, t, t)
+            for vital, unit in hdn_schema.VITAL_UNITS.items():
+                ok("INSERT INTO vitals (patient_id, measurement_time, vital_type, value, unit) VALUES (?, ?, ?, 1, ?)",
+                   t, vital, unit)
+            bad = [
+                ("INSERT INTO comorbidities VALUES (?, ?)", ("Hypertension",)),  # not in the model's vocabulary
+                ("INSERT INTO admission_reasons VALUES (?, ?)", ("Syncope",)),
+                ("INSERT INTO ecg (patient_id, performed_date_time, rhythm) VALUES (?, ?, ?)", (t, "Normal")),
+                ("INSERT INTO ecg (patient_id, performed_date_time) VALUES (?, ?)", (t,)),  # a row that says nothing
+                ("INSERT INTO ecg (patient_id, performed_date_time, rhythm) VALUES (?, ?, ?)", ("yesterday", "Normal sinus")),
+                ("INSERT INTO vitals (patient_id, measurement_time, vital_type, value, unit) VALUES (?, ?, 'hr', 80, 'mmHg')", (t,)),
+                ("INSERT INTO vitals (patient_id, measurement_time, vital_type, value, unit) VALUES (?, ?, 'pulse', 80, 'bpm')", (t,)),
+                ("INSERT INTO vitals (patient_id, measurement_time, vital_type, value, unit) VALUES (?, ?, 'hr', -1, 'bpm')", (t,)),
+                ("INSERT INTO labs (patient_id, lab_id, test_name, value, unit, collection_time, result_available_time) "
+                 "VALUES (?, 'x', 'creatinine', 1, 'mg/dL', ?, ?)", (t, t)),  # right test, wrong unit
+                ("INSERT INTO labs (patient_id, lab_id, test_name, value, unit, collection_time, result_available_time) "
+                 "VALUES (?, 'y', 'creatinine', 1, 'umol/L', '2024-01-01T09:00:00Z', ?)", (t,)),  # result before collection
+                ("INSERT INTO imaging (patient_id, order_id, modality, order_time) VALUES (?, 'z', 'PET', ?)", (t,)),
+            ]
+            for sql, args in bad:
+                with self.subTest(sql=sql[:60], args=args), self.assertRaises(sqlite3.IntegrityError):
+                    ok(sql, *args)
+        finally:
+            conn.close()
+
+    def test_raw_record_validation_names_what_is_outside_the_schema(self):
+        good = hdn_schema.RawRecord(presentation_time="2024-01-01T08:00:00Z", comorbidities=["Diabetes"],
+                                    ecgs=[("2024-01-01T08:10:00Z", {"st_segment": "Elevation"})])
+        good.validate()
+        for bad in (hdn_schema.RawRecord(comorbidities=["Hypertension"]),
+                    hdn_schema.RawRecord(ecgs=[("2024-01-01T08:10:00Z", {"st_segment": "Normal sinus"})]),
+                    hdn_schema.RawRecord(vitals=[("2024-01-01T08:00:00Z", "hr", 80.0, "mmHg")]),
+                    hdn_schema.RawRecord(income_quintile=6), hdn_schema.RawRecord(presentation_time="8am")):
+            with self.assertRaises(ValueError):
+                bad.validate()
+
+    def test_gemmi_mapping_fills_only_what_the_source_states(self):
+        dropped = Counter()
+        raw = gemmi_mapping.to_raw(
+            "7", conditions=["diabetes", "hypertension"], reason="presyncope",
+            ecgs=[(0.5, "ST elevation")], vitals=[(0.0, 90.0, 140.0, 80.0, 97.0, 18.0, 36.5)],
+            labs=[("troponin_i_ng_l", 1.0, 12.5), ("lactate", 1.0, 2.0)], imaging=[(2.0, "echo"), (1.0, "pet_scan")],
+            dropped=dropped)
+        self.assertEqual(raw.comorbidities, ["Diabetes"])
+        self.assertEqual(raw.admission_reasons, ["Lightheadedness"])
+        self.assertEqual(raw.ecgs, [("2024-01-01T08:30:00Z", {"st_segment": "Elevation"})])  # the other 5 stay unknown
+        self.assertEqual([v[1] for v in raw.vitals], ["hr", "sbp", "dbp", "respiratory_rate", "temperature"])
+        self.assertEqual(raw.labs, [("7-lab-1", "High-sensitivity troponin I", 12.5, "ng/L",
+                                     "2024-01-01T09:00:00Z", "2024-01-01T09:00:00Z")])
+        self.assertEqual(raw.imaging, [("7-img-1", "Echocardiography", "2024-01-01T10:00:00Z")])
+        self.assertEqual(dropped, Counter({("comorbidities", "hypertension"): 1, ("labs", "lactate"): 1,
+                                           ("imaging", "pet_scan"): 1}))
+        self.assertIsNone(raw.income_quintile)
 
     def test_exported_tables_load_in_the_kit(self):
         try:
@@ -445,11 +523,33 @@ class ModelInputTests(ImportTests):
             import suite
         except ImportError:
             self.skipTest("kit dependencies not installed")
-        _, out = self.exported()
+        _, out = self.imported()
         d = suite.load(out)
         self.assertEqual(sorted(d["ids"]), ["1", "2", "3"])
         self.assertEqual(set(d["labs"]["measure"].dropna()), {"high-sensitivity troponin i"})
         self.assertEqual(int(d["labs"]["value"].notna().sum()), 1)  # unit rules recognised, value kept
+        self.assertEqual(int(d["vitals"]["value"].notna().sum()), 5)
+
+    def test_upgrading_a_v2_database_replaces_imported_patients_and_keeps_app_patients(self):
+        old = str(Path(self.tmp.name) / "old.sqlite3")
+        with mock.patch.object(db, "MIGRATIONS", db.MIGRATIONS[:2]):
+            db.migrate(old)
+        conn = db.connect(old)
+        for pid, source, ref in (("a" * 32, "app", None), ("b" * 32, "gemmi", "5")):
+            conn.execute("INSERT INTO patients (id, source, source_ref, created_at, updated_at) VALUES (?, ?, ?, 't', 't')",
+                         (pid, source, ref))
+            conn.execute("INSERT INTO entries (id, patient_id, type, title, content, created_at) "
+                         "VALUES (?, ?, 'intake', 't', 'note', 't')", (pid, pid))
+        conn.close()
+        self.assertEqual(db.migrate(old), 3)
+        db.check_integrity(old)
+        conn = db.connect(old)
+        try:
+            self.assertEqual([r[0] for r in conn.execute("SELECT id FROM patients")], ["a" * 32])
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM entries").fetchone()[0], 1)
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM vitals").fetchone()[0], 0)
+        finally:
+            conn.close()
 
 
 class PredictionStoreTests(DatabaseCase):

@@ -150,10 +150,103 @@ CREATE TABLE model_predictions (
 CREATE INDEX ix_predictions_model ON model_predictions (model, cutoff_hours);
 """
 
+SCHEMA_V3 = """
+-- Version 3: store each patient's RAW data in the shape the Second Look models were trained on (the HDN tables),
+-- with their category vocabularies and units enforced by the database. Computed features are never stored.
+-- Imported patients were built in the previous (source-dataset) shape and are derived data: they are removed here and
+-- must be re-imported. Patients created in the app are untouched.
+DELETE FROM patients WHERE source != 'app';
+DROP TABLE patient_conditions;
+DROP TABLE vitals;
+DROP TABLE lab_results;
+DROP TABLE ecg_findings;
+DROP TABLE imaging_orders;
+
+ALTER TABLE patients ADD COLUMN presentation_time TEXT CHECK (presentation_time IS NULL OR presentation_time GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9]Z');
+ALTER TABLE patients ADD COLUMN income_quintile INTEGER CHECK (income_quintile IS NULL OR income_quintile BETWEEN 1 AND 5);
+
+CREATE TABLE comorbidities (
+    patient_id  TEXT NOT NULL REFERENCES patients (id) ON DELETE CASCADE,
+    comorbidity TEXT NOT NULL CHECK (comorbidity IN ('AIDS/HIV', 'Cerebrovascular disease', 'Chronic kidney disease', 'Chronic pulmonary disease, including COPD', 'Congestive heart failure', 'Dementia', 'Diabetes', 'Hemiplegia or paraplegia', 'Malignancy', 'Mild liver disease', 'Moderate or severe liver disease', 'Peptic ulcer disease', 'Peripheral vascular disease', 'Rheumatic/connective-tissue disease')),
+    PRIMARY KEY (patient_id, comorbidity)
+) WITHOUT ROWID;
+
+CREATE TABLE admission_reasons (
+    patient_id       TEXT NOT NULL REFERENCES patients (id) ON DELETE CASCADE,
+    admission_reason TEXT NOT NULL CHECK (admission_reason IN ('Abdominal pain', 'Chest discomfort', 'Chills', 'Cough', 'Diarrhea', 'Fatigue or weakness', 'Feeling feverish', 'Heartburn', 'Leg swelling', 'Lightheadedness', 'Nausea', 'Palpitations', 'Reduced exercise tolerance', 'Reduced urine output', 'Shortness of breath', 'Sweating', 'Vomiting')),
+    PRIMARY KEY (patient_id, admission_reason)
+) WITHOUT ROWID;
+
+-- ECG columns are NULL when unknown. The raw data's own "None" (no affected region, no conduction abnormality) is a
+-- real value and is kept distinct from NULL.
+CREATE TABLE ecg (
+    id                  INTEGER PRIMARY KEY,
+    patient_id          TEXT NOT NULL REFERENCES patients (id) ON DELETE CASCADE,
+    performed_date_time TEXT NOT NULL CHECK (performed_date_time GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9]Z'),
+    rhythm TEXT CHECK (rhythm IS NULL OR rhythm IN ('Atrial fibrillation', 'Normal sinus', 'Sinus bradycardia', 'Sinus tachycardia')),
+    st_segment TEXT CHECK (st_segment IS NULL OR st_segment IN ('Depression', 'Elevation', 'Normal')),
+    t_wave TEXT CHECK (t_wave IS NULL OR t_wave IN ('Inverted', 'Nonspecific abnormality', 'Normal', 'Peaked')),
+    q_wave TEXT CHECK (q_wave IS NULL OR q_wave IN ('Normal', 'Pathological')),
+    affected_region TEXT CHECK (affected_region IS NULL OR affected_region IN ('Anterior', 'Diffuse', 'Inferior', 'Lateral', 'None')),
+    conduction_abnormality TEXT CHECK (conduction_abnormality IS NULL OR conduction_abnormality IN ('LBBB', 'None', 'RBBB')),
+    CHECK (rhythm IS NOT NULL OR st_segment IS NOT NULL OR t_wave IS NOT NULL OR q_wave IS NOT NULL
+           OR affected_region IS NOT NULL OR conduction_abnormality IS NOT NULL)
+);
+CREATE INDEX ix_ecg_patient ON ecg (patient_id, performed_date_time);
+
+CREATE TABLE vitals (
+    id               INTEGER PRIMARY KEY,
+    patient_id       TEXT NOT NULL REFERENCES patients (id) ON DELETE CASCADE,
+    measurement_time TEXT NOT NULL CHECK (measurement_time GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9]Z'),
+    vital_type       TEXT NOT NULL CHECK (vital_type IN ('dbp', 'hr', 'respiratory_rate', 'sbp', 'temperature')),
+    value            REAL NOT NULL CHECK (value > 0),
+    unit             TEXT NOT NULL,
+    CHECK ((vital_type = 'dbp' AND unit = 'mmHg')
+        OR (vital_type = 'hr' AND unit = 'bpm')
+        OR (vital_type = 'respiratory_rate' AND unit = 'breaths/min')
+        OR (vital_type = 'sbp' AND unit = 'mmHg')
+        OR (vital_type = 'temperature' AND unit = '°C'))
+);
+CREATE INDEX ix_vitals_patient ON vitals (patient_id, measurement_time);
+
+CREATE TABLE labs (
+    id                    INTEGER PRIMARY KEY,
+    patient_id            TEXT NOT NULL REFERENCES patients (id) ON DELETE CASCADE,
+    lab_id                TEXT NOT NULL CHECK (length(lab_id) > 0),
+    test_name             TEXT NOT NULL CHECK (test_name IN ('High-sensitivity troponin I', 'creatinine', 'glucose', 'haemoglobin', 'potassium', 'sodium', 'urea', 'wbc')),
+    value                 REAL NOT NULL CHECK (value >= 0),
+    unit                  TEXT NOT NULL,
+    collection_time       TEXT NOT NULL CHECK (collection_time GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9]Z'),
+    result_available_time TEXT NOT NULL CHECK (result_available_time GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9]Z'),
+    UNIQUE (patient_id, lab_id),
+    CHECK (result_available_time >= collection_time),
+    CHECK ((test_name = 'High-sensitivity troponin I' AND unit = 'ng/L')
+        OR (test_name = 'creatinine' AND unit = 'umol/L')
+        OR (test_name = 'glucose' AND unit = 'mmol/L')
+        OR (test_name = 'haemoglobin' AND unit = 'g/L')
+        OR (test_name = 'potassium' AND unit = 'mmol/L')
+        OR (test_name = 'sodium' AND unit = 'mmol/L')
+        OR (test_name = 'urea' AND unit = 'mmol/L')
+        OR (test_name = 'wbc' AND unit = '10^9/L'))
+);
+CREATE INDEX ix_labs_patient ON labs (patient_id, test_name, collection_time);
+
+CREATE TABLE imaging (
+    id         INTEGER PRIMARY KEY,
+    patient_id TEXT NOT NULL REFERENCES patients (id) ON DELETE CASCADE,
+    order_id   TEXT NOT NULL CHECK (length(order_id) > 0),
+    modality   TEXT NOT NULL CHECK (modality IN ('CT', 'Echocardiography', 'MRI', 'Ultrasound', 'X-ray')),
+    order_time TEXT NOT NULL CHECK (order_time GLOB '[0-9][0-9][0-9][0-9]-[0-1][0-9]-[0-3][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9]Z'),
+    UNIQUE (patient_id, order_id)
+);
+CREATE INDEX ix_imaging_patient ON imaging (patient_id, order_time);
+"""
+
 # Append-only. Never edit an entry that has shipped; add a new version instead.
 MIGRATIONS: list[tuple[int, str, str]] = [
     (1, "initial_schema", SCHEMA_V1),
     (2, "model_predictions", SCHEMA_V2),
+    (3, "raw_hdn_tables", SCHEMA_V3),
 ]
 
 

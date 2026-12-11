@@ -162,14 +162,20 @@ Errors: unknown case → 404; database busy or unavailable → 503; invalid body
   extraction runs before any write, so an upstream failure leaves no
   half-created patient. Every assessment is kept (history); the latest one is
   returned as `risk`.
-- **Imported patients** (`source` other than `"app"`, from
-  `scripts/import_synthetic.py`) are built from a structured record. Their
-  intake note is rebuilt from it (age/sex, complaint, admission reason,
-  comorbidities on record) and their risk factors are derived from the
-  comorbidity list: a present factor quotes the condition, an absent one quotes
-  the list that omits it, and factors the record does not cover (family
-  history, prior MI, obesity, alcohol use) stay unknown. The structured tables
-  (vitals, labs, ECG, imaging) are stored but not yet exposed by the API.
+- **Raw patient data is stored in the models' own schema.** For a patient with a record, the database holds the
+  HDN tables the Second Look models were trained on: `presentation_time`, `hospital_num`, `income_quintile`
+  (NULL = the raw data's "NA") and `presenting_complaint` on the patient, plus `comorbidities`,
+  `admission_reasons`, `ecg` (six columns, NULL when unknown), `vitals`, `labs` (value, unit, collection and result
+  time) and `imaging`. Category values and units are enforced by the database (`app/hdn_schema.py`, migration 3),
+  so a value outside the models' vocabulary cannot be stored. **Computed features** (lab statistics, first vitals,
+  one-hot ECG, parsed symptoms, text scores) are derived from these tables by the kit when scoring and are never
+  stored; only the resulting predictions are.
+- **Imported patients** (`source` other than `"app"`, from `scripts/import_synthetic.py`) are mapped into that raw
+  schema at import (`app/gemmi_mapping.py`). Only values with a real counterpart in the model's vocabulary are kept;
+  the rest are dropped and counted in the import report, never guessed (an ECG row fills only the column it states).
+  The intake note is rebuilt from the source record and still lists every comorbidity, and the app's 10 risk
+  factors are derived from that list: a present factor quotes the condition, an absent one quotes the list that
+  omits it, and factors the record does not cover (family history, prior MI, obesity, alcohol use) stay unknown.
 - **Precomputed model predictions**: for imported patients, `scripts/score_patients.py` reshapes the structured
   record into the tables the Second Look models were trained on (`app/model_input.py`: only values with a real
   counterpart in the model's vocabulary are kept, everything else is dropped and counted, nothing is guessed),

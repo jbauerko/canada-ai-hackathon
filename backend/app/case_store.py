@@ -24,6 +24,7 @@ from datetime import datetime
 from typing import Callable, Iterator, Sequence
 
 from . import db
+from .hdn_schema import ECG_COLUMNS, RawRecord
 from .schemas import (
     Driver,
     Entry,
@@ -84,12 +85,16 @@ def _insert_case(
     hospital_num: int | None = None,
     admission_reason: str | None = None,
     presenting_complaint: str | None = None,
+    presentation_time: str | None = None,
+    income_quintile: int | None = None,
 ) -> None:
     conn.execute(
         "INSERT INTO patients (id, source, source_ref, name, age, sex, hospital_num, admission_reason, "
-        "presenting_complaint, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "presenting_complaint, presentation_time, income_quintile, created_at, updated_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         (case.case_id, source, source_ref, case.profile.name, case.profile.age, case.profile.sex,
-         hospital_num, admission_reason, presenting_complaint, created_at.isoformat(), created_at.isoformat()),
+         hospital_num, admission_reason, presenting_complaint, presentation_time, income_quintile,
+         created_at.isoformat(), created_at.isoformat()),
     )
     conn.executemany(
         "INSERT INTO risk_factors (patient_id, key, present, value, quote, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
@@ -372,31 +377,31 @@ class CaseStore:
         hospital_num: int | None,
         admission_reason: str | None,
         presenting_complaint: str | None,
-        conditions: Sequence[str],
-        vitals: Sequence[tuple],
-        labs: Sequence[tuple],
-        ecgs: Sequence[tuple],
-        imaging: Sequence[tuple],
+        raw: RawRecord,
     ) -> None:
-        """Insert one fully built patient (case, assessment and structured record) inside the caller's transaction.
-        vitals rows: (hours, heart_rate, systolic_bp, diastolic_bp, oxygen_saturation, respiratory_rate,
-        temperature_c); labs: (lab_name, hours, value); ecgs: (hours, finding); imaging: (hours, order_name)."""
+        """Insert one fully built patient (case, assessment and raw HDN-shaped record) inside the caller's
+        transaction. The raw record is validated against the model's vocabulary first; the database re-checks it."""
+        raw.validate()
         _insert_case(conn, case, created_at=created_at, source=source, source_ref=source_ref,
                      hospital_num=hospital_num, admission_reason=admission_reason,
-                     presenting_complaint=presenting_complaint)
+                     presenting_complaint=presenting_complaint, presentation_time=raw.presentation_time,
+                     income_quintile=raw.income_quintile)
         pid = case.case_id
-        conn.executemany("INSERT INTO patient_conditions (patient_id, condition) VALUES (?, ?)",
-                         [(pid, c) for c in conditions])
+        conn.executemany("INSERT INTO comorbidities (patient_id, comorbidity) VALUES (?, ?)",
+                         [(pid, c) for c in raw.comorbidities])
+        conn.executemany("INSERT INTO admission_reasons (patient_id, admission_reason) VALUES (?, ?)",
+                         [(pid, r) for r in raw.admission_reasons])
         conn.executemany(
-            "INSERT INTO vitals (patient_id, hours_from_admission, heart_rate, systolic_bp, diastolic_bp, "
-            "oxygen_saturation, respiratory_rate, temperature_c) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            [(pid, *row) for row in vitals])
+            f"INSERT INTO ecg (patient_id, performed_date_time, {', '.join(ECG_COLUMNS)}) "
+            f"VALUES (?, ?, {', '.join('?' * len(ECG_COLUMNS))})",
+            [(pid, when, *[columns.get(c) for c in ECG_COLUMNS]) for when, columns in raw.ecgs])
         conn.executemany(
-            "INSERT INTO lab_results (patient_id, lab_name, hours_from_admission, value) VALUES (?, ?, ?, ?)",
-            [(pid, *row) for row in labs])
+            "INSERT INTO vitals (patient_id, measurement_time, vital_type, value, unit) VALUES (?, ?, ?, ?, ?)",
+            [(pid, *row) for row in raw.vitals])
         conn.executemany(
-            "INSERT INTO ecg_findings (patient_id, hours_from_admission, finding) VALUES (?, ?, ?)",
-            [(pid, *row) for row in ecgs])
+            "INSERT INTO labs (patient_id, lab_id, test_name, value, unit, collection_time, result_available_time) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            [(pid, *row) for row in raw.labs])
         conn.executemany(
-            "INSERT INTO imaging_orders (patient_id, hours_from_admission, order_name) VALUES (?, ?, ?)",
-            [(pid, *row) for row in imaging])
+            "INSERT INTO imaging (patient_id, order_id, modality, order_time) VALUES (?, ?, ?, ?)",
+            [(pid, *row) for row in raw.imaging])
