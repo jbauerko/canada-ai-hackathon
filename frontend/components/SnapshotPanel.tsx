@@ -7,10 +7,10 @@
  * resulted shows as pending with no value.
  */
 
+import { BASELINE_MODEL } from "@/lib/baseline";
 import type { ModelPrediction, Snapshot, SnapshotLab } from "@/lib/types";
 import type { TimeScrub } from "@/lib/useTimeScrub";
 import { useI18n } from "@/lib/i18n";
-import { BaselineFootnote } from "./BaselineFootnote";
 import { SectionCard, formatPercent } from "./ui";
 
 export const MODELS = [
@@ -154,22 +154,29 @@ const W = 520;
 const H = 150;
 const PAD = { left: 34, right: 10, top: 10, bottom: 34 };
 
-/** Both models' probability across the window, with the slider's moment marked and the results that moved it. */
+/**
+ * Both models' probability, drawn only up to the slider's moment: nothing after it is shown, so the chart fills in as
+ * time advances (lines, bars and the ECG/troponin markers alike). The unmasked baseline is a muted bar at each scored
+ * hour behind the lines, labelled as a comparison only: it is there to show what masking buys, not as a patient score.
+ * The vertical scale uses only what is visible, so its range cannot hint at what is still to come.
+ */
 function Trend({ scrub, snapshot }: { scrub: TimeScrub; snapshot: Snapshot }) {
   const { t } = useI18n();
   const end = scrub.cutoffs[scrub.cutoffs.length - 1] || 6;
-  const series = MODELS.map((m) => ({
-    ...m,
-    points: scrub.trajectory.filter((p) => p.model === m.id).sort((a, b) => a.cutoff_hours - b.cutoff_hours),
-  })).filter((s) => s.points.length > 0);
+  const here = snapshot.hours;
+  const seen = (hours: number) => hours <= here + 1e-9;
+  const sorted = (model: string) =>
+    scrub.trajectory.filter((p) => p.model === model && seen(p.cutoff_hours)).sort((a, b) => a.cutoff_hours - b.cutoff_hours);
+  const series = MODELS.map((m) => ({ ...m, points: sorted(m.id) })).filter((s) => s.points.length > 0);
   if (series.length === 0) return null;
+  const baseline = sorted(BASELINE_MODEL);
+  // Scale on the trained models only: the baseline can saturate at 100% and would squash the lines it is compared with.
   const top = Math.max(0.05, ...series.flatMap((s) => s.points.map((p) => p.probability))) * 1.1;
   const x = (h: number) => PAD.left + (h / end) * (W - PAD.left - PAD.right);
   const y = (p: number) => PAD.top + (1 - p / top) * (H - PAD.top - PAD.bottom);
   const events = scrub.latest;
-  const ecgHours = events?.ecgs.map((e) => e.hours) ?? [];
-  const tropHours = events?.labs.filter((l) => l.test_name === TROPONIN && l.status === "resulted").map((l) => l.resulted_hours) ?? [];
-  const here = snapshot.hours;
+  const ecgHours = (events?.ecgs.map((e) => e.hours) ?? []).filter(seen);
+  const tropHours = (events?.labs.filter((l) => l.test_name === TROPONIN && l.status === "resulted").map((l) => l.resulted_hours) ?? []).filter(seen);
   const base = H - PAD.bottom;
   return (
     <div>
@@ -187,6 +194,14 @@ function Trend({ scrub, snapshot }: { scrub: TimeScrub; snapshot: Snapshot }) {
             {h}h
           </text>
         ))}
+        {baseline.map((p) => {
+          const shown = Math.min(p.probability, top); // clipped at the top of the chart; the hover text has the value
+          return (
+            <rect key={p.cutoff_hours} x={x(p.cutoff_hours) - 5} y={y(shown)} width="10" height={base - y(shown)} fill="#cbd5e1" opacity="0.75">
+              <title>{`${t("scrubLegendBaseline")}: ${formatPercent(p.probability)}`}</title>
+            </rect>
+          );
+        })}
         {series.map((s) => (
           <polyline
             key={s.id}
@@ -212,6 +227,14 @@ function Trend({ scrub, snapshot }: { scrub: TimeScrub; snapshot: Snapshot }) {
       </svg>
       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
         <span>{t("scrubTrend")}</span>
+        {baseline.length > 0 && (
+          <span className="inline-flex items-center gap-1">
+            <svg width="8" height="8" aria-hidden="true">
+              <rect x="0" y="0" width="8" height="8" fill="#cbd5e1" />
+            </svg>
+            {t("scrubLegendBaseline")}
+          </span>
+        )}
         <span className="inline-flex items-center gap-1">
           <svg width="8" height="8" aria-hidden="true">
             <circle cx="4" cy="4" r="3" fill="#d97706" />
@@ -296,7 +319,6 @@ export function SnapshotPanel({ scrub }: { scrub: TimeScrub }) {
         <div className="space-y-4">
           <Block title={t("scrubPredictions")}>
             <Predictions snapshot={snapshot} />
-            <BaselineFootnote hours={snapshot.hours} />
           </Block>
           <Trend scrub={scrub} snapshot={snapshot} />
         </div>

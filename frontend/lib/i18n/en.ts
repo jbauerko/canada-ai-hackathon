@@ -161,14 +161,6 @@ export const en = {
   driversCaption: "Signed log-odds contributions · positive raises risk",
   driversCaptionPoints: "Signed contributions in percentage points · positive raises risk",
   noIntervalCaption: "This model gives a point estimate only (no confidence interval).",
-  baselineFootnote: (hours: string, baseline: number, ours: number) => {
-    const gap = Math.round(Math.abs(ours - baseline) * 10) / 10; // under 2 points is within sampling noise
-    const verdict =
-      gap < 2 ? "about the same" : ours > baseline ? `ours finds ${gap} points more` : `the baseline finds ${gap} points more`;
-    return `Baseline trained without masking: finds ${baseline}% of MIs in its top 10% at ${hours} h. Embedding model: ${ours}% (${verdict}).`;
-  },
-  baselineFootnoteTitle:
-    "A cohort-wide figure, not this patient's. Masking trains a model on partly hidden records so it still works before results arrive.",
   imputedNote: (count: number) =>
     `Based on ${count} unknown ${count === 1 ? "input" : "inputs"} (widens the interval):`,
 
@@ -208,6 +200,7 @@ export const en = {
   scrubTrend: "Predicted probability over the first 6 hours",
   scrubLegendEcg: "ECG",
   scrubLegendTroponin: "troponin result",
+  scrubLegendBaseline: "Unmasked baseline (comparison only)",
   scrubSliderLabel: "Time since presentation",
   scrubHour: (hour: string) => `Hour ${hour}`,
   scrubPlay: "Play",

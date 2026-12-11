@@ -200,13 +200,14 @@ Errors: unknown case → 404; database busy or unavailable → 503; invalid body
   ECG and troponin. Other cutoff hours are available at `/cases/{id}/predictions`. New notes on such a patient
   do not change these risks yet, because notes cannot be fed to the models until extraction produces their raw
   table schema.
-- **Unmasked-baseline footnote.** Every model comparison in the UI (the side-by-side risk panels and the snapshot
-  panel) carries a footnote comparing the trained model with `base-unmasked`, the same kind of model trained without
-  masking (complete records only). It shows percentages only: the share of MIs found in each model's top 10% of
-  patients at the hour on screen, computed over the whole cohort, not for the patient. `scripts/score_patients.py`
-  runs the baseline over the same patients, keeps the percentages in `backend/model/benchmarks/unmasked_baseline.json`,
-  and deletes the baseline's per-patient scores: they are never written to the database or the report. The
-  sentence states which side finds more, and says "about the same" under 2 points (within sampling noise).
+- **Unmasked baseline (comparison only).** `scripts/score_patients.py` also runs `base-unmasked`, the same model trained
+  without masking (complete records only), on every patient at every cutoff hour and stores its predictions with the
+  other models' (`/cases/{id}/predictions`, `/cases/{id}/snapshot`). It exists to show what masking buys, not as clinical
+  information: it is never a risk panel, a list score or `risk` (`model_risks` and the patient list's `risks` exclude
+  it), and the UI draws it only as muted bars behind the trend chart, labelled "comparison only". The trend chart shows
+  nothing after the slider's hour (lines, bars and event markers all stop there). The cohort-wide comparison (the share
+  of MIs each model finds in its top 10% of patients, percentages only) is kept in `model/benchmarks/` and served at
+  `GET /benchmarks/unmasked-baseline`, and printed by the scoring script; the UI does not use it.
 - **No outcome is stored.** Whether a patient actually had an MI is never written to the database. The scoring
   script reads it from the dataset's label files only to compute the aggregate accuracy report.
 

@@ -164,18 +164,6 @@ export const pa: Dictionary = {
   driversCaption: "ਚਿੰਨ੍ਹਿਤ ਲੌਗ-ਔਡਸ ਯੋਗਦਾਨ · ਧਨਾਤਮਕ ਮੁੱਲ ਜੋਖਮ ਵਧਾਉਂਦਾ ਹੈ",
   driversCaptionPoints: "ਪ੍ਰਤੀਸ਼ਤ ਅੰਕਾਂ ਵਿੱਚ ਚਿੰਨ੍ਹਿਤ ਯੋਗਦਾਨ · ਧਨਾਤਮਕ ਮੁੱਲ ਜੋਖਮ ਵਧਾਉਂਦਾ ਹੈ",
   noIntervalCaption: "ਇਹ ਮਾਡਲ ਸਿਰਫ਼ ਇੱਕ ਬਿੰਦੂ ਅੰਦਾਜ਼ਾ ਦਿੰਦਾ ਹੈ (ਕੋਈ ਭਰੋਸਾ ਅੰਤਰਾਲ ਨਹੀਂ)।",
-  baselineFootnote: (hours: string, baseline: number, ours: number) => {
-    const gap = Math.round(Math.abs(ours - baseline) * 10) / 10; // under 2 points is within sampling noise
-    const verdict =
-      gap < 2
-        ? "ਲਗਭਗ ਇੱਕੋ ਜਿਹਾ"
-        : ours > baseline
-          ? `ਸਾਡਾ ਮਾਡਲ ${gap} ਅੰਕ ਵੱਧ ਫੜਦਾ ਹੈ`
-          : `ਆਧਾਰ ਮਾਡਲ ${gap} ਅੰਕ ਵੱਧ ਫੜਦਾ ਹੈ`;
-    return `ਮਾਸਕਿੰਗ ਤੋਂ ਬਿਨਾਂ ਸਿਖਲਾਈ ਵਾਲਾ ਆਧਾਰ ਮਾਡਲ: ${hours} ਘੰਟੇ ਤੇ ਆਪਣੇ ਚੋਟੀ ਦੇ 10% ਵਿੱਚ ${baseline}% ਦਿਲ ਦੇ ਦੌਰੇ ਫੜਦਾ ਹੈ। ਐਮਬੈਡਿੰਗ ਮਾਡਲ: ${ours}% (${verdict})।`;
-  },
-  baselineFootnoteTitle:
-    "ਇਹ ਪੂਰੇ ਸਮੂਹ ਦਾ ਅੰਕੜਾ ਹੈ, ਇਸ ਮਰੀਜ਼ ਦਾ ਨਹੀਂ। ਮਾਸਕਿੰਗ ਮਾਡਲ ਨੂੰ ਅੰਸ਼ਕ ਤੌਰ ਤੇ ਛੁਪੇ ਰਿਕਾਰਡਾਂ ਤੇ ਸਿਖਲਾਈ ਦਿੰਦੀ ਹੈ ਤਾਂ ਜੋ ਨਤੀਜੇ ਆਉਣ ਤੋਂ ਪਹਿਲਾਂ ਵੀ ਇਹ ਕੰਮ ਕਰੇ।",
   imputedNote: (count: number) =>
     `${count} ਅਗਿਆਤ ${
       count === 1 ? "ਇਨਪੁੱਟ" : "ਇਨਪੁੱਟ"
@@ -217,6 +205,7 @@ export const pa: Dictionary = {
   scrubTrend: "ਪਹਿਲੇ 6 ਘੰਟਿਆਂ ਵਿੱਚ ਅਨੁਮਾਨਿਤ ਸੰਭਾਵਨਾ",
   scrubLegendEcg: "ਈਸੀਜੀ",
   scrubLegendTroponin: "ਟ੍ਰੋਪੋਨਿਨ ਨਤੀਜਾ",
+  scrubLegendBaseline: "ਮਾਸਕਿੰਗ ਤੋਂ ਬਿਨਾਂ ਆਧਾਰ ਮਾਡਲ (ਸਿਰਫ਼ ਤੁਲਨਾ ਲਈ)",
   scrubSliderLabel: "ਪੇਸ਼ਕਾਰੀ ਤੋਂ ਬਾਅਦ ਦਾ ਸਮਾਂ",
   scrubHour: (hour: string) => `ਘੰਟਾ ${hour}`,
   scrubPlay: "ਚਲਾਓ",

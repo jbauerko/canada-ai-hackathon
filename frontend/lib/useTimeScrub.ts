@@ -14,6 +14,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getPredictions, getSnapshot } from "@/lib/api";
+import { BASELINE_MODEL } from "@/lib/baseline";
 import type { ModelPrediction, RiskAssessment, Snapshot } from "@/lib/types";
 
 const PLAY_INTERVAL_MS = 450;
@@ -173,7 +174,9 @@ export function useTimeScrub(caseId: string | null): TimeScrub {
  * follow the slider. Group contributions are in percentage points, exactly as the backend's own assessments carry them.
  */
 export function risksAt(snapshot: Snapshot): RiskAssessment[] {
-  return snapshot.predictions.map((prediction) => ({
+  return snapshot.predictions
+    .filter((prediction) => prediction.model !== BASELINE_MODEL) // the baseline is a footnote, not a panel
+    .map((prediction) => ({
     score: prediction.probability,
     ci_lower: null,
     ci_upper: null,
