@@ -268,9 +268,6 @@ export function SnapshotData({ scrub }: { scrub: TimeScrub }) {
       className="flex-1 min-h-0"
     >
       <div className="space-y-4">
-        <Block title={t("scrubComplaint")}>
-          <p className="text-sm italic text-stone-700">{snapshot.complaint ?? t("scrubNone")}</p>
-        </Block>
         <div className="grid gap-4 sm:grid-cols-2">
           <Block title={t("scrubReasons")}>
             <Chips items={snapshot.admission_reasons} empty={t("scrubNoneOnRecord")} />

@@ -100,7 +100,9 @@ function Narrative({ text, clamped }: { text: string; clamped: boolean }) {
   );
 }
 
-/** One suggestion card (renders as an <li> — always used inside a <ul>). */
+/** One compact suggestion row (renders as an <li> — always used inside a
+ *  <ul>): stamp, action and factor share the first line, the detail rides
+ *  beneath it, smaller. */
 function StepCard({
   step,
   factorLabel,
@@ -126,59 +128,60 @@ function StepCard({
   const rationale = translations[step.rationale] ?? step.rationale;
   return (
     <li
-      className={`relative overflow-hidden rounded-md border border-stone-200 bg-white px-4 py-3 ${
+      className={`relative overflow-hidden rounded-md border border-stone-200 bg-white py-1.5 pl-3.5 pr-2 ${
         reviewed ? "opacity-60" : ""
       }`}
     >
       {/* Priority mark: bar clipped to the card's left edge. */}
       <span aria-hidden="true" className={`absolute inset-y-0 left-0 w-[2px] ${priority.bar}`} />
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-2.5">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span
-              className={`inline-flex items-center rounded-[3px] border px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em] ${priority.stamp}`}
+              className={`inline-flex items-center rounded-[3px] border px-1 py-px font-mono text-[10px] font-medium uppercase tracking-[0.06em] ${priority.stamp}`}
             >
               {t(priority.key)}
             </span>
+            <h4 className="text-sm font-semibold leading-snug text-stone-900">{action}</h4>
             {factorLabel !== null && (
-              <span className="rounded-[3px] border border-stone-200 bg-stone-50 px-1.5 py-0.5 text-xs font-medium text-stone-600">
+              <span className="rounded-[3px] border border-stone-200 bg-stone-50 px-1 py-px text-[10px] font-medium text-stone-600">
                 {factorLabel}
               </span>
             )}
           </div>
-          <h4 className="mt-2 text-sm font-semibold text-stone-900">{action}</h4>
-          {detail !== null && <p className="mt-1 text-sm text-stone-700">{detail}</p>}
+          {detail !== null && <p className="mt-0.5 text-xs leading-snug text-stone-700">{detail}</p>}
 
           {citation !== null ? (
-            <div className="mt-2">
+            <div className="mt-0.5">
               <button
                 type="button"
                 onClick={onToggleCitation}
                 aria-expanded={citationOpen}
-                className="text-[11px] font-medium text-stone-600 underline decoration-stone-300 underline-offset-2 transition hover:text-stone-900"
+                className="text-[10px] font-medium text-stone-600 underline decoration-stone-300 underline-offset-2 transition hover:text-stone-900"
               >
                 {t("nextStepsRationaleToggle")(citationOpen)}
               </button>
               {citationOpen && (
-                <div className="mt-1.5">
-                  <p className="text-xs text-stone-500">{rationale}</p>
+                <div className="mt-1">
+                  <p className="text-[11px] text-stone-500">{rationale}</p>
                   <SourceQuote citation={citation} />
                 </div>
               )}
             </div>
           ) : (
-            <p className="mt-1 text-xs text-stone-500">{rationale}</p>
+            <p className="mt-0.5 text-[11px] leading-snug text-stone-500">{rationale}</p>
           )}
         </div>
 
-        <label className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-stone-500">
+        {/* Just the box — the card stays narrow; the label rides on the tooltip. */}
+        <label className="mt-0.5 flex shrink-0 items-center" title={t("nextStepsReviewed")}>
           <input
             type="checkbox"
             checked={reviewed}
             onChange={onToggleReviewed}
+            aria-label={t("nextStepsReviewed")}
             className="h-4 w-4 accent-stone-900"
           />
-          {t("nextStepsReviewed")}
         </label>
       </div>
     </li>
@@ -274,14 +277,14 @@ export function GuidelinesPanel({
       {checklist.outcome?.status === "loading" ? (
         <SkeletonText lines={7} />
       ) : steps.length > 0 ? (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {CATEGORY_ORDER.map(({ category, key: labelKey }) => {
             const groupSteps = steps.filter((step) => step.category === category);
             if (groupSteps.length === 0) return null;
             return (
               <div key={category}>
                 <SectionLabel>{t(labelKey)}</SectionLabel>
-                <ul className="mt-2 space-y-2">
+                <ul className="mt-1.5 space-y-1.5">
                   {groupSteps.map((step) => (
                     <StepCard
                       key={step.id}

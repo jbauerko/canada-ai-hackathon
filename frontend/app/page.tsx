@@ -442,6 +442,19 @@ export default function Home() {
             />
           ) : null}
 
+          {/* The trend rides above the card grid: the score's story first,
+              then the moment's evidence and the guideline checklist. */}
+          <div className="flex flex-col gap-2">
+            {scrub.failed && <p role="status" className="text-sm text-red-700">{t("scrubError")}</p>}
+            <RiskTrend
+              key={`trend:${caseData.case_id}`}
+              asOf={clock.asOf}
+              scrub={scrub}
+              entries={caseData.entries}
+              translations={translations}
+            />
+          </div>
+
           <div className={`grid gap-4 ${showNotesColumn
             ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)]" : "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"}`}>
             {/* Each column is capped near the viewport height and the grid
@@ -449,7 +462,7 @@ export default function Home() {
                 bottom. Every card is bounded by its column and scrolls
                 INTERNALLY - no column scrolls its cards as a group (the
                 column overflow is only an edge-case safety). The page scroll
-                carries the risk document above and the trend below. */}
+                carries the risk document and the trend above. */}
             {/* Column A: one guideline card, loaded automatically: a short
                 guideline context over the next-steps checklist. It gets the
                 widest column; the loaded context also feeds the handoff export. */}
@@ -477,17 +490,6 @@ export default function Home() {
                 )}
               </div>
             )}
-          </div>
-
-          <div className="flex flex-col gap-2">
-            {scrub.failed && <p role="status" className="text-sm text-red-700">{t("scrubError")}</p>}
-            <RiskTrend
-              key={`trend:${caseData.case_id}`}
-              asOf={clock.asOf}
-              scrub={scrub}
-              entries={caseData.entries}
-              translations={translations}
-            />
           </div>
 
           {/* The answer key stays out of the way: a quiet line at the very bottom of the chart. */}
