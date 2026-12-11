@@ -18,6 +18,8 @@ import { entryTypeTerms } from "@/lib/i18n/terms";
 import { useI18n } from "@/lib/i18n";
 import { DictationBlock } from "@/components/DictationBlock";
 import { PhotoBlock } from "@/components/PhotoBlock";
+import { CaptureOptions } from "@/components/CaptureOptions";
+import { FILLING_FIELDS, SkeletonCard } from "@/components/Skeleton";
 
 const TYPE_OPTIONS: AddEntryType[] = ["visit", "lab", "diagnostic", "other"];
 
@@ -370,6 +372,7 @@ export function AddEntrySection({
   const [submitting, setSubmitting] = useState(false);
   const [extracting, setExtracting] = useState(false);
   const [dictating, setDictating] = useState(false);
+  const [photographing, setPhotographing] = useState(false);
   const [extractError, setExtractError] = useState<string | null>(null);
   const [readings, setReadings] = useState<Reading[]>([]);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -581,40 +584,40 @@ export function AddEntrySection({
     setOpen(false);
   }
 
-  if (!open) {
-    if (slim) {
-      return (
+  // The trigger stays in place while the dialog is open, so the bar it sits in does not shift.
+  const trigger = slim ? (
+    <button
+      type="button"
+      onClick={() => setOpen(true)}
+      className="shrink-0 rounded-[4px] border border-stone-900 px-3.5 py-1.5 text-sm font-semibold text-stone-900 transition hover:bg-stone-100"
+    >
+      {t("addInfoButton")}
+    </button>
+  ) : (
+    <section className="rounded-md border border-stone-200 bg-white p-6 lg:px-4 lg:py-3">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-base font-semibold text-stone-900">{t("addInfoTitle")}</h2>
+          <p className="mt-0.5 hidden text-sm text-stone-500 lg:block">{t("addInfoIntro")}</p>
+        </div>
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="shrink-0 rounded-[4px] border border-stone-900 px-3.5 py-1.5 text-sm font-semibold text-stone-900 transition hover:bg-stone-100"
+          className="rounded-[4px] border border-stone-900 px-4 py-2 text-sm font-semibold text-stone-900 transition hover:bg-stone-100"
         >
           {t("addInfoButton")}
         </button>
-      );
-    }
-    return (
-      <section className="rounded-md border border-stone-200 bg-white p-6 lg:px-4 lg:py-3">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2 className="text-base font-semibold text-stone-900">{t("addInfoTitle")}</h2>
-            <p className="mt-0.5 hidden text-sm text-stone-500 lg:block">{t("addInfoIntro")}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            className="rounded-[4px] border border-stone-900 px-4 py-2 text-sm font-semibold text-stone-900 transition hover:bg-stone-100"
-          >
-            {t("addInfoButton")}
-          </button>
-        </div>
-      </section>
-    );
-  }
+      </div>
+    </section>
+  );
+  if (!open) return trigger;
 
   const blocked = busy || submitting || extracting || dictating || readingNow;
+  // A model is filling the boxes (pasted note, dictation or photo): they show as skeletons until it answers.
+  const fillingFields = extracting || dictating || photographing;
   return (
     <>
+      {trigger}
       {/* Backdrop: click to close */}
       <div className="fixed inset-0 z-40 bg-stone-900/40" onClick={closeDialog} aria-hidden="true" />
       {/* Centered dialog */}
@@ -627,46 +630,49 @@ export function AddEntrySection({
         >
           <h2 className="text-base font-semibold text-stone-900">{t("addInfoTitle")}</h2>
           <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-            <div
-              onDragOver={(event) => event.preventDefault()}
-              onDrop={(event) => { event.preventDefault(); void readFiles(event.dataTransfer.files); }}
-              className="rounded-lg border-2 border-dashed border-stone-300 bg-stone-50 p-4"
-            >
-              <label className="block cursor-pointer">
-                <span className="block text-sm font-semibold text-stone-900">{t("docUploadTitle")}</span>
-                <span className="mt-1 block text-xs text-stone-600">{t("docUploadHint")}</span>
-                <input
-                  type="file"
-                  multiple
-                  accept="application/pdf,image/jpeg,image/png,image/webp"
-                  disabled={busy || submitting}
-                  className="mt-3 block w-full text-sm text-stone-700 file:mr-3 file:rounded file:border file:border-stone-300 file:bg-white file:px-3 file:py-1.5 disabled:opacity-50"
-                  onChange={(event) => {
-                    const files = event.target.files ? Array.from(event.target.files) : [];
-                    event.target.value = "";
-                    void readFiles(files);
-                  }}
-                />
-              </label>
-              {readings.length > 0 && (
-                <ul className="mt-3 space-y-1 text-xs" aria-live="polite">
-                  {readings.map((reading) => (
-                    <li key={reading.id} className={reading.status === "error" ? "text-red-700" : "text-stone-700"}>
-                      <span className="font-medium">{reading.name}</span>{" "}
-                      {reading.status === "reading" ? t("docReading") : `· ${reading.message || t("docFailed")}`}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            <details className="rounded-lg border border-stone-200 px-3 py-2">
-              <summary className="cursor-pointer text-sm text-stone-700">{t("docOtherMethods")}</summary>
-              <div className="mt-2 space-y-3">
-                <PhotoBlock onTranscribed={(text) => void applyParsed(text)} disabled={blocked} />
-                <DictationBlock onTranscribed={applyParsed} onProcessingChange={setDictating} disabled={busy || submitting || extracting} />
-              </div>
-            </details>
+            <CaptureOptions
+              initial="attach"
+              panels={{
+                attach: (
+                  <div
+                    onDragOver={(event) => event.preventDefault()}
+                    onDrop={(event) => { event.preventDefault(); void readFiles(event.dataTransfer.files); }}
+                    className="rounded-md border-2 border-dashed border-stone-300 bg-stone-50 p-4"
+                  >
+                    <label className="block cursor-pointer">
+                      <span className="block text-xs text-stone-600">{t("docUploadHint")}</span>
+                      <input
+                        type="file"
+                        multiple
+                        accept="application/pdf,image/jpeg,image/png,image/webp"
+                        disabled={busy || submitting}
+                        className="mt-2 block w-full text-sm text-stone-700 file:mr-3 file:rounded file:border file:border-stone-300 file:bg-white file:px-3 file:py-1.5 disabled:opacity-50"
+                        onChange={(event) => {
+                          const files = event.target.files ? Array.from(event.target.files) : [];
+                          event.target.value = "";
+                          void readFiles(files);
+                        }}
+                      />
+                    </label>
+                  </div>
+                ),
+                photo: <PhotoBlock onTranscribed={(text) => void applyParsed(text)} onProcessingChange={setPhotographing} disabled={blocked} />,
+                dictate: (
+                  <DictationBlock onTranscribed={applyParsed} onProcessingChange={setDictating}
+                    disabled={busy || submitting || extracting} />
+                ),
+              }}
+            />
+            {readings.length > 0 && (
+              <ul className="space-y-1 text-xs" aria-live="polite">
+                {readings.map((reading) => (
+                  <li key={reading.id} className={reading.status === "error" ? "text-red-700" : "text-stone-700"}>
+                    <span className="font-medium">{reading.name}</span>{" "}
+                    {reading.status === "reading" ? t("docReading") : `· ${reading.message || t("docFailed")}`}
+                  </li>
+                ))}
+              </ul>
+            )}
             {extracting && <p role="status" className="text-xs text-stone-700">{t("extractBusy")}</p>}
             {extractError && <p role="status" className="text-xs text-red-600">{extractError}</p>}
 
@@ -709,11 +715,13 @@ export function AddEntrySection({
                       />
                     </label>
                   </div>
+                  <div aria-busy={fillingFields || undefined} className={fillingFields ? FILLING_FIELDS : ""}>
                   <FieldBoxes
                     draft={draft}
                     onChange={(key, value) => setField(draft.id, key, value)}
                     onPaste={draft.id === drafts[0].id ? handlePaste : undefined}
                   />
+                  </div>
                   {draft.evidence.length > 0 && (
                     <fieldset className="rounded-lg border border-stone-200 bg-stone-50 p-3">
                       <legend className="px-1 text-sm font-semibold text-stone-900">{t("docEvidenceTitle")}</legend>
@@ -754,6 +762,10 @@ export function AddEntrySection({
                 </div>
               );
             })}
+            {/* A document still being read: its card's place, as a skeleton, until the model has parsed it. */}
+            {readings.filter((reading) => reading.status === "reading").map((reading) => (
+              <SkeletonCard key={`reading-${reading.id}`} lines={6} />
+            ))}
             {saveError && <p role="alert" className="text-xs text-red-700">{saveError}</p>}
 
             <div className="flex gap-3">

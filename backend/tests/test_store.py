@@ -33,9 +33,9 @@ def extraction(factors=(), **fields) -> Extraction:
         risk_factors=[given.get(k, ExtractedFactor(key=k, present=False)) for k in RISK_FACTOR_KEYS], **fields)
 
 
-def entry(content="chest pain", type_=EntryType.intake, language=None) -> Entry:
+def entry(content="chest pain", type_=EntryType.intake, language=None, created_at=None) -> Entry:
     return Entry(entry_id=uuid.uuid4().hex, type=type_, title="t", content=content, language=language,
-                 created_at=utcnow())
+                 created_at=created_at or utcnow())
 
 
 class DatabaseCase(unittest.TestCase):
@@ -115,6 +115,31 @@ class MigrationTests(DatabaseCase):
         conn.close()
         with self.assertRaises(db.SchemaError):
             db.migrate(self.path)
+
+    def test_factor_stamps_move_to_clinical_times_on_upgrade(self):
+        path = Path(self.tmp.name) / "legacy-stamps.sqlite3"
+        with mock.patch.object(db, "MIGRATIONS", db.MIGRATIONS[:11]):
+            self.assertEqual(db.migrate(path), 11)
+        conn = db.connect(path)
+        try:
+            patient = uuid.uuid4().hex
+            conn.execute(
+                "INSERT INTO patients (id, source, source_ref, name, age, sex, hospital_num, "
+                "created_at, updated_at, presentation_time) VALUES (?, 'app', NULL, 'A', 60, 'male', 1, 't', 't', ?)",
+                (patient, "2024-01-01T08:00:00Z"))
+            conn.execute(
+                "INSERT INTO risk_factors (patient_id, key, present, value, quote, updated_at) "
+                "VALUES (?, 'smoking', 1, 'smoking', 'smoker', '2026-12-11T09:00:00Z')", (patient,))
+        finally:
+            conn.close()
+
+        self.assertEqual(db.migrate(path), db.MIGRATIONS[-1][0])
+        conn = db.connect(path)
+        try:
+            self.assertEqual(conn.execute("SELECT updated_at FROM risk_factors WHERE patient_id = ?",
+                                          (patient,)).fetchone()[0], "2024-01-01T08:00:00Z")
+        finally:
+            conn.close()
 
     def test_failed_migration_leaves_no_trace(self):
         next_version = db.MIGRATIONS[-1][0] + 1
@@ -227,6 +252,46 @@ class StoreTests(DatabaseCase):
         self.assertEqual(later_factors["hypertension"].updated_at, stamp)  # untouched factor keeps its stamp
         self.assertEqual([e.type for e in later.entries], [EntryType.intake, EntryType.visit])
         self.assertEqual(self.count("risk_assessments"), 2)  # history is kept; the latest is shown
+
+    def test_conflicting_information_resolves_to_the_latest_timestamp(self):
+        morning = datetime(2026, 12, 11, 10, 0, tzinfo=timezone.utc)
+        case = self.store.create_case(
+            PatientProfile(name="Given"), entry("smoker", created_at=morning),
+            extraction([("smoking", True, "smoker")]), ml_tool.assess)
+        # A referral note recorded an hour before the intake, uploaded afterwards: the intake's
+        # later timestamp keeps its information.
+        earlier = self.store.add_entry(
+            case.case_id, entry("quit smoking", EntryType.visit, created_at=morning - timedelta(hours=1)),
+            extraction([("smoking", False, "quit smoking")]), ml_tool.assess)
+        smoking = {f.key: f for f in earlier.risk_factors}["smoking"]
+        self.assertTrue(smoking.present)
+        self.assertEqual(smoking.quote, "smoker")
+        self.assertEqual(smoking.updated_at, morning)
+        # A note recorded after the intake wins: the latest timestamp takes priority.
+        later = self.store.add_entry(
+            case.case_id, entry("quit smoking", EntryType.visit, created_at=morning + timedelta(hours=1)),
+            extraction([("smoking", False, "quit smoking")]), ml_tool.assess)
+        smoking = {f.key: f for f in later.risk_factors}["smoking"]
+        self.assertFalse(smoking.present)
+        self.assertEqual(smoking.updated_at, morning + timedelta(hours=1))
+
+    def test_the_intakes_information_is_stamped_at_the_triage_time(self):
+        sheet = TriageAssessmentInput(assessed_at=datetime(2026, 12, 11, 14, 5, tzinfo=timezone.utc),
+                                      complaint="chest pain")
+        case = self.store.create_case(
+            PatientProfile(name="Given"), entry("smoker"),  # recorded at the wall clock, not the sheet's time
+            extraction([("smoking", True, "smoker")]), ml_tool.assess, triage=sheet)
+        smoking = {f.key: f for f in case.risk_factors}["smoking"]
+        self.assertEqual(smoking.updated_at, sheet.assessed_at)
+        # A note timestamped before the sheet does not overwrite it; one at the sheet's moment does.
+        before = self.store.add_entry(
+            case.case_id, entry("quit smoking", EntryType.visit, created_at=sheet.assessed_at - timedelta(hours=1)),
+            extraction([("smoking", False, "quit smoking")]), ml_tool.assess)
+        self.assertTrue({f.key: f for f in before.risk_factors}["smoking"].present)
+        same_moment = self.store.add_entry(
+            case.case_id, entry("quit smoking", EntryType.visit, created_at=sheet.assessed_at),
+            extraction([("smoking", False, "quit smoking")]), ml_tool.assess)
+        self.assertFalse({f.key: f for f in same_moment.risk_factors}["smoking"].present)
 
     def test_implausible_extracted_values_are_ignored_not_fatal(self):
         case = self.store.create_case(PatientProfile(), entry("x"),

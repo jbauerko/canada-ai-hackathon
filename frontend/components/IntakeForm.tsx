@@ -13,6 +13,9 @@ import { useEffect, useState, useSyncExternalStore, type ClipboardEvent, type Fo
 import type { CreateCaseRequest, IntakeParseResult, Sex, TriageAssessmentInput, TriageDraft, TriageFinding, TriageVital } from "@/lib/types";
 import { mapTriageSheet, parseIntakeNote, parseTriageSheet } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import { CaptureOptions } from "./CaptureOptions";
+import { DictationBlock } from "./DictationBlock";
+import { FILLING_FIELDS, SkeletonText } from "./Skeleton";
 
 const VITALS = [
   { key: "systolic_bp", label: "triageSystolic", noteLabel: "Systolic BP", unit: "mmHg", sql: "vitals.value (sbp)" },
@@ -86,12 +89,15 @@ export function IntakeForm({
   const [assessedAtEdited, setAssessedAtEdited] = useState(false);
   const [additionalFindings, setAdditionalFindings] = useState<TriageFinding[]>([]);
   const [extracting, setExtracting] = useState(false);
+  const [dictating, setDictating] = useState(false);
   const [extractError, setExtractError] = useState<string | null>(null);
   const [triage, setTriage] = useState<(TriageDraft & { url: string }) | null>(null);
   const [readingSheet, setReadingSheet] = useState(false);
   const [sheetError, setSheetError] = useState<string | null>(null);
   const [selectedChart, setSelectedChart] = useState("");
   const locked = busy || extracting || readingSheet;
+  // A model is filling the fields (typed note, sheet or dictation): they show as skeletons until it answers.
+  const filling = extracting || readingSheet || dictating;
   const sourceUrl = triage?.url;
 
   useEffect(() => () => {
@@ -348,23 +354,61 @@ export function IntakeForm({
       <form onSubmit={handleSubmit} className={triage ? "grid gap-6 xl:grid-cols-[minmax(0,2.5fr)_minmax(0,1fr)]" : "space-y-5"}>
         <section className={`min-w-0 space-y-3 ${triage ? "rounded-lg bg-stone-50 p-4 xl:col-start-2 xl:row-start-1 xl:self-start" : ""}`}>
           {!triage && (
-            <label className="block">
-              <span className={fieldLabel}>{t("triageUpload")}</span>
-              <input
-                type="file"
-                accept="application/pdf,image/jpeg,image/png,image/webp"
-                disabled={locked || hasContent}
-                className="block w-full text-sm text-stone-700 file:mr-3 file:rounded file:border file:border-stone-300 file:bg-white file:px-3 file:py-1.5 disabled:opacity-50"
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  if (file) void uploadSheet(file);
-                }}
-              />
-              <span className="mt-1 block text-xs text-stone-500">{t("triageUploadHint")}</span>
-            </label>
+            <CaptureOptions
+              initial="attach"
+              panels={{
+                attach: (
+                  <label className="block">
+                    <span className={fieldLabel}>{t("triageUpload")}</span>
+                    <input
+                      type="file"
+                      accept="application/pdf,image/jpeg,image/png,image/webp"
+                      disabled={locked || hasContent}
+                      className="block w-full text-sm text-stone-700 file:mr-3 file:rounded file:border file:border-stone-300 file:bg-white file:px-3 file:py-1.5 disabled:opacity-50"
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        event.target.value = "";
+                        if (file) void uploadSheet(file);
+                      }}
+                    />
+                    <span className="mt-1 block text-xs text-stone-500">{t("triageUploadHint")}</span>
+                  </label>
+                ),
+                // A photo of the triage sheet goes through the same reader as an attached file.
+                photo: (
+                  <div className="rounded-md border border-stone-200 bg-stone-50 p-4">
+                    <label className={`inline-block cursor-pointer rounded-[4px] border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium text-stone-700 transition hover:bg-stone-100 ${
+                      locked || hasContent ? "pointer-events-none opacity-50" : ""}`}>
+                      {t("attachPhoto")}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        className="sr-only"
+                        disabled={locked || hasContent}
+                        onChange={(event) => {
+                          const file = event.target.files?.[0];
+                          event.target.value = "";
+                          if (file) void uploadSheet(file);
+                        }}
+                      />
+                    </label>
+                    <p className="mt-2 text-sm text-stone-500">{t("photoHint")}</p>
+                  </div>
+                ),
+                dictate: (
+                  <DictationBlock onTranscribed={applyParsed} onProcessingChange={setDictating}
+                    disabled={busy || extracting || readingSheet} />
+                ),
+              }}
+            />
           )}
-          {readingSheet && <p role="status" className="text-sm text-stone-600">{t("triageReading")}</p>}
+          {readingSheet && (
+            <div className="space-y-3">
+              <p role="status" className="text-sm text-stone-600">{t("triageReading")}</p>
+              <SkeletonText lines={5} />
+            </div>
+          )}
           {sheetError && <p role="alert" className="text-sm text-red-700">{sheetError}</p>}
           {triage && (
             <>
@@ -422,7 +466,8 @@ export function IntakeForm({
             </>
           )}
         </section>
-        <fieldset disabled={locked} className="@container min-w-0 space-y-5 xl:col-start-1 xl:row-start-1">
+        <fieldset disabled={locked} aria-busy={filling || undefined}
+          className={`@container min-w-0 space-y-5 xl:col-start-1 xl:row-start-1 ${filling ? FILLING_FIELDS : ""}`}>
           <label className="block max-w-sm">
             <span className={fieldLabel}>{t("triageTime")}</span>
             <input
@@ -658,7 +703,7 @@ export function IntakeForm({
           <div className="flex gap-3">
             <button
               type="submit"
-              disabled={locked || !hasNote}
+              disabled={locked || dictating || !hasNote}
               className="flex-1 rounded-[4px] bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:bg-stone-300"
             >
               {selectedChart

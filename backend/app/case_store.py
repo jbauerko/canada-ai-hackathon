@@ -11,7 +11,11 @@ Merge rules (newest evidence wins, silence never negates):
   present=true without a quote is discarded (provenance guarantee, also enforced by a CHECK constraint);
   present=false with a quote is an explicit negation and overwrites;
   present=false without a quote means "not mentioned here" and is a no-op.
-- Untouched factors keep their updated_at; overwritten ones get a new one.
+- Conflicting information resolves by timestamp: each note records its factors at its own clinical time
+  (a triage sheet's assessment time, a document's stated time, else its entry time), and a note only
+  overwrites a factor when its time is at least the time that recorded the current information —
+  the latest timestamp takes priority, never the latest upload.
+- Untouched factors keep their updated_at; overwritten ones get the recording note's time.
 """
 from __future__ import annotations
 
@@ -170,6 +174,14 @@ def _triage_stamp(assessment: TriageAssessmentInput) -> str:
     return assessment.assessed_at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _recorded_at(stamp: str | None) -> datetime | None:
+    """A stored timestamp as a datetime; None when absent or unreadable (then conflicts fail open)."""
+    try:
+        return datetime.fromisoformat(stamp) if stamp else None
+    except ValueError:
+        return None
+
+
 def request_score(conn: sqlite3.Connection, case_id: str) -> None:
     conn.execute(
         """INSERT INTO score_jobs (patient_id, revision, status, updated_at) VALUES (?, 1, 'pending', ?)
@@ -232,7 +244,12 @@ def _merge_documented_conditions(
                      [(case_id, value) for value in categories.comorbidities if value in COMORBIDITIES])
 
 
-def _apply_extraction(conn: sqlite3.Connection, case_id: str, extraction: Extraction, now: datetime) -> None:
+def _apply_extraction(conn: sqlite3.Connection, case_id: str, extraction: Extraction, at: datetime) -> None:
+    """Merge a note's extraction into the chart at the note's own clinical time.
+
+    The timestamp decides conflicts: a factor already recorded by a note with a later time keeps
+    its information — the latest timestamp takes priority, never the latest upload — while a note
+    recorded at or after it overwrites, and carries its own time as the factor's updated_at."""
     current = conn.execute("SELECT name, age, sex FROM patients WHERE id = ?", (case_id,)).fetchone()
     fills: dict[str, object] = {}
     if current["name"] is None and _clean_name(extraction.name):
@@ -244,15 +261,20 @@ def _apply_extraction(conn: sqlite3.Connection, case_id: str, extraction: Extrac
     for column, value in fills.items():  # column names come from the three literals above, never from input
         conn.execute(f"UPDATE patients SET {column} = ? WHERE id = ?", (value, case_id))
 
+    recorded = {row["key"]: _recorded_at(row["updated_at"]) for row in
+                conn.execute("SELECT key, updated_at FROM risk_factors WHERE patient_id = ?", (case_id,))}
     incoming = {rec.key: rec for rec in extraction.risk_factors}
     for key in RISK_FACTOR_LABELS:
         rec = incoming.get(key)
         if rec is None or rec.quote is None or not rec.quote.strip():
             continue  # not mentioned (or positive without a quote)
+        stamp = recorded.get(key)
+        if stamp is not None and stamp > at:
+            continue  # a later-timestamped note already recorded this factor
         conn.execute(
             "UPDATE risk_factors SET present = ?, value = ?, quote = ?, updated_at = ? "
             "WHERE patient_id = ? AND key = ?",
-            (int(rec.present), rec.value, rec.quote, now.isoformat(), case_id, key),
+            (int(rec.present), rec.value, rec.quote, at.isoformat(), case_id, key),
         )
 
 
@@ -613,10 +635,13 @@ class CaseStore:
     ) -> PatientCase:
         """Create a patient with its intake note, merged extraction and first risk assessment, or nothing at all."""
         now = utcnow()
+        # The intake's information was recorded at the patient's own moment: the triage sheet's assessment
+        # time when one was uploaded (also the chart's presentation time), else the intake's own time.
+        at = triage.assessed_at.astimezone(timezone.utc) if triage else intake.created_at
         case = PatientCase(
             case_id=uuid.uuid4().hex,
             profile=PatientProfile(name=_clean_name(profile.name), age=profile.age, sex=profile.sex),
-            risk_factors=default_risk_factors(now),
+            risk_factors=default_risk_factors(at),
             entries=[intake.model_copy(update={"language": intake.language or extraction.language})],
         )
         with self._conn() as conn, db.transaction(conn):
@@ -628,7 +653,7 @@ class CaseStore:
                 _insert_triage(conn, case.case_id, intake.entry_id, triage)
                 _insert_initial_triage_categories(conn, case.case_id, triage, categories)
                 request_score(conn, case.case_id)
-            _apply_extraction(conn, case.case_id, extraction, now)
+            _apply_extraction(conn, case.case_id, extraction, at)
             _insert_risk(conn, case.case_id, assess(_load_case(conn, case.case_id)))
             return _load_case(conn, case.case_id)
 
@@ -659,7 +684,10 @@ class CaseStore:
                     # The patient already presented: the note's documented history still belongs to the record.
                     _merge_documented_conditions(conn, case_id, triage, categories)
                 request_score(conn, case_id)
-            _apply_extraction(conn, case_id, extraction, now)
+            # The note's information was recorded at its own documented moment: the triage's assessment
+            # time when the entry carries one (a sheet), else the entry's own time.
+            at = triage.assessed_at.astimezone(timezone.utc) if triage else entry.created_at
+            _apply_extraction(conn, case_id, extraction, at)
             conn.execute("UPDATE patients SET updated_at = ? WHERE id = ?", (now.isoformat(), case_id))
             if _primary_risk(conn, case_id) is None:
                 # A patient scored by the trained model keeps that prediction until new notes can be fed to it.
@@ -895,6 +923,9 @@ class CaseStore:
                      presenting_complaint=presenting_complaint, presentation_time=raw.presentation_time,
                      income_quintile=raw.income_quintile)
         pid = case.case_id
+        # The imported intake's information was recorded at the encounter's presentation, not at import
+        # time: stamp it there so timestamp-based conflicts and the as-of filters see clinical times.
+        conn.execute("UPDATE risk_factors SET updated_at = ? WHERE patient_id = ?", (raw.presentation_time, pid))
         conn.executemany("INSERT INTO comorbidities (patient_id, comorbidity) VALUES (?, ?)",
                          [(pid, c) for c in raw.comorbidities])
         conn.executemany("INSERT INTO admission_reasons (patient_id, admission_reason) VALUES (?, ?)",

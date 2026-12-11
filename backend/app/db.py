@@ -368,6 +368,17 @@ CREATE TABLE context_cache (
 );
 """
 
+# Version 12 moves risk-factor stamps into the clinical time domain: the intake's information was
+# recorded at the chart's presentation (a triage sheet's time) or the intake's own time, never at
+# the wall clock of the write. Timestamp-based conflict resolution and the as-of filters compare
+# clinical times from here on; every existing factor moves back to its chart's anchor moment.
+SCHEMA_V12 = """
+UPDATE risk_factors SET updated_at = COALESCE(
+    (SELECT presentation_time FROM patients WHERE id = risk_factors.patient_id),
+    (SELECT created_at FROM entries WHERE patient_id = risk_factors.patient_id AND type = 'intake'),
+    (SELECT created_at FROM patients WHERE id = risk_factors.patient_id));
+"""
+
 
 # Append-only. Never edit an entry that has shipped; add a new version instead.
 MIGRATIONS: list[tuple[int, str, str]] = [
@@ -382,6 +393,7 @@ MIGRATIONS: list[tuple[int, str, str]] = [
     (9, "review_outcomes", SCHEMA_V9),
     (10, "entry_type_other", SCHEMA_V10),
     (11, "context_cache", SCHEMA_V11),
+    (12, "factor_clinical_stamps", SCHEMA_V12),
 ]
 MIGRATION_HOOKS = {10: _allow_other_entries}
 

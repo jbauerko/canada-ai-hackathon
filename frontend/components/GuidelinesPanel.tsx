@@ -135,15 +135,28 @@ function StepCard({
           )}
         </div>
 
-        {/* Just the box — the card stays narrow; the label rides on the tooltip. */}
-        <label className="mt-0.5 flex shrink-0 items-center" title={t("nextStepsReviewed")}>
+        {/* Just the box — the card stays narrow; the label rides on the tooltip. Drawn by hand:
+            the native control renders smaller than its cell at this size, leaving a blank inside. */}
+        <label className="mt-0.5 flex shrink-0 cursor-pointer items-center" title={t("nextStepsReviewed")}>
           <input
             type="checkbox"
             checked={reviewed}
             onChange={onToggleReviewed}
             aria-label={t("nextStepsReviewed")}
-            className="h-4 w-4 accent-stone-900"
+            className="peer sr-only"
           />
+          <span
+            aria-hidden="true"
+            className={`relative flex h-4 w-4 items-center justify-center rounded-[3px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-stone-900/20 ${
+              reviewed ? "border-stone-900 bg-stone-900" : "border-stone-300 bg-white"
+            }`}
+          >
+            <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"
+              className={`h-3 w-3 text-white transition-opacity ${reviewed ? "opacity-100" : "opacity-0"}`}>
+              <path d="M2.5 6.5 5 9l4.5-6" stroke="currentColor" strokeWidth="2"
+                strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
         </label>
       </div>
     </li>

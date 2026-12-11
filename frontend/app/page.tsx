@@ -152,9 +152,9 @@ export default function Home() {
   const primaryRisk = shownRisks.find((r) => r.model === "embedding") ?? null;
   const narrowRisk = shownRisks.find((r) => r.model === "embedding-narrow");
   const displayRisk = primaryRisk ?? narrowRisk;
-  const scoreNote = scoreStatus?.status === "pending" ? t("scorePending")
-    : scoreStatus?.status === "failed" ? t("scoreFailed")
-    : !displayRisk && !scrub.loading ? t("scoreUnavailable") : null;  // not "unavailable" while it is still loading
+  // No banner while the score is pending: the risk card already shows it updating.
+  const scoreNote = scoreStatus?.status === "failed" ? t("scoreFailed")
+    : scoreStatus?.status !== "pending" && !displayRisk && !scrub.loading ? t("scoreUnavailable") : null;  // not "unavailable" while it is still loading
   const decision = snapshot ? snapshot.decision : caseData?.decision;
   const narrowDecision = snapshot ? snapshot.narrow_decision : caseData?.narrow_decision;
   const disagreement = snapshot ? snapshot.disagreement : caseData?.disagreement;
@@ -204,6 +204,12 @@ export default function Home() {
         setMockMode(isMockAdapter());
         refreshClock();
         refreshQueue();
+        // Like any added information: jump the shared clock to the patient's own recorded
+        // moment (the triage time their intake carries), so the chart opens on when they
+        // presented instead of wherever the cohort clock happened to be.
+        const [intake] = result.entries;
+        const arrival = Date.parse(intake?.recorded_at ?? intake?.created_at ?? "");
+        if (!Number.isNaN(arrival)) clock.seek(arrival);
         return true;
       } catch (err) {
         setError(messageFrom(err, t));
@@ -212,7 +218,7 @@ export default function Home() {
         setIntakeBusy(false);
       }
     },
-    [t, refreshClock, refreshQueue],
+    [t, refreshClock, refreshQueue, clock],
   );
 
   async function handleAttachTriage(caseId: string, note: string, triage: TriageAssessmentInput) {
@@ -225,6 +231,11 @@ export default function Home() {
       setMockMode(isMockAdapter());
       refreshClock();
       refreshQueue();
+      // The attached assessment belongs to its own recorded moment — its vitals are placed
+      // there — so the clock jumps there too, exactly like any other added information.
+      const attached = result.entries.at(-1);
+      const time = Date.parse(attached?.recorded_at ?? attached?.created_at ?? "");
+      if (!Number.isNaN(time)) clock.seek(time);
     } catch (err) {
       setError(messageFrom(err, t));
     } finally {
@@ -243,11 +254,12 @@ export default function Home() {
         setMockMode(isMockAdapter());
         refreshClock();
         refreshQueue();
-        // Jump the shared clock to the new information's own clinical time, so the chart shows the moment it arrived.
+        // Jump the shared clock to the new information's own clinical time, so the chart shows the moment it
+        // arrived: the triage's recorded time when the entry carries one, else the entry's own time.
         const known = new Set(caseData.entries.map((entry) => entry.entry_id));
         const added = result.entries
           .filter((entry) => !known.has(entry.entry_id))
-          .map((entry) => Date.parse(entry.created_at))
+          .map((entry) => Date.parse(entry.recorded_at ?? entry.created_at))
           .filter((time) => !Number.isNaN(time));
         if (added.length > 0) clock.seek(Math.max(...added));
         return true;
