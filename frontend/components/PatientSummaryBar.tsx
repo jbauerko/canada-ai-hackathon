@@ -6,7 +6,7 @@
  * took. The add-info action rides on the right as a compact button instead
  * of owning a whole strip.
  *
- * The documented factors and demographics render immediately. A generated brief is available on request.
+ * The documented factors and demographics render immediately while the generated brief loads.
  *
  * When the line doesn't fit the width, it becomes a ticker: the content
  * scrolls horizontally in a seamless loop and pauses on hover. Measurement
@@ -20,7 +20,6 @@ import type { PatientProfile, RiskFactor } from "@/lib/types";
 import { riskFactorTerms } from "@/lib/i18n/terms";
 import { useI18n } from "@/lib/i18n";
 import { useTranslatedText } from "@/lib/i18n/translations";
-import { useRequestedContext } from "@/lib/useRequestedContext";
 
 export function PatientSummaryBar({
   caseId,
@@ -40,12 +39,24 @@ export function PatientSummaryBar({
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLSpanElement>(null);
   const [overflow, setOverflow] = useState(false);
-  const key = JSON.stringify([caseId, profile.age, profile.sex, factors.map(({ key, present, value }) => [key, present, value])]);
-  const { outcome, load } = useRequestedContext<string>(key);
-  const currentBrief = outcome?.status === "loaded" ? outcome.value : null;
+  const findings = factors.filter(({ key, present }) => present && key !== "age_over_65");
+  const hasFindings = findings.length > 0;
+  const key = JSON.stringify([caseId, profile.age, profile.sex, findings.map(({ key, label, value }) => [key, label, value])]);
+  const [brief, setBrief] = useState<{ key: string; text: string } | null>(null);
+  const currentBrief = brief?.key === key ? brief.text : null;
   const localizedBrief = useTranslatedText(currentBrief, locale);
 
-  const present = factors.filter((factor) => factor.present);
+  useEffect(() => {
+    if (!caseId || !hasFindings) return;
+    const controller = new AbortController();
+    void getPatientBrief(caseId, controller.signal).then(({ text }) => {
+      if (!controller.signal.aborted) setBrief({ key, text: text.trim() });
+    }).catch(() => {
+      // Keep the documented summary visible if the generated brief is unavailable.
+    });
+    return () => controller.abort();
+  }, [caseId, hasFindings, key]);
+
   const demographics =
     [
       profile.age !== null ? t("ageYears")(profile.age) : null,
@@ -54,13 +65,12 @@ export function PatientSummaryBar({
       .filter(Boolean)
       .join(" · ") || t("ageSexUnknown");
   const factorLine =
-    present.length > 0
-      ? t("factorsSummary")(present.map((factor) => terms[factor.key] ?? factor.label).join(", "))
+    hasFindings
+      ? t("factorsSummary")(findings.map((factor) => terms[factor.key] ?? factor.label).join(", "))
       : null;
   const name = profile.name ?? t("unnamedPatient");
-  const plain = currentBrief
-    ? `${name} · ${currentBrief}`
-    : `${name} · ${demographics}${factorLine ? ` · ${factorLine}` : ""}`;
+  const description = currentBrief ? localizedBrief : demographics;
+  const plain = [name, description, currentBrief ? null : factorLine].filter(Boolean).join(" · ");
 
   // Ticker only when the line doesn't fit; measured, so short summaries sit still.
   useEffect(() => {
@@ -73,19 +83,13 @@ export function PatientSummaryBar({
     observer.observe(container);
     observer.observe(content);
     return () => observer.disconnect();
-  }, [name, demographics, factorLine, localizedBrief]);
+  }, [plain]);
 
-  // With the brief, age and sex are inside the description: the separate indicators are gone.
-  const line = currentBrief ? (
+  const line = (
     <>
       <span className="font-semibold text-stone-900">{name}</span>
-      <span className="text-stone-600">{localizedBrief}</span>
-    </>
-  ) : (
-    <>
-      <span className="font-semibold text-stone-900">{name}</span>
-      <span className="text-stone-500">{demographics}</span>
-      {factorLine && <span className="text-stone-600">{factorLine}</span>}
+      <span className="text-stone-600">{description}</span>
+      {!currentBrief && factorLine && <span className="text-stone-600">{factorLine}</span>}
     </>
   );
 
@@ -113,19 +117,6 @@ export function PatientSummaryBar({
           )}
         </div>
       </div>
-      {caseId && !currentBrief && (
-        <div className="flex shrink-0 flex-col items-end gap-1">
-          <button
-            type="button"
-            disabled={outcome?.status === "loading"}
-            onClick={() => void load(async (signal) => (await getPatientBrief(caseId, signal)).text.trim())}
-            className="rounded border border-stone-300 px-2 py-1 text-xs text-stone-700 transition-colors hover:bg-stone-100 disabled:opacity-60"
-          >
-            {outcome?.status === "loading" ? t("contextLoading") : t("briefLoad")}
-          </button>
-          {outcome?.status === "failed" && <p role="status" className="text-xs text-stone-500">{t("contextError")}</p>}
-        </div>
-      )}
       {action}
     </section>
   );

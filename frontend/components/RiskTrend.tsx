@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useI18n } from "@/lib/i18n";
 import { DRIVER_LABELS, riskMoments, traceProbabilityAt, type RiskMoment } from "@/lib/riskTrend";
 import type { Entry } from "@/lib/types";
@@ -83,33 +83,6 @@ function MomentDetails({ moment, translations, triage }: {
   );
 }
 
-const TRACE_DURATION_MS = 370;
-
-function useTraceHour(startHour: number, targetHour: number) {
-  const [frame, setFrame] = useState(targetHour);
-  const drawn = useRef(frame);
-
-  useLayoutEffect(() => {
-    const start = drawn.current;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const began = performance.now();
-    let handle = 0;
-    function draw(now: number) {
-      const progress = reduceMotion ? 1 : Math.min(1, (now - began) / TRACE_DURATION_MS);
-      const eased = progress * progress * (3 - 2 * progress);
-      const next = start + (targetHour - start) * eased;
-      drawn.current = next;
-      setFrame(next);
-      if (progress < 1) handle = requestAnimationFrame(draw);
-    }
-    if (start === targetHour) return;
-    handle = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(handle);
-  }, [targetHour]);
-
-  return Math.max(startHour, Math.min(frame, targetHour));
-}
-
 export function RiskTrend({
   asOf,
   scrub,
@@ -145,8 +118,7 @@ export function RiskTrend({
   const windowEnd = asOf !== null && latest
     ? Math.min(PATIENT_RECORD_HOURS, Math.max(first, (asOf - Date.parse(latest.presentation_time)) / 3_600_000))
     : here;
-  const traceHour = useTraceHour(first, windowEnd);
-  const visible = moments.filter(({ prediction }) => prediction.cutoff_hours <= traceHour);
+  const visible = moments.filter(({ prediction }) => prediction.cutoff_hours <= windowEnd);
   const markers = visible.filter(({ groups, significant }, index) =>
     index === 0 || significant || groups.some((group) => group.observations.length > 0),
   );
@@ -180,16 +152,15 @@ export function RiskTrend({
   if (!details) return scrubber ?? null;
 
   const narrowShown = scrub.frames.some((frame) =>
-    frame.hours <= traceHour && frame.disagreement && frame.disagreement.kind !== "none",
+    frame.hours <= windowEnd && frame.disagreement && frame.disagreement.kind !== "none",
   );
   const shownSeries = series.filter((line) => line.id !== "embedding-narrow" || narrowShown);
   // The scrubber below keeps the fixed 0–6h frame of the whole record.
   const windowSize = windowEnd - first;
   const x = (hour: number) => (windowSize > 0 ? ((hour - first) / windowSize) * 100 : 0);
-  const traceLeft = x(traceHour);
-  const cursorLeft = asOf !== null && latest ? x(windowEnd) : null;
-  const advancing = traceHour < windowEnd;
-  const probability = traceProbabilityAt(moments, traceHour);
+  const traceLeft = x(windowEnd);
+  const cursorLeft = asOf !== null && latest ? traceLeft : null;
+  const probability = traceProbabilityAt(moments, windowEnd);
   const bottom = (value: number) => value * 100;
 
   return (
@@ -237,7 +208,7 @@ export function RiskTrend({
             )}
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute z-10 size-3 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-white bg-stone-900 ring-stone-600 transition-shadow ${advancing ? "ring-2" : "ring-1"}`}
+              className="pointer-events-none absolute z-10 size-3 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-white bg-stone-900 ring-1 ring-stone-600"
               style={{ left: `${traceLeft}%`, bottom: `${bottom(probability)}%` }}
             />
             {markers.map(({ prediction, significant }) => {

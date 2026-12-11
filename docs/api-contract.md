@@ -99,6 +99,7 @@ interface ModelFlags extends Disagreement {   // the flag as cached in the datab
 interface PatientCase {
   case_id: string;
   entered_at: string | null;    // the recorded presentation time (imported patients) or chart creation time (app-created)
+  presenting_complaint: string | null;
   profile: PatientProfile;
   risk_factors: RiskFactor[];   // all tracked factors; highlighted = present
   entries: Entry[];             // oldest first (timeline grows)

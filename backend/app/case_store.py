@@ -252,7 +252,7 @@ def _primary_risk(conn: sqlite3.Connection, case_id: str) -> RiskAssessment | No
 
 def _load_case(conn: sqlite3.Connection, case_id: str) -> PatientCase | None:
     patient = conn.execute(
-        "SELECT name, age, sex, COALESCE(presentation_time, created_at) AS entered_at FROM patients WHERE id = ?",
+        "SELECT name, age, sex, presenting_complaint, COALESCE(presentation_time, created_at) AS entered_at FROM patients WHERE id = ?",
         (case_id,),
     ).fetchone()
     if patient is None:
@@ -289,6 +289,7 @@ def _load_case(conn: sqlite3.Connection, case_id: str) -> PatientCase | None:
     return PatientCase(
         case_id=case_id,
         entered_at=patient["entered_at"],
+        presenting_complaint=patient["presenting_complaint"],
         profile=PatientProfile(name=patient["name"], age=patient["age"], sex=patient["sex"]),
         risk_factors=[factors[key] for key in RISK_FACTOR_LABELS if key in factors],
         entries=entries,

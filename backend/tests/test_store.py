@@ -91,6 +91,23 @@ class MigrationTests(DatabaseCase):
         finally:
             conn.close()
 
+    def test_pre_alert_review_board_database_upgrades_in_place(self):
+        path = Path(self.tmp.name) / "pre-alerts.sqlite3"
+        legacy = [
+            (version if version < 4 else version - 1, name, sql)
+            for version, name, sql in db.MIGRATIONS if version != 4
+        ]
+        with mock.patch.object(db, "MIGRATIONS", legacy):
+            self.assertEqual(db.migrate(path), 8)
+            patient = CaseStore(str(path)).create_case(PatientProfile(name="Kept"), entry(), extraction(), ml_tool.assess)
+
+        self.assertEqual(db.migrate(path), db.MIGRATIONS[-1][0])
+        self.assertEqual(db.migrate(path), db.MIGRATIONS[-1][0])
+        store = CaseStore(str(path))
+        self.assertEqual(store.get(patient.case_id).profile.name, "Kept")
+        self.assertEqual(store.list_alerts(patient.case_id), [])
+        db.check_integrity(path)
+
     def test_database_from_a_newer_app_is_refused(self):
         conn = db.connect(self.path)
         conn.execute("INSERT INTO schema_migrations VALUES (99, 'future', 'x', 'now')")

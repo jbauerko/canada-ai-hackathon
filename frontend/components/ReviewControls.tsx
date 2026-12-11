@@ -105,7 +105,7 @@ export function ReviewControls({ caseId, asOf, onSaved }: {
               <div>{actions[event.action]} · {event.operator_label} · {formatTimestamp(event.effective_at, locale)}</div>
               {event.reason && <p>{event.reason}</p>}
               {event.clinician_confirmed_mi != null && (
-                <p>{t("reviewMiOutcome")} · {event.clinician_confirmed_mi ? t("reviewYes") : t("reviewNo")}</p>
+                <p>{event.clinician_confirmed_mi ? t("reviewMiOutcome") : t("reviewNoMi")}</p>
               )}
               {event.received_mi_attention != null && (
                 <p>{t("reviewMiAttention")} · {event.received_mi_attention ? t("reviewYes") : t("reviewNo")}</p>

@@ -236,7 +236,6 @@ export const en = {
 
   // --- Guidance panel (guideline context card) ---
   guidanceTitle: "Guideline context",
-  briefLoad: "Generate summary",
   contextLoading: "Loading…",
   contextError: "Couldn’t load context. Try again.",
   guidanceLoad: "Load guideline context",

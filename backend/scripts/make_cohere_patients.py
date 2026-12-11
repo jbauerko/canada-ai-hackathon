@@ -179,55 +179,148 @@ BRIEFS = (
           "sweating and nausea, started while shovelling snow. Current smoker, treated hypertension, high cholesterol, father "
           "had a heart attack at 54. ECG shows inferior ST elevation. Troponin is already above the limit at the first draw "
           "and climbs steeply. The team activates the cath lab.",
-          "rising", "st_segment=Elevation", ()),
+          "rising", "st_segment=Elevation", (), name="Hang Zeng"),
     Brief("nstemi-atypical-diabetic", True, 71, "female", 3, "2026-12-08T13:15:00Z",
           "NSTEMI with an atypical presentation in a woman with type 2 diabetes. Two days of unusual tiredness, breathlessness "
           "on stairs, nausea and an aching jaw, but no real chest pain. ECG shows only lateral ST depression and nonspecific "
           "changes. First troponin is just above the limit and then rises. Hypertensive, former smoker.",
-          "rising", None, ("Diabetes",)),
+          "rising", None, ("Diabetes",), name="Gurneet Kaur Sangha"),
     Brief("nstemi-early-troponin", True, 64, "male", 5, "2026-12-08T22:30:00Z",
           "NSTEMI where the early data look reassuring. Three days of chest pressure on exertion, now constant for 90 minutes. "
           "The first ECG is normal and the FIRST troponin is below the 26 ng/L limit. A repeat ECG about three hours in shows "
           "anterior T-wave inversion and the repeat troponins rise well above the limit. Overweight, hyperlipidemia.",
-          "rising", "t_wave=Inverted", ()),
+          "rising", "t_wave=Inverted", (), name="Ethan Yiu"),
     Brief("costochondritis", False, 52, "female", 2, "2026-12-09T09:05:00Z",
           "Chest wall pain. Sharp left-sided chest pain for a day after a bad cough and moving boxes, worse on deep breathing "
           "and pressing on the ribs, no sweating or breathlessness. Normal ECG, normal troponin on two draws, reassured and "
           "discharged with analgesia.",
-          "normal", None, ()),
+          "normal", None, (), name="Ethan Currie"),
     Brief("reflux-chest-pain", False, 47, "male", 4, "2026-12-09T19:40:00Z",
           "Reflux mimicking cardiac pain. Burning retrosternal pain after a large spicy dinner, relieved by antacids, worse "
           "lying flat, no exertional pattern. Overweight, drinks alcohol most days. Normal ECG, normal troponin, improves with "
           "an antacid and a proton-pump inhibitor.",
-          "normal", None, ()),
+          "normal", None, (), name="Arthur Currie"),
     Brief("ckd-chronic-troponin", False, 78, "male", 1, "2026-12-09T03:20:00Z",
           "Breathlessness with a chronically raised troponin and no MI. Worsening shortness of breath for a week in a man with "
           "chronic kidney disease, heart failure and diabetes. ECG shows LBBB (known, old). Troponin is persistently above the "
           "limit but FLAT across draws (changes under 15 percent), creatinine is high. Treated as decompensated heart failure "
           "with chronic myocardial injury.",
-          "flat_high", None, ("Chronic kidney disease", "Congestive heart failure", "Diabetes")),
+          "flat_high", None, ("Chronic kidney disease", "Congestive heart failure", "Diabetes"), name="Mark Carney"),
     Brief("heart-failure", False, 73, "female", 3, "2026-12-09T15:55:00Z",
           "Decompensated heart failure. Progressive leg swelling, orthopnoea and breathlessness over ten days after running out "
           "of her diuretic. ECG shows atrial fibrillation with a controlled rate. Troponin normal. Chest X-ray with pulmonary "
           "congestion and a bedside echo. Improves with IV diuretic.",
-          "normal", None, ("Congestive heart failure",)),
+          "normal", None, ("Congestive heart failure",), name="Narendra Modi"),
     Brief("pneumonia", False, 45, "male", 2, "2026-12-10T06:10:00Z",
           "Community-acquired pneumonia. Three days of productive cough, fever and pleuritic right-sided chest pain. Febrile, "
           "tachycardic, raised white count. Chest X-ray with right lower lobe consolidation. No troponin was sent because "
           "the picture was clearly respiratory.",
-          "none", None, (), True),
+          "none", None, (), True, name="Troy Vasiga"),
     Brief("urinary-delirium", False, 81, "female", 5, "2026-12-10T11:25:00Z",
           "Delirium from a urinary tract infection in a woman with dementia, sent from a nursing home with new confusion, "
           "poor intake and a low-grade fever. No chest pain or breathlessness. Mildly raised creatinine and white count. No "
           "troponin was sent.",
-          "none", None, ("Dementia",), True),
+          "none", None, ("Dementia",), True, name="David Jao"),
     Brief("afib-rvr", False, 39, "female", 4, "2026-12-10T17:50:00Z",
           "New atrial fibrillation with a fast ventricular rate. Sudden palpitations and lightheadedness for three hours after "
           "heavy caffeine and little sleep, no chest pain. ECG shows atrial fibrillation. Heart rate near 150 on arrival "
           "settles after rate control over the next hours. Troponin normal.",
-          "normal", "rhythm=Atrial fibrillation", ()),
+          "normal", "rhythm=Atrial fibrillation", (), name="Justin Trudeau"),
 )
 assert sum(b.mi for b in BRIEFS) == 3 and len(BRIEFS) == 10
+
+EXTENDED_NAMES = tuple("""
+Jocelyn Lam
+Aaron Zhang
+Raiden Cheng
+Cruor Rao
+Jess Zhang
+Wendy Cheng
+Felix Qu
+Helena Zhang
+Rahib Arham
+Kate Yau
+Matthew Yang
+Faye Zhang
+Arcadia Leung
+Kathleen Bu
+Dhruv Aggarwal
+Oscar Zhang
+Grace Song
+Natasha Prelevic
+Shannon Gao
+Raya Mardani
+Sophia Shin
+Emmett Yu
+Kaelyn Shen
+Elliot Zhou
+Alexander Ovesia
+Andre Chan
+Anna Lian
+Ariel Ow
+Ava Rabbani-Sockett
+Bessie Liu
+Darian Shahan
+Dasnoor Sidhu
+Dixie Patel
+Eric Yang
+Evan Yang
+Hanze Lou
+Henry Bright
+Jacob Canlas
+Julia Wu
+Julian de Angelis
+Kate Le
+Max Lui
+Mia Qu
+Michael Bottros
+Nikko Szablowski
+Ravinder Mittal
+Ryan Brar
+Ryan Rawal
+Sinan Hayat
+Tavleen Ratra
+Zachary Baricaua
+Arnav Anil Kotian
+Giulia Gucciardi
+Gur Niwaz Singh
+Jaydon Zhang
+Kelly Shen
+Lucas Huang
+Quazi Jurriyat Ahmed
+Rafay Aleem
+Ryo S Kumar
+Agastya Arora
+Amrita Rajaram
+Ananya Kapoor
+Annie Ma
+Briana Han
+Cinya Lin
+Dharmi Kambodi
+Emily Turner
+Federico Rizo-Cubillos
+Flora Gu
+Gopika Vaspate
+Hunter Qin
+James Zhou
+Jasmeet Singh
+Jesvina Jesselton
+Jin Rong Cheng
+Mikayla Preziuso
+Nathan Wang
+Noriel Lensig
+Rose Keenan
+Rubina Khan
+Ryan Yu
+Sanjana Unnikrishnan
+Stanley Zhou
+Stefanie Shi
+Tanya Walia
+Michael Giuliani
+Jason Zhao
+Colin Niu
+Alex Song
+""".strip().splitlines())
 
 
 def expanded_briefs() -> tuple[Brief, ...]:
@@ -266,9 +359,6 @@ def expanded_briefs() -> tuple[Brief, ...]:
     )
     settings = ("after routine home activity", "at the end of a work or volunteer shift", "on waking in the morning",
                 "while out on an errand", "noticed by family during a visit", "after an evening meal or on the way home")
-    given = (("Mira", "Tessa", "Ines", "Kavya", "Yuna", "Elise", "Nadia", "Rhea", "Dalia"),
-             ("Owen", "Arjun", "Hugo", "Kenji", "Felix", "Ishan", "Malik", "Leon", "Emil"))
-    family = ("Bexley", "Arden", "Verma", "Ainsley", "Morin", "Kwan", "Dastur", "Falk", "Ghosh", "Mercier")
     workups = ("Favor early bloodwork and a late confirming reassessment.", "Where justified, include repeated vitals and a repeat ECG.",
                "Use a slower lab turnaround and document uncertainty before results return.",
                "Keep imaging sparse unless it matters to the competing diagnosis.",
@@ -283,7 +373,7 @@ def expanded_briefs() -> tuple[Brief, ...]:
         slug, mi, trop, ecg, conditions, low_first, story = scenarios[pattern]
         sex = i % 2
         age = rng.randrange(58, 91) if slug in {"delirium", "volume-overload", "chronic-injury"} else rng.randrange(34, 86)
-        name = f"{given[sex][(i // 2) % 9]} {family[(i // 2) // 9]}"
+        name = EXTENDED_NAMES[i]
         detail = f"Symptoms first noticed {settings[scene]}. {workups[(pattern + scene) % len(workups)]}"
         expanded.append(Brief(f"extended-{slug}-{scene + 1}", mi, age, ("female", "male")[sex], i % 5 + 1,
                               stamp(arrival, 0), f"{story} {detail}", trop, ecg, conditions, trop == "none", name,

@@ -241,7 +241,6 @@ export const fr: Dictionary = {
 
   // --- Guidance panel (guideline context card) ---
   guidanceTitle: "Contexte des lignes directrices",
-  briefLoad: "Générer un résumé",
   contextLoading: "Chargement…",
   contextError: "Impossible de charger le contexte. Réessayez.",
   guidanceLoad: "Charger le contexte des lignes directrices",

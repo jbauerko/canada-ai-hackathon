@@ -239,7 +239,6 @@ export const pa: Dictionary = {
 
   // --- Guidance panel (guideline context card) ---
   guidanceTitle: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ",
-  briefLoad: "ਸਾਰ ਬਣਾਓ",
   contextLoading: "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…",
   contextError: "ਪ੍ਰਸੰਗ ਲੋਡ ਨਹੀਂ ਹੋਇਆ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   guidanceLoad: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ ਲੋਡ ਕਰੋ",

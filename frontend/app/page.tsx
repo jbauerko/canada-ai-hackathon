@@ -163,6 +163,9 @@ export default function Home() {
         return recorded && (!Number.isFinite(hour) || hour < 0 || hour > (latest.cutoffs.at(-1) ?? latest.hours));
       }) ?? []
     : [];
+  const timelineNotes = !hasTrend ? caseData?.entries.filter((entry) => clock.asOf === null ||
+    Date.parse(entry.recorded_at ?? entry.created_at) <= clock.asOf) ?? [] : [];
+  const showNotesColumn = timelineNotes.length > 0 || otherNotes.length > 0;
   const [intakeBusy, setIntakeBusy] = useState(false);
   const [addBusy, setAddBusy] = useState(false);
   const [selectBusy, setSelectBusy] = useState(false);
@@ -327,9 +330,6 @@ export default function Home() {
         } />
       ) : (
         <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1">
-          {/* The patient summary leads: identity and documented factors in one
-              strip; add-information rides along as a compact button. A line
-              too long for the strip scrolls as a ticker. */}
           <PatientSummaryBar
             caseId={caseData.case_id}
             profile={caseData.profile}
@@ -346,12 +346,8 @@ export default function Home() {
             }
           />
 
-          {/* The board fills one screen at lg: no page scrolling, only the
-              columns' internal scrolls. The call leads column A; the moment's
-              data fills column B; the notes and outcome sit in column C; the
-              trend runs along the bottom. The shared clock — the footer band
-              below everything — supersedes even the sidebar. */}
-          <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-3">
+          <div className={`grid gap-4 lg:min-h-0 lg:flex-1 ${showNotesColumn
+            ? "lg:grid-cols-3" : "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"}`}>
             {/* Column A: the call (sticky at the column's top), with the
                 narrow model's comparison folded in as a permanent line —
                 no separate popup when the models' relationship changes —
@@ -391,7 +387,7 @@ export default function Home() {
             </div>
 
             {/* Column B: everything known at the slider's moment. */}
-            <div className="lg:min-h-0">
+            <div className="min-w-0 lg:min-h-0">
               <div className="lg:h-full lg:overflow-y-auto lg:pr-1">
                 {!mockMode && (
                   <div className="mb-3 rounded-md border border-stone-200 bg-white p-3">
@@ -401,27 +397,23 @@ export default function Home() {
                       onSaved={() => { refreshQueue(); refreshClock(); }} />
                   </div>
                 )}
+                <div className="mb-2 flex justify-end">
+                  <OutcomeReveal key={caseData.case_id} caseId={caseData.case_id} />
+                </div>
                 <SnapshotData scrub={scrub} />
               </div>
             </div>
 
-            {/* Column C: the notes and the outcome. */}
-            <div className="flex flex-col gap-4 lg:min-h-0">
-              <div className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-y-auto lg:pr-1">
-                {/* The timeline stretches to close the column; more notes
-                    and context scroll beneath it. */}
-                <div className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
-                  {!hasTrend && <Timeline entries={caseData.entries.filter((entry) => clock.asOf === null ||
-                    Date.parse(entry.recorded_at ?? entry.created_at) <= clock.asOf)} translations={translations} />}
-                </div>
+            {showNotesColumn && (
+              <div className="min-w-0 lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto lg:pr-1">
+                {timelineNotes.length > 0 && <Timeline entries={timelineNotes} translations={translations} />}
                 {otherNotes.length > 0 && (
                   <Disclosure summary={t("scrubOtherNotes")}>
                     <Timeline entries={otherNotes} translations={translations} />
                   </Disclosure>
                 )}
               </div>
-              <OutcomeReveal key={caseData.case_id} caseId={caseData.case_id} />
-            </div>
+            )}
           </div>
 
           <div className="flex flex-col gap-2 lg:shrink-0">

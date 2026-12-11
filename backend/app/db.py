@@ -379,6 +379,32 @@ def _checksum(sql: str) -> str:
     return hashlib.sha256(sql.encode("utf-8")).hexdigest()
 
 
+def _reconcile_alert_migration(conn: sqlite3.Connection, path: str | Path) -> None:
+    """Upgrade databases created before branch integration inserted SMS alerts at version 4."""
+    with transaction(conn):
+        rows = conn.execute("SELECT version, name, checksum FROM schema_migrations ORDER BY version").fetchall()
+        if len(rows) < 4 or rows[3]["name"] != "model_flags":
+            return
+        # Require an exact prefix of the old journal before touching it. The
+        # schemas used in versions 4–8 are identical to current versions 5–9.
+        legacy = [
+            (version if version < 4 else version - 1, name, _checksum(sql))
+            for version, name, sql in MIGRATIONS[:9] if version != 4
+        ]
+        if [tuple(row) for row in rows] != legacy[:len(rows)]:
+            raise SchemaError(f"{path} has an unrecognized pre-alert migration history")
+        for version in range(len(rows), 3, -1):
+            conn.execute("UPDATE schema_migrations SET version = ? WHERE version = ?", (version + 1, version))
+        for statement in _statements(SCHEMA_V4):
+            conn.execute(statement)
+        conn.execute(
+            "INSERT INTO schema_migrations (version, name, checksum, applied_at) "
+            "VALUES (4, 'sms_alerts', ?, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))",
+            (_checksum(SCHEMA_V4),),
+        )
+        logger.info("Reconciled the pre-alert migration history for %s", path)
+
+
 def migrate(path: str | Path) -> int:
     """Create the database if needed and apply pending migrations, each atomically. Returns the schema version."""
     Path(path).parent.mkdir(parents=True, exist_ok=True)
@@ -389,6 +415,9 @@ def migrate(path: str | Path) -> int:
             "CREATE TABLE IF NOT EXISTS schema_migrations ("
             "version INTEGER PRIMARY KEY, name TEXT NOT NULL, checksum TEXT NOT NULL, applied_at TEXT NOT NULL)"
         )
+        version_four = conn.execute("SELECT name FROM schema_migrations WHERE version = 4").fetchone()
+        if version_four and version_four["name"] == "model_flags":
+            _reconcile_alert_migration(conn, path)
         applied = {row["version"]: row for row in conn.execute("SELECT * FROM schema_migrations")}
         known = {version for version, _, _ in MIGRATIONS}
         newer = sorted(set(applied) - known)

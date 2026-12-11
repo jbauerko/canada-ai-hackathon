@@ -41,7 +41,7 @@ def good() -> demo.AuthoredPatient:
         if s.key == "diabetes":
             s.quote = "Denies diabetes"
     return demo.AuthoredPatient(
-        name="Test Patient", age=64, sex="male", hospital_num=5, complaint_text="exertional chest pressure",
+        name=BRIEF.name, age=64, sex="male", hospital_num=5, complaint_text="exertional chest pressure",
         admission_reason="Chest discomfort", comorbidities=[], triage_note=NOTE, risk_factors=statements, vitals=vitals,
         ecgs=ecgs, labs=panel + trop, imaging=[demo.ImagingOrder(modality="X-ray", hours=1.0)], notes=notes)
 
@@ -129,7 +129,8 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(cohort[:10], demo.BRIEFS)
         self.assertEqual(len(cohort), 100)
         self.assertEqual(len({b.slug for b in cohort}), 100)
-        self.assertEqual(len({b.name for b in cohort[10:]}), 90)
+        self.assertEqual(len({b.name for b in cohort}), 100)
+        self.assertEqual(tuple(b.name for b in cohort[10:]), demo.EXTENDED_NAMES)
         self.assertEqual(len({b.arrival for b in cohort}), 100)
         self.assertEqual(sum(b.mi for b in cohort), 21)
         self.assertTrue(any(b.mi and b.first_trop_below_limit for b in cohort))

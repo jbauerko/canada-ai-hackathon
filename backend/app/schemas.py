@@ -144,6 +144,7 @@ class Snapshot(BaseModel):
 class PatientCase(BaseModel):
     case_id: str
     entered_at: datetime | None = None  # recorded presentation or, for an untimed chart, its creation time
+    presenting_complaint: str | None = None
     profile: PatientProfile
     risk_factors: list[RiskFactor]
     entries: list[Entry]

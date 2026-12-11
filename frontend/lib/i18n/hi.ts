@@ -239,7 +239,6 @@ export const hi: Dictionary = {
 
   // --- Guidance panel (guideline context card) ---
   guidanceTitle: "दिशा-निर्देश संदर्भ",
-  briefLoad: "सारांश बनाएँ",
   contextLoading: "लोड हो रहा है…",
   contextError: "संदर्भ लोड नहीं हुआ। फिर से कोशिश करें।",
   guidanceLoad: "दिशा-निर्देश संदर्भ लोड करें",

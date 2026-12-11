@@ -147,6 +147,7 @@ export interface ModelFlags extends Disagreement {
 export interface PatientCase {
   case_id: string;
   entered_at?: string | null; // recorded presentation or chart creation time
+  presenting_complaint?: string | null;
   profile: PatientProfile;
   risk_factors: RiskFactor[]; // all tracked factors; highlighted = present
   entries: Entry[]; // oldest first (timeline grows)
