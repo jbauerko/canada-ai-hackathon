@@ -21,12 +21,16 @@ const VISIBLE_DRIVERS = 10;
  *  smaller drivers carry no elaboration row — their recorded values ride the hover tooltip. */
 const MAJOR_CONTRIBUTION = 6;
 
+/** However small the contributions, at least this many of the top drivers always read in full. */
+const ALWAYS_FULL = 2;
+
 function DriverRow({
   driver,
   maxAbs,
   evidence,
   source,
   inPoints,
+  full = false,
 }: {
   driver: Driver;
   maxAbs: number;
@@ -35,11 +39,13 @@ function DriverRow({
   /** Which recorded resource supplied the evidence, shown on hover. */
   source?: string;
   inPoints: boolean;
+  /** Read in full whatever the contribution (the top drivers get this): bold label, elaboration beneath. */
+  full?: boolean;
 }) {
   const { locale, t } = useI18n();
   const width = maxAbs > 0 ? (Math.abs(driver.contribution) / maxAbs) * 100 : 0;
   const increases = driver.contribution >= 0;
-  const major = Math.abs(driver.contribution) > MAJOR_CONTRIBUTION;
+  const major = full || Math.abs(driver.contribution) > MAJOR_CONTRIBUTION;
   const values = evidence.length > 0
     ? evidence
     : [driver.value == null
@@ -122,9 +128,12 @@ export function RiskPanel({
     (a, b) => Math.abs(b.contribution) - Math.abs(a.contribution),
   );
   const topDrivers = drivers.slice(0, VISIBLE_DRIVERS);
-  // The big movers fill the grid's cells; everything smaller packs into the space they leave.
-  const majorDrivers = topDrivers.filter((driver) => Math.abs(driver.contribution) > MAJOR_CONTRIBUTION);
-  const minorDrivers = topDrivers.filter((driver) => Math.abs(driver.contribution) <= MAJOR_CONTRIBUTION);
+  // The top drivers always read in full (whatever their contribution); above the threshold, the
+  // big movers do too. They fill the grid's cells; everything smaller packs into the space they leave.
+  const majorDrivers = topDrivers.filter((driver, index) =>
+    index < ALWAYS_FULL || Math.abs(driver.contribution) > MAJOR_CONTRIBUTION);
+  const minorDrivers = topDrivers.filter((driver, index) =>
+    index >= ALWAYS_FULL && Math.abs(driver.contribution) <= MAJOR_CONTRIBUTION);
   const restDrivers = drivers.slice(VISIBLE_DRIVERS);
   const recordedAge = profile.age == null ? undefined : t("ageYears")(profile.age);
   const recordedSex = profile.sex === "male" ? t("male") : profile.sex === "female" ? t("female") : undefined;
@@ -141,7 +150,7 @@ export function RiskPanel({
     feature === "Demographics" || feature === "age" || feature === "sex"
       ? t("profileSource")
       : recordedSources?.[feature];
-  const rowProps = (driver: Driver) => {
+  const rowProps = (driver: Driver, full = false) => {
     const evidence = evidenceFor(driver.feature);
     return {
       driver,
@@ -149,6 +158,7 @@ export function RiskPanel({
       evidence,
       source: evidence.length > 0 ? sourceFor(driver.feature) : undefined,
       inPoints,
+      full,
     };
   };
   const maxAbs = drivers.length > 0 ? Math.max(...drivers.map((d) => Math.abs(d.contribution))) : 0;
@@ -249,7 +259,7 @@ export function RiskPanel({
         <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">{t("topDrivers")}</h3>
         <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
           {majorDrivers.map((driver) => (
-            <DriverRow key={driver.feature} {...rowProps(driver)} />
+            <DriverRow key={driver.feature} {...rowProps(driver, true)} />
           ))}
           {minorDrivers.length > 0 && (
             <li className={`min-w-0 ${majorDrivers.length % 2 === 0 ? "sm:col-span-2" : ""}`}>
