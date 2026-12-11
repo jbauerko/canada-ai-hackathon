@@ -392,8 +392,8 @@ export default function Home() {
                 {!mockMode && (
                   <div className="mb-3 rounded-md border border-stone-200 bg-white p-3">
                     <p className="mb-2 text-xs leading-relaxed text-stone-700">{t("reviewClinicalNotice")}</p>
-                    <ReviewControls key={caseData.case_id} caseId={caseData.case_id} asOf={asOfIso} onSaved={refreshQueue} />
-                    <ReviewedEvidence key={caseData.case_id} caseId={caseData.case_id}
+                    <ReviewControls key={`review:${caseData.case_id}`} caseId={caseData.case_id} asOf={asOfIso} onSaved={refreshQueue} />
+                    <ReviewedEvidence key={`evidence:${caseData.case_id}`} caseId={caseData.case_id}
                       onSaved={() => { refreshQueue(); refreshClock(); }} />
                   </div>
                 )}
