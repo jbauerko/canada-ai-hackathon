@@ -337,7 +337,7 @@ export function PatientSidebar({
           onClick={() => pick(patient.case_id)}
           aria-current={active ? "true" : undefined}
           title={demographics || undefined}
-          className={`flex min-w-0 flex-1 items-center gap-3 rounded-[4px] border px-3 py-2.5 text-left transition focus:outline-none focus:ring-2 focus:ring-stone-900/20 disabled:cursor-wait ${
+          className={`flex w-full min-w-0 items-center gap-3 rounded-[4px] border px-3 py-2.5 text-left transition focus:outline-none focus:ring-2 focus:ring-stone-900/20 disabled:cursor-wait ${
             active ? "border-stone-400 bg-white ring-1 ring-stone-300"
               : waiting ? "border-transparent bg-white/70 hover:border-sky-200 hover:bg-white"
               : "border-transparent hover:bg-white/80"
@@ -483,7 +483,7 @@ export function PatientSidebar({
                 {waitingItems.length === 0 ? (
                   <p className="px-3 py-2 text-xs text-sky-900">{t("waitingEmpty")}</p>
                 ) : (
-                  <ul className="space-y-1 p-1">{waitingItems.map(renderItem)}</ul>
+                  <ul className="space-y-px">{waitingItems.map(renderItem)}</ul>
                 )}
               </section>
               {(recordedItems.length > 0 || waitingItems.length >= waitingTotal) && (
@@ -497,7 +497,7 @@ export function PatientSidebar({
                   {processedTotal === 0 ? (
                     <p className="px-3 py-2 text-xs text-stone-600">{t("recordedEmpty")}</p>
                   ) : (
-                    <ul className="divide-y divide-stone-200 p-1">{recordedItems.map(renderItem)}</ul>
+                    <ul className="divide-y divide-stone-200">{recordedItems.map(renderItem)}</ul>
                   )}
                 </section>
               )}
