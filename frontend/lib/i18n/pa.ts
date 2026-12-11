@@ -14,6 +14,7 @@ export const pa: Dictionary = {
   mockBadgeTitle:
     "ਨਿਰਧਾਰਤ API ਅਧਾਰ ਉੱਤੇ ਬੈਕਐਂਡ ਨਹੀਂ ਮਿਲਿਆ, ਇਸ ਲਈ ਫ਼ਾਈਲ ਵਿਚਲਾ ਨਕਲੀ ਡਾਟਾ ਵਰਤਿਆ ਜਾ ਰਿਹਾ ਹੈ",
   dismiss: "ਬੰਦ ਕਰੋ",
+  resetForm: "ਰੀਸੈੱਟ",
   noRiskYet: "ਹਾਲੇ ਤੱਕ ਕੋਈ ਜੋਖਮ ਮੁਲਾਂਕਣ ਨਹੀਂ ਹੋਇਆ।",
   newPatient: "ਨਵਾਂ ਮਰੀਜ਼",
   newPatientConfirm: "ਨਵਾਂ ਮਰੀਜ਼ ਸ਼ੁਰੂ ਕਰੀਏ? ਮੌਜੂਦਾ ਪ੍ਰੋਫਾਈਲ ਮਿਟਾ ਦਿੱਤੀ ਜਾਵੇਗੀ।",
@@ -28,11 +29,9 @@ export const pa: Dictionary = {
   error503: "ਸੇਵਾ ਦਰ-ਸੀਮਿਤ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   errorUnreachable: "ਬੈਕਐਂਡ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
 
-  // --- Patient selection ---
-  selectTab: "ਮੌਜੂਦਾ ਮਰੀਜ਼ ਚੁਣੋ",
-  newTab: "ਨਵਾਂ ਮਰੀਜ਼ ਸ਼ਾਮਲ ਕਰੋ",
-  switchPatient: "ਮਰੀਜ਼ ਬਦਲੋ",
-  selectIntro: "ਕਿਸੇ ਸੰਭਾਲੇ ਹੋਏ ਮਰੀਜ਼ ਨੂੰ ਖੋਲ੍ਹੋ, ਉਸਦੀ ਪ੍ਰੋਫਾਈਲ ਵੇਖੋ ਅਤੇ ਨਵੀਂ ਜਾਣਕਾਰੀ ਜੋੜੋ।",
+  // --- Patient sidebar (search, navigation) ---
+  menuLabel: "ਮੀਨੂ",
+  patientsTitle: "ਮਰੀਜ਼",
   searchLabel: "ਮਰੀਜ਼ ਲੱਭੋ",
   searchPlaceholder: "ਨਾਮ, ਆਈਡੀ, ਸ਼ਿਕਾਇਤ ਜਾਂ ਕਾਰਨ ਨਾਲ ਲੱਭੋ…",
   patientCount: (total: number) => `${total} ਮਰੀਜ਼`,
@@ -47,20 +46,31 @@ export const pa: Dictionary = {
   hospitalLabel: (n: number) => `ਹਸਪਤਾਲ ${n}`,
   riskShort: (percent: string) => `ਜੋਖਮ ${percent}`,
   syntheticBadge: "ਸਿੰਥੈਟਿਕ",
+  switchMockConfirm:
+    "ਮਰੀਜ਼ ਬਦਲੋ? ਖੁੱਲ੍ਹੀ ਪ੍ਰੋਫਾਈਲ ਸਿਰਫ਼ ਇਸ ਬਰਾਊਜ਼ਰ ਵਿੱਚ ਮੌਜੂਦ ਹੈ ਅਤੇ ਖੁੱਸ ਜਾਵੇਗੀ।",
 
   // --- Intake form ---
   intakeHeading: "ਨਵਾਂ ਮਰੀਜ਼",
   intakeIntro:
-    "ਦਾਖਲਾ ਨੋਟ ਤੋਂ ਸ਼ੁਰੂ ਕਰੋ। ਪ੍ਰੋਫਾਈਲ ਜੋਖਮ ਕਾਰਕਾਂ ਅਤੇ ਪਹਿਲੇ ਜੋਖਮ ਮੁਲਾਂਕਣ ਨੂੰ ਉਜਾਗਰ ਕਰੇਗੀ, ਅਤੇ ਨਵੀਂ ਜਾਣਕਾਰੀ ਆਉਣ ਉੱਤੇ ਵਧਦੀ ਰਹੇਗੀ।",
+    "ਮਰੀਜ਼ ਦੀ ਜਾਣਕਾਰੀ ਭਰੋ, ਜਾਂ ਪੂਰਾ ਦਾਖਲਾ ਨੋਟ ਪੇਸਟ ਕਰੋ — ਸਬੰਧਤ ਖੇਤਰ ਆਪਣੇ ਆਪ ਭਰ ਜਾਣਗੇ।",
   nameLabel: "ਨਾਮ",
   ageLabel: "ਉਮਰ",
   sexLabel: "ਲਿੰਗ",
   optional: "ਵਿਕਲਪਿਕ",
   male: "ਪੁਰਸ਼",
   female: "ਔਰਤ",
-  intakeNoteLabel: "ਦਾਖਲਾ ਨੋਟ",
+  reasonLabel: "ਭਰਤੀ ਦਾ ਕਾਰਨ",
+  hpiLabel: "ਮੌਜੂਦਾ ਬਿਮਾਰੀ ਦਾ ਇਤਿਹਾਸ",
+  pmhLabel: "ਪੁਰਾਣੀਆਂ ਬਿਮਾਰੀਆਂ (ਹਰ ਲਾਈਨ ਇੱਕ)",
+  medsLabel: "ਘਰੇਲੂ ਦਵਾਵਾਂ (ਹਰ ਲਾਈਨ ਇੱਕ)",
+  allergiesLabel: "ਐਲਰਜੀ",
+  socialLabel: "ਸਮਾਜਿਕ ਇਤਿਹਾਸ",
+  familyLabel: "ਪਰਿਵਾਰਕ ਇਤਿਹਾਸ",
+  intakeNoteLabel: "ਹੋਰ ਵੇਰਵੇ (ਵਾਇਟਲਸ, ਲੈਬ, ECG…)",
   intakeNotePlaceholder:
-    "ਕਲੀਨੀਕਲ ਦਾਖਲਾ ਨੋਟ, ਜਿਵੇਂ ਮੁੱਖ ਸ਼ਿਕਾਇਤ, ਤਵਾਰੀਖ਼, ਦਵਾਈਆਂ, ਪਰਿਵਾਰਕ ਤਵਾਰੀਖ਼…",
+    "ਪੂਰਾ ਦਾਖਲਾ ਨੋਟ ਇੱਥੇ ਪੇਸਟ ਕਰੋ — ਖੇਤਰ ਆਪਣੇ ਆਪ ਭਰਦੇ ਹਨ; ਵਾਇਟਲਸ, ਲੈਬ ਅਤੇ ECG ਇਸੇ ਬਾਕਸ ਵਿੱਚ ਰਹਿਣਗੇ।",
+  extractBusy: "ਵੇਰਵੇ ਕੱਢੇ ਜਾ ਰਹੇ ਹਨ…",
+  extractFailed: "ਨੋਟ ਤੋਂ ਆਪਣੇ ਆਪ ਭਰਨਾ ਨਹੀਂ ਹੋ ਸਕਿਆ — ਖੇਤਰ ਖ਼ੁਦ ਭਰੋ।",
   createProfile: "ਮਰੀਜ਼ ਪ੍ਰੋਫਾਈਲ ਬਣਾਓ",
   creatingProfile: "ਪ੍ਰੋਫਾਈਲ ਬਣ ਰਹੀ ਹੈ…",
 
@@ -83,6 +93,14 @@ export const pa: Dictionary = {
   transcribe: "ਟਰਾਂਸਕ੍ਰਾਈਬ ਕਰੋ",
   transcribing: "ਟਰਾਂਸਕ੍ਰਾਈਬ ਹੋ ਰਿਹਾ ਹੈ…",
   dictationReset: "ਰੀਸੈੱਟ",
+  vitalsLabel: "ਵਾਇਟਲ ਸੰਕੇਤ",
+  bpLabel: "ਖ਼ੂਨ ਦਾ ਦਬਾਓ",
+  hrLabel: "ਦਿਲ ਦੀ ਗਤੀ",
+  rrLabel: "ਸਾਹ ਦੀ ਦਰ",
+  tempLabel: "ਤਾਪਮਾਨ",
+  spo2Label: "SpO₂",
+  labsLabel: "ਲੈਬ ਨਤੀਜੇ (ਹਰ ਲਾਈਨ ਇੱਕ)",
+  ecgLabel: "ECG ਨਤੀਜੇ",
   photoReset: "ਰੀਸੈੱਟ",
   attachPhoto: "ਫ਼ੋਟੋ ਜੋੜੋ",
   photoHint:

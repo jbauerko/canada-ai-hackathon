@@ -22,8 +22,10 @@ import type {
   Citation,
   Driver,
   Entry,
-  ModelPrediction,
+  EntryParseResult,
   Guidance,
+  IntakeParseResult,
+  ModelPrediction,
   PatientCase,
   PatientList,
   PatientProfile,
@@ -244,6 +246,77 @@ export async function translateTexts(
     });
   } catch (err) {
     if (isUnreachable(err)) return mockTranslate(texts);
+    throw err;
+  }
+}
+
+/**
+ * Structured intake parsing (contract: POST /intake-parse): splits a pasted
+ * or dictated admission note into intake fields (through family history) plus
+ * the remaining free text. Unreachable backend → the text passes through as
+ * remaining_text so nothing is lost; fields stay for manual entry.
+ */
+export async function parseIntakeNote(text: string): Promise<IntakeParseResult> {
+  try {
+    return await request<IntakeParseResult>("/intake-parse", {
+      method: "POST",
+      body: JSON.stringify({ text }),
+    });
+  } catch (err) {
+    if (isUnreachable(err)) {
+      mockActive = true;
+      return {
+        name: null,
+        age: null,
+        sex: null,
+        reason: null,
+        presenting_illness: null,
+        medical_history: [],
+        medications: [],
+        allergies: null,
+        social_history: null,
+        family_history: null,
+        remaining_text: text,
+      };
+    }
+    throw err;
+  }
+}
+
+/**
+ * Structured follow-up parsing (contract: POST /entry-parse): history
+ * sections plus vital signs, lab results and ECG findings from a pasted or
+ * dictated note. Unreachable backend → text passes through as remaining_text.
+ */
+export async function parseEntryNote(text: string): Promise<EntryParseResult> {
+  try {
+    return await request<EntryParseResult>("/entry-parse", {
+      method: "POST",
+      body: JSON.stringify({ text }),
+    });
+  } catch (err) {
+    if (isUnreachable(err)) {
+      mockActive = true;
+      return {
+        reason: null,
+        presenting_illness: null,
+        medical_history: [],
+        medications: [],
+        allergies: null,
+        social_history: null,
+        family_history: null,
+        vitals: {
+          blood_pressure: null,
+          heart_rate: null,
+          respiratory_rate: null,
+          temperature: null,
+          spo2: null,
+        },
+        lab_results: [],
+        ecg_findings: null,
+        remaining_text: text,
+      };
+    }
     throw err;
   }
 }

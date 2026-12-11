@@ -2,18 +2,20 @@
 
 /**
  * Single-page patient profile: an explainable heart-attack risk system.
- * With no patient open, the start screen offers a saved patient (searchable list) or a new one.
- * On intake the profile highlights risk factors; adding new information
- * (visit / lab / diagnostic) grows the timeline and refreshes the risk
- * assessment. Falls back to the in-file mock adapter when the backend
- * is unreachable (see lib/api.ts). The UI locale is driven by the
- * LocaleProvider (lib/i18n); when a non-English locale is active,
- * clinical content (entry contents, factor values) is translated via
- * POST /translate — canonical English renders until the swap.
+ * The AppShell keeps the patient sidebar (searchable saved-patient list,
+ * GET /patients) permanently beside the content: selecting a patient loads
+ * their profile, "New patient" returns to the intake form. On intake the
+ * profile highlights risk factors; adding new information (visit / lab /
+ * diagnostic) grows the timeline and refreshes the risk assessment. Falls
+ * back to the in-file mock adapter when the backend is unreachable (see
+ * lib/api.ts). The UI locale is driven by the LocaleProvider (lib/i18n);
+ * when a non-English locale is active, clinical content (entry contents,
+ * factor values) is translated via POST /translate — canonical English
+ * renders until the swap.
  *
- * The active case is persisted to localStorage — no DB, no GET on reload:
- * create/add refresh the stored copy, a page refresh restores it, and
- * "New patient" clears it to start over. The store follows the same
+ * The open case is persisted to localStorage — no GET on reload: the
+ * sidebar picks a patient with GET /cases/{id}, and create/add refresh the
+ * stored copy; a page refresh restores it. The store follows the same
  * useSyncExternalStore pattern as the locale store in lib/i18n.
  */
 
@@ -21,15 +23,17 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { addEntry, createCase, getCase, isMockAdapter, ApiError } from "@/lib/api";
 import type { AddEntryRequest, CreateCaseRequest, PatientCase } from "@/lib/types";
 import { AddEntrySection } from "@/components/AddEntrySection";
+import { AppShell } from "@/components/AppShell";
 import { GuidancePanel } from "@/components/GuidancePanel";
+import { IntakeForm } from "@/components/IntakeForm";
 import { PatientHeader } from "@/components/PatientHeader";
-import { PatientStart } from "@/components/PatientStart";
+import { PatientSidebar } from "@/components/PatientSidebar";
 import { RiskFactorPanel } from "@/components/RiskFactorPanel";
 import { RiskPanel } from "@/components/RiskPanel";
 import { SnapshotPanel } from "@/components/SnapshotPanel";
 import { TimeSlider } from "@/components/TimeSlider";
 import { Timeline } from "@/components/Timeline";
-import { LOCALES, languageNames, useI18n, type Translator } from "@/lib/i18n";
+import { useI18n, type Translator } from "@/lib/i18n";
 import { useTranslations } from "@/lib/i18n/translations";
 import { risksAt, useTimeScrub } from "@/lib/useTimeScrub";
 
@@ -96,7 +100,7 @@ function messageFrom(err: unknown, t: Translator): string {
 }
 
 export default function Home() {
-  const { locale, setLocale, t } = useI18n();
+  const { locale, t } = useI18n();
   // True after hydration (server renders false); gates the loading placeholder.
   const hydrated = useSyncExternalStore(
     subscribeToStorage,
@@ -184,6 +188,11 @@ export default function Home() {
 
   const handleSelect = useCallback(
     async (caseId: string) => {
+      // The open profile exists only in this browser (backend was
+      // unreachable when it was created); switching away loses it.
+      if (caseData && mockMode && caseData.case_id !== caseId) {
+        if (!window.confirm(t("switchMockConfirm"))) return;
+      }
       setSelectBusy(true);
       setError(null);
       try {
@@ -196,63 +205,38 @@ export default function Home() {
         setSelectBusy(false);
       }
     },
-    [t],
+    [caseData, mockMode, t],
   );
 
-  /** Stable, so the picker's list effect does not refetch on every render. */
+  /** Stable, so the sidebar's list effect does not refetch on every render. */
   const handleListed = useCallback(() => setMockMode(isMockAdapter()), []);
 
-  /** Back to the start screen. Saved patients live in the database, so nothing is lost; only mock-adapter
+  /** Back to the intake form. Saved patients live in the database, so nothing is lost; only mock-adapter
    *  data (backend unreachable) exists nowhere else and warrants a confirmation. */
-  const handleSwitchPatient = useCallback(() => {
-    if (mockMode && !window.confirm(t("newPatientConfirm"))) return;
+  const handleNewPatient = useCallback(() => {
+    if (mockMode && caseData && !window.confirm(t("newPatientConfirm"))) return;
     setOverride({ value: null });
     setError(null);
     setMockMode(false);
-  }, [mockMode, t]);
+  }, [mockMode, caseData, t]);
+
+  const sidebar = useCallback(
+    (close: () => void) => (
+      <PatientSidebar
+        activeCaseId={caseData?.case_id ?? null}
+        onSelect={handleSelect}
+        selectBusy={selectBusy}
+        onNewPatient={handleNewPatient}
+        onListed={handleListed}
+        onNavigated={close}
+        mockMode={mockMode}
+      />
+    ),
+    [caseData, handleSelect, selectBusy, handleNewPatient, handleListed, mockMode],
+  );
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-5xl px-4 py-8 sm:px-6">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-teal-700">
-            {t("eyebrow")}
-          </p>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">{t("appTitle")}</h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          {mockMode && (
-            <span
-              className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800"
-              title={t("mockBadgeTitle")}
-            >
-              {t("mockBadge")}
-            </span>
-          )}
-          <select
-            value={locale}
-            onChange={(e) => setLocale(e.target.value as (typeof LOCALES)[number])}
-            aria-label={t("languageLabel")}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
-          >
-            {LOCALES.map((option) => (
-              <option key={option} value={option}>
-                {languageNames[option]}
-              </option>
-            ))}
-          </select>
-          {hydrated && caseData && (
-            <button
-              type="button"
-              onClick={handleSwitchPatient}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
-            >
-              {t("switchPatient")}
-            </button>
-          )}
-        </div>
-      </div>
-
+    <AppShell sidebar={sidebar}>
       {error && (
         <div className="mb-6 flex items-start justify-between gap-4 rounded-xl border border-red-200 bg-red-50 p-4">
           <p className="text-sm text-red-700">{error}</p>
@@ -269,20 +253,21 @@ export default function Home() {
       {!hydrated ? (
         <p className="py-24 text-center text-sm text-slate-400">{t("loadingProfile")}</p>
       ) : !caseData ? (
-        <PatientStart
-          onCreate={handleCreate}
-          createBusy={intakeBusy}
-          onSelect={handleSelect}
-          selectBusy={selectBusy}
-          onListed={handleListed}
-        />
+        <IntakeForm onSubmit={handleCreate} busy={intakeBusy} />
       ) : (
         <div className="space-y-6">
           <PatientHeader profile={caseData.profile} caseId={caseData.case_id} />
 
           {/* Add information sits on top: the action opens a modal dialog and
-            the new entry refreshes the panels below. */}
-          <AddEntrySection onAdd={handleAdd} busy={addBusy} />
+            the new entry refreshes the panels below. The form pre-fills the
+            history sections from the intake note. */}
+          <AddEntrySection
+            onAdd={handleAdd}
+            busy={addBusy}
+            intakeContent={
+              caseData.entries.find((entry) => entry.type === "intake")?.content ?? ""
+            }
+          />
 
           {/* The patient as of the moment the slider (pinned at the bottom of the screen) is on. */}
           <SnapshotPanel scrub={scrub} />
@@ -327,6 +312,6 @@ export default function Home() {
           <TimeSlider scrub={scrub} />
         </div>
       )}
-    </main>
+    </AppShell>
   );
 }

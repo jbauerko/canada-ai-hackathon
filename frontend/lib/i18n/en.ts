@@ -17,6 +17,7 @@ export const en = {
   mockBadgeTitle:
     "The backend at the configured API base was unreachable, so in-file mock data is being served",
   dismiss: "Dismiss",
+  resetForm: "Reset",
   noRiskYet: "No risk assessment yet.",
   newPatient: "New patient",
   newPatientConfirm: "Start a new patient? The current profile will be cleared.",
@@ -31,11 +32,9 @@ export const en = {
   error503: "The service is rate-limited. Please try again shortly.",
   errorUnreachable: "Could not reach the backend.",
 
-  // --- Patient selection ---
-  selectTab: "Select existing patient",
-  newTab: "Add new patient",
-  switchPatient: "Switch patient",
-  selectIntro: "Open a saved patient to review their profile and add new information.",
+  // --- Patient sidebar (search, navigation) ---
+  menuLabel: "Menu",
+  patientsTitle: "Patients",
   searchLabel: "Search patients",
   searchPlaceholder: "Search by name, ID, complaint or reason…",
   patientCount: (total: number) => `${total} ${total === 1 ? "patient" : "patients"}`,
@@ -50,20 +49,31 @@ export const en = {
   hospitalLabel: (n: number) => `Hospital ${n}`,
   riskShort: (percent: string) => `Risk ${percent}`,
   syntheticBadge: "Synthetic",
+  switchMockConfirm:
+    "Switch patients? The open profile exists only in this browser and will be lost.",
 
   // --- Intake form ---
   intakeHeading: "New patient",
   intakeIntro:
-    "Start with an intake note. The profile will highlight risk factors and a first risk assessment, then grow as new information arrives.",
+    "Fill the patient's details, or paste the admission note — matching fields fill in automatically.",
   nameLabel: "Name",
   ageLabel: "Age",
   sexLabel: "Sex",
   optional: "Optional",
   male: "Male",
   female: "Female",
-  intakeNoteLabel: "Intake note",
+  reasonLabel: "Reason for admission",
+  hpiLabel: "History of presenting illness",
+  pmhLabel: "Past medical history (one per line)",
+  medsLabel: "Home medications (one per line)",
+  allergiesLabel: "Allergies",
+  socialLabel: "Social history",
+  familyLabel: "Family history",
+  intakeNoteLabel: "Other details (vitals, labs, ECG…)",
   intakeNotePlaceholder:
-    "Clinical intake note, e.g. chief complaint, history, medications, family history…",
+    "Paste the full admission note here — fields fill in automatically; vitals, labs and ECG stay in this box.",
+  extractBusy: "Extracting details…",
+  extractFailed: "Couldn't auto-fill from the note — enter the fields manually.",
   createProfile: "Create patient profile",
   creatingProfile: "Creating profile…",
 
@@ -84,6 +94,14 @@ export const en = {
   transcribe: "Transcribe",
   transcribing: "Transcribing…",
   dictationReset: "Reset",
+  vitalsLabel: "Vital signs",
+  bpLabel: "Blood pressure",
+  hrLabel: "Heart rate",
+  rrLabel: "Respiratory rate",
+  tempLabel: "Temperature",
+  spo2Label: "SpO₂",
+  labsLabel: "Lab results (one per line)",
+  ecgLabel: "ECG findings",
   photoReset: "Reset",
   attachPhoto: "Attach photo",
   photoHint:
