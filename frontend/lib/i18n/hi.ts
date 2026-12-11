@@ -18,6 +18,7 @@ export const hi: Dictionary = {
   newPatient: "नया मरीज़",
   newPatientConfirm: "नया मरीज़ शुरू करें? मौजूदा प्रोफ़ाइल हटा दी जाएगी।",
   loadingProfile: "लोड हो रहा है…",
+  skeletonLoading: "लोड हो रहा है",
   selectPatient: "चार्ट देखने के लिए किसी मरीज़ को चुनें।",
 
   // --- Error messages ---
@@ -53,7 +54,6 @@ export const hi: Dictionary = {
   reviewUndocumented: "अज्ञात",
   reviewYes: "हाँ",
   reviewNo: "नहीं",
-  reviewNotApplicable: "लागू नहीं",
   queueLocal: "स्थानीय समीक्षा क्रम",
   queuePriorityEscalated: "क्लिनिशियन प्राथमिकता",
   queuePriorityCtas: "CTAS 1–2",
@@ -226,7 +226,6 @@ export const hi: Dictionary = {
   unnamedPatient: "बेनाम रोगी",
   ageYears: (age: number) => `${age} वर्ष`,
   ageSexUnknown: "आयु और लिंग अज्ञात",
-  copySummary: "कॉपी करें",
   summaryCopied: "कॉपी हो गया",
 
   // --- Patient face sheet ---
@@ -256,35 +255,17 @@ export const hi: Dictionary = {
   noIntervalCaption: "यह मॉडल केवल एक बिंदु अनुमान देता है (कोई विश्वास अंतराल नहीं)।",
   unknownInputs: (count: number) => `अज्ञात इनपुट (${count})`,
 
-  // --- Guidance panel (guideline context card) ---
+  // --- Guideline card (context over the checklist); guidanceTitle heads the export's guideline section ---
   guidanceTitle: "दिशा-निर्देश संदर्भ",
-  contextLoading: "लोड हो रहा है…",
-  contextError: "संदर्भ लोड नहीं हुआ। फिर से कोशिश करें।",
-  guidanceLoad: "दिशा-निर्देश संदर्भ लोड करें",
-  guidanceSubtitle: "यह जोखिम अनुमान नहीं है",
-  guidanceLoading: "दिशा-निर्देश संदर्भ प्राप्त किया जा रहा है…",
-  guidanceError: "दिशा-निर्देश संदर्भ इस समय उपलब्ध नहीं है।",
-  guidanceEmpty: "दर्ज कारकों से मेल खाता कोई दिशा-निर्देश अंश नहीं मिला।",
-  guidanceCitations: "सहायक दिशा-निर्देश अंश",
-  guidanceModelTitle: (model: string) => `संदर्भ मॉडल: ${model}`,
-
-  // --- Next steps panel (guideline-based suggestions for the clinician) ---
   nextStepsTitle: "दिशानिर्देश-आधारित अगले कदम",
-  nextStepsSubtitle: "सुझाव, पर्चे नहीं",
-  nextStepsLoad: "अगले कदम लोड करें",
-  nextStepsLoading: "दिशानिर्देश-आधारित सुझाव तैयार किए जा रहे हैं…",
   nextStepsError: "अगले कदम अभी उपलब्ध नहीं हैं।",
   nextStepsEmpty: "दर्ज कारकों से मेल खाते कोई दिशानिर्देश-कदम नहीं मिले।",
   nextStepsCategoryMedication: "दवाइयाँ",
   nextStepsCategoryFollowUp: "फ़ॉलो-अप और जाँच",
   nextStepsCategoryLifestyle: "जीवनशैली",
-  nextStepsPriorityHigh: "उच्च प्राथमिकता",
-  nextStepsPriorityModerate: "मध्यम",
-  nextStepsPriorityRoutine: "नियमित",
+  guidelinesSources: (count: number, open: boolean) => `${count} स्रोत ${open ? "छिपाएँ ▾" : "दिखाएँ ▸"}`,
   nextStepsRationaleToggle: (open: boolean) => `तर्क और संदर्भ ${open ? "▾" : "▸"}`,
   nextStepsReviewed: "समीक्षित",
-  nextStepsDisclaimer: "AI-निर्मित सुझाव — नैदानिक निर्णय आवश्यक है।",
-  nextStepsModelTitle: (model: string) => `सुझाव मॉडल: ${model}`,
 
   // --- Timeline ---
   timelineTitle: "समयरेखा",
@@ -369,9 +350,9 @@ export const hi: Dictionary = {
   exportEvidence: "दर्ज साक्ष्य",
   exportNegative: "अनुपस्थिति दर्ज है",
   exportDisagreement: "मॉडल की तुलना ने समीक्षा का संकेत दिया।",
-  exportModel: "मॉडल",
-  exportContribution: "योगदान",
+  exportNotApplicable: "N/A",
   exportCollected: "ट्रायाज के बाद नमूना लिया",
+  exportTotal: "कुल",
   exportResult: "परिणाम",
   scrubDemographics: "जनसांख्यिकी और आकलन का समय",
   scrubTroponin: "ट्रोपोनिन",
@@ -386,6 +367,7 @@ export const hi: Dictionary = {
   scrubChangeDetails: "चुने हुए समय का विवरण",
   scrubFollowChanges: "सबसे नया बदलाव देखें",
   scrubTitle: (elapsed: string) => `ट्रायेज के ${elapsed} बाद मरीज़ की स्थिति`,
+  scrubTitleBeyond: (elapsed: string) => `ट्रायेज के ${elapsed} पार मरीज़ की स्थिति`,
   scrubSubtitle: "केवल वही जो इस क्षण तक ज्ञात था — परिणाम उपलब्ध होने पर ही दिखता है",
   scrubComplaint: "प्रस्तुत शिकायत",
   scrubReasons: "भर्ती का कारण",
@@ -411,6 +393,7 @@ export const hi: Dictionary = {
   outcomeUnknown: "वास्तविक परिणाम: उपलब्ध नहीं",
   verdictInvestigate: "उच्च जोखिम",
   verdictNotFlagged: "कम जोखिम",
+  flaggedByNarrow: "ईसीजी और ट्रोपोनिन के बिना वाले मॉडल द्वारा चिह्नित",
   confidenceLabel: "एमआई जोखिम कारक",
   flagStamp: "चेतावनी",
   flagBadge: "मॉडल असहमत",
@@ -429,11 +412,7 @@ export const hi: Dictionary = {
   scrubPause: "रोकें",
   scrubNow: "अंत",
   cohortClock: "कोहॉर्ट घड़ी",
-  clockPatientsAdmitted: (count: number) => `मॉडल की छह घंटे की अवधि में ${count}`,
-  clockOccupancyLegend: "भर्ती मरीज़ों की सिमुलेटेड संख्या",
-  clockOccupancyPeak: (count: number) => `अधिकतम ${count}`,
   scrubBeforeTriage: "इस समय पर इस मरीज़ का ट्रायेज अभी तक नहीं हुआ है।",
-  scrubLastScored: "अंतिम अंकांकित क्षण — घड़ी इससे आगे निकल चुकी है।",
   scrubError: "इस क्षण का रोगी डेटा लोड नहीं हो सका।",
   scrubLoading: "लोड हो रहा है…",
 };

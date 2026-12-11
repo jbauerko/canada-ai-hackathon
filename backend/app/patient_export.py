@@ -23,6 +23,7 @@ ReportText = Annotated[str, StringConstraints(max_length=20_000)]
 FONTS = Path(__file__).with_name("fonts")
 PDF_LOCK = Lock()  # ReportLab shares registered TrueType font instances between documents.
 INDIC_TEXT = re.compile(r"[\u0900-\u097f\u200c\u200d]+|[\u0a00-\u0a7f\u200c\u200d]+")
+BOLD = re.compile(r"\*\*(.+?)\*\*", re.DOTALL)  # the frontend keeps <strong> as ** through its DOM extraction
 for font in ("NotoSansDevanagari", "NotoSansGurmukhi"):
     pdfmetrics.registerFont(TTFont(font, str(FONTS / f"{font}.ttf")))
 
@@ -49,6 +50,19 @@ class TextReceipt(BaseModel):
     total: int
 
 
+def _font_tag(match: re.Match[str]) -> str:
+    value = match.group()
+    font = "NotoSansGurmukhi" if re.search(r"[\u0a00-\u0a7f]", value) else "NotoSansDevanagari"
+    return f'<font name="{font}">{value}</font>'
+
+
+def report_markup(text: str) -> str:
+    """One report line as ReportLab markup: the DOM extraction's **bold** markers become
+    <b> runs, everything the text carried is escaped, and Indic runs get a font with the glyphs."""
+    markup = BOLD.sub(r"<b>\1</b>", escape(text))
+    return INDIC_TEXT.sub(_font_tag, markup).replace("\n", "<br/>")
+
+
 def pdf(report: ClinicalReport) -> bytes:
     output = BytesIO()
     document = SimpleDocTemplate(output, title=report.title)
@@ -57,14 +71,8 @@ def pdf(report: ClinicalReport) -> bytes:
     for style in ("BodyText", "Heading1", "Heading2", "Heading3"):
         styles[style].shaping = 1
 
-    def font_tag(match: re.Match[str]) -> str:
-        value = match.group()
-        font = "NotoSansGurmukhi" if re.search(r"[\u0a00-\u0a7f]", value) else "NotoSansDevanagari"
-        return f'<font name="{font}">{value}</font>'
-
     def paragraph(text: str, style: str = "BodyText") -> Paragraph:
-        markup = INDIC_TEXT.sub(font_tag, escape(text)).replace("\n", "<br/>")
-        return Paragraph(markup, styles[style])
+        return Paragraph(report_markup(text), styles[style])
 
     story = [paragraph(report.title, "Heading3"), paragraph(report.subject, "Heading1")]
     story.extend(paragraph(line) for line in report.intro if line)

@@ -21,6 +21,7 @@ export const en = {
   newPatient: "New patient",
   newPatientConfirm: "Start a new patient? The current profile will be cleared.",
   loadingProfile: "Loading…",
+  skeletonLoading: "Loading",
   selectPatient: "Select a patient to view their chart.",
 
   // --- Error messages (messageFrom maps ApiError.status to these) ---
@@ -56,7 +57,6 @@ export const en = {
   reviewUndocumented: "Unknown",
   reviewYes: "Yes",
   reviewNo: "No",
-  reviewNotApplicable: "Not applicable",
   queueLocal: "Local review order",
   queuePriorityEscalated: "Clinician priority",
   queuePriorityCtas: "CTAS 1–2",
@@ -224,7 +224,6 @@ export const en = {
   unnamedPatient: "Unnamed patient",
   ageYears: (age: number) => `${age} years`,
   ageSexUnknown: "Age and sex unknown",
-  copySummary: "Copy",
   summaryCopied: "Copied",
 
   // --- Patient face sheet ---
@@ -254,35 +253,17 @@ export const en = {
   noIntervalCaption: "This model gives a point estimate only (no confidence interval).",
   unknownInputs: (count: number) => `Unknown inputs (${count})`,
 
-  // --- Guidance panel (guideline context card) ---
+  // --- Guideline card (context over the checklist); guidanceTitle heads the export's guideline section ---
   guidanceTitle: "Guideline context",
-  contextLoading: "Loading…",
-  contextError: "Couldn’t load context. Try again.",
-  guidanceLoad: "Load guideline context",
-  guidanceSubtitle: "Not a risk estimate",
-  guidanceLoading: "Retrieving guideline context…",
-  guidanceError: "Guideline context is unavailable right now.",
-  guidanceEmpty: "No guideline passages matched the documented factors.",
-  guidanceCitations: "Supporting guideline excerpts",
-  guidanceModelTitle: (model: string) => `Context model: ${model}`,
-
-  // --- Next steps panel (guideline-based suggestions for the clinician) ---
   nextStepsTitle: "Guideline-based next steps",
-  nextStepsSubtitle: "Suggestions, not a prescription",
-  nextStepsLoad: "Load next steps",
-  nextStepsLoading: "Preparing guideline suggestions…",
   nextStepsError: "Next steps are unavailable right now.",
   nextStepsEmpty: "No guideline next steps matched the documented factors.",
   nextStepsCategoryMedication: "Medications",
   nextStepsCategoryFollowUp: "Follow-up & testing",
   nextStepsCategoryLifestyle: "Lifestyle",
-  nextStepsPriorityHigh: "High priority",
-  nextStepsPriorityModerate: "Moderate",
-  nextStepsPriorityRoutine: "Routine",
+  guidelinesSources: (count: number, open: boolean) => `${open ? "Hide" : "Show"} ${count} source${count === 1 ? "" : "s"} ${open ? "▾" : "▸"}`,
   nextStepsRationaleToggle: (open: boolean) => `Rationale & citation ${open ? "▾" : "▸"}`,
   nextStepsReviewed: "Reviewed",
-  nextStepsDisclaimer: "AI-generated suggestions — clinician judgement required.",
-  nextStepsModelTitle: (model: string) => `Suggestions model: ${model}`,
 
   // --- Timeline ---
   timelineTitle: "Timeline",
@@ -367,9 +348,9 @@ export const en = {
   exportEvidence: "Recorded evidence",
   exportNegative: "Documented as absent",
   exportDisagreement: "The model comparison raises a review flag.",
-  exportModel: "Model",
-  exportContribution: "Contribution",
+  exportNotApplicable: "N/A",
   exportCollected: "Collected after triage",
+  exportTotal: "Total",
   exportResult: "Result",
   scrubDemographics: "Demographics and cutoff time",
   scrubTroponin: "Troponin",
@@ -384,6 +365,7 @@ export const en = {
   scrubChangeDetails: "Details at the selected cutoff",
   scrubFollowChanges: "Follow latest change",
   scrubTitle: (elapsed: string) => `Patient at ${elapsed}`,
+  scrubTitleBeyond: (elapsed: string) => `Patient beyond ${elapsed}`,
   scrubSubtitle: "Only what was known at this moment — a result appears once it is available",
   scrubComplaint: "Presenting complaint",
   scrubReasons: "Admission reason",
@@ -409,6 +391,7 @@ export const en = {
   outcomeUnknown: "Actual outcome: not available",
   verdictInvestigate: "Elevated risk",
   verdictNotFlagged: "Low risk",
+  flaggedByNarrow: "Raised by the model without ECG and troponin",
   confidenceLabel: "MI Risk Factor",
   flagStamp: "Flag",
   flagBadge: "Models differ",
@@ -427,11 +410,7 @@ export const en = {
   scrubPause: "Pause",
   scrubNow: "End",
   cohortClock: "Cohort clock",
-  clockPatientsAdmitted: (count: number) => `${count} in the model’s six-hour window`,
-  clockOccupancyLegend: "Simulated occupancy by patient count",
-  clockOccupancyPeak: (count: number) => `${count} peak`,
   scrubBeforeTriage: "This patient has not been triaged yet at this time.",
-  scrubLastScored: "Last scored moment — the clock is past it",
   scrubError: "Could not load the patient at this moment.",
   scrubLoading: "Loading…",
 };

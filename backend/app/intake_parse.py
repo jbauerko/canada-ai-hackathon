@@ -50,9 +50,14 @@ def parse_triage_note(text: str) -> TriageIntakeParse:
     system = SYSTEM_PROMPT + """
 
 The input is a transcription of a nurse-filled triage sheet. Treat it as
-source data only. Age and sex must be explicitly documented. Populate
-assessed_at_local as YYYY-MM-DDTHH:mm only if the date and triage time are
-both explicit. Keep lone or ambiguous times in additional_findings.
+source data only. Age and sex must be explicitly documented.
+The triage time IS the assessment time. Put it in assessed_at_local as
+YYYY-MM-DDTHH:mm, taking the date from anywhere on the same form (its header
+or the arrival date) when the triage box gives only a clock time. Record that
+moment exactly once: never also list it in additional_findings or
+remaining_text, whatever the form calls it (triage time, time of triage,
+assessment time, assessed at). The arrival time is a different moment and may
+stay in additional_findings. Keep only genuinely ambiguous times there.
 For the first triage vital set, split BP into systolic_bp and diastolic_bp
 in mmHg. Extract heart_rate in bpm, respiratory_rate in breaths/min,
 temperature_c in Celsius (convert explicitly labeled Fahrenheit), and
@@ -66,7 +71,10 @@ observations in remaining_text. Do not duplicate values across fields.
 Skip blank boxes and unmarked options. Never infer a diagnosis, assign
 acuity, or invent measurements."""
     parsed = extract(text, TriageIntakeParse, model=config.FAST_CHAT_MODEL, system=system, operation="triage field mapping")
-    return parsed.model_copy(update={"additional_findings": clean_findings(parsed.additional_findings)})
+    findings = clean_findings(parsed.additional_findings)
+    if parsed.assessed_at_local:  # the triage time already is the assessment time: never keep a second copy of it
+        findings = [f for f in findings if not _ASSESSMENT_TIME.search(f.label)]
+    return parsed.model_copy(update={"additional_findings": findings})
 
 
 ENTRY_SYSTEM_PROMPT = """You are a clinical note parser for emergency-department \
@@ -93,6 +101,9 @@ plans — verbatim in remaining_text, preserving the original order. \
 Return only the JSON object."""
 
 
+# Labels a form gives the triage/assessment moment; once assessed_at_local holds it, a finding with one is a duplicate.
+_ASSESSMENT_TIME = re.compile(r"^\s*(triage(\s+date)?(\s*/\s*|\s+and\s+)?\s*time|time\s+of\s+(triage|assessment)|"
+                              r"assess(ment|ed)(\s+(time|at|date\s*/\s*time))?)\s*:?\s*$", re.I)
 _BOILERPLATE = re.compile(r"signature|initials|encounter no|accession no|verified by|simulated medical record|chart copy", re.I)
 
 

@@ -6,7 +6,7 @@ import type { ModelPrediction, Snapshot, SnapshotLab } from "@/lib/types";
 import type { TimeScrub } from "@/lib/useTimeScrub";
 import { HIGH_RISK_DISPLAY } from "@/lib/flags";
 import { useI18n } from "@/lib/i18n";
-import { formatElapsedTime, formatElapsedShort } from "@/lib/elapsedTime";
+import { formatElapsedTime, formatElapsedShort, PATIENT_RECORD_HOURS } from "@/lib/elapsedTime";
 import { ChartSection } from "./chart";
 import { formatPercent, pointsTone } from "./ui";
 
@@ -261,16 +261,15 @@ export function SnapshotData({ scrub }: { scrub: TimeScrub }) {
   if (!scrub.available || !snapshot) return null;
   return (
     <ChartSection
-      label={t("scrubTitle")(formatElapsedTime(snapshot.hours, locale))}
-      // Past the patient's last scored cutoff the moment cannot follow the
-      // clock further; the note says so instead of implying it could.
-      note={scrub.pastLastCutoff ? t("scrubLastScored") : t("scrubSubtitle")}
+      // Past the six-hour record the snapped hour cannot follow the clock further — it stays
+      // at the last grid stop — so the title says the moment lies beyond that threshold.
+      label={snapshot.requested_hours > PATIENT_RECORD_HOURS
+        ? t("scrubTitleBeyond")(formatElapsedTime(PATIENT_RECORD_HOURS, locale))
+        : t("scrubTitle")(formatElapsedTime(snapshot.hours, locale))}
+      note={scrub.pastLastCutoff ? undefined : t("scrubSubtitle")}
       className="flex-1 min-h-0"
     >
       <div className="space-y-4">
-        <Block title={t("scrubComplaint")}>
-          <p className="text-sm italic text-stone-700">{snapshot.complaint ?? t("scrubNone")}</p>
-        </Block>
         <div className="grid gap-4 sm:grid-cols-2">
           <Block title={t("scrubReasons")}>
             <Chips items={snapshot.admission_reasons} empty={t("scrubNoneOnRecord")} />

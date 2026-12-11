@@ -18,6 +18,7 @@ export const fr: Dictionary = {
   newPatient: "Nouveau patient",
   newPatientConfirm: "Commencer un nouveau patient ? Le profil actuel sera effacé.",
   loadingProfile: "Chargement…",
+  skeletonLoading: "Chargement",
   selectPatient: "Sélectionnez un patient pour consulter son dossier.",
 
   // --- Error messages ---
@@ -53,7 +54,6 @@ export const fr: Dictionary = {
   reviewUndocumented: "Inconnu",
   reviewYes: "Oui",
   reviewNo: "Non",
-  reviewNotApplicable: "Sans objet",
   queueLocal: "Ordre d’examen local",
   queuePriorityEscalated: "Priorité clinique",
   queuePriorityCtas: "CTAS 1–2",
@@ -226,7 +226,6 @@ export const fr: Dictionary = {
   unnamedPatient: "Patient sans nom",
   ageYears: (age: number) => `${age} ans`,
   ageSexUnknown: "Âge et sexe inconnus",
-  copySummary: "Copier",
   summaryCopied: "Copié",
 
   // --- Patient face sheet ---
@@ -258,35 +257,17 @@ export const fr: Dictionary = {
   noIntervalCaption: "Ce modèle fournit seulement une estimation ponctuelle (pas d'intervalle de confiance).",
   unknownInputs: (count: number) => `Entrées inconnues (${count})`,
 
-  // --- Guidance panel (guideline context card) ---
+  // --- Guideline card (context over the checklist); guidanceTitle heads the export's guideline section ---
   guidanceTitle: "Contexte des lignes directrices",
-  contextLoading: "Chargement…",
-  contextError: "Impossible de charger le contexte. Réessayez.",
-  guidanceLoad: "Charger le contexte des lignes directrices",
-  guidanceSubtitle: "N'est pas une estimation du risque",
-  guidanceLoading: "Récupération du contexte des lignes directrices…",
-  guidanceError: "Le contexte des lignes directrices est indisponible pour le moment.",
-  guidanceEmpty: "Aucun passage des lignes directrices ne correspond aux facteurs documentés.",
-  guidanceCitations: "Extraits des lignes directrices à l'appui",
-  guidanceModelTitle: (model: string) => `Modèle de contexte : ${model}`,
-
-  // --- Next steps panel (guideline-based suggestions for the clinician) ---
   nextStepsTitle: "Prochaines étapes fondées sur les lignes directrices",
-  nextStepsSubtitle: "Des suggestions, pas une prescription",
-  nextStepsLoad: "Charger les prochaines étapes",
-  nextStepsLoading: "Préparation des suggestions fondées sur les lignes directrices…",
   nextStepsError: "Les prochaines étapes sont indisponibles pour le moment.",
   nextStepsEmpty: "Aucune étape des lignes directrices ne correspond aux facteurs documentés.",
   nextStepsCategoryMedication: "Médicaments",
   nextStepsCategoryFollowUp: "Suivi et examens",
   nextStepsCategoryLifestyle: "Mode de vie",
-  nextStepsPriorityHigh: "Priorité élevée",
-  nextStepsPriorityModerate: "Modérée",
-  nextStepsPriorityRoutine: "Routinière",
+  guidelinesSources: (count: number, open: boolean) => `${open ? "Masquer" : "Afficher"} ${count} source${count === 1 ? "" : "s"} ${open ? "▾" : "▸"}`,
   nextStepsRationaleToggle: (open: boolean) => `Justification et citation ${open ? "▾" : "▸"}`,
   nextStepsReviewed: "Révisée",
-  nextStepsDisclaimer: "Suggestions générées par IA — jugement clinique requis.",
-  nextStepsModelTitle: (model: string) => `Modèle des suggestions : ${model}`,
 
   // --- Timeline ---
   timelineTitle: "Chronologie",
@@ -371,9 +352,9 @@ export const fr: Dictionary = {
   exportEvidence: "Éléments documentés",
   exportNegative: "Absence documentée",
   exportDisagreement: "La comparaison des modèles signale un cas à examiner.",
-  exportModel: "Modèle",
-  exportContribution: "Contribution",
+  exportNotApplicable: "s.o.",
   exportCollected: "Prélevé après le triage",
+  exportTotal: "Total",
   exportResult: "Résultat",
   scrubDemographics: "Données démographiques et heure d’évaluation",
   scrubTroponin: "Troponine",
@@ -388,6 +369,7 @@ export const fr: Dictionary = {
   scrubChangeDetails: "Détails à l’heure sélectionnée",
   scrubFollowChanges: "Suivre le dernier changement",
   scrubTitle: (elapsed: string) => `Patient à ${elapsed} du triage`,
+  scrubTitleBeyond: (elapsed: string) => `Patient au-delà de ${elapsed} du triage`,
   scrubSubtitle: "Seulement ce qui était connu à ce moment — un résultat apparaît dès qu'il est disponible",
   scrubComplaint: "Motif de consultation",
   scrubReasons: "Motif d'admission",
@@ -413,6 +395,7 @@ export const fr: Dictionary = {
   outcomeUnknown: "Résultat réel : non disponible",
   verdictInvestigate: "Risque élevé",
   verdictNotFlagged: "Risque faible",
+  flaggedByNarrow: "Signalé par le modèle sans ECG ni troponine",
   confidenceLabel: "Facteur de risque d’IM",
   flagStamp: "Alerte",
   flagBadge: "Modèles en désaccord",
@@ -431,11 +414,7 @@ export const fr: Dictionary = {
   scrubPause: "Pause",
   scrubNow: "Fin",
   cohortClock: "Horloge de la cohorte",
-  clockPatientsAdmitted: (count: number) => `${count} dans la fenêtre de six heures du modèle`,
-  clockOccupancyLegend: "Occupation simulée selon le nombre de patients",
-  clockOccupancyPeak: (count: number) => `Pic de ${count}`,
   scrubBeforeTriage: "Ce patient n'a pas encore été trié à ce moment.",
-  scrubLastScored: "Dernier moment évalué — l'horloge l'a dépassé.",
   scrubError: "Impossible de charger le patient à ce moment.",
   scrubLoading: "Chargement…",
 };

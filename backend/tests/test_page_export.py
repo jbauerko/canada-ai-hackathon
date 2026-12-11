@@ -59,6 +59,20 @@ class PdfExportTests(unittest.TestCase):
     def tearDown(self):
         patient_export._PDF_CACHE.clear()
 
+    def test_bold_markers_render_and_html_stays_escaped(self):
+        self.assertEqual(patient_export.report_markup("ECG | **+2.90 pp** | N/A"),
+                         "ECG | <b>+2.90 pp</b> | N/A")
+        self.assertEqual(patient_export.report_markup("<b>raw</b> & more"),
+                         "&lt;b&gt;raw&lt;/b&gt; &amp; more")
+        self.assertEqual(patient_export.report_markup("no pair, just a stray ** marker"),
+                         "no pair, just a stray ** marker")
+        self.assertEqual(patient_export.report_markup("two lines\n**bold**"),
+                         "two lines<br/><b>bold</b>")
+
+    def test_indic_runs_get_their_own_font_inside_a_bold_run(self):
+        markup = patient_export.report_markup("**ਜੋਖਮ 5.2 pp**")
+        self.assertEqual(markup, '<b><font name="NotoSansGurmukhi">ਜੋਖਮ</font> 5.2 pp</b>')
+
     def run_with(self, patches, fn):
         for p in patches:
             p.start()

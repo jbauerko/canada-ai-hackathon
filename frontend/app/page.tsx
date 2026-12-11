@@ -24,26 +24,25 @@
  * The selected chart stays in memory for this page session.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { addEntry, createCase, getCase, isMockAdapter, retryScore, ApiError } from "@/lib/api";
-import { recordSpan } from "@/lib/elapsedTime";
 import type { AddEntryRequest, CreateCaseRequest, Guidance, PatientCase, TriageAssessmentInput } from "@/lib/types";
 import { AddEntrySection } from "@/components/AddEntrySection";
 import { AppShell } from "@/components/AppShell";
-import { GuidancePanel } from "@/components/GuidancePanel";
-import { NextStepsPanel } from "@/components/NextStepsPanel";
+import { GuidelinesPanel } from "@/components/GuidelinesPanel";
 import { IntakeForm } from "@/components/IntakeForm";
 import { PatientSidebar } from "@/components/PatientSidebar";
 import { PatientExport } from "@/components/PatientExport";
 import { PatientSummaryBar } from "@/components/PatientSummaryBar";
 import { usePatientBrief } from "@/lib/usePatientBrief";
-import { PatientTimeSlider } from "@/components/PatientTimeSlider";
+import { usePatientDescription } from "@/lib/usePatientDescription";
 import { RiskPanel } from "@/components/RiskPanel";
 import { ReviewControls } from "@/components/ReviewControls";
 import { ReviewedEvidence } from "@/components/ReviewedEvidence";
 import { useScoreStatus } from "@/lib/useScoreStatus";
 import { latestAdmitted } from "@/lib/occupancy";
 import { SnapshotData } from "@/components/SnapshotPanel";
+import { RiskSkeleton, SkeletonCard, useSettledBusy } from "@/components/Skeleton";
 import { RiskTrend } from "@/components/RiskTrend";
 import { noteHour } from "@/lib/riskTrend";
 import { OutcomeReveal } from "@/components/OutcomeReveal";
@@ -79,13 +78,13 @@ function messageFrom(err: unknown, t: Translator): string {
   return err instanceof Error ? err.message : t("errorGeneric");
 }
 
-function BlankPatientBoard({ status }: { status: string }) {
+function BlankPatientBoard({ status, loading = false }: { status: string; loading?: boolean }) {
   return (
     <div className="flex flex-1 flex-col gap-4">
       <div role="status" className="rounded-md border border-stone-200 bg-white px-4 py-2 text-sm text-stone-600">
         {status}
       </div>
-      <div aria-hidden="true" className="grid flex-1 gap-4 opacity-60 lg:grid-cols-3">
+      <div aria-hidden="true" className={`grid flex-1 gap-4 opacity-60 lg:grid-cols-3 ${loading ? "motion-safe:animate-pulse" : ""}`}>
         {[0, 1, 2].map((column) => (
           <div key={column} className="min-h-24 space-y-3 rounded-md border border-stone-200 bg-white p-5">
             <div className="h-2 w-20 rounded-sm bg-stone-200" />
@@ -141,9 +140,6 @@ export default function Home() {
     clock.asOf);
   const snapshot = scrub.snapshot;
   const latest = scrub.latest;
-  const span = useMemo(() => recordSpan(latest), [latest]);
-  const patientStart = clock.admissions.find(({ caseId }) => caseId === caseData?.case_id)?.start
-    ?? (latest ? Date.parse(latest.presentation_time) : null);
   // While the clock is earlier than the patient's first scored moment they have
   // not been triaged yet: no score, no snapshot — a note instead, never the
   // full-window scores, which would speak for a moment that has not happened.
@@ -158,7 +154,7 @@ export default function Home() {
   const displayRisk = primaryRisk ?? narrowRisk;
   const scoreNote = scoreStatus?.status === "pending" ? t("scorePending")
     : scoreStatus?.status === "failed" ? t("scoreFailed")
-    : !displayRisk ? t("scoreUnavailable") : null;
+    : !displayRisk && !scrub.loading ? t("scoreUnavailable") : null;  // not "unavailable" while it is still loading
   const decision = snapshot ? snapshot.decision : caseData?.decision;
   const narrowDecision = snapshot ? snapshot.narrow_decision : caseData?.narrow_decision;
   const disagreement = snapshot ? snapshot.disagreement : caseData?.disagreement;
@@ -176,6 +172,10 @@ export default function Home() {
   const [intakeBusy, setIntakeBusy] = useState(false);
   const [addBusy, setAddBusy] = useState(false);
   const [selectBusy, setSelectBusy] = useState(false);
+  // Cards whose data is being replaced show skeletons, after a beat so quick refreshes (clock playback) don't flash.
+  const switchingPatient = useSettledBusy(selectBusy);
+  const dataUpdating = useSettledBusy(scrub.loading || addBusy);
+  const riskUpdating = useSettledBusy(scrub.loading || addBusy || scoreStatus?.status === "pending");
   const [error, setError] = useState<string | null>(null);
   const [mockMode, setMockMode] = useState(false);
   const [exportGuidance, setExportGuidance] = useState<{ key: string; value: Guidance } | null>(null);
@@ -183,6 +183,12 @@ export default function Home() {
   const visibleFactors = caseData?.risk_factors.filter(({ updated_at }) => clock.asOf === null ||
     Date.parse(updated_at) <= clock.asOf) ?? [];
   const brief = usePatientBrief(caseData?.case_id ?? null, caseData?.profile ?? null, visibleFactors ?? [], clock.asOf !== null);
+  // The summary bar's sentence: age, sex, admission reasons and the complaint through Cohere, cached.
+  const summaryDescription = usePatientDescription(
+    caseData?.case_id ?? null,
+    caseData?.profile ?? null,
+    `${caseData?.entries.length ?? 0}:${caseData?.presenting_complaint ?? ""}`,
+  );
 
   /** Source-text → translated-text for clinical content in the active locale. */
   const translations = useTranslations(caseData, locale);
@@ -268,6 +274,23 @@ export default function Home() {
     refreshQueue();
   }, [caseData?.case_id, refreshQueue, refreshClock]);
 
+  // New information is scored in the background. When that finishes, reload the chart so the risk, guidance, next steps and
+  // the trend all reflect the new evidence without the user doing anything.
+  const lastScore = useRef<{ caseId: string | null; status: string | null | undefined; revision: number | null | undefined }>(
+    { caseId: null, status: undefined, revision: undefined });
+  useEffect(() => {
+    const id = caseData?.case_id ?? null;
+    const previous = lastScore.current;
+    lastScore.current = { caseId: id, status: scoreStatus?.status, revision: scoreStatus?.revision };
+    if (!id || mockMode || previous.caseId !== id || scoreStatus?.status !== "ready") return;
+    const finished = previous.status === "pending"
+      || (previous.revision != null && scoreStatus.revision != null && scoreStatus.revision !== previous.revision);
+    if (!finished) return;
+    getCase(id).then((fresh) => setCaseData((current) => (current?.case_id === id ? fresh : current))).catch(() => {});
+    refreshQueue();
+    refreshClock();
+  }, [caseData?.case_id, scoreStatus?.status, scoreStatus?.revision, mockMode, refreshQueue, refreshClock]);
+
   const handleSelect = useCallback(
     async (caseId: string) => {
       // The open profile exists only in this browser (backend was
@@ -323,20 +346,6 @@ export default function Home() {
     [caseData, handleSelect, selectBusy, asOfIso, queueRevision, scoreStatus, clock, handleNewPatient, handleListed, handlePatientChanged, mockMode],
   );
 
-  const renderPatientScrubber = () => !showIntake && caseData && patientStart !== null &&
-    Number.isFinite(patientStart) && clock.asOf !== null ? (
-      <PatientTimeSlider
-        startsAt={patientStart}
-        asOf={clock.asOf}
-        startHours={span.start}
-        endHours={span.end}
-        onSeek={(timestamp) => {
-          if (!chosenCase) setCaseData(caseData);
-          clock.seek(timestamp);
-        }}
-      />
-    ) : null;
-
   return (
     <AppShell sidebar={sidebar}>
       {error && (
@@ -358,25 +367,23 @@ export default function Home() {
         <div className="w-full lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
           <IntakeForm onSubmit={handleCreate} onAttach={handleAttachTriage} busy={intakeBusy} />
         </div>
-      ) : !caseData || beforeTriage ? (
-        <BlankPatientBoard status={
-          (!caseData && selectBusy) ? t("loadingProfile")
+      ) : !caseData || beforeTriage || switchingPatient ? (
+        <BlankPatientBoard loading={selectBusy} status={
+          selectBusy ? t("loadingProfile")
             : beforeTriage ? t("scrubBeforeTriage") : t("selectPatient")
         } />
       ) : (
         <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
           <PatientSummaryBar
             profile={caseData.profile}
-            factors={visibleFactors}
-            risk={primaryRisk}
-            decision={decision}
-            snapshot={snapshot}
+            description={summaryDescription.text}
             action={
               <div className="flex flex-wrap items-center gap-2">
                 <PatientExport
                   key={`export:${caseData.case_id}`}
                   patient={{ ...caseData, risk_factors: visibleFactors }}
-                  brief={null}
+                  brief={brief.text}
+                  briefLoading={brief.loading}
                   asOf={asOfIso}
                   snapshot={snapshot}
                   risks={shownRisks}
@@ -390,7 +397,7 @@ export default function Home() {
                   key={`add-entry:${caseData.case_id}`}
                   caseId={caseData.case_id}
                   slim
-                  onEvidenceSaved={() => { refreshQueue(); getCase(caseData.case_id).then(setCaseData).catch(() => {}); }}
+                  onEvidenceSaved={() => { refreshQueue(); refreshClock(); getCase(caseData.case_id).then(setCaseData).catch(() => {}); }}
                   onAdd={handleAdd}
                   busy={addBusy}
                   intakeContent={caseData.entries.find((entry) => entry.type === "intake")?.content ?? ""}
@@ -423,7 +430,7 @@ export default function Home() {
               )}
             </div>
           )}
-          {displayRisk ? (
+          {riskUpdating ? <RiskSkeleton /> : displayRisk ? (
             <RiskPanel
               key={`risk:${caseData.case_id}`}
               risk={displayRisk}
@@ -436,38 +443,42 @@ export default function Home() {
             />
           ) : null}
 
+          {/* The trend rides above the card grid: the score's story first,
+              then the moment's evidence and the guideline checklist. */}
+          <div className="flex flex-col gap-2">
+            {scrub.failed && <p role="status" className="text-sm text-red-700">{t("scrubError")}</p>}
+            <RiskTrend
+              key={`trend:${caseData.case_id}`}
+              asOf={clock.asOf}
+              scrub={scrub}
+              entries={caseData.entries}
+              translations={translations}
+            />
+          </div>
+
           <div className={`grid gap-4 ${showNotesColumn
-            ? "lg:grid-cols-3" : "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"}`}>
+            ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)]" : "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"}`}>
             {/* Each column is capped near the viewport height and the grid
                 stretches them equal so the columns' cards align along the
                 bottom. Every card is bounded by its column and scrolls
                 INTERNALLY - no column scrolls its cards as a group (the
                 column overflow is only an edge-case safety). The page scroll
-                carries the risk document above and the trend below. */}
-            {/* Column A: the guideline context, with the guideline-based
-                next-steps checklist beneath it: score → guideline
-                context → what to do next. The loaded guidance also feeds
-                the clinical handoff export. */}
+                carries the risk document and the trend above. */}
+            {/* Column A: one guideline card, loaded automatically: a short
+                guideline context over the next-steps checklist. It gets the
+                widest column; the loaded context also feeds the handoff export. */}
             <div className="flex min-w-0 flex-col gap-4 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
-              <GuidancePanel
+              <GuidelinesPanel
                 key={guidanceVersion}
                 caseId={caseData.case_id}
                 refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
-                onLoaded={(value) => setExportGuidance({ key: guidanceVersion, value })}
-              />
-              <NextStepsPanel
-                key={`steps:${caseData.case_id}:${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
-                caseId={caseData.case_id}
-                refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
+                onGuidance={(value) => setExportGuidance({ key: guidanceVersion, value })}
               />
             </div>
 
             {/* Column B: everything known at the slider's moment. */}
             <div className="flex min-w-0 flex-col lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
-              <div className="mb-2 flex justify-end">
-                <OutcomeReveal key={`outcome:${caseData.case_id}`} caseId={caseData.case_id} />
-              </div>
-              <SnapshotData scrub={scrub} />
+              {dataUpdating ? <SkeletonCard lines={10} className="flex-1" /> : <SnapshotData scrub={scrub} />}
             </div>
 
             {showNotesColumn && (
@@ -482,20 +493,12 @@ export default function Home() {
             )}
           </div>
 
-          <div className="flex flex-col gap-2">
-            {scrub.failed && <p role="status" className="text-sm text-red-700">{t("scrubError")}</p>}
-            <RiskTrend
-              key={`trend:${caseData.case_id}`}
-              asOf={clock.asOf}
-              scrub={scrub}
-              entries={caseData.entries}
-              translations={translations}
-              scrubber={renderPatientScrubber()}
-            />
+          {/* The answer key stays out of the way: a quiet line at the very bottom of the chart. */}
+          <div className="flex justify-end">
+            <OutcomeReveal key={`outcome:${caseData.case_id}`} caseId={caseData.case_id} />
           </div>
         </div>
       )}
-      {beforeTriage && renderPatientScrubber()}
     </AppShell>
   );
 }

@@ -17,6 +17,10 @@ import { formatPercent, formatTimestamp } from "./ui";
 /** Drivers that show directly; the rest stay one disclosure away. */
 const VISIBLE_DRIVERS = 10;
 
+/** Contributions above this many points are the big movers: bold label, elaboration beneath. The
+ *  smaller drivers carry no elaboration row — their recorded values ride the hover tooltip. */
+const MAJOR_CONTRIBUTION = 6;
+
 function DriverRow({
   driver,
   maxAbs,
@@ -35,6 +39,7 @@ function DriverRow({
   const { locale, t } = useI18n();
   const width = maxAbs > 0 ? (Math.abs(driver.contribution) / maxAbs) * 100 : 0;
   const increases = driver.contribution >= 0;
+  const major = Math.abs(driver.contribution) > MAJOR_CONTRIBUTION;
   const values = evidence.length > 0
     ? evidence
     : [driver.value == null
@@ -43,28 +48,30 @@ function DriverRow({
         ? (driver.value ? t("yesValue") : t("noValue"))
         : String(driver.value)];
   const label = driverTerms[locale][driver.feature] ?? driver.feature;
+  // Below the threshold the elaboration moves into the tooltip; the row keeps its height.
+  const hover = major
+    ? source
+    : [values.join(" · "), source].filter(Boolean).join(" — ") || undefined;
   return (
-    <li className="text-xs" title={source}>
+    <li className="text-xs" title={hover}>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="min-w-0 break-words font-medium text-stone-800">{label}</span>
-        <span className={`shrink-0 font-mono ${increases ? "text-stone-800" : "text-stone-600"}`}>
+        <span className={`min-w-0 break-words ${major ? "font-semibold text-stone-900" : "font-medium text-stone-800"}`}>
+          {label}
+        </span>
+        <span className={`shrink-0 font-mono ${major ? "font-semibold " : ""}${increases ? "text-stone-800" : "text-stone-600"}`}>
           {increases ? "+" : ""}{driver.contribution.toFixed(2)}{inPoints ? " pp" : ""}
         </span>
       </div>
-      {/* The recorded value reads under the label — one line of text, or
-          bullets when the driver carries more than one recorded value. */}
-      {values.length === 1 ? (
-        <p className="mt-0.5 text-stone-600">{values[0]}</p>
-      ) : (
-        <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-stone-600">
-          {values.map((value) => (
-            <li key={value}>{value}</li>
-          ))}
-        </ul>
-      )}
+      {/* The recorded value reads under the label — but only for the big movers — inline,
+          values joined by middots even when the driver carries more than one. */}
+      {major && <p className="mt-0.5 text-stone-600">{values.join(" · ")}</p>}
       <div className="mt-1 h-[3px] border-t border-dotted border-stone-300" aria-hidden="true">
         <div
-          className={`-mt-[2px] h-[3px] transition-[width] ${increases ? "bg-stone-800" : "bg-stone-400"}`}
+          className={`-mt-[2px] h-[3px] transition-[width] ${
+            major
+              ? increases ? "bg-stone-900" : "bg-stone-600"
+              : increases ? "bg-stone-800" : "bg-stone-400"
+          }`}
           style={{ width: `${width}%` }}
         />
       </div>
@@ -101,6 +108,10 @@ export function RiskPanel({
   const narrowThreshold = narrowDisagreement?.threshold ?? call.threshold;
   const narrowFlagged = narrowRisk ? narrowRisk.score >= narrowThreshold : call.flagged;
   const narrowHigh = narrowRisk ? narrowRisk.score >= HIGH_RISK_DISPLAY : false;
+  // Either model can flag the patient. The headline follows whichever does; the score and bar stay the full model's
+  // own, so a narrow-only flag is named under the headline rather than shown as a contradiction.
+  const raisedByNarrow = Boolean(narrowRisk) && narrowFlagged && !call.flagged;
+  const flagged = call.flagged || raisedByNarrow;
   // The narrow model's figures open by themselves when it flags the patient. A clinician's own choice holds until the
   // narrow call itself changes (a new result, or the clock moving), then the default applies again.
   const [narrowChoice, setNarrowChoice] = useState<{ flagged: boolean; show: boolean } | null>(null);
@@ -111,6 +122,9 @@ export function RiskPanel({
     (a, b) => Math.abs(b.contribution) - Math.abs(a.contribution),
   );
   const topDrivers = drivers.slice(0, VISIBLE_DRIVERS);
+  // The big movers fill the grid's cells; everything smaller packs into the space they leave.
+  const majorDrivers = topDrivers.filter((driver) => Math.abs(driver.contribution) > MAJOR_CONTRIBUTION);
+  const minorDrivers = topDrivers.filter((driver) => Math.abs(driver.contribution) <= MAJOR_CONTRIBUTION);
   const restDrivers = drivers.slice(VISIBLE_DRIVERS);
   const recordedAge = profile.age == null ? undefined : t("ageYears")(profile.age);
   const recordedSex = profile.sex === "male" ? t("male") : profile.sex === "female" ? t("female") : undefined;
@@ -149,13 +163,16 @@ export function RiskPanel({
           the drivers fill the width beneath it in two columns. */}
       <div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
-          <p
-            className={`text-2xl font-semibold leading-tight tracking-tight transition-colors 2xl:text-3xl ${
-              high ? "text-red-700" : call.flagged ? "text-blue-700" : "text-stone-900"
-            }`}
-          >
-            {call.flagged ? t("verdictInvestigate") : t("verdictNotFlagged")}
-          </p>
+          <div>
+            <p
+              className={`text-2xl font-semibold leading-tight tracking-tight transition-colors 2xl:text-3xl ${
+                high ? "text-red-700" : flagged ? "text-blue-700" : "text-stone-900"
+              }`}
+            >
+              {flagged ? t("verdictInvestigate") : t("verdictNotFlagged")}
+            </p>
+            {raisedByNarrow && <p className="mt-0.5 text-xs text-stone-600">{t("flaggedByNarrow")}</p>}
+          </div>
           <div className="flex items-baseline gap-3">
             <span className="text-xs text-stone-500">{t("confidenceLabel")}</span>
             <span
@@ -222,14 +239,27 @@ export function RiskPanel({
         )}
       </div>
 
-      {/* The explanation is on the board, not behind a click: the top drivers
-          show directly, the rest stay one disclosure away. */}
+      {/* The explanation is on the board, not behind a click: the big movers
+          show directly in full cells, the smaller drivers flow horizontally
+          through the space they leave — wrapped inside the one free cell when
+          an odd count of majors frees a single half-space, across the full
+          width when the majors end evenly — and everything past the top ten
+          stays one disclosure away. */}
       <div className="mt-4">
         <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">{t("topDrivers")}</h3>
         <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
-          {topDrivers.map((driver) => (
+          {majorDrivers.map((driver) => (
             <DriverRow key={driver.feature} {...rowProps(driver)} />
           ))}
+          {minorDrivers.length > 0 && (
+            <li className={`min-w-0 ${majorDrivers.length % 2 === 0 ? "sm:col-span-2" : ""}`}>
+              <ul className="flex flex-wrap gap-x-6 gap-y-1.5">
+                {minorDrivers.map((driver) => (
+                  <DriverRow key={driver.feature} {...rowProps(driver)} />
+                ))}
+              </ul>
+            </li>
+          )}
         </ul>
         {restDrivers.length > 0 && (
           <Disclosure summary={t("remainingDrivers")(restDrivers.length)}>

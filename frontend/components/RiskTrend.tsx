@@ -18,6 +18,8 @@ function formatPoints(value: number): string {
   return `${value >= 0 ? "+" : "−"}${Math.abs(value).toFixed(1)} pp`;
 }
 
+const TOLERANCE_HOURS = 0.01; // 36 seconds
+
 function MomentDetails({ moment, translations, triage }: {
   moment: RiskMoment;
   translations: Record<string, string>;
@@ -26,6 +28,12 @@ function MomentDetails({ moment, translations, triage }: {
   const { t, locale } = useI18n();
   const { prediction, previous, change, groups, significant } = moment;
   const score = formatPercent(prediction.probability);
+  // Only what moved the estimate: groups that changed by a point or more (at most three, largest first), or the single
+  // biggest one when nothing moved that much. Smaller shifts add noise, not meaning.
+  const ranked = [...groups].filter(({ change }) => change !== null)
+    .sort((a, b) => Math.abs(b.change ?? 0) - Math.abs(a.change ?? 0));
+  const moved = ranked.filter(({ change }) => Math.abs(change ?? 0) >= 1).slice(0, 3);
+  const shown = ranked.length === 0 ? groups.slice(0, 3) : moved.length > 0 ? moved : ranked.slice(0, 1);
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
@@ -33,17 +41,14 @@ function MomentDetails({ moment, translations, triage }: {
         <p className="font-mono text-sm text-stone-700">
           {previous && `${formatPercent(previous.probability)} → `}{score}
         </p>
+        {change !== null && (
+          <p className={`w-full text-xs font-medium ${significant ? "text-blue-800" : "text-stone-600"}`}>
+            {t("scrubRiskChange")(formatPoints(change * 100))}
+          </p>
+        )}
       </div>
-      {change !== null && (
-        <p className={`mt-1 text-xs font-medium ${significant ? "text-blue-800" : "text-stone-600"}`}>
-          {t("scrubRiskChange")(formatPoints(change * 100))}
-        </p>
-      )}
-      {groups.some(({ change }) => change !== null) && (
-        <p className="mt-2 text-xs text-stone-600">{previous ? t("scrubContributionChanges") : t("scrubInitialContributions")}</p>
-      )}
-      <ul className="mt-2 space-y-2">
-        {groups.map(({ group, change, observations }) => (
+      <ul className="mt-2 space-y-1">
+        {shown.map(({ group, change, observations }) => (
           <li key={group ?? "context"}>
             <div className="flex items-baseline justify-between gap-3 text-xs">
               <span className="font-semibold text-stone-800">
@@ -52,8 +57,8 @@ function MomentDetails({ moment, translations, triage }: {
               </span>
               {change !== null && <span className={`shrink-0 font-mono ${pointsTone(change)}`}>{formatPoints(change)}</span>}
             </div>
-            <ul className="text-xs leading-relaxed text-stone-600">
-              {observations.filter((event) => !triage || event.note?.entry_id !== triage.entry_id).map((event, index) => (
+            <ul className="text-xs leading-snug text-stone-600">
+              {observations.filter((event) => !triage || event.note?.entry_id !== triage.entry_id).slice(0, 1).map((event, index) => (
                 <li key={event.note?.entry_id ?? index}>
                   {event.note ? (
                     <details>
@@ -72,7 +77,7 @@ function MomentDetails({ moment, translations, triage }: {
         ))}
       </ul>
       {triage && (
-        <details key={triage.entry_id} open className="mt-3 border-t border-stone-200 pt-2 text-xs text-stone-600">
+        <details key={triage.entry_id} className="mt-2 border-t border-stone-200 pt-2 text-xs text-stone-600">
           <summary className="cursor-pointer font-semibold text-stone-800">{triage.title}</summary>
           <p className="mt-1 whitespace-pre-wrap">
             {translations[triage.content] ?? triage.content}
@@ -116,13 +121,16 @@ export function RiskTrend({
   // connects to a point at the window's edge, so the drawn data always reaches
   // the graph's edge, even between scored cutoffs.
   // It never runs past the patient's last recorded timestamp: a fresh intake has no hours of nothing ahead.
-  const recordEnd = recordSpan(latest).end;
+  // Hours are compared with a small tolerance: the record's span is rounded to 4 decimals while a scored cutoff is
+  // exact, so without it the newest moment could fall a hair outside the window and lose its dot.
+  const recordEnd = recordSpan(latest).end + TOLERANCE_HOURS;
   const windowEnd = asOf !== null && latest
     ? Math.max(first, Math.min(PATIENT_RECORD_HOURS, recordEnd, (asOf - Date.parse(latest.presentation_time)) / 3_600_000))
     : Math.max(first, Math.min(here, recordEnd));
-  const visible = moments.filter(({ prediction }) => prediction.cutoff_hours <= windowEnd);
+  const visible = moments.filter(({ prediction }) => prediction.cutoff_hours <= windowEnd + TOLERANCE_HOURS);
+  // The first and the newest moment are always clickable, whatever happened at them.
   const markers = visible.filter(({ groups, significant }, index) =>
-    index === 0 || significant || groups.some((group) => group.observations.length > 0),
+    index === 0 || index === visible.length - 1 || significant || groups.some((group) => group.observations.length > 0),
   );
   const preview = markers.find(({ prediction }) => prediction.cutoff_hours === (hovered ?? focused));
   const pinned = markers.find(({ prediction }) => prediction.cutoff_hours === selected);
@@ -228,7 +236,7 @@ export function RiskTrend({
                   onPointerLeave={() => setHovered(null)}
                   onFocus={() => setFocused(hour)}
                   onBlur={() => setFocused(null)}
-                  onClick={() => setSelected(hour)}
+                  onClick={() => setSelected((current) => (current === hour ? null : hour))}
                   className="group absolute z-20 grid size-6 -translate-x-1/2 translate-y-1/2 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stone-900"
                   style={{ left: `${x(hour)}%`, bottom: `${bottom(prediction.probability)}%` }}
                 >
@@ -267,15 +275,6 @@ export function RiskTrend({
         <div ref={detailsPanel} id={detailsId}
           className="max-h-44 min-w-0 overflow-y-auto rounded border border-stone-200 bg-stone-50 p-3 lg:h-[clamp(150px,26dvh,270px)] lg:max-h-none"
           aria-label={t("scrubChangeDetails")} role="region">
-          {pinned && (
-            <button
-              type="button"
-              className="mb-2 rounded border border-stone-300 px-2 py-1 text-xs font-medium text-stone-700 transition-colors hover:bg-stone-200"
-              onClick={() => setSelected(null)}
-            >
-              {t("scrubFollowChanges")}
-            </button>
-          )}
           <MomentDetails moment={details} translations={translations} triage={highlighted ? undefined : latestTriage} />
         </div>
       </div>

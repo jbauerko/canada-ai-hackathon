@@ -23,7 +23,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from pydantic import AwareDatetime
 
-from . import agent, alerting, benchmarks, config, driver_notes, factor_overview, flags, guidance, next_steps, outcomes, intake_parse, ml_tool, patient_brief, snapshot, translate, transcribe, vision, vocabulary
+from . import agent, alerting, benchmarks, config, driver_notes, factor_overview, flags, guidance, next_steps, outcomes, intake_parse, ml_tool, patient_brief, patient_description, snapshot, translate, transcribe, vision, vocabulary
 from . import case_store
 from .case_store import CaseNotFound, CaseStore
 from . import document_parse, evidence_draft, live_scoring, patient_export, review_queue
@@ -34,6 +34,7 @@ from .schemas import (
     Alert,
     BaselineBenchmark,
     BriefResponse,
+    DescriptionResponse,
     CaseCreate,
     DeleteResult,
     ProfileUpdate,
@@ -691,6 +692,29 @@ def get_patient_brief(case_id: str, as_of: AwareDatetime | None = None) -> Brief
         # ValueError covers pydantic ValidationError and the anti-hallucination checks
         logger.exception("Patient brief failed")
         raise HTTPException(status_code=502, detail=f"Patient brief failed: {e}")
+
+
+@app.get("/cases/{case_id}/description", response_model=DescriptionResponse)
+def get_patient_description(case_id: str) -> DescriptionResponse:
+    """The summary bar's one-sentence patient description: age, sex, admission reasons and the presenting
+    complaint as natural prose, machine-checked (nothing undocumented, no invented numbers) and cached per
+    inputs in the patient database. Replaces the bar's old repeats of the chart below it."""
+    case = _case_or_404(case_id)
+    with store._conn() as conn:
+        reasons = [row[0] for row in conn.execute(
+            "SELECT admission_reason FROM admission_reasons WHERE patient_id = ? ORDER BY admission_reason",
+            (case_id,))]
+    try:
+        return patient_description.give(case, reasons, store=store)
+    except TooManyRequestsError:
+        raise HTTPException(
+            status_code=503,
+            detail="Patient description service rate-limited; try again shortly",
+        )
+    except (ApiError, ParsingError, ValueError) as e:
+        # ValueError covers pydantic ValidationError and the anti-hallucination checks
+        logger.exception("Patient description failed")
+        raise HTTPException(status_code=502, detail=f"Patient description failed: {e}")
 
 
 @app.post("/cases/{case_id}/exports/pdf")

@@ -102,7 +102,7 @@ def unbacked_numbers(text: str, allowed_text: str) -> list[str]:
     return [token for token in re.findall(r"\d+", text) if token not in allowed]
 
 
-def _age_sex_phrase(age: int | None, sex: str | None) -> str:
+def age_sex_phrase(age: int | None, sex: str | None) -> str:
     """The deterministic opening: "68-year-old man", "40 years old", "Woman" or "Patient"."""
     noun = {"male": "man", "female": "woman"}.get(sex or "")
     if age is not None and noun:
@@ -135,7 +135,7 @@ def give(case: "PatientCase") -> str:
     payload = {"age": case.profile.age, "sex": case.profile.sex, "documented": findings}
     if not findings:
         # Nothing to describe beyond demographics; deterministic, no model call needed.
-        return f"{_age_sex_phrase(case.profile.age, case.profile.sex)}."
+        return f"{age_sex_phrase(case.profile.age, case.profile.sex)}."
     present = {factor.key for factor in case.risk_factors if factor.present}
     identity = [case.case_id, config.FAST_CHAT_MODEL, payload, sorted(present)]
     return cached_context("brief", identity, lambda: _generate(payload, present))

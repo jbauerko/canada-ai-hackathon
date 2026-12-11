@@ -38,6 +38,7 @@ import type {
   PatientProfile,
   PatientSummary,
   PatientBrief,
+  PatientDescription,
   RiskAssessment,
   ReviewAction,
   ReviewEvent,
@@ -394,6 +395,20 @@ export async function getPatientBrief(caseId: string, signal?: AbortSignal, asOf
     return await request<PatientBrief>(`/cases/${encodeURIComponent(caseId)}/brief${query}`, { method: "POST", signal });
   } catch (err) {
     if (isUnreachable(err) && !asOf) return mockBrief(caseId);
+    throw err;
+  }
+}
+
+/** The summary bar's one-sentence patient description — age, sex, admission reasons and the presenting
+ * complaint as natural prose, written by the fast chat model, machine-checked and cached per inputs in
+ * the patient database (contract: GET /cases/{id}/description). The offline mock builds the same shape
+ * deterministically from the mock case's complaint.
+ */
+export async function getPatientDescription(caseId: string, signal?: AbortSignal): Promise<PatientDescription> {
+  try {
+    return await request<PatientDescription>(`/cases/${encodeURIComponent(caseId)}/description`, { signal });
+  } catch (err) {
+    if (isUnreachable(err)) return mockDescription(caseId);
     throw err;
   }
 }
@@ -784,6 +799,18 @@ function mockBrief(caseId: string): PatientBrief {
   const noun = sex === "female" ? "woman" : sex === "male" ? "man" : "patient";
   const opening = age !== null ? `${age}-year-old ${noun}` : noun;
   return { text: findings.length > 0 ? `${opening} with ${findings.join("; ")}.` : `${opening}.` };
+}
+
+/** Deterministic stand-in for the Cohere description, built exactly like the real one: age, sex and the
+ *  complaint on the mock case, never anything else. */
+function mockDescription(caseId: string): PatientDescription {
+  const patientCase = mockGetCase(caseId); // unknown ids 404, like the real endpoint
+  mockActive = true;
+  const { age, sex } = patientCase.profile;
+  const noun = sex === "female" ? "woman" : sex === "male" ? "man" : "patient";
+  const opening = age !== null ? `${age}-year-old ${noun}` : noun;
+  const complaint = patientCase.presenting_complaint?.trim();
+  return { text: complaint ? `${opening} presenting with ${complaint}.` : `${opening}.` };
 }
 
 /** Canned guideline context for the mock case's present factors: smoking

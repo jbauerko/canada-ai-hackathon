@@ -23,6 +23,7 @@ import type { PatientList, PatientSort, PatientSummary, ReviewPage, ReviewRow } 
 import { LOCALES, languageNames, useI18n } from "@/lib/i18n";
 import { formatPercent, formatTimestamp, formatRelativeTime } from "./ui";
 import { Stamp } from "./chart";
+import { SkeletonRows } from "./Skeleton";
 
 const PAGE_SIZE = 20;
 const MAX_REQUEST_SIZE = 100;
@@ -343,11 +344,6 @@ export function PatientSidebar({
               : "border-transparent hover:bg-white/80"
           }`}
         >
-          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px] font-mono text-sm font-semibold ${
-            waiting ? "bg-sky-100 text-sky-900" : "bg-stone-200/70 text-stone-600"
-          }`}>
-            {displayName(patient).charAt(0).toUpperCase()}
-          </span>
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-1.5">
               <span className="truncate text-sm font-medium text-stone-900">
@@ -364,9 +360,6 @@ export function PatientSidebar({
                 <span className="block font-medium">{t("reviewProcessed")}</span>
                 <span className="block">{review.had_mi == null
                   ? t("reviewMiUnknown") : review.had_mi ? t("reviewMiOutcome") : t("reviewNoMi")}</span>
-                <span className="block">{t("reviewMiAttention")} · {review.received_mi_attention != null
-                  ? review.received_mi_attention ? t("reviewYes") : t("reviewNo")
-                  : review.had_mi === false ? t("reviewNotApplicable") : t("reviewUndocumented")}</span>
               </span>
             )}
           </span>
@@ -514,9 +507,7 @@ export function PatientSidebar({
               </button>
             </div>
           )}
-          {((loading && !data) || loadingMore === key) && (
-            <p role="status" className="px-3 py-2 text-center text-xs text-stone-600">{t("loadingProfile")}</p>
-          )}
+          {((loading && !data) || loadingMore === key) && <SkeletonRows rows={loading && !data ? 6 : 2} />}
           <div ref={sentinel} className="h-px" aria-hidden="true" />
         </div>
       </nav>

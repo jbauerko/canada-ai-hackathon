@@ -18,6 +18,7 @@ export const pa: Dictionary = {
   newPatient: "ਨਵਾਂ ਮਰੀਜ਼",
   newPatientConfirm: "ਨਵਾਂ ਮਰੀਜ਼ ਸ਼ੁਰੂ ਕਰੀਏ? ਮੌਜੂਦਾ ਪ੍ਰੋਫਾਈਲ ਮਿਟਾ ਦਿੱਤੀ ਜਾਵੇਗੀ।",
   loadingProfile: "ਲੋਡ ਹੋ ਰਿਆ ਹੈ…",
+  skeletonLoading: "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ",
   selectPatient: "ਚਾਰਟ ਦੇਖਣ ਲਈ ਕੋਈ ਮਰੀਜ਼ ਚੁਣੋ।",
 
   // --- Error messages ---
@@ -53,7 +54,6 @@ export const pa: Dictionary = {
   reviewUndocumented: "ਅਣਜਾਣ",
   reviewYes: "ਹਾਂ",
   reviewNo: "ਨਹੀਂ",
-  reviewNotApplicable: "ਲਾਗੂ ਨਹੀਂ",
   queueLocal: "ਸਥਾਨਕ ਸਮੀਖਿਆ ਕ੍ਰਮ",
   queuePriorityEscalated: "ਕਲੀਨੀਸ਼ੀਅਨ ਤਰਜੀਹ",
   queuePriorityCtas: "CTAS 1–2",
@@ -226,7 +226,6 @@ export const pa: Dictionary = {
   unnamedPatient: "ਬੇਨਾਮ ਮਰੀਜ਼",
   ageYears: (age: number) => `${age} ਸਾਲ`,
   ageSexUnknown: "ਉਮਰ ਅਤੇ ਲਿੰਗ ਅਗਿਆਤ",
-  copySummary: "ਕਾਪੀ ਕਰੋ",
   summaryCopied: "ਕਾਪੀ ਹੋ ਗਿਆ",
 
   // --- Patient face sheet ---
@@ -256,35 +255,17 @@ export const pa: Dictionary = {
   noIntervalCaption: "ਇਹ ਮਾਡਲ ਸਿਰਫ਼ ਇੱਕ ਬਿੰਦੂ ਅੰਦਾਜ਼ਾ ਦਿੰਦਾ ਹੈ (ਕੋਈ ਭਰੋਸਾ ਅੰਤਰਾਲ ਨਹੀਂ)।",
   unknownInputs: (count: number) => `ਅਗਿਆਤ ਇਨਪੁੱਟ (${count})`,
 
-  // --- Guidance panel (guideline context card) ---
+  // --- Guideline card (context over the checklist); guidanceTitle heads the export's guideline section ---
   guidanceTitle: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ",
-  contextLoading: "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…",
-  contextError: "ਪ੍ਰਸੰਗ ਲੋਡ ਨਹੀਂ ਹੋਇਆ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
-  guidanceLoad: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ ਲੋਡ ਕਰੋ",
-  guidanceSubtitle: "ਇਹ ਜੋਖਮ ਅਨੁਮਾਨ ਨਹੀਂ ਹੈ",
-  guidanceLoading: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ ਪ੍ਰਾਪਤ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ…",
-  guidanceError: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ ਇਸ ਸਮੇਂ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
-  guidanceEmpty: "ਦਰਜ ਕਾਰਕਾਂ ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਕੋਈ ਗਾਈਡਲਾਈਨ ਅੰਸ਼ ਨਹੀਂ ਮਿਲਿਆ।",
-  guidanceCitations: "ਸਹਾਇਕ ਗਾਈਡਲਾਈਨ ਅੰਸ਼",
-  guidanceModelTitle: (model: string) => `ਪ੍ਰਸੰਗ ਮਾਡਲ: ${model}`,
-
-  // --- Next steps panel (guideline-based suggestions for the clinician) ---
   nextStepsTitle: "ਦਿਸ਼ਾ-ਨਿਰਦੇਸ਼-ਅਧਾਰਿਤ ਅਗਲੇ ਕਦਮ",
-  nextStepsSubtitle: "ਸੁਝਾਅ, ਪਰਚੇ ਨਹੀਂ",
-  nextStepsLoad: "ਅਗਲੇ ਕਦਮ ਲੋਡ ਕਰੋ",
-  nextStepsLoading: "ਦਿਸ਼ਾ-ਨਿਰਦੇਸ਼ ਸੁਝਾਵ ਤਿਆਰ ਕੀਤੇ ਜਾ ਰਹੇ ਹਨ…",
   nextStepsError: "ਅਗਲੇ ਕਦਮ ਇਸ ਸਮੇਂ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।",
   nextStepsEmpty: "ਦਰਜ ਕਾਰਕਾਂ ਨਾਲ ਮੇਲ ਖਾਂਦੇ ਕੋਈ ਦਿਸ਼ਾ-ਨਿਰਦੇਸ਼ ਕਦਮ ਨਹੀਂ ਮਿਲੇ।",
   nextStepsCategoryMedication: "ਦਵਾਈਆਂ",
   nextStepsCategoryFollowUp: "ਫਾਲੋ-ਅਪ ਅਤੇ ਜਾਂਚ",
   nextStepsCategoryLifestyle: "ਜੀਵਨ ਸ਼ੈਲੀ",
-  nextStepsPriorityHigh: "ਉੱਚ ਤਰਜੀਹ",
-  nextStepsPriorityModerate: "ਮੱਧਮ",
-  nextStepsPriorityRoutine: "ਨਿਯਮਿਤ",
+  guidelinesSources: (count: number, open: boolean) => `${count} ਸਰੋਤ ${open ? "ਲੁਕਾਓ ▾" : "ਵੇਖੋ ▸"}`,
   nextStepsRationaleToggle: (open: boolean) => `ਤਰਕ ਅਤੇ ਹਵਾਲਾ ${open ? "▾" : "▸"}`,
   nextStepsReviewed: "ਸਮੀਖਿਆ ਕੀਤੀ",
-  nextStepsDisclaimer: "AI-ਨਿਰਮਿਤ ਸੁਝਾਵ — ਕਲੀਨਿਕਲ ਫੈਸਲਾ ਲੋੜੀਂਦਾ ਹੈ।",
-  nextStepsModelTitle: (model: string) => `ਸੁਝਾਵ ਮਾਡਲ: ${model}`,
 
   // --- Timeline ---
   timelineTitle: "ਸਮਾਂ-ਰੇਖਾ",
@@ -369,9 +350,9 @@ export const pa: Dictionary = {
   exportEvidence: "ਦਰਜ ਸਬੂਤ",
   exportNegative: "ਗੈਰਹਾਜ਼ਰੀ ਦਰਜ ਹੈ",
   exportDisagreement: "ਮਾਡਲਾਂ ਦੀ ਤੁਲਨਾ ਨੇ ਸਮੀਖਿਆ ਦਾ ਸੰਕੇਤ ਦਿੱਤਾ।",
-  exportModel: "ਮਾਡਲ",
-  exportContribution: "ਯੋਗਦਾਨ",
+  exportNotApplicable: "N/A",
   exportCollected: "ਟ੍ਰਾਇਅਜ ਤੋਂ ਬਾਅਦ ਲਿਆ",
+  exportTotal: "ਕੁੱਲ",
   exportResult: "ਨਤੀਜਾ",
   scrubDemographics: "ਜਨਸੰਖਿਆ ਵੇਰਵੇ ਅਤੇ ਮੁਲਾਂਕਣ ਦਾ ਸਮਾਂ",
   scrubTroponin: "ਟ੍ਰੋਪੋਨਿਨ",
@@ -386,6 +367,7 @@ export const pa: Dictionary = {
   scrubChangeDetails: "ਚੁਣੇ ਸਮੇਂ ਦੇ ਵੇਰਵੇ",
   scrubFollowChanges: "ਸਭ ਤੋਂ ਨਵਾਂ ਬਦਲਾਅ ਵੇਖੋ",
   scrubTitle: (elapsed: string) => `ਟ੍ਰਾਇਏਜ ਤੋਂ ${elapsed} ਬਾਅਦ ਮਰੀਜ਼ ਦੀ ਹਾਲਤ`,
+  scrubTitleBeyond: (elapsed: string) => `ਟ੍ਰਾਇਏਜ਼ ਤੋਂ ${elapsed} ਪਾਰ ਮਰੀਜ਼ ਦੀ ਹਾਲਤ`,
   scrubSubtitle: "ਸਿਰਫ਼ ਉਹੀ ਜੋ ਇਸ ਪਲ ਤੱਕ ਪਤਾ ਸੀ — ਨਤੀਜਾ ਉਪਲਬਧ ਹੋਣ ਤੇ ਹੀ ਦਿਸਦਾ ਹੈ",
   scrubComplaint: "ਪੇਸ਼ ਕੀਤੀ ਸ਼ਿਕਾਇਤ",
   scrubReasons: "ਦਾਖਲੇ ਦਾ ਕਾਰਨ",
@@ -411,6 +393,7 @@ export const pa: Dictionary = {
   outcomeUnknown: "ਅਸਲ ਨਤੀਜਾ: ਉਪਲਬਧ ਨਹੀਂ",
   verdictInvestigate: "ਉੱਚ ਜੋਖਮ",
   verdictNotFlagged: "ਘੱਟ ਜੋਖਮ",
+  flaggedByNarrow: "ਈਸੀਜੀ ਅਤੇ ਟ੍ਰੋਪੋਨਿਨ ਤੋਂ ਬਿਨਾਂ ਵਾਲੇ ਮਾਡਲ ਵੱਲੋਂ ਨਿਸ਼ਾਨਬੱਧ",
   confidenceLabel: "ਐਮਆਈ ਜੋਖਮ ਕਾਰਕ",
   flagStamp: "ਚੇਤਾਵਨੀ",
   flagBadge: "ਮਾਡਲ ਅਸਹਿਮਤ",
@@ -429,11 +412,7 @@ export const pa: Dictionary = {
   scrubPause: "ਰੋਕੋ",
   scrubNow: "ਅੰਤ",
   cohortClock: "ਕੋਹੋਰਟ ਘੜੀ",
-  clockPatientsAdmitted: (count: number) => `ਮਾਡਲ ਦੇ ਛੇ ਘੰਟਿਆਂ ਦੀ ਮਿਆਦ ਵਿੱਚ ${count}`,
-  clockOccupancyLegend: "ਦਾਖ਼ਲ ਮਰੀਜ਼ਾਂ ਦੀ ਸਿਮੂਲੇਟ ਕੀਤੀ ਗਿਣਤੀ",
-  clockOccupancyPeak: (count: number) => `ਵੱਧ ਤੋਂ ਵੱਧ ${count}`,
   scrubBeforeTriage: "ਇਸ ਸਮੇਂ ਇਸ ਮਰੀਜ਼ ਦੀ ਟ੍ਰਾਇਏਜ਼ ਅਜੇ ਤੱਕ ਨਹੀਂ ਹੋਈ।",
-  scrubLastScored: "ਆਖਰੀ ਅੰਕਿਤ ਪਲ — ਘੜੀ ਇਸ ਤੋਂ ਅੱਗੇ ਨਿਕਲ ਚੁੱਕੀ ਹੈ।",
   scrubError: "ਇਸ ਪਲ ਦਾ ਮਰੀਜ਼ ਡੇਟਾ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
   scrubLoading: "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…",
 };

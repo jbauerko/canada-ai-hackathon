@@ -22,7 +22,7 @@ export function OutcomeReveal({ caseId }: { caseId: string }) {
   const text =
     state === "loading" ? t("outcomeLoading") : state === true ? t("outcomeHadMi") : state === false ? t("outcomeNoMi") : t("outcomeUnknown");
   return (
-    <div className="pt-2 text-center">
+    <div className="text-right">
       {state === "hidden" ? (
         <button type="button" onClick={reveal} className="text-xs text-stone-400 underline-offset-2 hover:text-stone-700 hover:underline">
           {t("outcomeReveal")}
