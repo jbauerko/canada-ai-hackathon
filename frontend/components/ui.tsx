@@ -21,6 +21,29 @@ export function formatTimestamp(iso: string, locale: keyof typeof localeTags): s
   });
 }
 
+/** Relative-time steps, coarsest first: [unit, seconds per unit]. */
+const RELATIVE_STEPS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ["year", 31_536_000],
+  ["month", 2_592_000],
+  ["week", 604_800],
+  ["day", 86_400],
+  ["hour", 3_600],
+  ["minute", 60],
+];
+
+/** Format an ISO timestamp as a short localized relative time ("2 hours
+ *  ago", "yesterday") for hover tooltips. */
+export function formatRelativeTime(iso: string, locale: keyof typeof localeTags): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const seconds = (date.getTime() - Date.now()) / 1000;
+  const rtf = new Intl.RelativeTimeFormat(localeTags[locale], { numeric: "auto" });
+  for (const [unit, size] of RELATIVE_STEPS) {
+    if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
+  }
+  return rtf.format(Math.round(seconds), "second");
+}
+
 export function formatPercent(value: number): string {
   return `${Math.round(value * 100)}%`;
 }

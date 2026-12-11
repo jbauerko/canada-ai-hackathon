@@ -5,6 +5,7 @@ cohere>=5.13
 pydantic>=2.9
 pydantic-settings>=2.5
 python-dotenv>=1.0
+twilio>=9.0  # SMS alerting: twilio.rest.Client sends the risk alerts
 chromadb>=0.5
 pypdf>=4.0
 fonttools>=4.5  # pypdf optional: CFF font parsing for guideline PDFs (STEMI doc)

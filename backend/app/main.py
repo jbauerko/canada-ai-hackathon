@@ -11,15 +11,17 @@ import uuid
 from contextlib import asynccontextmanager
 from typing import Literal
 
-from cohere.core import ApiError, ParsingError
-from cohere.errors import BadRequestError, TooManyRequestsError
-from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import agent, benchmarks, config, guidance, intake_parse, ml_tool, snapshot, translate, transcribe, vision
+from cohere.core import ApiError, ParsingError
+from cohere.errors import BadRequestError, TooManyRequestsError
+
+from . import agent, alerting, benchmarks, config, guidance, intake_parse, ml_tool, snapshot, translate, transcribe, vision
 from .case_store import CaseNotFound, CaseStore
 from .schemas import (
+    Alert,
     BaselineBenchmark,
     CaseCreate,
     DeleteResult,
@@ -113,7 +115,7 @@ def list_patients(
 
 
 @app.post("/cases", response_model=PatientCase)
-def create_case(body: CaseCreate) -> PatientCase:
+def create_case(body: CaseCreate, background: BackgroundTasks) -> PatientCase:
     # Extract first: if Cohere fails nothing has been written, so no half-created patient is left behind.
     extraction = agent.extract(body.intake_note)
     intake = Entry(
@@ -123,9 +125,11 @@ def create_case(body: CaseCreate) -> PatientCase:
         content=body.intake_note,
         created_at=utcnow(),
     )
-    return store.create_case(
+    case = store.create_case(
         PatientProfile(name=body.name, age=body.age, sex=body.sex), intake, extraction, ml_tool.assess
     )
+    _evaluate_alerts(background, case, "Initial intake")
+    return case
 
 
 @app.get("/cases/{case_id}", response_model=PatientCase)
@@ -134,7 +138,7 @@ def get_case(case_id: str) -> PatientCase:
 
 
 @app.post("/cases/{case_id}/entries", response_model=PatientCase)
-def add_entry(case_id: str, body: EntryCreate) -> PatientCase:
+def add_entry(case_id: str, body: EntryCreate, background: BackgroundTasks) -> PatientCase:
     _case_or_404(case_id)
     extraction = agent.extract(body.content)
     entry = Entry(
@@ -145,9 +149,11 @@ def add_entry(case_id: str, body: EntryCreate) -> PatientCase:
         created_at=utcnow(),
     )
     try:
-        return store.add_entry(case_id, entry, extraction, ml_tool.assess)
+        case = store.add_entry(case_id, entry, extraction, ml_tool.assess)
     except CaseNotFound:
         raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+    _evaluate_alerts(background, case, body.title)
+    return case
 
 
 @app.delete("/cases/{case_id}", response_model=DeleteResult)
@@ -326,6 +332,15 @@ def get_snapshot(
         raise HTTPException(status_code=404, detail="This patient has no time-resolved record to scrub through")
 
 
+@app.get("/cases/{case_id}/alerts", response_model=list[Alert])
+def get_alerts(case_id: str) -> list[Alert]:
+    """The patient's SMS alert log, newest first."""
+    try:
+        return store.list_alerts(case_id)
+    except CaseNotFound:
+        raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+
+
 @app.get("/cases/{case_id}/risk", response_model=RiskAssessment)
 def get_risk(case_id: str) -> RiskAssessment:
     case = _case_or_404(case_id)
@@ -360,3 +375,10 @@ def _case_or_404(case_id: str) -> PatientCase:
     if case is None:
         raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
     return case
+
+
+def _evaluate_alerts(background: BackgroundTasks, case: PatientCase, trigger_title: str) -> None:
+    """Queue the SMS alert rule for the assessment just committed. Never blocks the response."""
+    if case.risk is None:
+        return
+    background.add_task(alerting.evaluate, store, case.case_id, case.profile.name, trigger_title, case.risk)

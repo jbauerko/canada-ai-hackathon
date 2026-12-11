@@ -47,6 +47,7 @@ export const pa: Dictionary = {
   openingPatient: "ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…",
   hospitalLabel: (n: number) => `ਹਸਪਤਾਲ ${n}`,
   syntheticBadge: "ਸਿੰਥੈਟਿਕ",
+  smsAlertBadge: (time: string) => `SMS ਚੇਤਾਵਨੀ ${time}`,
   switchMockConfirm:
     "ਮਰੀਜ਼ ਬਦਲੋ? ਖੁੱਲ੍ਹੀ ਪ੍ਰੋਫਾਈਲ ਸਿਰਫ਼ ਇਸ ਬਰਾਊਜ਼ਰ ਵਿੱਚ ਮੌਜੂਦ ਹੈ ਅਤੇ ਖੁੱਸ ਜਾਵੇਗੀ।",
 

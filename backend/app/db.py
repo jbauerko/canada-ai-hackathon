@@ -242,11 +242,30 @@ CREATE TABLE imaging (
 CREATE INDEX ix_imaging_patient ON imaging (patient_id, order_time);
 """
 
+# Version 4: SMS alerting — one row per fired rule evaluation, with the send outcome.
+SCHEMA_V4 = """
+CREATE TABLE alerts (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    alert_id        TEXT NOT NULL UNIQUE CHECK (length(alert_id) = 32),
+    patient_id      TEXT NOT NULL REFERENCES patients (id) ON DELETE CASCADE,
+    score_before    REAL CHECK (score_before IS NULL OR score_before BETWEEN 0 AND 1),
+    score_after     REAL NOT NULL CHECK (score_after BETWEEN 0 AND 1),
+    score_threshold REAL NOT NULL CHECK (score_threshold BETWEEN 0 AND 1),
+    trigger_title   TEXT NOT NULL CHECK (length(trigger_title) > 0),
+    message         TEXT NOT NULL CHECK (length(message) > 0),
+    status          TEXT NOT NULL CHECK (status IN ('sent', 'failed', 'skipped')),
+    error           TEXT,
+    created_at      TEXT NOT NULL
+);
+CREATE INDEX ix_alerts_patient ON alerts (patient_id, id DESC);
+"""
+
 # Append-only. Never edit an entry that has shipped; add a new version instead.
 MIGRATIONS: list[tuple[int, str, str]] = [
     (1, "initial_schema", SCHEMA_V1),
     (2, "model_predictions", SCHEMA_V2),
     (3, "raw_hdn_tables", SCHEMA_V3),
+    (4, "sms_alerts", SCHEMA_V4),
 ]
 
 

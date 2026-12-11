@@ -77,6 +77,17 @@ interface PatientCase {
                             // display; [] for a patient the models have not scored
 }
 
+interface Alert {
+  alert_id: string;         // stable id, uuid hex
+  score_before: number | null;  // previous assessment's score; null when the first assessment triggered
+  score_after: number;      // score of the assessment that triggered the alert
+  score_threshold: number;  // threshold in effect when the rule was evaluated
+  trigger_title: string;    // title of the entry that triggered ("Initial intake" at case creation)
+  message: string;          // exact SMS text sent (or that would have been sent, when skipped)
+  status: "sent" | "failed" | "skipped";
+  created_at: string;       // ISO timestamp
+}
+
 interface PatientSummary {
   case_id: string;          // open it with GET /cases/{case_id}
   name: string | null;
@@ -88,6 +99,7 @@ interface PatientSummary {
   summary: string | null;   // admission reason, or the first 140 chars of the intake note
   risks: { model: string; score: number }[];  // one per model with a stored prediction, embedding first; the
                             // mock assessment's score for a patient the models cannot score yet; [] until any
+  alerted_at: string | null;// created_at of the patient's latest SMS alert; null when they have never alerted
   created_at: string;       // ISO timestamp
   updated_at: string;       // last note or assessment; the list is sorted by this, newest first
 }
@@ -157,6 +169,7 @@ interface Guidance {
 | GET | `/cases/{case_id}/snapshot?hours=h` | — | `Snapshot` — the patient `h` hours after presentation (0–6, default 6): only the data known by then and each model's prediction at that moment. `h` snaps down to the latest scored cutoff and the data uses the snapped time, so the two always agree. A lab counts once collected **and** resulted; one not yet resulted is `pending` with `value: null`. 404 for an unknown patient or one with no time-resolved record (e.g. created from a note); 422 for `h` outside 0–6 |
 | GET | `/cases/{case_id}/risk` | — | `RiskAssessment` |
 | GET | `/cases/{case_id}/guidance` | — | `Guidance` — guideline-context card: retrieves corpus passages for the present factors, Command+ writes the narrative, every citation machine-validated verbatim |
+| GET | `/cases/{case_id}/alerts` | — | `Alert[]` — the case's SMS alert log, newest first |
 | GET | `/health` | — | `{ ok: true }`; 503 when the patient database is unavailable |
 
 Errors: unknown case → 404; database busy or unavailable → 503; invalid body → 422; upstream Cohere failure → 502; still rate-limited after retries → 503.
@@ -293,6 +306,32 @@ Errors: unknown case → 404; database busy or unavailable → 503; invalid body
   `POST /translate` (canonical English is the source of truth).
 - Guidance errors: unknown case → 404; empty retrieval or upstream Cohere
   failure → 502; still rate-limited after retries → 503.
+- **SMS alerting** (Twilio, outbound only): after every assessment the
+  backend commits — case creation and each entry — the alert rule is
+  evaluated against the assessment just written, in a background task.
+  Alerting never blocks or fails the triggering request: a Twilio error is
+  recorded on the alert row, never surfaced as a 5xx.
+- **Rule**: fire when `score >= ALERT_THRESHOLD` (default 0.7) and at
+  least one of: no alert exists yet for the case; the previous
+  assessment scored below the threshold (an upward crossing); or the
+  score has climbed another `ALERT_RE_DELTA` (default 0.1) above the
+  last alert's `score_after`. Any assessment below the threshold re-arms
+  the crossing, so a second dip-and-rise alerts again.
+- **Message**: `MI RISK ALERT — {name} (case {case_id[:4]}): risk
+  {score_after}, up from {score_before} after "{trigger_title}".
+  Threshold {threshold}. Open the case in MI Risk.` — with `patient` in
+  place of a null name and the `after "{trigger_title}"` clause alone (no
+  "up from") when `score_before` is null. One SMS segment.
+- **Statuses**: `sent` (Twilio accepted), `failed` (Twilio rejected;
+  error detail stored), `skipped` (no Twilio credentials or no
+  recipients configured — the rule still evaluated and is logged, so
+  the feature is observable without a live number).
+- **Config**: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`,
+  `TWILIO_PHONE_NUMBER` (sender), `ALERT_PHONE_NUMBERS`
+  (comma-separated recipients), `ALERT_THRESHOLD`, `ALERT_RE_DELTA`.
+- **Alerts are case data**: the `alerts` table is deleted with the case
+  (cascade), like every other row about the patient.
+- GET `/cases/{case_id}/alerts` errors: unknown case → 404.
 - Frontend may run against a mock adapter when the backend is unreachable,
   but the types and endpoints must match this contract exactly. The mock
   adapter serves a canned `Guidance` with `model: "mock"`.

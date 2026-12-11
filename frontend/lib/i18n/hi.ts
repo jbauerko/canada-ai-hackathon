@@ -47,6 +47,7 @@ export const hi: Dictionary = {
   openingPatient: "खुल रहा है…",
   hospitalLabel: (n: number) => `अस्पताल ${n}`,
   syntheticBadge: "सिंथेटिक",
+  smsAlertBadge: (time: string) => `SMS अलर्ट ${time}`,
   switchMockConfirm:
     "मरीज़ बदलें? खुला प्रोफ़ाइल केवल इस ब्राउज़र में मौजूद है और खो जाएगा।",
 

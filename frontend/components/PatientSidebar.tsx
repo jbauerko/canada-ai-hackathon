@@ -9,9 +9,9 @@
  * stays visible, dimmed, while the next one loads.
  *
  * Printed-chart system (components/chart.tsx): ink chrome, stone
- * neutrals, squared corners, stamps for badges — the sidebar is chrome,
- * so no red here (the destructive hover and the failure note are the
- * app-wide error red, not a risk mark).
+ * neutrals, squared corners, stamps for badges — chrome stays ink; red
+ * appears only as a risk mark on data (the high-score triage tint and
+ * the SMS alert bell) or the app-wide error red of the failure note.
  */
 
 import { useEffect, useState } from "react";
@@ -19,7 +19,7 @@ import { listPatients } from "@/lib/api";
 import type { PatientList, PatientSort, PatientSummary } from "@/lib/types";
 import { LOCALES, languageNames, useI18n } from "@/lib/i18n";
 import { Stamp } from "./chart";
-import { formatPercent } from "./ui";
+import { formatPercent, formatRelativeTime } from "./ui";
 
 const PAGE_SIZE = 20;
 const SEARCH_DELAY_MS = 300;
@@ -34,6 +34,26 @@ const SORTS: { value: PatientSort; key: "sortRecent" | "sortRisk" | "sortName" }
 ];
 
 type Loaded = { key: string; data: PatientList } | { key: string; error: true };
+
+/** The SMS-alert bell glyph: a small outline bell in ECG red (DESIGN.md:
+ *  red flags risk), drawn inline — text glyphs stay for chrome marks. */
+function AlertBell() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-3.5 w-3.5"
+    >
+      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+    </svg>
+  );
+}
 
 export function PatientSidebar({
   activeCaseId,
@@ -203,6 +223,11 @@ export function PatientSidebar({
               ]
                 .filter(Boolean)
                 .join(" · ");
+              // Same hover pattern as the demographics: the bell is a glyph,
+              // the alert's relative time rides its tooltip.
+              const alertTitle = patient.alerted_at
+                ? t("smsAlertBadge")(formatRelativeTime(patient.alerted_at, locale))
+                : null;
               return (
                 <li key={patient.case_id}>
                   <button
@@ -258,6 +283,14 @@ export function PatientSidebar({
                           </>
                         )}
                       </span>
+                      {/* SMS alert: a small bell at the row's trailing edge —
+                          the tooltip carries the alert's relative time. */}
+                      {alertTitle && (
+                        <span title={alertTitle} className="shrink-0 text-red-700">
+                          <AlertBell />
+                          <span className="sr-only">{alertTitle}</span>
+                        </span>
+                      )}
                     </button>
                 </li>
               );

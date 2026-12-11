@@ -26,6 +26,7 @@ from typing import Callable, Iterator, Sequence
 from . import db
 from .hdn_schema import ECG_COLUMNS, RawRecord
 from .schemas import (
+    Alert,
     Driver,
     Entry,
     EntryType,
@@ -224,6 +225,15 @@ def _load_case(conn: sqlite3.Connection, case_id: str) -> PatientCase | None:
     )
 
 
+def _alert(row: sqlite3.Row) -> Alert:
+    """One stored alert row as the API's Alert (the send error stays in the database)."""
+    return Alert(
+        alert_id=row["alert_id"], score_before=row["score_before"], score_after=row["score_after"],
+        score_threshold=row["score_threshold"], trigger_title=row["trigger_title"], message=row["message"],
+        status=row["status"], created_at=row["created_at"],
+    )
+
+
 def _like(text: str) -> str:
     return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
@@ -290,10 +300,13 @@ class CaseStore:
                    COALESCE(p.admission_reason,
                             (SELECT substr(e.content, 1, {SUMMARY_CHARS}) FROM entries e
                               WHERE e.patient_id = p.id AND e.type = 'intake')) AS summary,
-                   r.score AS mock_score, r.model AS mock_model
+                   r.score AS mock_score, r.model AS mock_model,
+                   a.created_at AS alerted_at
               FROM patients p
               LEFT JOIN risk_assessments r
                      ON r.id = (SELECT MAX(id) FROM risk_assessments WHERE patient_id = p.id)
+              LEFT JOIN alerts a
+                     ON a.id = (SELECT MAX(id) FROM alerts WHERE patient_id = p.id)
               {where}
              ORDER BY {order}
              LIMIT ? OFFSET ?"""
@@ -318,6 +331,7 @@ class CaseStore:
                        if row["id"] in scores
                        else [ModelScore(model=row["mock_model"], score=row["mock_score"])]
                        if row["mock_score"] is not None else []),
+                alerted_at=row["alerted_at"],
                 created_at=row["created_at"], updated_at=row["updated_at"],
             )
             for row in rows
@@ -370,6 +384,59 @@ class CaseStore:
         with self._conn() as conn, db.transaction(conn):
             cursor = conn.execute("DELETE FROM patients WHERE id = ?", (case_id,))
             return cursor.rowcount > 0
+
+    # --- SMS alerts (app/alerting.py evaluates the rule; these read and write the log) ---
+
+    def latest_assessments(self, case_id: str, limit: int = 2) -> list[RiskAssessment]:
+        """The patient's most recent assessments, newest first. Raises CaseNotFound."""
+        with self._conn() as conn, db.transaction(conn, write=False):
+            if conn.execute("SELECT 1 FROM patients WHERE id = ?", (case_id,)).fetchone() is None:
+                raise CaseNotFound(case_id)
+            rows = conn.execute(
+                "SELECT * FROM risk_assessments WHERE patient_id = ? ORDER BY id DESC LIMIT ?",
+                (case_id, limit),
+            ).fetchall()
+        return [
+            RiskAssessment(
+                score=row["score"], ci_lower=row["ci_lower"], ci_upper=row["ci_upper"],
+                drivers=[Driver(**d) for d in json.loads(row["drivers"])],
+                imputed_fields=json.loads(row["imputed_fields"]),
+                model=row["model"], assessed_at=row["assessed_at"],
+            )
+            for row in rows
+        ]
+
+    def latest_alert(self, case_id: str) -> Alert | None:
+        """The patient's most recent alert, or None when they have never alerted. Raises CaseNotFound."""
+        with self._conn() as conn, db.transaction(conn, write=False):
+            if conn.execute("SELECT 1 FROM patients WHERE id = ?", (case_id,)).fetchone() is None:
+                raise CaseNotFound(case_id)
+            row = conn.execute(
+                "SELECT * FROM alerts WHERE patient_id = ? ORDER BY id DESC LIMIT 1", (case_id,)
+            ).fetchone()
+        return _alert(row) if row is not None else None
+
+    def list_alerts(self, case_id: str) -> list[Alert]:
+        """The patient's SMS alert log, newest first. Raises CaseNotFound."""
+        with self._conn() as conn, db.transaction(conn, write=False):
+            if conn.execute("SELECT 1 FROM patients WHERE id = ?", (case_id,)).fetchone() is None:
+                raise CaseNotFound(case_id)
+            rows = conn.execute(
+                "SELECT * FROM alerts WHERE patient_id = ? ORDER BY id DESC", (case_id,)
+            ).fetchall()
+        return [_alert(row) for row in rows]
+
+    def insert_alert(self, case_id: str, alert: Alert, error: str | None = None) -> None:
+        """Store one alert row (the rule already decided and tried to send). Raises CaseNotFound."""
+        with self._conn() as conn, db.transaction(conn):
+            if conn.execute("SELECT 1 FROM patients WHERE id = ?", (case_id,)).fetchone() is None:
+                raise CaseNotFound(case_id)
+            conn.execute(
+                "INSERT INTO alerts (alert_id, patient_id, score_before, score_after, score_threshold, "
+                "trigger_title, message, status, error, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (alert.alert_id, case_id, alert.score_before, alert.score_after, alert.score_threshold,
+                 alert.trigger_title, alert.message, alert.status, error, alert.created_at.isoformat()),
+            )
 
     # --- precomputed model predictions ---
 

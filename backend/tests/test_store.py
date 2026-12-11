@@ -58,12 +58,12 @@ class DatabaseCase(unittest.TestCase):
 
 class MigrationTests(DatabaseCase):
     def test_init_is_idempotent_and_sets_pragmas(self):
-        self.assertEqual(self.store.init(), 3)
+        self.assertEqual(self.store.init(), 4)
         conn = db.connect(self.path)
         try:
             self.assertEqual(conn.execute("PRAGMA journal_mode").fetchone()[0], "wal")
             self.assertEqual(conn.execute("PRAGMA foreign_keys").fetchone()[0], 1)
-            self.assertEqual(conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], 3)
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], 4)
         finally:
             conn.close()
 
@@ -82,7 +82,7 @@ class MigrationTests(DatabaseCase):
             db.migrate(self.path)
 
     def test_failed_migration_leaves_no_trace(self):
-        bad = [*db.MIGRATIONS, (4, "broken", "CREATE TABLE ok_table (x INTEGER);\nCREATE TABLE ok_table (x INTEGER);")]
+        bad = [*db.MIGRATIONS, (5, "broken", "CREATE TABLE ok_table (x INTEGER);\nCREATE TABLE ok_table (x INTEGER);")]
         with mock.patch.object(db, "MIGRATIONS", bad):
             with self.assertRaises(sqlite3.OperationalError):
                 db.migrate(self.path)
@@ -90,7 +90,7 @@ class MigrationTests(DatabaseCase):
         try:
             names = {r[0] for r in conn.execute("SELECT name FROM sqlite_master")}
             self.assertNotIn("ok_table", names)
-            self.assertEqual(conn.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0], 3)
+            self.assertEqual(conn.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0], 4)
         finally:
             conn.close()
 
@@ -434,7 +434,7 @@ class ModelInputTests(DatabaseCase):
         return report, out
 
     def read(self, out, name):
-        with (out / f"{name}.csv").open(newline="") as f:
+        with (out / f"{name}.csv").open(newline="", encoding="utf-8") as f:  # export_tables writes UTF-8
             return list(csv.DictReader(f))
 
     def test_export_is_a_plain_dump_in_the_models_shape(self):
@@ -595,7 +595,7 @@ class ModelInputTests(DatabaseCase):
             conn.execute("INSERT INTO entries (id, patient_id, type, title, content, created_at) "
                          "VALUES (?, ?, 'intake', 't', 'note', 't')", (pid, pid))
         conn.close()
-        self.assertEqual(db.migrate(old), 3)
+        self.assertEqual(db.migrate(old), 4)
         db.check_integrity(old)
         conn = db.connect(old)
         try:

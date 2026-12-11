@@ -50,6 +50,7 @@ export const en = {
   openingPatient: "Opening…",
   hospitalLabel: (n: number) => `Hospital ${n}`,
   syntheticBadge: "Synthetic",
+  smsAlertBadge: (time: string) => `SMS alert ${time}`,
   switchMockConfirm:
     "Switch patients? The open profile exists only in this browser and will be lost.",
 

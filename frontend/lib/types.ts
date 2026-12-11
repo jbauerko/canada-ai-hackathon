@@ -117,6 +117,20 @@ export interface PatientCase {
   model_risks?: RiskAssessment[];
 }
 
+// ---- SMS alerts (contract: GET /cases/{case_id}/alerts) ----
+
+/** One logged SMS alert: the rule evaluation and message for one crossing. */
+export interface Alert {
+  alert_id: string; // stable id, uuid hex
+  score_before: number | null; // previous assessment's score; null when the first assessment triggered
+  score_after: number; // score of the assessment that triggered the alert
+  score_threshold: number; // threshold in effect when the rule was evaluated
+  trigger_title: string; // title of the entry that triggered ("Initial intake" at case creation)
+  message: string; // exact SMS text sent (or that would have been sent, when skipped)
+  status: "sent" | "failed" | "skipped";
+  created_at: string; // ISO timestamp
+}
+
 // ---- Patient picker (contract: GET /patients) ----
 
 /** A model's full-window risk for one patient (one entry per model in the picker). */
@@ -138,6 +152,7 @@ export interface PatientSummary {
   hospital_num: number | null;
   summary: string | null; // admission reason, or the start of the intake note
   risks: ModelScore[]; // display order, embedding first; empty until any assessment exists
+  alerted_at: string | null; // created_at of the patient's latest SMS alert; null when they have never alerted
   created_at: string; // ISO timestamp
   updated_at: string; // ISO timestamp
 }

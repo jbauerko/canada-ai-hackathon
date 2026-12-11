@@ -170,6 +170,19 @@ class ModelScore(BaseModel):
     score: float
 
 
+class Alert(BaseModel):
+    """One SMS alert as the alerting rule logged it (docs/api-contract.md)."""
+
+    alert_id: str
+    score_before: float | None = None  # previous assessment's score; null when the first assessment triggered
+    score_after: float  # score of the assessment that triggered the alert
+    score_threshold: float  # threshold in effect when the rule was evaluated
+    trigger_title: str  # title of the entry that triggered ("Initial intake" at case creation)
+    message: str  # exact SMS text sent (or that would have been sent, when skipped)
+    status: Literal["sent", "failed", "skipped"]
+    created_at: datetime
+
+
 class PatientSummary(BaseModel):
     """One row of the patient picker: enough to recognise a patient, not the whole case."""
     case_id: str
@@ -183,6 +196,7 @@ class PatientSummary(BaseModel):
     # One entry per model with a stored prediction, in display order (embedding first). A patient the models cannot
     # score yet has the mock assessment's score instead; none until any assessment exists.
     risks: list[ModelScore] = Field(default_factory=list)
+    alerted_at: str | None = None  # created_at of the patient's latest SMS alert; null when they have never alerted
     created_at: datetime
     updated_at: datetime
 

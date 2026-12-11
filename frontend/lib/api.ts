@@ -567,6 +567,9 @@ function mockListPatients(params: {
           hospital_num: null,
           summary: mockCase.entries[0]?.content.slice(0, 140) ?? null,
           risks: mockCase.risk ? [{ model: mockCase.risk.model, score: mockCase.risk.score }] : [],
+          // Alerts fire right after an assessment, so the latest assessment's
+          // time is the plausible alerted_at — it makes the bell visible in mock mode.
+          alerted_at: mockCase.risk?.assessed_at ?? null,
           created_at: mockCase.entries[0]?.created_at ?? new Date().toISOString(),
           updated_at: mockCase.risk?.assessed_at ?? new Date().toISOString(),
         },

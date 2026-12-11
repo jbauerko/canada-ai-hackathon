@@ -47,6 +47,7 @@ export const fr: Dictionary = {
   openingPatient: "Ouverture…",
   hospitalLabel: (n: number) => `Hôpital ${n}`,
   syntheticBadge: "Synthétique",
+  smsAlertBadge: (time: string) => `Alerte SMS ${time}`,
   switchMockConfirm:
     "Changer de patient ? Le profil ouvert n'existe que dans ce navigateur et sera perdu.",
 
