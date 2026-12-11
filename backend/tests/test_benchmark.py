@@ -6,6 +6,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -96,10 +97,9 @@ class EndpointTests(unittest.TestCase):
         self.assertEqual((body["baseline"], body["by_cutoff"][0]["found"]["base-unmasked"]), ("base-unmasked", 30.0))
 
 
-class NothingPerPatientIsStoredTests(unittest.TestCase):
-    def test_the_database_has_no_place_for_a_baseline_or_an_outcome(self):
-        """The footnote's baseline is compared and discarded: model_predictions only accepts what the scoring script
-        stores for the trained models, and no table has an outcome column."""
+class NoOutcomeIsStoredTests(unittest.TestCase):
+    def test_the_database_has_no_outcome_column(self):
+        """The footnote compares models against the outcome only in aggregate; the outcome itself is never stored."""
         with tempfile.TemporaryDirectory() as tmp:
             path = str(Path(tmp) / "p.sqlite3")
             db.migrate(path)
@@ -109,16 +109,44 @@ class NothingPerPatientIsStoredTests(unittest.TestCase):
             conn.close()
         self.assertFalse({c for _, c in columns} & {"label", "mi_6h", "outcome"})
 
-    def test_the_real_database_holds_no_baseline_predictions(self):
-        from app import config
-        if not Path(config.DATABASE_PATH).exists():
-            self.skipTest("no local database")
-        conn = sqlite3.connect(f"file:{config.DATABASE_PATH}?mode=ro", uri=True)
-        try:
-            models = {m for (m,) in conn.execute("SELECT DISTINCT model FROM model_predictions")}
-        finally:
-            conn.close()
-        self.assertNotIn("base-unmasked", models)  # compared, summarised as percentages, then discarded
+
+class BaselineIsStoredPerPatientTests(unittest.TestCase):
+    """The baseline is scored for every patient like the other models, but only ever appears as a footnote."""
+
+    def setUp(self):
+        from app import ml_tool
+        from app.case_store import CaseStore
+        from app.schemas import Entry, EntryType, ExtractedFactor, Extraction, PatientProfile, RISK_FACTOR_KEYS, utcnow
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.store = CaseStore(str(Path(self.tmp.name) / "p.sqlite3"))
+        self.store.init()
+        extraction = Extraction(risk_factors=[ExtractedFactor(key=k, present=False) for k in RISK_FACTOR_KEYS])
+        intake = Entry(entry_id="a" * 32, type=EntryType.intake, title="t", content="chest pain", created_at=utcnow())
+        self.case = self.store.create_case(PatientProfile(name="P"), intake, extraction, ml_tool.assess)
+        at = datetime.now(timezone.utc)
+        rows = [(self.case.case_id, model, hours, prob, .05, {"ECG": 1.0}, [("x", 1.0)], "a" * 64, at)
+                for model, prob in (("embedding", .3), ("embedding-narrow", .1), ("base-unmasked", .9))
+                for hours in (0.0, 6.0)]
+        with self.store.bulk_write() as conn:
+            self.store.save_predictions(conn, rows)
+
+    def test_stored_for_the_patient_but_not_a_panel_or_a_list_score(self):
+        stored = {p.model for p in self.store.get_predictions(self.case.case_id)}
+        self.assertEqual(stored, {"embedding", "embedding-narrow", "base-unmasked"})  # the patient's own baseline score
+        case = self.store.get(self.case.case_id)
+        self.assertEqual([r.model for r in case.model_risks], ["embedding", "embedding-narrow"])
+        self.assertEqual(case.risk.model, "embedding")
+        (item,), _ = self.store.list_patients()
+        self.assertEqual([r.model for r in item.risks], ["embedding", "embedding-narrow"])
+
+    def test_the_snapshot_carries_it_for_the_footnote(self):
+        from app import snapshot
+        from app.hdn_schema import RawRecord
+        raw = RawRecord(presentation_time="2024-01-01T08:00:00Z")
+        snap = snapshot.reconstruct(self.case.case_id, None, raw, self.store.get_predictions(self.case.case_id), 6.0)
+        self.assertEqual({p.model for p in snap.predictions}, {"embedding", "embedding-narrow", "base-unmasked"})
+        self.assertEqual({p.model: p.probability for p in snap.predictions}["base-unmasked"], .9)
 
 
 if __name__ == "__main__":

@@ -154,8 +154,9 @@ class BaselineCutoff(BaseModel):
 
 
 class BaselineBenchmark(BaseModel):
-    """Aggregate-only comparison of the trained models with the unmasked baseline, for the footnote shown under every
-    model comparison. It holds percentages only: no patient-level prediction of the baseline is stored anywhere."""
+    """Cohort-wide context for the footnote shown under every model comparison: how the trained models compare with the
+    unmasked baseline across all patients. This file holds percentages only; each patient's own baseline score is
+    stored with the other models' predictions."""
     baseline: str  # e.g. "base-unmasked": the same model trained without masking
     metric: str  # what `found` measures
     patients: int
