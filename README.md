@@ -84,6 +84,9 @@ python scripts/score_patients.py              # both models, all cutoff hours; s
 python -m unittest discover -s tests          # database, import and API tests
 ```
 
+The model runner (both `score_patients.py` and the live rescore behind the UI) needs its own
+requirements — `pip install -r model/requirements.txt` (pandas, xgboost, scikit-learn, onnxruntime;
+the versions the models were trained with). On macOS, xgboost also needs OpenMP: `brew install libomp`.
 `score_patients.py` needs the model artifacts in `backend/model/models/` and downloads BGE-large on first
 use (about 1.3 GB). It stores every model's prediction for every patient and cutoff hour; the case and
 patient list show the `embedding` and `embedding-narrow` models side by side (embedding first). The ground-truth outcome is used only for the printed
