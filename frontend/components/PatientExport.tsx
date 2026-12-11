@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { downloadClinicalReport, textClinicalExport, textClinicalPages, type ClinicalReport } from "@/lib/api";
+import { downloadClinicalReport, textClinicalExport, textClinicalPdf, type ClinicalReport } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import type { Translator } from "@/lib/i18n";
 import { riskFactorTerms } from "@/lib/i18n/terms";
@@ -66,7 +66,7 @@ export function PatientExport({
 }: PatientExportProps) {
   const { t, locale } = useI18n();
   const [clipboard, setClipboard] = useState<"idle" | "copied" | "manual">("idle");
-  const [textKind, setTextKind] = useState<"summary" | "report" | "pages">("summary");
+  const [textKind, setTextKind] = useState<"summary" | "report" | "pdf">("summary");
   const [phone, setPhone] = useState("");
   const [sending, setSending] = useState(false);
   const [receipt, setReceipt] = useState<{ queued: number; total: number } | null>(null);
@@ -225,7 +225,7 @@ export function PatientExport({
     }
   }
 
-  function openText(kind: "summary" | "report" | "pages") {
+  function openText(kind: "summary" | "report" | "pdf") {
     setTextKind(kind);
     setPhone("");
     setReceipt(null);
@@ -242,9 +242,9 @@ export function PatientExport({
     setSending(true);
     setTextError("");
     try {
-      if (textKind === "pages") {
-        // The report's PDF rendered one page per picture message.
-        setReceipt(await textClinicalPages(patient.case_id, recipient, reportDocument()));
+      if (textKind === "pdf") {
+        // The report's own PDF, attached to one picture message.
+        setReceipt(await textClinicalPdf(patient.case_id, recipient, reportDocument()));
       } else {
         const report = textKind === "report" ? reportDocument() : null;
         const body = report ? [
@@ -281,7 +281,7 @@ export function PatientExport({
             {t(downloadState === "busy" ? "exportPreparing" : "exportDownload")}
           </button>
           <button type="button" role="menuitem" disabled={busy} onClick={print} className={item}>{t("exportPrint")}</button>
-          <button type="button" role="menuitem" disabled={busy} onClick={() => openText("pages")} className={item}>{t("exportTextPages")}</button>
+          <button type="button" role="menuitem" disabled={busy} onClick={() => openText("pdf")} className={item}>{t("exportTextPdf")}</button>
         </div></div>
       </div>
       {downloadState === "error" && <p role="alert" className="absolute left-0 top-full z-10 mt-1 whitespace-nowrap rounded bg-white px-2 py-1 text-sm text-red-700 shadow">{t("exportDownloadError")}</p>}
@@ -311,11 +311,11 @@ export function PatientExport({
         className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-stone-200 bg-white p-5 shadow-xl backdrop:bg-stone-900/40">
         <form onSubmit={(event) => { event.preventDefault(); void sendText(); }} className="space-y-4">
           <h2 id="patient-export-text-title" className="text-base font-semibold">
-            {t(textKind === "summary" ? "exportTextSummary" : textKind === "pages" ? "exportTextPages" : "exportTextReport")}
+            {t(textKind === "summary" ? "exportTextSummary" : textKind === "pdf" ? "exportTextPdf" : "exportTextReport")}
           </h2>
           <p className="text-sm text-stone-700">{t(textKind === "summary"
             ? "exportTextSummaryHelp"
-            : textKind === "pages" ? "exportTextPagesHelp" : "exportTextReportHelp")}</p>
+            : textKind === "pdf" ? "exportTextPdfHelp" : "exportTextReportHelp")}</p>
           <label className="block text-sm font-medium">
             {t("exportPhone")}
             <input type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} required

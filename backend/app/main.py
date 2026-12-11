@@ -9,6 +9,7 @@ import asyncio
 import re
 import sqlite3
 import uuid
+from datetime import timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager, suppress
 from typing import Literal
@@ -23,6 +24,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import AwareDatetime
 
 from . import agent, alerting, benchmarks, config, driver_notes, factor_overview, flags, guidance, next_steps, outcomes, intake_parse, ml_tool, patient_brief, snapshot, translate, transcribe, vision, vocabulary
+from . import case_store
 from .case_store import CaseNotFound, CaseStore
 from . import document_parse, evidence_draft, live_scoring, patient_export, review_queue
 from .hdn_schema import ECG_VALUES, LAB_UNITS
@@ -287,12 +289,23 @@ def get_case(case_id: str) -> PatientCase:
 def add_entry(case_id: str, body: EntryCreate, background: BackgroundTasks) -> PatientCase:
     _case_or_404(case_id)
     extraction, categories = _extract_and_map(body.content, body.triage)
+    if body.occurred_at:
+        stamped = body.occurred_at if body.occurred_at.tzinfo else body.occurred_at.replace(tzinfo=timezone.utc)
+    else:
+        # A note typed now belongs to the chart's own timeline: on a record from the past the wall clock would
+        # drag the shared simulation clock out to today, so it is held inside the chart's scored window.
+        stamped = utcnow()
+        presented = store.presentation_time(case_id)
+        if presented is not None:
+            if presented.tzinfo is None:
+                presented = presented.replace(tzinfo=timezone.utc)
+            stamped = min(stamped, presented + timedelta(hours=case_store.PRIMARY_CUTOFF_HOURS))
     entry = Entry(
         entry_id=uuid.uuid4().hex,
         type=EntryType(body.type),
         title=body.title,
         content=body.content,
-        created_at=utcnow(),
+        created_at=stamped,
     )
     try:
         case = store.add_entry(case_id, entry, extraction, ml_tool.assess, triage=body.triage, categories=categories)
@@ -696,26 +709,22 @@ def text_clinical_export(case_id: str, body: patient_export.TextExport) -> patie
     return patient_export.text_export(body)
 
 
-@app.post("/cases/{case_id}/exports/pages", response_model=patient_export.TextReceipt)
-def text_clinical_pages(case_id: str, body: patient_export.PageExport) -> patient_export.TextReceipt:
-    """The full report as picture messages: its PDF rendered one page per MMS."""
+@app.post("/cases/{case_id}/exports/mms", response_model=patient_export.TextReceipt)
+def text_clinical_pdf(case_id: str, body: patient_export.PdfExport) -> patient_export.TextReceipt:
+    """The full report as one MMS carrying its PDF."""
     _case_or_404(case_id)
-    return patient_export.page_export(body)
+    return patient_export.pdf_export(body)
 
 
-@app.get("/exports/pages/{token}/{name}")
-def export_page(token: str, name: str) -> Response:
-    # Twilio fetches each page here while queueing the picture messages; the
+@app.api_route("/exports/files/{token}/{name}", methods=["GET", "HEAD"])
+def export_file(token: str, name: str) -> Response:
+    # Twilio fetches the PDF here (GET and HEAD) while queueing the message; the
     # token is the only credential and it expires with the export.
-    if not name.endswith(".png"):
-        raise HTTPException(status_code=404, detail="This report page has expired")
-    index = name.removesuffix(".png")
-    if not index.isdigit():
-        raise HTTPException(status_code=404, detail="This report page has expired")
-    png = patient_export.serve_page(token, int(index))
-    if png is None:
-        raise HTTPException(status_code=404, detail="This report page has expired")
-    return Response(png, media_type="image/png")
+    document = patient_export.serve_pdf(token) if name == patient_export.PDF_FILENAME else None
+    if document is None:
+        raise HTTPException(status_code=404, detail="This report has expired")
+    return Response(document, media_type="application/pdf",
+                    headers={"Content-Disposition": f'inline; filename="{patient_export.PDF_FILENAME}"'})
 
 
 def _case_or_404(case_id: str) -> PatientCase:

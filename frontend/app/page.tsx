@@ -394,7 +394,7 @@ export default function Home() {
             action={(brief) => (
               <div className="flex flex-wrap items-center gap-2">
                 <PatientExport
-                  key={caseData.case_id}
+                  key={`export:${caseData.case_id}`}
                   patient={{ ...caseData, risk_factors: visibleFactors }}
                   brief={brief}
                   asOf={asOfIso}
@@ -407,7 +407,7 @@ export default function Home() {
                   busy={scrub.loading}
                 />
                 <AddEntrySection
-                  key={caseData.case_id}
+                  key={`add-entry:${caseData.case_id}`}
                   caseId={caseData.case_id}
                   slim
                   onEvidenceSaved={() => { refreshQueue(); refreshClock(); getCase(caseData.case_id).then(setCaseData).catch(() => {}); }}
@@ -484,7 +484,7 @@ export default function Home() {
                 </div>
               )}
               <div className="mb-2 flex justify-end">
-                <OutcomeReveal key={caseData.case_id} caseId={caseData.case_id} />
+                <OutcomeReveal key={`outcome:${caseData.case_id}`} caseId={caseData.case_id} />
               </div>
               <SnapshotData scrub={scrub} />
             </div>
@@ -504,7 +504,7 @@ export default function Home() {
           <div className="flex flex-col gap-2">
             {scrub.failed && <p role="status" className="text-sm text-red-700">{t("scrubError")}</p>}
             <RiskTrend
-              key={caseData.case_id}
+              key={`trend:${caseData.case_id}`}
               asOf={clock.asOf}
               scrub={scrub}
               entries={caseData.entries}

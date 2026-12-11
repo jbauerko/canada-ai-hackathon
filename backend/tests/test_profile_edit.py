@@ -47,6 +47,17 @@ class ProfileEditTest(unittest.TestCase):
         entries = self.api.get(f"/cases/{self.case_id}").json()["entries"]
         self.assertEqual(entries[-1]["type"], "other")
 
+    def test_entry_can_carry_its_own_clinical_time(self):
+        response = self.api.post(f"/cases/{self.case_id}/entries", json={
+            "type": "visit", "title": "H&P", "content": "Exam: clear.", "occurred_at": "2026-01-01T13:25:00Z"})
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertTrue(response.json()["entries"][-1]["created_at"].startswith("2026-01-01T13:25:00"))
+
+    def test_a_note_typed_now_does_not_stretch_a_past_records_clock(self):
+        before = self.api.get("/simulation-clock").json()["ends_at"]
+        self.api.post(f"/cases/{self.case_id}/entries", json={"type": "visit", "title": "x", "content": "Wall clock note"})
+        self.assertEqual(self.api.get("/simulation-clock").json()["ends_at"], before)
+
     def test_edit_changes_only_what_is_sent_and_rewrites_bmi(self):
         before = self.api.get(f"/cases/{self.case_id}").json()
         self.assertEqual(before["measurements"], {"weight_kg": 80.0, "height_cm": None})

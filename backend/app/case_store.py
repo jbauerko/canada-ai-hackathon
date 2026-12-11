@@ -395,6 +395,11 @@ class CaseStore:
         with self._conn() as conn, db.transaction(conn, write=False):
             return _load_case(conn, case_id)
 
+    def presentation_time(self, case_id: str) -> datetime | None:
+        with self._conn() as conn:
+            row = conn.execute("SELECT presentation_time FROM patients WHERE id = ?", (case_id,)).fetchone()
+        return datetime.fromisoformat(row["presentation_time"]) if row and row["presentation_time"] else None
+
     def simulation_clock(self) -> SimulationClock:
         with self._conn() as conn, db.transaction(conn, write=False):
             row = conn.execute(
