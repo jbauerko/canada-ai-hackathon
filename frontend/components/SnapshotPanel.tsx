@@ -265,7 +265,7 @@ export function SnapshotData({ scrub }: { scrub: TimeScrub }) {
       // Past the patient's last scored cutoff the moment cannot follow the
       // clock further; the note says so instead of implying it could.
       note={scrub.pastLastCutoff ? t("scrubLastScored") : t("scrubSubtitle")}
-      className="lg:min-h-full"
+      className="flex-1 min-h-0"
     >
       <div className="space-y-4">
         <Block title={t("scrubComplaint")}>

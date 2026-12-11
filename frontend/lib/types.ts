@@ -107,6 +107,7 @@ export interface Snapshot {
   imaging: SnapshotImaging[];
   predictions: ModelPrediction[];
   driver_values?: Record<string, string>; // recorded evidence by model evidence group
+  driver_sources?: Record<string, string>; // provenance for driver_values: the recorded resource behind each group's value (hover)
   decision?: Decision | null; // the embedding model's call at `hours`
   narrow_decision?: Decision | null;
   disagreement?: Disagreement | null; // narrow vs embedding at `hours`
@@ -269,6 +270,27 @@ export interface PatientBrief {
 export interface Guidance {
   narrative: string; // guideline context for the clinician; claims carry markers [1]..[n]
   citations: Citation[]; // citations[i] backs marker [i+1]; quotes verbatim, machine-validated
+  model: string; // Cohere chat model id, or "mock" from the frontend mock adapter
+}
+
+// ---- Guideline-based next steps (contract: GET /cases/{id}/next-steps) ----
+
+export type NextStepCategory = "medication" | "follow_up" | "lifestyle";
+export type NextStepPriority = "high" | "moderate" | "routine";
+
+export interface NextStep {
+  id: string; // stable within the response; keys the clinician's "reviewed" checkbox
+  category: NextStepCategory;
+  priority: NextStepPriority;
+  action: string; // short imperative, e.g. "Initiate moderate-intensity statin therapy"
+  detail: string | null; // target / dosing / timing detail
+  rationale: string; // short clinician-facing rationale, canonical English
+  factor_key: string | null; // tracked risk factor this step speaks to, or null
+  citation: Citation | null; // machine-validated verbatim guideline excerpt
+}
+
+export interface NextSteps {
+  steps: NextStep[]; // grouped client-side by category, most important first within each
   model: string; // Cohere chat model id, or "mock" from the frontend mock adapter
 }
 

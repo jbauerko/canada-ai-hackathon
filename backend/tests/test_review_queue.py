@@ -242,6 +242,7 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(frames[-1].labs[0].value, 27)
         self.assertEqual(frames[-1].predictions[0].cutoff_hours, 6)
         self.assertEqual(frames[-1].driver_values, frames[1].driver_values)
+        self.assertEqual(frames[-1].driver_sources, frames[1].driver_sources)
 
     def test_reviewed_lab_is_idempotent_and_new_revisions_cannot_be_overwritten(self):
         patient = self.patient("Lab patient", .2)

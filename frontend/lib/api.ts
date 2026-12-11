@@ -30,6 +30,8 @@ import type {
   IntakeParseResult,
   ModelFlags,
   ModelPrediction,
+  NextStep,
+  NextSteps,
   PatientCase,
   PatientList,
   PatientSort,
@@ -401,6 +403,16 @@ export async function getGuidance(caseId: string, signal?: AbortSignal): Promise
     return await request<Guidance>(`/cases/${encodeURIComponent(caseId)}/guidance`, { signal });
   } catch (err) {
     if (isUnreachable(err)) return mockGuidance();
+    throw err;
+  }
+}
+
+/** Guideline-based next steps (contract: GET /cases/{id}/next-steps). */
+export async function getNextSteps(caseId: string, signal?: AbortSignal): Promise<NextSteps> {
+  try {
+    return await request<NextSteps>(`/cases/${encodeURIComponent(caseId)}/next-steps`, { signal });
+  } catch (err) {
+    if (isUnreachable(err)) return mockNextSteps();
     throw err;
   }
 }
@@ -802,6 +814,60 @@ function mockGuidance(): Guidance {
     citations,
     model: "mock",
   };
+}
+
+/** Canned next steps in the same shape the live endpoint returns; the amber
+ *  "mock" stamp on the panel flags them as fixture data. */
+function mockNextSteps(): NextSteps {
+  mockActive = true;
+  const steps: NextStep[] = [
+    {
+      id: "step-1",
+      category: "medication",
+      priority: "high",
+      action: "Initiate moderate-intensity statin therapy",
+      detail: "Titrate to reach the guideline-recommended LDL cholesterol target",
+      rationale:
+        "The patient's documented hyperlipidemia is addressed by first-line statin therapy in the secondary-prevention pathway.",
+      factor_key: "hyperlipidemia",
+      citation: {
+        factor_key: "hyperlipidemia",
+        quote: "Lipid-lowering therapy should be titrated to reach guideline-recommended LDL cholesterol targets.",
+        source: "mock-guidelines.md",
+        section: "Secondary prevention",
+        url: null,
+      },
+    },
+    {
+      id: "step-2",
+      category: "lifestyle",
+      priority: "moderate",
+      action: "Offer comprehensive tobacco cessation support at every encounter",
+      detail: null,
+      rationale:
+        "Guideline care advises complete tobacco cessation for any patient with a documented smoking history.",
+      factor_key: "smoking",
+      citation: {
+        factor_key: "smoking",
+        quote: "All patients who smoke should be advised to quit and offered a comprehensive cessation intervention.",
+        source: "mock-guidelines.md",
+        section: "Secondary prevention",
+        url: null,
+      },
+    },
+    {
+      id: "step-3",
+      category: "follow_up",
+      priority: "routine",
+      action: "Schedule follow-up blood work at three months",
+      detail: "HbA1c and a fasting lipid panel",
+      rationale:
+        "Routine follow-up testing keeps the documented risk factors on the clinician's radar between visits.",
+      factor_key: "diabetes",
+      citation: null,
+    },
+  ];
+  return { steps, model: "mock" };
 }
 
 /** The patient's actual outcome, on request: true/false, or null when no label is available. */

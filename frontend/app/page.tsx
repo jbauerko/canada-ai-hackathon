@@ -31,10 +31,12 @@ import type { AddEntryRequest, CreateCaseRequest, Guidance, PatientCase, TriageA
 import { AddEntrySection } from "@/components/AddEntrySection";
 import { AppShell } from "@/components/AppShell";
 import { GuidancePanel } from "@/components/GuidancePanel";
+import { NextStepsPanel } from "@/components/NextStepsPanel";
 import { IntakeForm } from "@/components/IntakeForm";
 import { PatientSidebar } from "@/components/PatientSidebar";
 import { PatientExport } from "@/components/PatientExport";
 import { PatientSummaryBar } from "@/components/PatientSummaryBar";
+import { OutcomeReveal } from "@/components/OutcomeReveal";
 import { PatientTimeSlider } from "@/components/PatientTimeSlider";
 import { RiskPanel } from "@/components/RiskPanel";
 import { ReviewControls } from "@/components/ReviewControls";
@@ -44,7 +46,6 @@ import { latestAdmitted } from "@/lib/occupancy";
 import { SnapshotData } from "@/components/SnapshotPanel";
 import { RiskTrend } from "@/components/RiskTrend";
 import { noteHour } from "@/lib/riskTrend";
-import { Disclosure } from "@/components/chart";
 import { TimeSlider } from "@/components/TimeSlider";
 import { Timeline } from "@/components/Timeline";
 import { useI18n, type Translator } from "@/lib/i18n";
@@ -157,18 +158,11 @@ export default function Home() {
     : scoreStatus?.status === "failed" ? t("scoreFailed")
     : !displayRisk ? t("scoreUnavailable") : null;
   const decision = snapshot ? snapshot.decision : caseData?.decision;
-  const narrowDecision = snapshot ? snapshot.narrow_decision : caseData?.narrow_decision;
   const disagreement = snapshot ? snapshot.disagreement : caseData?.disagreement;
   const hasTrend = latest !== null && scrub.trajectory.some(({ model }) => model === "embedding");
-  const otherNotes = hasTrend && latest
-    ? caseData?.entries.filter((note) => {
-        const hour = noteHour(note, latest);
-        const recorded = clock.asOf === null || Date.parse(note.recorded_at ?? note.created_at) <= clock.asOf;
-        return recorded && (!Number.isFinite(hour) || hour < 0 || hour > (latest.cutoffs.at(-1) ?? latest.hours));
-      }) ?? []
-    : [];
   const timelineNotes = !hasTrend ? caseData?.entries.filter((entry) => clock.asOf === null ||
     Date.parse(entry.recorded_at ?? entry.created_at) <= clock.asOf) ?? [] : [];
+  const showNotesColumn = timelineNotes.length > 0;
   const [intakeBusy, setIntakeBusy] = useState(false);
   const [addBusy, setAddBusy] = useState(false);
   const [selectBusy, setSelectBusy] = useState(false);
@@ -352,7 +346,7 @@ export default function Home() {
             : beforeTriage ? t("scrubBeforeTriage") : t("selectPatient")
         } />
       ) : (
-        <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1">
+        <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
           <PatientSummaryBar
             caseId={caseData.case_id}
             profile={caseData.profile}
@@ -386,67 +380,83 @@ export default function Home() {
             )}
           />
 
-          <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-3">
-            {/* Column A: the risk assessment and model comparison. */}
-            <div className="flex min-w-0 flex-col gap-4 lg:min-h-0 lg:overflow-y-auto lg:pr-1">
-              {scoreNote && (
-                <div className="rounded-md border border-stone-200 bg-white px-4 py-2 text-xs text-stone-700">
-                  <p role="status">{scoreNote}</p>
-                  {scoreStatus?.status === "failed" && (
-                    <button type="button" className="mt-1 underline"
-                      onClick={() => void retryScore(caseData.case_id).then(refreshQueue).catch((err) => setError(messageFrom(err, t)))}>
-                      {t("scoreRetry")}
-                    </button>
-                  )}
-                </div>
+          {/* One scroll for the whole page: the columns render at their natural
+              height and this container scrolls, like the mobile layout always
+              has. The narrow model's comparison stays folded into the call
+              behind its toggle — no separate popup when the models'
+              relationship changes while scrubbing. */}
+          {scoreNote && (
+            <div className="rounded-md border border-stone-200 bg-white px-4 py-2 text-xs text-stone-700">
+              <p role="status">{scoreNote}</p>
+              {scoreStatus?.status === "failed" && (
+                <button type="button" className="mt-1 underline"
+                  onClick={() => void retryScore(caseData.case_id).then(refreshQueue).catch((err) => setError(messageFrom(err, t)))}>
+                  {t("scoreRetry")}
+                </button>
               )}
-              {displayRisk ? (
-                <div className="lg:sticky lg:top-0 lg:z-10 lg:shrink-0">
-                  <RiskPanel
-                    risk={displayRisk}
-                    decision={primaryRisk ? decision : narrowDecision}
-                    narrowRisk={primaryRisk ? narrowRisk : undefined}
-                    narrowDecision={narrowDecision}
-                    narrowDisagreement={disagreement}
-                    profile={caseData.profile}
-                    recordedValues={snapshot?.driver_values}
-                  />
-                </div>
-              ) : null}
             </div>
+          )}
+          {primaryRisk ? (
+            <RiskPanel
+              risk={primaryRisk}
+              decision={decision}
+              narrowRisk={narrowRisk}
+              narrowDisagreement={disagreement}
+              profile={caseData.profile}
+              recordedValues={snapshot?.driver_values}
+              recordedSources={snapshot?.driver_sources}
+            />
+          ) : null}
 
-            {/* Column B: everything known at the slider's moment. */}
-            <div className="min-w-0 lg:min-h-0">
-              <div className="lg:h-full lg:overflow-y-auto lg:pr-1">
-                {!mockMode && (
-                  <div className="mb-3 rounded-md border border-stone-200 bg-white p-3">
-                    <p className="mb-2 text-xs leading-relaxed text-stone-700">{t("reviewClinicalNotice")}</p>
-                    <ReviewControls key={`review:${caseData.case_id}`} caseId={caseData.case_id} asOf={asOfIso} onSaved={refreshQueue} />
-                    <ReviewedEvidence key={`evidence:${caseData.case_id}`} caseId={caseData.case_id}
-                      onSaved={() => { refreshQueue(); refreshClock(); }} />
-                  </div>
-                )}
-                <SnapshotData scrub={scrub} />
-              </div>
-            </div>
-
-            <div className="flex min-w-0 flex-col gap-4 lg:min-h-0 lg:overflow-y-auto lg:pr-1">
+          <div className={`grid gap-4 ${showNotesColumn
+            ? "lg:grid-cols-3" : "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"}`}>
+            {/* Each column is capped near the viewport height and the grid
+                stretches them equal so the columns' cards align along the
+                bottom. Every card is bounded by its column and scrolls
+                INTERNALLY - no column scrolls its cards as a group (the
+                column overflow is only an edge-case safety). The page scroll
+                carries the risk document above and the trend below. */}
+            {/* Column A: the guideline context, with the guideline-based
+                next-steps checklist beneath it: score → guideline
+                context → what to do next. */}
+            <div className="flex min-w-0 flex-col gap-4 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
               <GuidancePanel
                 key={guidanceVersion}
                 caseId={caseData.case_id}
                 refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
                 onLoaded={(value) => setExportGuidance({ key: guidanceVersion, value })}
               />
-              {timelineNotes.length > 0 && <Timeline entries={timelineNotes} translations={translations} />}
-              {otherNotes.length > 0 && (
-                <Disclosure summary={t("scrubOtherNotes")}>
-                  <Timeline entries={otherNotes} translations={translations} />
-                </Disclosure>
-              )}
+              <NextStepsPanel
+                key={`steps:${caseData.case_id}:${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
+                caseId={caseData.case_id}
+                refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
+              />
             </div>
+
+            {/* Column B: everything known at the slider's moment. */}
+            <div className="flex min-w-0 flex-col lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
+              {!mockMode && (
+                <div className="mb-3 rounded-md border border-stone-200 bg-white p-3">
+                  <p className="mb-2 text-xs leading-relaxed text-stone-700">{t("reviewClinicalNotice")}</p>
+                  <ReviewControls key={`review:${caseData.case_id}`} caseId={caseData.case_id} asOf={asOfIso} onSaved={refreshQueue} />
+                  <ReviewedEvidence key={`evidence:${caseData.case_id}`} caseId={caseData.case_id}
+                    onSaved={() => { refreshQueue(); refreshClock(); }} />
+                </div>
+              )}
+              <div className="mb-2 flex justify-end">
+                <OutcomeReveal key={caseData.case_id} caseId={caseData.case_id} />
+              </div>
+              <SnapshotData scrub={scrub} />
+            </div>
+
+            {showNotesColumn && (
+              <div className="flex min-w-0 flex-col lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
+                {timelineNotes.length > 0 && <Timeline entries={timelineNotes} translations={translations} />}
+              </div>
+            )}
           </div>
 
-          <div className="flex flex-col gap-2 lg:shrink-0">
+          <div className="flex flex-col gap-2">
             {scrub.failed && <p role="status" className="text-sm text-red-700">{t("scrubError")}</p>}
             <RiskTrend
               key={caseData.case_id}

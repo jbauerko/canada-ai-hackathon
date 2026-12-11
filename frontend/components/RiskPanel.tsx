@@ -1,49 +1,67 @@
 "use client";
 
 /**
- * The risk panel displays the model's estimated MI probability and its review flag.
+ * The risk panel displays the model's MI risk factor and its review flag.
  *
  * Each driver pairs its signed model contribution with the recorded values available at the scoring cutoff.
  */
 
+import { useState } from "react";
 import { fallbackDecision, HIGH_RISK_DISPLAY } from "@/lib/flags";
 import type { Decision, Disagreement, Driver, PatientProfile, RiskAssessment } from "@/lib/types";
 import { driverTerms } from "@/lib/i18n/terms";
 import { useI18n } from "@/lib/i18n";
-import { ChartSection, Disclosure, EcgStrip, Stamp } from "./chart";
+import { ChartSection, Disclosure, Stamp } from "./chart";
 import { formatPercent, formatTimestamp } from "./ui";
+
+/** Drivers that show directly; the rest stay one disclosure away. */
+const VISIBLE_DRIVERS = 10;
 
 function DriverRow({
   driver,
   maxAbs,
   evidence,
+  source,
   inPoints,
 }: {
   driver: Driver;
   maxAbs: number;
-  evidence?: string;
+  /** Recorded values at the scoring cutoff; when empty the raw model value stands in. */
+  evidence: string[];
+  /** Which recorded resource supplied the evidence, shown on hover. */
+  source?: string;
   inPoints: boolean;
 }) {
   const { locale, t } = useI18n();
   const width = maxAbs > 0 ? (Math.abs(driver.contribution) / maxAbs) * 100 : 0;
   const increases = driver.contribution >= 0;
-  const valueText = evidence ?? (driver.value == null
-    ? t("unknownValue")
-    : typeof driver.value === "boolean"
-      ? (driver.value ? t("yesValue") : t("noValue"))
-      : String(driver.value));
+  const values = evidence.length > 0
+    ? evidence
+    : [driver.value == null
+      ? t("unknownValue")
+      : typeof driver.value === "boolean"
+        ? (driver.value ? t("yesValue") : t("noValue"))
+        : String(driver.value)];
   const label = driverTerms[locale][driver.feature] ?? driver.feature;
   return (
-    <li className="text-xs">
+    <li className="text-xs" title={source}>
       <div className="flex items-baseline justify-between gap-2">
-        <div className="min-w-0 break-words">
-          <span className="font-medium text-stone-800">{label}</span>
-          <span className="text-stone-600"> · {valueText}</span>
-        </div>
+        <span className="min-w-0 break-words font-medium text-stone-800">{label}</span>
         <span className={`shrink-0 font-mono ${increases ? "text-stone-800" : "text-stone-600"}`}>
           {increases ? "+" : ""}{driver.contribution.toFixed(2)}{inPoints ? " pp" : ""}
         </span>
       </div>
+      {/* The recorded value reads under the label — one line of text, or
+          bullets when the driver carries more than one recorded value. */}
+      {values.length === 1 ? (
+        <p className="mt-0.5 text-stone-600">{values[0]}</p>
+      ) : (
+        <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-stone-600">
+          {values.map((value) => (
+            <li key={value}>{value}</li>
+          ))}
+        </ul>
+      )}
       <div className="mt-1 h-[3px] border-t border-dotted border-stone-300" aria-hidden="true">
         <div
           className={`-mt-[2px] h-[3px] transition-[width] ${increases ? "bg-stone-800" : "bg-stone-400"}`}
@@ -58,78 +76,89 @@ export function RiskPanel({
   risk,
   decision,
   narrowRisk,
-  narrowDecision,
   narrowDisagreement,
   recordedValues,
+  recordedSources,
   profile,
 }: {
   risk: RiskAssessment;
   /** The binary call. Absent only for the offline mock case, which falls back to the default threshold. */
   decision?: Decision | null;
-  /** The narrow model's score, when it scored the patient: shown as a permanent comparison line, never a popup. */
+  /** The narrow model's score, when it scored the patient: revealed by the comparison toggle. */
   narrowRisk?: RiskAssessment | undefined;
-  narrowDecision?: Decision | null;
-  /** Narrow-vs-embedding state at the same moment (kind/delta/narrow_flagged). */
+  /** Narrow-vs-embedding state at the same moment; supplies the flag threshold when present. */
   narrowDisagreement?: Disagreement | null;
   recordedValues?: Record<string, string>;
+  /** Provenance per evidence group (backend `driver_sources`): the resource behind each recorded value. */
+  recordedSources?: Record<string, string>;
   profile: PatientProfile;
 }) {
   const { locale, t } = useI18n();
-  const primaryCall = decision ?? fallbackDecision(risk.score);
-  const useNarrow = !primaryCall.flagged && narrowRisk &&
-    (narrowDecision?.flagged ?? narrowDisagreement?.narrow_flagged);
-  const displayedRisk = useNarrow ? narrowRisk : risk;
-  const call = useNarrow
-    ? narrowDecision ?? { ...primaryCall, flagged: true, probability: narrowRisk.score }
-    : primaryCall;
+  const [showNarrow, setShowNarrow] = useState(false);
+  const call = decision ?? fallbackDecision(risk.score);
+  // A 50%+ probability is the alarm tier: red over the ordinary blue accent.
   const high = call.probability >= HIGH_RISK_DISPLAY;
-  const drivers = [...displayedRisk.drivers].sort(
+  // The narrow model's own call, from its score against the threshold — never inherited from the full model's.
+  const narrowThreshold = narrowDisagreement?.threshold ?? call.threshold;
+  const narrowFlagged = narrowRisk ? narrowRisk.score >= narrowThreshold : call.flagged;
+  const narrowHigh = narrowRisk ? narrowRisk.score >= HIGH_RISK_DISPLAY : false;
+  const drivers = [...risk.drivers].sort(
     (a, b) => Math.abs(b.contribution) - Math.abs(a.contribution),
   );
-  const topDrivers = drivers.slice(0, 3);
+  const topDrivers = drivers.slice(0, VISIBLE_DRIVERS);
+  const restDrivers = drivers.slice(VISIBLE_DRIVERS);
   const recordedAge = profile.age == null ? undefined : t("ageYears")(profile.age);
   const recordedSex = profile.sex === "male" ? t("male") : profile.sex === "female" ? t("female") : undefined;
-  const evidenceFor = (feature: string) => {
-    if (feature === "Demographics") return [recordedAge, recordedSex].filter(Boolean).join(" · ") || undefined;
-    if (feature === "age") return recordedAge;
-    if (feature === "sex") return recordedSex;
-    return recordedValues?.[feature];
+  const evidenceFor = (feature: string): string[] => {
+    if (feature === "Demographics") return [recordedAge, recordedSex].filter(Boolean) as string[];
+    if (feature === "age") return recordedAge ? [recordedAge] : [];
+    if (feature === "sex") return recordedSex ? [recordedSex] : [];
+    const recorded = recordedValues?.[feature];
+    return recorded ? [recorded] : [];
+  };
+  // Hover provenance: the backend's source sentence per group; profile-derived
+  // rows name the profile. A row without recorded evidence carries no tooltip.
+  const sourceFor = (feature: string): string | undefined =>
+    feature === "Demographics" || feature === "age" || feature === "sex"
+      ? t("profileSource")
+      : recordedSources?.[feature];
+  const rowProps = (driver: Driver) => {
+    const evidence = evidenceFor(driver.feature);
+    return {
+      driver,
+      maxAbs,
+      evidence,
+      source: evidence.length > 0 ? sourceFor(driver.feature) : undefined,
+      inPoints,
+    };
   };
   const maxAbs = drivers.length > 0 ? Math.max(...drivers.map((d) => Math.abs(d.contribution))) : 0;
-  const isMockModel = displayedRisk.model === "mock";
-  const inPoints = displayedRisk.driver_unit === "probability_points";
+  const isMockModel = risk.model === "mock";
+  const inPoints = risk.driver_unit === "probability_points";
   const terms = driverTerms[locale];
-  const imputedLabels = displayedRisk.imputed_fields.map((field) => terms[field] ?? field);
+  const imputedLabels = risk.imputed_fields.map((field) => terms[field] ?? field);
 
   return (
-    <ChartSection
-      label={t("riskTitle")}
-      note={t("assessedAt")(formatTimestamp(displayedRisk.assessed_at, locale))}
-      noteClassName="hidden 2xl:block"
-      action={
-        // Only the mock scorer is badged; trained models don't need a stamp.
-        isMockModel ? (
-          <Stamp tone="amber" title={t("mockModelTitle")}>
-            {t("mockModelBadge")}
-          </Stamp>
-        ) : undefined
-      }
-    >
+    <ChartSection>
+      {/* The document spans the page: verdict and factor read as one band,
+          the drivers fill the width beneath it in two columns. */}
       <div>
-        <p
-          className={`text-2xl font-semibold leading-tight tracking-tight transition-colors 2xl:text-3xl ${
-            high ? "text-red-700" : call.flagged ? "text-blue-700" : "text-stone-900"
-          }`}
-        >
-          {call.flagged ? t("queuePriorityFlagged") : t("verdictNotFlagged")}
-        </p>
-        <div className="mt-1.5 flex items-baseline gap-3">
-          <span className="text-xs text-stone-500">{t("confidenceLabel")}</span>
-          <span
-            className={`font-mono text-2xl font-semibold tracking-tighter transition-colors ${high ? "text-red-700" : call.flagged ? "text-blue-700" : "text-stone-800"}`}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
+          <p
+            className={`text-2xl font-semibold leading-tight tracking-tight transition-colors 2xl:text-3xl ${
+              high ? "text-red-700" : call.flagged ? "text-blue-700" : "text-stone-900"
+            }`}
           >
-            {formatPercent(call.probability)}
-          </span>
+            {call.flagged ? t("verdictInvestigate") : t("verdictNotFlagged")}
+          </p>
+          <div className="flex items-baseline gap-3">
+            <span className="text-xs text-stone-500">{t("confidenceLabel")}</span>
+            <span
+              className={`font-mono text-2xl font-semibold tracking-tighter transition-colors ${high ? "text-red-700" : call.flagged ? "text-blue-700" : "text-stone-800"}`}
+            >
+              {formatPercent(call.probability)}
+            </span>
+          </div>
         </div>
         <div className="mt-2 h-1.5 w-full rounded-[2px] bg-stone-100" role="presentation">
           <div
@@ -137,41 +166,71 @@ export function RiskPanel({
             style={{ width: `${Math.max(2, Math.min(100, call.probability * 100))}%` }}
           />
         </div>
-        <p className="mt-1.5 text-xs text-stone-400">{t("flaggedAtNote")(formatPercent(call.threshold))}</p>
 
-      {narrowRisk && (
-        <p className="mt-2 min-h-[2.5rem] text-xs leading-5">
-          <span className="text-stone-500">{t(useNarrow ? "scrubModelFull" : "scrubModelNarrow")}</span>{" "}
-          <span className="font-mono text-stone-600">{formatPercent(useNarrow ? risk.score : narrowRisk.score)}</span>
-        </p>
-      )}
-      </div>
-
-      {/* Signature detail: the chart's rhythm strip under the call. */}
-      <div className="mt-2">
-        <EcgStrip beats={6} className="!h-10" />
+        {/* The narrow model sits behind a toggle: the second risk factor
+            appears on demand — its score and bar, toned by its own call. No
+            verdict word: a threshold flag next to a lower percentage reads
+            as a contradiction; the number carries it. */}
+        {narrowRisk && (
+          <div className="mt-3">
+            <label className="flex cursor-pointer select-none items-center gap-2 text-xs text-stone-600">
+              <input
+                type="checkbox"
+                className="peer sr-only"
+                checked={showNarrow}
+                onChange={(event) => setShowNarrow(event.currentTarget.checked)}
+              />
+              <span
+                aria-hidden="true"
+                className={`relative h-4 w-7 rounded-[3px] border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-stone-900/20 ${
+                  showNarrow ? "border-stone-800 bg-stone-800" : "border-stone-300 bg-white"
+                }`}
+              >
+                <span
+                  className={`absolute left-0.5 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-[2px] transition-all ${
+                    showNarrow ? "translate-x-3 bg-white" : "bg-stone-400"
+                  }`}
+                />
+              </span>
+              {t("scrubModelNarrow")}
+            </label>
+            {showNarrow && (
+              <div className="mt-2">
+                <div className="flex justify-end">
+                  <span
+                    className={`font-mono text-lg font-semibold tracking-tighter ${
+                      narrowHigh ? "text-red-700" : narrowFlagged ? "text-blue-700" : "text-stone-800"
+                    }`}
+                  >
+                    {formatPercent(narrowRisk.score)}
+                  </span>
+                </div>
+                <div className="mt-1.5 h-1.5 w-full rounded-[2px] bg-stone-100" role="presentation">
+                  <div
+                    className={`h-full rounded-[2px] transition-[width,background-color] ${narrowHigh ? "bg-red-700" : narrowFlagged ? "bg-blue-700" : "bg-stone-700"}`}
+                    style={{ width: `${Math.max(2, Math.min(100, narrowRisk.score * 100))}%` }}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* The explanation is on the board, not behind a click: the top drivers
           show directly, the rest stay one disclosure away. */}
-      <div className="mt-3">
+      <div className="mt-4">
         <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">{t("topDrivers")}</h3>
-        <ul className="space-y-2">
+        <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
           {topDrivers.map((driver) => (
-            <DriverRow
-              key={driver.feature}
-              driver={driver}
-              maxAbs={maxAbs}
-              evidence={evidenceFor(driver.feature)}
-              inPoints={inPoints}
-            />
+            <DriverRow key={driver.feature} {...rowProps(driver)} />
           ))}
         </ul>
-        {drivers.length > 3 && (
-          <Disclosure summary={t("allDrivers")(drivers.length)}>
-            <ul className="space-y-2">
-              {drivers.slice(3).map((driver) => (
-                <DriverRow key={driver.feature} driver={driver} maxAbs={maxAbs} evidence={evidenceFor(driver.feature)} inPoints={inPoints} />
+        {restDrivers.length > 0 && (
+          <Disclosure summary={t("remainingDrivers")(restDrivers.length)}>
+            <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
+              {restDrivers.map((driver) => (
+                <DriverRow key={driver.feature} {...rowProps(driver)} />
               ))}
             </ul>
           </Disclosure>
@@ -181,6 +240,17 @@ export function RiskPanel({
             {t("unknownInputs")(imputedLabels.length)} — {imputedLabels.join(", ")}
           </p>
         )}
+      </div>
+
+      {/* The stamp-style header is gone; the assessed time reads small at the
+          bottom, with the mock badge (if any) beside it. */}
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <p className="text-xs text-stone-400">{t("assessedAt")(formatTimestamp(risk.assessed_at, locale))}</p>
+        {isMockModel ? (
+          <Stamp tone="amber" title={t("mockModelTitle")}>
+            {t("mockModelBadge")}
+          </Stamp>
+        ) : null}
       </div>
     </ChartSection>
   );

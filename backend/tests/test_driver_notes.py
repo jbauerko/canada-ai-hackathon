@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app import driver_notes, snapshot  # noqa: E402
+from app import driver_evidence, driver_notes, snapshot  # noqa: E402
 from app.hdn_schema import RawRecord  # noqa: E402
 from app.schemas import (  # noqa: E402
     ModelPrediction,
@@ -105,6 +105,64 @@ class EvidenceTextTest(unittest.TestCase):
         self.assertEqual(early.driver_values["Troponin"], "Result pending")
         self.assertEqual(late.driver_values["Troponin"], "480 ng/L (1 h 00 min)")
         self.assertEqual(late.driver_values["Vitals"], "hr 102 bpm (0 min)")
+
+    def test_snapshot_driver_sources_name_the_resource_behind_each_value(self):
+        raw = RawRecord(
+            presentation_time="2026-01-01T08:00:00Z",
+            vitals=[("2026-01-01T08:00:00Z", "hr", 102, "bpm")],
+            labs=[("a", "High-sensitivity troponin I", 480, "ng/L",
+                   "2026-01-01T08:00:00Z", "2026-01-01T09:00:00Z")],
+        )
+        predictions = [
+            ModelPrediction(model="embedding", cutoff_hours=hour, probability=0.2,
+                            baseline=0.05, group_drivers={"Troponin": 1.0, "Vitals": 2.0},
+                            top_features=[], artifact_sha256="a" * 64, computed_at=utcnow())
+            for hour in (0, 0.5, 1)
+        ]
+        early = snapshot.reconstruct("c1", None, raw, predictions, 0.5)
+        late = snapshot.reconstruct("c1", None, raw, predictions, 1)
+        self.assertIn("collected 0 min", early.driver_sources["Troponin"])
+        self.assertIn("result not yet available", early.driver_sources["Troponin"])
+        self.assertEqual("High-sensitivity troponin I — collected 0 min, "
+                         "resulted 1 h 00 min after presentation", late.driver_sources["Troponin"])
+        self.assertEqual("Vital signs recorded 0 min after presentation", late.driver_sources["Vitals"])
+
+
+class SourceTextTest(unittest.TestCase):
+    def test_sources_mirror_the_value_selection(self):
+        source = driver_evidence.source_text("Troponin", SNAP)
+        self.assertIn("High-sensitivity troponin I", source)
+        self.assertIn("collected 1 h 00 min", source)
+        self.assertIn("resulted 1 h 45 min after presentation", source)
+        self.assertNotIn("pending", source)
+
+    def test_other_labs_list_each_lab(self):
+        source = driver_evidence.source_text("Laboratory results", SNAP)
+        self.assertEqual("creatinine — collected 15 min, resulted 15 min after presentation", source)
+
+    def test_ecg_and_vitals_name_the_performing_record(self):
+        self.assertEqual("ECG tracing performed 30 min after presentation",
+                         driver_evidence.source_text("ECG", SNAP))
+        self.assertEqual("Vital signs recorded 0 min after presentation",
+                         driver_evidence.source_text("Vitals", SNAP))
+
+    def test_complaint_history_reasons_and_imaging_name_their_records(self):
+        self.assertEqual("Presenting complaint recorded at triage",
+                         driver_evidence.source_text("Presenting complaint", SNAP))
+        self.assertEqual("Medical history known at presentation",
+                         driver_evidence.source_text("Medical history", SNAP))
+        self.assertEqual("Admission reasons recorded at presentation",
+                         driver_evidence.source_text("Admission reason", SNAP))
+        self.assertEqual("X-ray ordered 1 h 30 min after presentation",
+                         driver_evidence.source_text("Imaging orders", SNAP))
+
+    def test_group_sources_cover_only_groups_with_evidence(self):
+        predictions = [ModelPrediction(model="embedding", cutoff_hours=0, probability=0.2,
+                                       baseline=0.05, group_drivers={"Troponin": 1.0, "Vitals": 2.0},
+                                       top_features=[], artifact_sha256="a" * 64, computed_at=utcnow())]
+        snap = SNAP.model_copy(update={"predictions": predictions})
+        self.assertEqual(set(driver_evidence.group_sources(snap)), {"Troponin", "Vitals"})
+
 
 
 if __name__ == "__main__":
