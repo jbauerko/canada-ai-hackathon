@@ -21,6 +21,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { getReviewQueue, listPatients } from "@/lib/api";
+import { HIGH_RISK_DISPLAY } from "@/lib/flags";
 import type { PatientList, PatientSort, PatientSummary, ReviewPage, ReviewRow } from "@/lib/types";
 import { LOCALES, languageNames, useI18n } from "@/lib/i18n";
 import { formatPercent, formatTimestamp, formatRelativeTime } from "./ui";
@@ -262,7 +263,9 @@ export function PatientSidebar({
                 {review?.triage_acuity != null && <span className="block text-stone-600">CTAS {review.triage_acuity}</span>}
                 {review?.waiting && review.escalated && <span className="block font-semibold text-blue-800">{t("reviewEscalated")}</span>}
                 {score && (
-                  <span className={`block font-mono text-sm font-medium ${patient.flagged ? "text-blue-700" : "text-stone-900"}`}>
+                  <span className={`block font-mono text-sm font-medium ${
+                    score.score >= HIGH_RISK_DISPLAY ? "text-red-700" : patient.flagged ? "text-blue-700" : "text-stone-900"
+                  }`}>
                     {formatPercent(score.score)}
                   </span>
                 )}
