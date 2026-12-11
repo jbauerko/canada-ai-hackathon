@@ -1,0 +1,6 @@
+# Trained artifacts embed fitted text vocabulary from patient data; BGE is ~1.3 GB.
+models/*/*
+!models/*/.gitkeep
+assets/
+cache/
+output/
