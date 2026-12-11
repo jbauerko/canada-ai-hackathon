@@ -24,9 +24,8 @@
  * The selected chart stays in memory for this page session.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { addEntry, createCase, getCase, isMockAdapter, retryScore, ApiError } from "@/lib/api";
-import { recordSpan } from "@/lib/elapsedTime";
 import type { AddEntryRequest, CreateCaseRequest, Guidance, PatientCase, TriageAssessmentInput } from "@/lib/types";
 import { AddEntrySection } from "@/components/AddEntrySection";
 import { AppShell } from "@/components/AppShell";
@@ -37,7 +36,6 @@ import { PatientSidebar } from "@/components/PatientSidebar";
 import { PatientExport } from "@/components/PatientExport";
 import { PatientSummaryBar } from "@/components/PatientSummaryBar";
 import { usePatientBrief } from "@/lib/usePatientBrief";
-import { PatientTimeSlider } from "@/components/PatientTimeSlider";
 import { RiskPanel } from "@/components/RiskPanel";
 import { ReviewControls } from "@/components/ReviewControls";
 import { ReviewedEvidence } from "@/components/ReviewedEvidence";
@@ -141,9 +139,6 @@ export default function Home() {
     clock.asOf);
   const snapshot = scrub.snapshot;
   const latest = scrub.latest;
-  const span = useMemo(() => recordSpan(latest), [latest]);
-  const patientStart = clock.admissions.find(({ caseId }) => caseId === caseData?.case_id)?.start
-    ?? (latest ? Date.parse(latest.presentation_time) : null);
   // While the clock is earlier than the patient's first scored moment they have
   // not been triaged yet: no score, no snapshot — a note instead, never the
   // full-window scores, which would speak for a moment that has not happened.
@@ -341,33 +336,6 @@ export default function Home() {
     [caseData, handleSelect, selectBusy, asOfIso, queueRevision, scoreStatus, clock, handleNewPatient, handleListed, handlePatientChanged, mockMode],
   );
 
-  // When more information extends the patient's record, a slider parked at the old end moves on to the new end.
-  const lastSpan = useRef<{ caseId: string | null; end: number }>({ caseId: null, end: 0 });
-  useEffect(() => {
-    const id = caseData?.case_id ?? null;
-    const previous = lastSpan.current;
-    lastSpan.current = { caseId: id, end: span.end };
-    if (!id || previous.caseId !== id || patientStart === null || clock.asOf === null) return;
-    if (span.end <= previous.end + 1e-9) return;
-    const wasAtEnd = clock.asOf >= patientStart + previous.end * 3_600_000 - 60_000;
-    if (wasAtEnd) clock.seek(patientStart + span.end * 3_600_000);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [span.end, caseData?.case_id]);
-
-  const renderPatientScrubber = () => !showIntake && caseData && patientStart !== null &&
-    Number.isFinite(patientStart) && clock.asOf !== null ? (
-      <PatientTimeSlider
-        startsAt={patientStart}
-        asOf={clock.asOf}
-        startHours={span.start}
-        endHours={span.end}
-        onSeek={(timestamp) => {
-          if (!chosenCase) setCaseData(caseData);
-          clock.seek(timestamp);
-        }}
-      />
-    ) : null;
-
   return (
     <AppShell sidebar={sidebar}>
       {error && (
@@ -523,12 +491,10 @@ export default function Home() {
               scrub={scrub}
               entries={caseData.entries}
               translations={translations}
-              scrubber={renderPatientScrubber()}
             />
           </div>
         </div>
       )}
-      {beforeTriage && renderPatientScrubber()}
     </AppShell>
   );
 }
