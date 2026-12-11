@@ -220,6 +220,18 @@ def _insert_initial_triage_categories(
                      [(case_id, value) for value in categories.comorbidities if value in COMORBIDITIES])
 
 
+def _merge_documented_conditions(
+    conn: sqlite3.Connection, case_id: str, assessment: TriageAssessmentInput,
+    categories: TriageCategories | None = None,
+) -> None:
+    """A later note's triage form: chronic conditions belong to the patient whenever they are documented, so
+    its mapped comorbidities merge into the record. Admission reasons stay those of the presentation — a
+    reassessment's complaint is not why the patient was admitted."""
+    categories = categories or vocabulary.exact(assessment)
+    conn.executemany("INSERT OR IGNORE INTO comorbidities VALUES (?, ?)",
+                     [(case_id, value) for value in categories.comorbidities if value in COMORBIDITIES])
+
+
 def _apply_extraction(conn: sqlite3.Connection, case_id: str, extraction: Extraction, now: datetime) -> None:
     current = conn.execute("SELECT name, age, sex FROM patients WHERE id = ?", (case_id,)).fetchone()
     fills: dict[str, object] = {}
@@ -384,6 +396,28 @@ class CaseStore:
             yield conn
         finally:
             conn.close()
+
+    def cached_context(self, case_id: str, namespace: str, fingerprint: str) -> str | None:
+        """The stored payload for this patient's `namespace` when it was generated from the same inputs."""
+        with self._conn() as conn:
+            row = conn.execute(
+                "SELECT payload FROM context_cache WHERE patient_id=? AND namespace=? AND fingerprint=?",
+                (case_id, namespace, fingerprint),
+            ).fetchone()
+        return row["payload"] if row else None
+
+    def save_context(self, case_id: str, namespace: str, fingerprint: str, payload: str) -> None:
+        """Keep the latest generated payload per patient and namespace; a vanished patient is ignored."""
+        with self._conn() as conn, db.transaction(conn):
+            if conn.execute("SELECT 1 FROM patients WHERE id=?", (case_id,)).fetchone() is None:
+                return
+            conn.execute(
+                """INSERT INTO context_cache (patient_id, namespace, fingerprint, payload, created_at)
+                   VALUES (?, ?, ?, ?, ?)
+                   ON CONFLICT (patient_id, namespace) DO UPDATE SET
+                     fingerprint=excluded.fingerprint, payload=excluded.payload, created_at=excluded.created_at""",
+                (case_id, namespace, fingerprint, payload, utcnow().isoformat()),
+            )
 
     def ping(self) -> None:
         with self._conn() as conn:
@@ -621,6 +655,9 @@ class CaseStore:
                     conn.execute("UPDATE patients SET presentation_time=?, presenting_complaint=? WHERE id=?",
                                  (_triage_stamp(triage), complaint or None, case_id))
                     _insert_initial_triage_categories(conn, case_id, triage, categories)
+                else:
+                    # The patient already presented: the note's documented history still belongs to the record.
+                    _merge_documented_conditions(conn, case_id, triage, categories)
                 request_score(conn, case_id)
             _apply_extraction(conn, case_id, extraction, now)
             conn.execute("UPDATE patients SET updated_at = ? WHERE id = ?", (now.isoformat(), case_id))

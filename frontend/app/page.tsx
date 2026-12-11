@@ -414,6 +414,14 @@ export default function Home() {
                   onAdd={handleAdd}
                   busy={addBusy}
                   intakeContent={caseData.entries.find((entry) => entry.type === "intake")?.content ?? ""}
+                  review={mockMode ? undefined : (
+                    <>
+                      <p className="mb-2 text-xs leading-relaxed text-stone-700">{t("reviewClinicalNotice")}</p>
+                      <ReviewControls key={`review:${caseData.case_id}`} caseId={caseData.case_id} asOf={asOfIso} onSaved={refreshQueue} />
+                      <ReviewedEvidence key={`evidence:${caseData.case_id}`} caseId={caseData.case_id}
+                        onSaved={() => { refreshQueue(); refreshClock(); }} />
+                    </>
+                  )}
                 />
               </div>
             )}
@@ -475,14 +483,6 @@ export default function Home() {
 
             {/* Column B: everything known at the slider's moment. */}
             <div className="flex min-w-0 flex-col lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
-              {!mockMode && (
-                <div className="mb-3 rounded-md border border-stone-200 bg-white p-3">
-                  <p className="mb-2 text-xs leading-relaxed text-stone-700">{t("reviewClinicalNotice")}</p>
-                  <ReviewControls key={`review:${caseData.case_id}`} caseId={caseData.case_id} asOf={asOfIso} onSaved={refreshQueue} />
-                  <ReviewedEvidence key={`evidence:${caseData.case_id}`} caseId={caseData.case_id}
-                    onSaved={() => { refreshQueue(); refreshClock(); }} />
-                </div>
-              )}
               <div className="mb-2 flex justify-end">
                 <OutcomeReveal key={`outcome:${caseData.case_id}`} caseId={caseData.case_id} />
               </div>

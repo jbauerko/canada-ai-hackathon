@@ -10,7 +10,7 @@
  * entry per card, in time order, each stamped with its own time so the patient's timeline matches the record.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent, type FormEvent, type ReactNode } from "react";
 import type { AddEntryRequest, AddEntryType, DocumentDraft, DocumentKind, EntryParseResult, ReviewedEvidence, TriageAssessmentInput } from "@/lib/types";
 import { parseDocuments, parseEntryNote, saveReviewedEvidence } from "@/lib/api";
 import { formatTimestamp } from "@/components/ui";
@@ -342,6 +342,7 @@ export function AddEntrySection({
   busy,
   intakeContent = "",
   slim = false,
+  review,
 }: {
   /** The open patient: documents are read against their record (times, results already on file). */
   caseId: string;
@@ -354,6 +355,8 @@ export function AddEntrySection({
   slim?: boolean;
   /** The intake entry's content; its sections pre-fill the manual card. */
   intakeContent?: string;
+  /** Clinician review tools (review actions, reviewed lab/ECG), shown folded below the form in the dialog. */
+  review?: ReactNode;
 }) {
   const { locale, t } = useI18n();
   const prefill = useMemo(() => parseIntakeSections(intakeContent), [intakeContent]);
@@ -779,6 +782,12 @@ export function AddEntrySection({
               </button>
             </div>
           </form>
+          {review && (
+            <details className="mt-5 rounded-lg border border-stone-200 px-3 py-2">
+              <summary className="cursor-pointer text-sm font-semibold text-stone-900">{t("reviewWorkflow")}</summary>
+              <div className="mt-2">{review}</div>
+            </details>
+          )}
         </section>
       </div>
     </>

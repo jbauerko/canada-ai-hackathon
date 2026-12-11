@@ -613,7 +613,7 @@ def get_factor_overview(case_id: str) -> FactorOverview:
 def get_guidance(case_id: str) -> Guidance:
     case = _case_or_404(case_id)
     try:
-        return guidance.give(case, review_queue.clinician_concern(store, case_id))
+        return guidance.give(case, review_queue.clinician_concern(store, case_id), store=store)
     except guidance.GuidanceRetrievalEmpty as e:
         raise HTTPException(
             status_code=502, detail=f"Guideline context unavailable: {e}"
@@ -634,7 +634,7 @@ def get_guidance(case_id: str) -> Guidance:
 def get_next_steps(case_id: str) -> NextSteps:
     case = _case_or_404(case_id)
     try:
-        return next_steps.give(case)
+        return next_steps.give(case, store=store)
     except next_steps.NextStepsRetrievalEmpty as e:
         raise HTTPException(
             status_code=502, detail=f"Next steps unavailable: {e}"
