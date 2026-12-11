@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { PLAY_SPEEDS, type useSimulationClock } from "@/lib/useSimulationClock";
 import { formatTimestamp } from "./ui";
-import { EMPTY_OCCUPANCY_COLOR, getOccupancy, occupancyColor } from "@/lib/occupancy";
 
 const MINUTE_MS = 60_000;
 const HOUR_MS = 3_600_000;
@@ -13,7 +12,6 @@ export function TimeSlider({ clock }: { clock: ReturnType<typeof useSimulationCl
   const { locale, t } = useI18n();
   const track = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState(false);
-  const { segments, peak } = useMemo(() => getOccupancy(clock.admissions), [clock.admissions]);
   // Transitions start one frame after mount, so nothing animates from left: 0.
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
@@ -22,24 +20,11 @@ export function TimeSlider({ clock }: { clock: ReturnType<typeof useSimulationCl
   }, []);
 
   const { start, end, asOf } = clock;
-  const trackPaths = useMemo(() => {
-    const paths = new Map<number, string>();
-    if (start === null || end === null || start >= end) return paths;
-    for (const segment of segments) {
-      const left = 1000 * (segment.start - start) / (end - start);
-      const right = 1000 * (segment.end - start) / (end - start);
-      const rect = `M${left} 0H${right}V10H${left}Z`;
-      paths.set(segment.count, (paths.get(segment.count) ?? "") + rect);
-    }
-    return paths;
-  }, [end, segments, start]);
   if (start === null || end === null || asOf === null) return null;
   const span = end - start;
   const empty = span <= 0;
   const fraction = empty ? 0 : (asOf - start) / span;
   const timestamp = formatTimestamp(new Date(asOf).toISOString(), locale);
-  const admitted = segments.find((segment) => segment.start <= asOf && asOf < segment.end)?.count ?? 0;
-  const admittedLabel = t("clockPatientsAdmitted")(admitted);
 
   const roundMinute = (time: number) =>
     Math.min(end, Math.max(start, Math.round(time / MINUTE_MS) * MINUTE_MS));
@@ -61,16 +46,10 @@ export function TimeSlider({ clock }: { clock: ReturnType<typeof useSimulationCl
     ticks.push(time);
   }
 
-  const legend = Array.from(new Set([0, 1, Math.round(1 + (peak - 1) * 0.5), Math.round(1 + (peak - 1) * 0.75), peak]))
-    .filter((count) => count <= peak)
-    .sort((a, b) => a - b);
-
   return (
-    <div className="flex flex-col gap-1.5 motion-safe:animate-timeline-in">
-      <div className="flex items-baseline justify-between gap-2">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">
-          {t("cohortClock")}
-        </p>
+    <div className="flex flex-col gap-2 motion-safe:animate-timeline-in">
+      {/* The moment, centered — the only text the control carries. */}
+      <div className="flex justify-center">
         <time dateTime={new Date(asOf).toISOString()} className="font-mono text-sm font-semibold text-stone-900">
           {timestamp}
         </time>
@@ -82,7 +61,7 @@ export function TimeSlider({ clock }: { clock: ReturnType<typeof useSimulationCl
         aria-valuemin={start}
         aria-valuemax={end}
         aria-valuenow={asOf}
-        aria-valuetext={`${timestamp} · ${admittedLabel}`}
+        aria-valuetext={timestamp}
         aria-disabled={empty || undefined}
         tabIndex={empty ? -1 : 0}
         onPointerDown={(event) => {
@@ -121,17 +100,11 @@ export function TimeSlider({ clock }: { clock: ReturnType<typeof useSimulationCl
         }}
         className="relative h-5 w-full cursor-pointer touch-none select-none focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stone-900 aria-disabled:cursor-default"
       >
-        <svg
+        {/* A plain bar — no occupancy coding on the control. */}
+        <div
           aria-hidden="true"
-          viewBox="0 0 1000 10"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-x-0 top-1/2 h-2.5 w-full -translate-y-1/2"
-        >
-          <rect width="1000" height="10" fill={EMPTY_OCCUPANCY_COLOR} />
-          {[...trackPaths].map(([count, path]) => (
-            <path key={count} d={path} fill={occupancyColor(count, peak)} />
-          ))}
-        </svg>
+          className="pointer-events-none absolute inset-x-0 top-1/2 h-2.5 -translate-y-1/2 rounded-full bg-stone-200"
+        />
         {ticks.map((time) => (
           <span
             key={time}
@@ -147,17 +120,6 @@ export function TimeSlider({ clock }: { clock: ReturnType<typeof useSimulationCl
           className="pointer-events-none absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border border-stone-300 bg-stone-900 shadow-sm"
           style={{ left: `${fraction * 100}%`, transition: mounted && !dragging ? "left 160ms ease-out" : "none" }}
         />
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] text-stone-600">
-        <span>{admittedLabel}</span>
-        <div role="group" aria-label={t("clockOccupancyLegend")} className="flex flex-wrap gap-x-2">
-          {legend.map((count) => (
-            <span key={count} className="inline-flex items-center gap-1">
-              <span aria-hidden="true" className="size-2 rounded-sm" style={{ backgroundColor: occupancyColor(count, peak) }} />
-              {count > 0 && count === peak ? t("clockOccupancyPeak")(count) : count}
-            </span>
-          ))}
-        </div>
       </div>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
