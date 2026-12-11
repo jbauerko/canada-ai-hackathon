@@ -203,10 +203,14 @@ export function NextStepsPanel({
   const terms = riskFactorTerms[locale];
 
   return (
+    // Compact by design: the card opens about two step cards tall and
+    // scrolls internally to reveal the rest (ChartSection pins its header
+    // while the content div scrolls, the same behavior as a bounded column).
     <ChartSection
       label={t("nextStepsTitle")}
       note={t("nextStepsSubtitle")}
       action={modelBadge}
+      className="max-h-[20rem]"
     >
       {outcome?.status === "loading" ? (
         <p role="status" className="text-sm text-stone-500">{t("nextStepsLoading")}</p>
