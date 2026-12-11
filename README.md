@@ -18,6 +18,8 @@ backend/    FastAPI + Cohere (Python 3.12)
     case_store.py    In-memory case store: merge rules (quotes = evidence)
     main.py         Case API per docs/api-contract.md (intake -> entries -> risk)
     rag.py          Guideline RAG: chunk -> Embed v5 index (Chroma) -> Rerank v5
+    guidance.py     Guideline-context card: RAG retrieval -> Command+ narrative
+                    with machine-validated verbatim citations (GET /cases/{id}/guidance)
     transcribe.py   Cohere Transcribe: audio -> text (POST /transcribe, dictation)
     translate.py    Cohere translation: batched display text -> target locale (POST /translate)
   data/guidelines/  CCS corpus dev seeds (see its README; copyright CCS/CJC)

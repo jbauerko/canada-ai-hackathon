@@ -96,6 +96,20 @@ class TranslateResponse(BaseModel):
     model: str  # translate model id, or "identity" when target is "en"
 
 
+class Citation(BaseModel):
+    factor_key: str | None = None  # tracked factor key this passage speaks to, or null for general context
+    quote: str  # verbatim excerpt of a retrieved guideline chunk (machine-validated)
+    source: str  # corpus file name, e.g. "ccs-secondary-prevention-pathway.md"
+    section: str  # guideline section heading, or "page N"
+    url: str | None = None  # corpus source URL when the document declares one
+
+
+class Guidance(BaseModel):
+    narrative: str  # guideline context for the clinician; claims carry markers [1]..[n]
+    citations: list[Citation]  # citations[i] backs marker [i+1]; quotes verbatim, machine-validated
+    model: str  # Command+ chat model id
+
+
 # ---------- request bodies ----------
 
 class CaseCreate(BaseModel):
@@ -138,3 +152,24 @@ class Extraction(BaseModel):
     sex: Sex | None = None
     language: str | None = None  # ISO-639-1 of the note's language, null if unknown
     risk_factors: list[ExtractedFactor]
+
+
+# ---------- guidance (agent output; not part of the HTTP contract) ----------
+
+class CitationDraft(BaseModel):
+    factor_key: str | None = None
+    quote: str
+    source: str
+    section: str
+
+    @field_validator("factor_key")
+    @classmethod
+    def _tracked_key_or_none(cls, factor_key: str | None) -> str | None:
+        # An untracked key degrades to general context rather than failing
+        # the whole draft; the quote itself is validated against the corpus.
+        return factor_key if factor_key in RISK_FACTOR_LABELS else None
+
+
+class GuidanceDraft(BaseModel):
+    narrative: str  # claims carry markers [1]..[n]
+    citations: list[CitationDraft]  # citations[i] backs marker [i+1]

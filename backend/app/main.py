@@ -13,7 +13,7 @@ from cohere.errors import BadRequestError, TooManyRequestsError
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import agent, config, ml_tool, translate, transcribe
+from . import agent, config, guidance, ml_tool, translate, transcribe
 from .case_store import CaseStore
 from .schemas import (
     CaseCreate,
@@ -21,6 +21,7 @@ from .schemas import (
     EntryCreate,
     EntryType,
     Extraction,
+    Guidance,
     PatientCase,
     PatientProfile,
     RiskAssessment,
@@ -154,6 +155,22 @@ def get_risk(case_id: str) -> RiskAssessment:
     if case.risk is None:
         raise HTTPException(status_code=404, detail="No risk assessment yet")
     return case.risk
+
+
+@app.get("/cases/{case_id}/guidance", response_model=Guidance)
+def get_guidance(case_id: str) -> Guidance:
+    case = _case_or_404(case_id)
+    try:
+        return guidance.build(case)
+    except TooManyRequestsError:
+        raise HTTPException(
+            status_code=503,
+            detail="Guidance service rate-limited; try again shortly",
+        )
+    except (ApiError, ParsingError, ValueError) as e:
+        # ValueError: empty retrieval or no citation survived validation.
+        logger.exception("Guidance failed")
+        raise HTTPException(status_code=502, detail=f"Guidance failed: {e}")
 
 
 def _extract_and_assess(case_id: str, note: str) -> Extraction:
