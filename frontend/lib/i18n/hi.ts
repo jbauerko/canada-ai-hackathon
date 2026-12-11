@@ -42,7 +42,6 @@ export const hi: Dictionary = {
   patientListError: "मरीज़ों की सूची लोड नहीं हो सकी।",
   openingPatient: "खुल रहा है…",
   hospitalLabel: (n: number) => `अस्पताल ${n}`,
-  riskShort: (percent: string) => `जोखिम ${percent}`,
   syntheticBadge: "सिंथेटिक",
   switchMockConfirm:
     "मरीज़ बदलें? खुला प्रोफ़ाइल केवल इस ब्राउज़र में मौजूद है और खो जाएगा।",

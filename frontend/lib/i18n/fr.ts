@@ -42,7 +42,6 @@ export const fr: Dictionary = {
   patientListError: "Impossible de charger la liste des patients.",
   openingPatient: "Ouverture…",
   hospitalLabel: (n: number) => `Hôpital ${n}`,
-  riskShort: (percent: string) => `Risque ${percent}`,
   syntheticBadge: "Synthétique",
   switchMockConfirm:
     "Changer de patient ? Le profil ouvert n'existe que dans ce navigateur et sera perdu.",

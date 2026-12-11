@@ -18,12 +18,14 @@ import { useEffect, useState } from "react";
 import { listPatients } from "@/lib/api";
 import type { PatientList, PatientSummary } from "@/lib/types";
 import { LOCALES, languageNames, useI18n } from "@/lib/i18n";
-import { modelTerms } from "@/lib/i18n/terms";
 import { Stamp } from "./chart";
 import { formatPercent } from "./ui";
 
 const PAGE_SIZE = 20;
 const SEARCH_DELAY_MS = 300;
+/** Display-only triage tint: a score at/above this renders in ECG red — a
+ * scanning aid for the list, not a clinical cutoff (the number is unchanged). */
+const HIGH_RISK_THRESHOLD = 0.5;
 
 type Loaded = { key: string; data: PatientList } | { key: string; error: true };
 
@@ -160,6 +162,17 @@ export function PatientSidebar({
           <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
             {(data?.items ?? []).map((patient) => {
               const active = patient.case_id === activeCaseId;
+              // Demographics live on the profile; the row keeps them as a hover tooltip.
+              const demographics = [
+                patient.age !== null ? t("ageYears")(patient.age) : null,
+                patient.sex === "male"
+                  ? t("male")
+                  : patient.sex === "female"
+                    ? t("female")
+                    : null,
+              ]
+                .filter(Boolean)
+                .join(" · ");
               return (
                 <li key={patient.case_id}>
                   <button
@@ -167,6 +180,7 @@ export function PatientSidebar({
                     disabled={selectBusy}
                     onClick={() => pick(patient.case_id)}
                     aria-current={active ? "true" : undefined}
+                    title={demographics || undefined}
                     className={`flex w-full items-center gap-3 rounded-[4px] border px-3 py-2.5 text-left transition focus:outline-none focus:ring-2 focus:ring-stone-900/20 disabled:cursor-wait disabled:opacity-60 ${
                       active
                         ? "border-stone-300 bg-stone-100"
@@ -187,18 +201,6 @@ export function PatientSidebar({
                             </span>
                           )}
                         </span>
-                        <span className="mt-0.5 block truncate text-xs text-stone-500">
-                          {[
-                            patient.age !== null ? t("ageYears")(patient.age) : null,
-                            patient.sex === "male"
-                              ? t("male")
-                              : patient.sex === "female"
-                                ? t("female")
-                                : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </span>
                       </span>
                       <span className="shrink-0 text-right text-xs">
                         {chosen === patient.case_id && selectBusy ? (
@@ -210,28 +212,19 @@ export function PatientSidebar({
                                 {t("hospitalLabel")(patient.hospital_num)}
                               </span>
                             )}
-                            {/* One line per scored model, embedding first; the placeholder scorer keeps the old wording. */}
-                            {patient.risks.map((risk) => {
-                              const named = modelTerms[locale][risk.model];
-                              return (
-                                <span
-                                  key={risk.model}
-                                  className="block text-stone-700"
-                                  title={named?.description}
-                                >
-                                  {risk.model === "mock" || !named ? (
-                                    t("riskShort")(formatPercent(risk.score))
-                                  ) : (
-                                    <>
-                                      <span className="text-stone-400">{named.label}</span>{" "}
-                                      <span className="font-mono font-medium">
-                                        {formatPercent(risk.score)}
-                                      </span>
-                                    </>
-                                  )}
-                                </span>
-                              );
-                            })}
+                            {/* The primary model's score, alone — the model
+                                names and the second model live on the profile. */}
+                            {patient.risks.length > 0 && (
+                              <span
+                                className={`block font-mono text-sm font-medium ${
+                                  patient.risks[0].score >= HIGH_RISK_THRESHOLD
+                                    ? "text-red-700"
+                                    : "text-stone-900"
+                                }`}
+                              >
+                                {formatPercent(patient.risks[0].score)}
+                              </span>
+                            )}
                           </>
                         )}
                       </span>

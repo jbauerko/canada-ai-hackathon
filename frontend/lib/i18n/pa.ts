@@ -42,7 +42,6 @@ export const pa: Dictionary = {
   patientListError: "ਮਰੀਜ਼ਾਂ ਦੀ ਸੂਚੀ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ।",
   openingPatient: "ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…",
   hospitalLabel: (n: number) => `ਹਸਪਤਾਲ ${n}`,
-  riskShort: (percent: string) => `ਜੋਖਮ ${percent}`,
   syntheticBadge: "ਸਿੰਥੈਟਿਕ",
   switchMockConfirm:
     "ਮਰੀਜ਼ ਬਦਲੋ? ਖੁੱਲ੍ਹੀ ਪ੍ਰੋਫਾਈਲ ਸਿਰਫ਼ ਇਸ ਬਰਾਊਜ਼ਰ ਵਿੱਚ ਮੌਜੂਦ ਹੈ ਅਤੇ ਖੁੱਸ ਜਾਵੇਗੀ।",

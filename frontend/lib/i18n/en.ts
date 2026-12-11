@@ -45,7 +45,6 @@ export const en = {
   patientListError: "Couldn't load the patient list.",
   openingPatient: "Opening…",
   hospitalLabel: (n: number) => `Hospital ${n}`,
-  riskShort: (percent: string) => `Risk ${percent}`,
   syntheticBadge: "Synthetic",
   switchMockConfirm:
     "Switch patients? The open profile exists only in this browser and will be lost.",
