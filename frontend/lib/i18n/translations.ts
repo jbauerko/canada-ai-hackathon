@@ -16,7 +16,7 @@
  * when a batch lands, without setState-in-effect.
  */
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { translateTexts } from "@/lib/api";
 import type { PatientCase } from "@/lib/types";
 import type { Locale } from "./terms";
@@ -136,4 +136,34 @@ export function useTranslatedText(text: string | null, locale: Locale): string {
 
   if (text === null || locale === "en") return text ?? "";
   return cache.get(cacheKey(locale, text)) ?? text;
+}
+
+/**
+ * Translates SEVERAL canonical English texts for display (e.g. next-step
+ * actions, details and rationales) in as few batched /translate calls as
+ * the MAX_BATCH cap allows — one hook call instead of one useTranslatedText
+ * per string, which would fire one request per text. English — or an empty
+ * list — returns an empty map (callers render canonical text); misses keep
+ * rendering canonical text until the swap lands (no spinners, no shift).
+ */
+export function useTranslatedTexts(texts: string[], locale: Locale): Record<string, string> {
+  useSyncExternalStore(subscribeCache, getCacheVersion, getServerCacheVersion);
+
+  // Deduplicate per render; the fingerprint string keeps the memo (and the
+  // effect below) stable when callers rebuild the array each render.
+  const fingerprint = texts.join("\u0000");
+  const unique = useMemo(
+    () => [...new Set(fingerprint.split("\u0000").filter((text) => text.trim().length > 0))],
+    [fingerprint],
+  );
+  useEffect(() => scheduleTranslation(unique, locale), [unique, locale]);
+
+  const translated: Record<string, string> = {};
+  if (locale !== "en") {
+    for (const text of unique) {
+      const hit = cache.get(cacheKey(locale, text));
+      if (hit !== undefined) translated[text] = hit;
+    }
+  }
+  return translated;
 }

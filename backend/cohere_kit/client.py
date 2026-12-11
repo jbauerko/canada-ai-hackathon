@@ -34,7 +34,10 @@ def request_options():
     remaining = deadline - time.monotonic()
     if remaining <= 0:
         raise httpx.TimeoutException("Optional context exceeded its time budget")
-    return {**REQUEST_OPTIONS, "timeout": min(remaining, 12.0)}
+    # 20s headroom for the heavier structured calls (guidance narrative, next
+    # steps): a single reasoning chat must fit inside the 24s budget, and the
+    # old 12s cap timed them out (ReadTimeout -> 504) before they could reply.
+    return {**REQUEST_OPTIONS, "timeout": min(remaining, 20.0)}
 
 
 @lru_cache(maxsize=4)

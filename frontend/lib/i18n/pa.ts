@@ -252,6 +252,24 @@ export const pa: Dictionary = {
   guidanceCitations: "ਸਹਾਇਕ ਗਾਈਡਲਾਈਨ ਅੰਸ਼",
   guidanceModelTitle: (model: string) => `ਪ੍ਰਸੰਗ ਮਾਡਲ: ${model}`,
 
+  // --- Next steps panel (guideline-based suggestions for the clinician) ---
+  nextStepsTitle: "ਦਿਸ਼ਾ-ਨਿਰਦੇਸ਼-ਅਧਾਰਿਤ ਅਗਲੇ ਕਦਮ",
+  nextStepsSubtitle: "ਸੁਝਾਅ, ਪਰਚੇ ਨਹੀਂ",
+  nextStepsLoad: "ਅਗਲੇ ਕਦਮ ਲੋਡ ਕਰੋ",
+  nextStepsLoading: "ਦਿਸ਼ਾ-ਨਿਰਦੇਸ਼ ਸੁਝਾਵ ਤਿਆਰ ਕੀਤੇ ਜਾ ਰਹੇ ਹਨ…",
+  nextStepsError: "ਅਗਲੇ ਕਦਮ ਇਸ ਸਮੇਂ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।",
+  nextStepsEmpty: "ਦਰਜ ਕਾਰਕਾਂ ਨਾਲ ਮੇਲ ਖਾਂਦੇ ਕੋਈ ਦਿਸ਼ਾ-ਨਿਰਦੇਸ਼ ਕਦਮ ਨਹੀਂ ਮਿਲੇ।",
+  nextStepsCategoryMedication: "ਦਵਾਈਆਂ",
+  nextStepsCategoryFollowUp: "ਫਾਲੋ-ਅਪ ਅਤੇ ਜਾਂਚ",
+  nextStepsCategoryLifestyle: "ਜੀਵਨ ਸ਼ੈਲੀ",
+  nextStepsPriorityHigh: "ਉੱਚ ਤਰਜੀਹ",
+  nextStepsPriorityModerate: "ਮੱਧਮ",
+  nextStepsPriorityRoutine: "ਨਿਯਮਿਤ",
+  nextStepsRationaleToggle: (open: boolean) => `ਤਰਕ ਅਤੇ ਹਵਾਲਾ ${open ? "▾" : "▸"}`,
+  nextStepsReviewed: "ਸਮੀਖਿਆ ਕੀਤੀ",
+  nextStepsDisclaimer: "AI-ਨਿਰਮਿਤ ਸੁਝਾਵ — ਕਲੀਨਿਕਲ ਫੈਸਲਾ ਲੋੜੀਂਦਾ ਹੈ।",
+  nextStepsModelTitle: (model: string) => `ਸੁਝਾਵ ਮਾਡਲ: ${model}`,
+
   // --- Timeline ---
   timelineTitle: "ਸਮਾਂ-ਰੇਖਾ",
   timelineSubtitle: "ਸਭ ਤੋਂ ਪੁਰਾਣੀ ਪਹਿਲਾਂ",

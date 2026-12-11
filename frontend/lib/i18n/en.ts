@@ -250,6 +250,24 @@ export const en = {
   guidanceCitations: "Supporting guideline excerpts",
   guidanceModelTitle: (model: string) => `Context model: ${model}`,
 
+  // --- Next steps panel (guideline-based suggestions for the clinician) ---
+  nextStepsTitle: "Guideline-based next steps",
+  nextStepsSubtitle: "Suggestions, not a prescription",
+  nextStepsLoad: "Load next steps",
+  nextStepsLoading: "Preparing guideline suggestions…",
+  nextStepsError: "Next steps are unavailable right now.",
+  nextStepsEmpty: "No guideline next steps matched the documented factors.",
+  nextStepsCategoryMedication: "Medications",
+  nextStepsCategoryFollowUp: "Follow-up & testing",
+  nextStepsCategoryLifestyle: "Lifestyle",
+  nextStepsPriorityHigh: "High priority",
+  nextStepsPriorityModerate: "Moderate",
+  nextStepsPriorityRoutine: "Routine",
+  nextStepsRationaleToggle: (open: boolean) => `Rationale & citation ${open ? "▾" : "▸"}`,
+  nextStepsReviewed: "Reviewed",
+  nextStepsDisclaimer: "AI-generated suggestions — clinician judgement required.",
+  nextStepsModelTitle: (model: string) => `Suggestions model: ${model}`,
+
   // --- Timeline ---
   timelineTitle: "Timeline",
   timelineSubtitle: "Oldest first",

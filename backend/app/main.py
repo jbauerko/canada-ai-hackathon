@@ -22,7 +22,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import AwareDatetime
 
-from . import agent, alerting, benchmarks, config, driver_notes, factor_overview, flags, guidance, outcomes, intake_parse, ml_tool, patient_brief, snapshot, translate, transcribe, vision, vocabulary
+from . import agent, alerting, benchmarks, config, driver_notes, factor_overview, flags, guidance, next_steps, outcomes, intake_parse, ml_tool, patient_brief, snapshot, translate, transcribe, vision, vocabulary
 from .case_store import CaseNotFound, CaseStore
 from . import evidence_draft, live_scoring, review_queue
 from .hdn_schema import ECG_VALUES, LAB_UNITS
@@ -47,6 +47,7 @@ from .schemas import (
     IntakeParseRequest,
     ModelFlags,
     ModelPrediction,
+    NextSteps,
     Outcome,
     PatientCase,
     PatientList,
@@ -570,6 +571,25 @@ def get_guidance(case_id: str) -> Guidance:
         # model emits malformed JSON despite the forced schema -> 502.
         logger.exception("Guidance failed")
         raise HTTPException(status_code=502, detail=f"Guideline context failed: {e}")
+
+
+@app.get("/cases/{case_id}/next-steps", response_model=NextSteps)
+def get_next_steps(case_id: str) -> NextSteps:
+    case = _case_or_404(case_id)
+    try:
+        return next_steps.give(case)
+    except next_steps.NextStepsRetrievalEmpty as e:
+        raise HTTPException(
+            status_code=502, detail=f"Next steps unavailable: {e}"
+        )
+    except TooManyRequestsError:
+        raise HTTPException(
+            status_code=503,
+            detail="Next-steps service rate-limited; try again shortly",
+        )
+    except (ApiError, ParsingError, ValueError) as e:
+        logger.exception("Next steps failed")
+        raise HTTPException(status_code=502, detail=f"Next steps failed: {e}")
 
 
 @app.post("/cases/{case_id}/driver-notes", response_model=DriverNoteResponse)

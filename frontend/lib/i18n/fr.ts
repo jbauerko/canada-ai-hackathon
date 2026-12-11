@@ -254,6 +254,24 @@ export const fr: Dictionary = {
   guidanceCitations: "Extraits des lignes directrices à l'appui",
   guidanceModelTitle: (model: string) => `Modèle de contexte : ${model}`,
 
+  // --- Next steps panel (guideline-based suggestions for the clinician) ---
+  nextStepsTitle: "Prochaines étapes fondées sur les lignes directrices",
+  nextStepsSubtitle: "Des suggestions, pas une prescription",
+  nextStepsLoad: "Charger les prochaines étapes",
+  nextStepsLoading: "Préparation des suggestions fondées sur les lignes directrices…",
+  nextStepsError: "Les prochaines étapes sont indisponibles pour le moment.",
+  nextStepsEmpty: "Aucune étape des lignes directrices ne correspond aux facteurs documentés.",
+  nextStepsCategoryMedication: "Médicaments",
+  nextStepsCategoryFollowUp: "Suivi et examens",
+  nextStepsCategoryLifestyle: "Mode de vie",
+  nextStepsPriorityHigh: "Priorité élevée",
+  nextStepsPriorityModerate: "Modérée",
+  nextStepsPriorityRoutine: "Routinière",
+  nextStepsRationaleToggle: (open: boolean) => `Justification et citation ${open ? "▾" : "▸"}`,
+  nextStepsReviewed: "Révisée",
+  nextStepsDisclaimer: "Suggestions générées par IA — jugement clinique requis.",
+  nextStepsModelTitle: (model: string) => `Modèle des suggestions : ${model}`,
+
   // --- Timeline ---
   timelineTitle: "Chronologie",
   timelineSubtitle: "Le plus ancien d'abord",

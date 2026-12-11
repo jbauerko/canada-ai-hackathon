@@ -30,6 +30,7 @@ import type { AddEntryRequest, CreateCaseRequest, PatientCase, TriageAssessmentI
 import { AddEntrySection } from "@/components/AddEntrySection";
 import { AppShell } from "@/components/AppShell";
 import { GuidancePanel } from "@/components/GuidancePanel";
+import { NextStepsPanel } from "@/components/NextStepsPanel";
 import { IntakeForm } from "@/components/IntakeForm";
 import { PatientSidebar } from "@/components/PatientSidebar";
 import { PatientSummaryBar } from "@/components/PatientSummaryBar";
@@ -389,10 +390,17 @@ export default function Home() {
                   />
                 </div>
               ) : null}
-              {/* The guideline context fills the rest of the call's column. */}
-              <div className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
+              {/* The guideline context fills the rest of the call's column, and
+                  the next-steps checklist follows it: score → guideline
+                  context → what to do next. */}
+              <div className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:gap-4">
                 <GuidancePanel
                   key={`${caseData.case_id}:${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
+                  caseId={caseData.case_id}
+                  refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
+                />
+                <NextStepsPanel
+                  key={`steps:${caseData.case_id}:${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
                   caseId={caseData.case_id}
                   refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
                 />

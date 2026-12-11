@@ -252,6 +252,24 @@ export const hi: Dictionary = {
   guidanceCitations: "सहायक दिशा-निर्देश अंश",
   guidanceModelTitle: (model: string) => `संदर्भ मॉडल: ${model}`,
 
+  // --- Next steps panel (guideline-based suggestions for the clinician) ---
+  nextStepsTitle: "दिशानिर्देश-आधारित अगले कदम",
+  nextStepsSubtitle: "सुझाव, पर्चे नहीं",
+  nextStepsLoad: "अगले कदम लोड करें",
+  nextStepsLoading: "दिशानिर्देश-आधारित सुझाव तैयार किए जा रहे हैं…",
+  nextStepsError: "अगले कदम अभी उपलब्ध नहीं हैं।",
+  nextStepsEmpty: "दर्ज कारकों से मेल खाते कोई दिशानिर्देश-कदम नहीं मिले।",
+  nextStepsCategoryMedication: "दवाइयाँ",
+  nextStepsCategoryFollowUp: "फ़ॉलो-अप और जाँच",
+  nextStepsCategoryLifestyle: "जीवनशैली",
+  nextStepsPriorityHigh: "उच्च प्राथमिकता",
+  nextStepsPriorityModerate: "मध्यम",
+  nextStepsPriorityRoutine: "नियमित",
+  nextStepsRationaleToggle: (open: boolean) => `तर्क और संदर्भ ${open ? "▾" : "▸"}`,
+  nextStepsReviewed: "समीक्षित",
+  nextStepsDisclaimer: "AI-निर्मित सुझाव — नैदानिक निर्णय आवश्यक है।",
+  nextStepsModelTitle: (model: string) => `सुझाव मॉडल: ${model}`,
+
   // --- Timeline ---
   timelineTitle: "समयरेखा",
   timelineSubtitle: "सबसे पुरानी पहले",
