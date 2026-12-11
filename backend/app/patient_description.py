@@ -11,6 +11,7 @@ so reopening a patient is instant.
 """
 from __future__ import annotations
 
+from hashlib import sha256
 import json
 from typing import TYPE_CHECKING
 
@@ -31,15 +32,21 @@ SYSTEM_PROMPT = """You write the one-line patient description for the top of a c
 You receive the patient's age, sex, the admission reasons (vocabulary terms mapped from the triage
 note) and the presenting complaint as written on the record.
 Write ONE plain sentence, at most {words} words, that opens with the age and sex (for example
-"68-year-old man") and then describes the admission reasons and presenting complaint in natural
-clinical prose.
+"68-year-old man") and then tells why the patient came in, in natural clinical prose.
 Rules:
+- Tell the presenting complaint's story once. The admission reasons usually name findings the
+complaint already describes — never say the same thing twice; an admission reason earns a
+place only when the complaint does not already cover it.
 - Use ONLY the information given. Never add, infer or hint at any symptom, condition, habit,
 medication, test or history that is not in the input.
 - Keep every recorded detail truthful; never alter or invent numbers.
 - No advice, no management steps, no mention of risk scores or models, no citations.
 - Plain text only — no lists, no quotation marks.
 Respond with a JSON object matching the given schema, nothing else.""".format(words=MAX_WORDS)
+
+# The prompt is part of the cache identity in effect: an edited prompt regenerates every persisted
+# description instead of serving the text the old prompt wrote.
+PROMPT_VERSION = sha256(SYSTEM_PROMPT.encode()).hexdigest()[:8]
 
 
 class _Description(BaseModel):
@@ -72,7 +79,7 @@ def give(case: "PatientCase", admission_reasons: list[str], store=None) -> Descr
         # Nothing to describe beyond demographics; deterministic, no model call needed.
         return DescriptionResponse(text=f"{age_sex_phrase(case.profile.age, case.profile.sex)}.")
     present = {factor.key for factor in case.risk_factors if factor.present}
-    identity = [case.case_id, config.FAST_CHAT_MODEL, payload, sorted(present)]
+    identity = [case.case_id, config.FAST_CHAT_MODEL, PROMPT_VERSION, payload, sorted(present)]
     return persisted_context(store, case.case_id, "description", identity, DescriptionResponse,
                              lambda: _generate(payload, present))
 
