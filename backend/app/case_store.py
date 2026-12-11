@@ -406,16 +406,6 @@ class CaseStore:
             for row in rows
         ]
 
-    def latest_alert(self, case_id: str) -> Alert | None:
-        """The patient's most recent alert, or None when they have never alerted. Raises CaseNotFound."""
-        with self._conn() as conn, db.transaction(conn, write=False):
-            if conn.execute("SELECT 1 FROM patients WHERE id = ?", (case_id,)).fetchone() is None:
-                raise CaseNotFound(case_id)
-            row = conn.execute(
-                "SELECT * FROM alerts WHERE patient_id = ? ORDER BY id DESC LIMIT 1", (case_id,)
-            ).fetchone()
-        return _alert(row) if row is not None else None
-
     def list_alerts(self, case_id: str) -> list[Alert]:
         """The patient's SMS alert log, newest first. Raises CaseNotFound."""
         with self._conn() as conn, db.transaction(conn, write=False):

@@ -2,11 +2,10 @@
 
 After every assessment the backend commits — case creation and each entry —
 the rule is evaluated in a background task against the assessment just
-written. Fire when the score is at or above ALERT_THRESHOLD and at least one
-of: no alert exists yet for the case; the previous assessment was below the
-threshold (an upward crossing); or the score has climbed another
-ALERT_RE_DELTA above the last alert's score. An assessment below the
-threshold re-arms the crossing, so a second dip-and-rise alerts again.
+written: an SMS fires when the score reaches ALERT_THRESHOLD and the
+previous assessment was below it — an upward crossing. The first
+assessment counts as a crossing; a later dip below the line and rise
+back over it is a new one.
 
 Alerting never blocks or fails the triggering request: with no Twilio
 credentials or recipients configured the rule still runs and the would-be
@@ -45,13 +44,9 @@ def _evaluate(
 ) -> None:
     threshold = config.ALERT_THRESHOLD
     score_before = _previous_score(store, case_id, risk)
-    last_alert = store.latest_alert(case_id)
-    fires = risk.score >= threshold and (
-        last_alert is None  # the first alert for this case
-        or score_before is None
-        or score_before < threshold  # an upward crossing
-        or risk.score >= last_alert.score_after + config.ALERT_RE_DELTA
-    )
+    # Just crossing the line: the score must reach the threshold and the
+    # previous assessment must have been below it (None = first assessment).
+    fires = risk.score >= threshold and (score_before is None or score_before < threshold)
     if not fires:
         logger.info(
             "alert evaluation: case %s score %.4g before %s threshold %.4g | no alert",

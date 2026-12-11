@@ -31,5 +31,4 @@ TWILIO_ACCOUNT_SID = os.getenv("TWILIO_ACCOUNT_SID", "")
 TWILIO_AUTH_TOKEN = os.getenv("TWILIO_AUTH_TOKEN", "")
 TWILIO_PHONE_NUMBER = os.getenv("TWILIO_PHONE_NUMBER", "")  # the sending number
 ALERT_PHONE_NUMBERS = os.getenv("ALERT_PHONE_NUMBERS", "")  # comma-separated on-call recipients
-ALERT_THRESHOLD = float(os.getenv("ALERT_THRESHOLD", "0.7"))  # fire at or above this score
-ALERT_RE_DELTA = float(os.getenv("ALERT_RE_DELTA", "0.1"))  # re-alert after climbing another this much
+ALERT_THRESHOLD = float(os.getenv("ALERT_THRESHOLD", "0.7"))  # fire an SMS when the score crosses this

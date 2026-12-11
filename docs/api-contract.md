@@ -311,12 +311,10 @@ Errors: unknown case → 404; database busy or unavailable → 503; invalid body
   evaluated against the assessment just written, in a background task.
   Alerting never blocks or fails the triggering request: a Twilio error is
   recorded on the alert row, never surfaced as a 5xx.
-- **Rule**: fire when `score >= ALERT_THRESHOLD` (default 0.7) and at
-  least one of: no alert exists yet for the case; the previous
-  assessment scored below the threshold (an upward crossing); or the
-  score has climbed another `ALERT_RE_DELTA` (default 0.1) above the
-  last alert's `score_after`. Any assessment below the threshold re-arms
-  the crossing, so a second dip-and-rise alerts again.
+- **Rule**: fire when `score >= ALERT_THRESHOLD` (default 0.7) and the
+  previous assessment scored below it — an upward crossing. The first
+  assessment counts as a crossing; a later dip below the line and rise
+  back over it is a new one.
 - **Message**: `MI RISK ALERT — {name} (case {case_id[:4]}): risk
   {score_after}, up from {score_before} after "{trigger_title}".
   Threshold {threshold}. Open the case in MI Risk.` — with `patient` in
@@ -328,7 +326,7 @@ Errors: unknown case → 404; database busy or unavailable → 503; invalid body
   the feature is observable without a live number).
 - **Config**: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`,
   `TWILIO_PHONE_NUMBER` (sender), `ALERT_PHONE_NUMBERS`
-  (comma-separated recipients), `ALERT_THRESHOLD`, `ALERT_RE_DELTA`.
+  (comma-separated recipients), `ALERT_THRESHOLD`.
 - **Alerts are case data**: the `alerts` table is deleted with the case
   (cascade), like every other row about the patient.
 - GET `/cases/{case_id}/alerts` errors: unknown case → 404.

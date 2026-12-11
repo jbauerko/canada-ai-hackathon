@@ -42,7 +42,7 @@ class AlertingCase(unittest.TestCase):
         self.path = str(Path(self.tmp.name) / "p.sqlite3")
         self.store = CaseStore(self.path)
         self.store.init()
-        self.defaults = {"ALERT_THRESHOLD": 0.7, "ALERT_RE_DELTA": 0.1, "TWILIO_ACCOUNT_SID": "",
+        self.defaults = {"ALERT_THRESHOLD": 0.7, "TWILIO_ACCOUNT_SID": "",
                           "TWILIO_AUTH_TOKEN": "", "TWILIO_PHONE_NUMBER": "", "ALERT_PHONE_NUMBERS": ""}
         for name, value in self.defaults.items():
             patch = mock.patch.object(config, name, value)
@@ -97,18 +97,18 @@ class RuleTests(AlertingCase):
         self.append(case, 0.69)  # just under the threshold: still nothing
         self.assertEqual(self.store.list_alerts(case.case_id), [])
 
-    def test_re_alert_only_after_another_delta_above_the_last_alert(self):
-        case = self.make(0.75)  # first crossing fires
-        self.append(case, 0.78)  # above the threshold, but neither a crossing nor +0.1 above the last alert
+    def test_staying_above_the_threshold_does_not_re_alert(self):
+        case = self.make(0.75)  # upward crossing: the one alert
+        self.append(case, 0.78)  # above the threshold, but no crossing
         self.assertEqual(len(self.store.list_alerts(case.case_id)), 1)
-        self.append(case, 0.86)  # 0.86 >= 0.75 + 0.1: fires again
+        self.append(case, 0.86)  # higher still, but still no crossing
         alerts = self.store.list_alerts(case.case_id)
-        self.assertEqual([a.score_after for a in alerts], [0.86, 0.75])  # newest first
-        self.assertEqual(alerts[0].score_before, 0.78)
+        self.assertEqual([a.score_after for a in alerts], [0.75])  # newest first
+        self.assertEqual(alerts[0].score_before, None)
 
-    def test_a_dip_below_the_threshold_rearms_the_crossing(self):
+    def test_a_dip_and_rise_is_a_new_crossing(self):
         case = self.make(0.75)
-        self.append(case, 0.5)  # below the threshold: no alert, and the crossing is re-armed
+        self.append(case, 0.5)  # below the threshold: no alert
         self.append(case, 0.72)  # upward crossing from 0.5: fires again
         alerts = self.store.list_alerts(case.case_id)
         self.assertEqual([a.score_after for a in alerts], [0.72, 0.75])
@@ -172,8 +172,6 @@ class StoreTests(AlertingCase):
         with self.assertRaises(CaseNotFound):
             self.store.list_alerts("0" * 32)
         with self.assertRaises(CaseNotFound):
-            self.store.latest_alert("0" * 32)
-        with self.assertRaises(CaseNotFound):
             self.store.latest_assessments("0" * 32)
         with self.assertRaises(CaseNotFound):
             self.store.insert_alert("0" * 32, Alert(alert_id="a" * 32, score_after=0.9, score_threshold=0.7,
@@ -207,7 +205,8 @@ class StoreTests(AlertingCase):
 
     def test_alerts_cascade_deleted_with_the_case(self):
         case = self.make(0.75)
-        self.append(case, 0.86)  # two alerts
+        self.append(case, 0.5)  # no alert
+        self.append(case, 0.86)  # crossing: a second alert
         self.assertEqual(self.count("alerts"), 2)
         self.assertTrue(self.store.delete_case(case.case_id))
         self.assertEqual(self.count("alerts"), 0)
@@ -240,13 +239,14 @@ class EndpointTests(AlertingCase):
                                  json={"type": "lab", "title": "Troponin resulted", "content": "high troponin"})
         self.assertEqual(added.status_code, 200, added.text)
         alerts = self.client.get(f"/cases/{case_id}/alerts").json()
-        self.assertEqual(len(alerts), 1)  # 0.85 again: no crossing, no +0.1 climb, no new alert
+        self.assertEqual(len(alerts), 1)  # 0.85 again: no crossing, no new alert
         self.assertEqual(alerts[0]["score_after"], 0.85)
 
     def test_alerts_endpoint_is_newest_first_and_404_for_unknown_cases(self):
         self.assertEqual(self.client.get("/cases/" + "0" * 32 + "/alerts").status_code, 404)
         case = self.make(0.75)
-        self.append(case, 0.86, title="Troponin resulted")
+        self.append(case, 0.5, title="Better")
+        self.append(case, 0.86, title="Troponin resulted")  # crossing from 0.5
         alerts = self.client.get(f"/cases/{case.case_id}/alerts").json()
         self.assertEqual([a["score_after"] for a in alerts], [0.86, 0.75])  # newest first
         self.assertEqual([a["trigger_title"] for a in alerts], ["Troponin resulted", "Initial intake"])
