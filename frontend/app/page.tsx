@@ -30,6 +30,7 @@ import type { AddEntryRequest, CreateCaseRequest, PatientCase, TriageAssessmentI
 import { AddEntrySection } from "@/components/AddEntrySection";
 import { AppShell } from "@/components/AppShell";
 import { GuidancePanel } from "@/components/GuidancePanel";
+import { NextStepsPanel } from "@/components/NextStepsPanel";
 import { IntakeForm } from "@/components/IntakeForm";
 import { PatientSidebar } from "@/components/PatientSidebar";
 import { PatientSummaryBar } from "@/components/PatientSummaryBar";
@@ -389,17 +390,30 @@ export default function Home() {
 
           <div className={`grid gap-4 ${showNotesColumn
             ? "lg:grid-cols-3" : "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"}`}>
-            {/* Column A: the guideline context. */}
-            <div className="min-w-0">
+            {/* Each column is capped near the viewport height and the grid
+                stretches them equal so the columns' cards align along the
+                bottom. Every card is bounded by its column and scrolls
+                INTERNALLY - no column scrolls its cards as a group (the
+                column overflow is only an edge-case safety). The page scroll
+                carries the risk document above and the trend below. */}
+            {/* Column A: the guideline context, with the guideline-based
+                next-steps checklist beneath it: score → guideline
+                context → what to do next. */}
+            <div className="flex min-w-0 flex-col gap-4 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
               <GuidancePanel
                 key={`${caseData.case_id}:${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
+                caseId={caseData.case_id}
+                refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
+              />
+              <NextStepsPanel
+                key={`steps:${caseData.case_id}:${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
                 caseId={caseData.case_id}
                 refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
               />
             </div>
 
             {/* Column B: everything known at the slider's moment. */}
-            <div className="min-w-0">
+            <div className="flex min-w-0 flex-col lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
               {!mockMode && (
                 <div className="mb-3 rounded-md border border-stone-200 bg-white p-3">
                   <p className="mb-2 text-xs leading-relaxed text-stone-700">{t("reviewClinicalNotice")}</p>
@@ -415,7 +429,7 @@ export default function Home() {
             </div>
 
             {showNotesColumn && (
-              <div className="min-w-0">
+              <div className="flex min-w-0 flex-col lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
                 {timelineNotes.length > 0 && <Timeline entries={timelineNotes} translations={translations} />}
                 {otherNotes.length > 0 && (
                   <Disclosure summary={t("scrubOtherNotes")}>

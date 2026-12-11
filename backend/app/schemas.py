@@ -323,6 +323,28 @@ class Guidance(BaseModel):
     model: str  # Command+ chat model id, or "mock" from the frontend mock adapter
 
 
+# ---------- next steps (contract: GET /cases/{id}/next-steps) ----------
+
+NextStepCategory = Literal["medication", "follow_up", "lifestyle"]
+NextStepPriority = Literal["high", "moderate", "routine"]
+
+
+class NextStep(BaseModel):
+    id: str  # stable within the response; keys the clinician's "reviewed" checkbox
+    category: NextStepCategory
+    priority: NextStepPriority
+    action: str  # short imperative, e.g. "Initiate moderate-intensity statin therapy"
+    detail: str | None = None  # target / dosing / timing detail
+    rationale: str  # short clinician-facing rationale
+    factor_key: str | None = None  # tracked risk factor this step speaks to, or null
+    citation: Citation | None = None  # machine-validated verbatim guideline excerpt
+
+
+class NextSteps(BaseModel):
+    steps: list[NextStep]  # grouped client-side by category
+    model: str  # Command+ chat model id, or "mock" from the frontend mock adapter
+
+
 class DriverNoteDriver(BaseModel):
     """One top driver of a risk assessment, as scored."""
     model_config = ConfigDict(extra="forbid")

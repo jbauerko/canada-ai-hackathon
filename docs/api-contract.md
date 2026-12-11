@@ -195,6 +195,22 @@ interface Guidance {
   model: string;         // Command+ chat model id, or "mock" from the frontend mock adapter
 }
 
+interface NextStep {
+  id: string;            // stable within the response ("step-1", "step-2", …); keys the clinician's reviewed checkbox
+  category: "medication" | "follow_up" | "lifestyle";
+  priority: "high" | "moderate" | "routine";
+  action: string;        // short imperative, e.g. "Initiate moderate-intensity statin therapy"
+  detail: string | null; // target / dosing / timing when the passages state one
+  rationale: string;     // one or two clinician-facing sentences, canonical English
+  factor_key: string | null; // tracked factor the step most directly addresses, or null when general
+  citation: Citation | null; // machine-validated verbatim excerpt; null when the model's quote failed validation (the clinical text stays)
+}
+
+interface NextSteps {
+  steps: NextStep[];      // most important first within each category; grouping is client-side
+  model: string;         // Command+ chat model id, or "mock" from the frontend mock adapter
+}
+
 interface DriverNoteDriver {
   feature: string;          // evidence group (trained models) or factor slug (mock scorer)
   value?: number | boolean | null; // the scored value, when the driver has one
@@ -250,6 +266,7 @@ interface DriverNoteResponse {
 | POST | `/cases/{case_id}/evidence-draft` | `{ text: string }` (up to 20,000 characters) | `EvidenceDraft` — `{ labs: [{ kind: "lab", test_name, value, unit, note_value, quote, collected_at \| null }], ecgs: [{ kind: "ecg", findings, quote, performed_at \| null }], rejected: [{ quote, reason }], model }`. Cohere reads lab results and ECG findings from a note into the reviewed-evidence vocabulary to prefill `POST /cases/{case_id}/reviewed-evidence`; nothing is saved. Every draft's quote is verbatim in the note, lab values appear in their quote and are converted to the model's unit (e.g. troponin ng/mL → ng/L, creatinine mg/dL → µmol/L), ECG fields the note does not state stay unknown ("no ST elevation" never becomes Normal), and times are filled only from hours-after-presentation or a clock time. Failed drafts are listed in `rejected` with a reason. 404 unknown case; 502/503 as other Cohere routes |
 | POST | `/cases/{case_id}/brief` | — | `BriefResponse` — the one-line patient brief for the summary ticker: age, sex and the documented findings in natural prose, written by the fast chat model. Closed-world, machine-checked against the factor taxonomy and the record's numbers: a reply naming anything undocumented is never served (502); 503 when rate-limited |
 | GET | `/cases/{case_id}/guidance` | — | `Guidance` — guideline-context card: retrieves corpus passages for the present factors, Command+ writes the narrative, every citation machine-validated verbatim |
+| GET | `/cases/{case_id}/next-steps` | — | `NextSteps` — guideline-based next-steps checklist for the clinician: 4–6 structured steps (medication / follow-up / lifestyle) with priority, rationale and one machine-validated citation each, grounded in `treatment_followup`-purpose corpus passages retrieved for the present factors |
 | GET | `/cases/{case_id}/alerts` | — | `Alert[]` — the case's SMS alert log, newest first |
 | POST | `/cases/{case_id}/driver-notes` | `DriverNoteRequest` | `DriverNoteResponse` — compatibility endpoint returning recorded evidence at the requested score cutoff. The chart reads values directly from `Snapshot.driver_values`; no generated explanation is involved |
 | GET | `/health` | — | `{ ok: true }`; 503 when the patient database is unavailable |
@@ -413,6 +430,24 @@ Errors: unknown case → 404; database busy or unavailable → 503; invalid body
   `POST /translate` (canonical English is the source of truth).
 - Guidance errors: unknown case → 404; empty retrieval or upstream Cohere
   failure → 502; still rate-limited after retries → 503.
+- **Next steps** (`GET /cases/{case_id}/next-steps`): the same guardrails and
+  machinery as guideline context, applied to "what should the clinician do
+  next": 4–6 steps across medication, follow-up and lifestyle, each with a
+  category, priority, action, optional detail, rationale, the tracked factor
+  it addresses, and one citation. The chat model never receives the score,
+  CI, drivers, or imputed fields. Retrieval filters the guideline corpus to
+  `purpose: "treatment_followup"` documents (top-4 passages); citation
+  quotes are machine-validated verbatim with the same paraphrase fallback,
+  and a step whose citation fails validation keeps its clinical text and
+  loses the citation. Steps with no usable action or rationale drop whole.
+  The response is cached like other optional context.
+- The app requests next steps when the user selects **Load next steps**.
+  Step text (action, detail, rationale) is canonical English translated
+  client-side in one batched `/translate` call; citation `quote`s are
+  verbatim guideline text and are never translated. The "reviewed" checkbox
+  is local UI state — a read-through aid, not a recorded clinical action.
+- Next-steps errors: unknown case → 404; empty retrieval, no usable steps,
+  or upstream Cohere failure → 502; still rate-limited after retries → 503.
 - **SMS alerting** (Twilio, outbound only): after every assessment the
   backend commits — case creation and each entry — the alert rule is
   evaluated against the assessment just written, in a background task.
@@ -440,4 +475,4 @@ Errors: unknown case → 404; database busy or unavailable → 503; invalid body
 - GET `/cases/{case_id}/alerts` errors: unknown case → 404.
 - Frontend may run against a mock adapter when the backend is unreachable,
   but the types and endpoints must match this contract exactly. The mock
-  adapter serves a canned `Guidance` with `model: "mock"`.
+  adapter serves a canned `Guidance` and `NextSteps` with `model: "mock"`.

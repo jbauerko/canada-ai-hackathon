@@ -60,6 +60,7 @@ export function GuidancePanel({ caseId, refreshToken }: { caseId: string; refres
       label={t("guidanceTitle")}
       note={t("guidanceSubtitle")}
       action={modelBadge}
+      className="flex-1 min-h-0"
     >
       {outcome?.status === "loading" ? (
         <p role="status" className="text-sm text-stone-500">{t("guidanceLoading")}</p>

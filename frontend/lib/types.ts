@@ -268,6 +268,27 @@ export interface Guidance {
   model: string; // Cohere chat model id, or "mock" from the frontend mock adapter
 }
 
+// ---- Guideline-based next steps (contract: GET /cases/{id}/next-steps) ----
+
+export type NextStepCategory = "medication" | "follow_up" | "lifestyle";
+export type NextStepPriority = "high" | "moderate" | "routine";
+
+export interface NextStep {
+  id: string; // stable within the response; keys the clinician's "reviewed" checkbox
+  category: NextStepCategory;
+  priority: NextStepPriority;
+  action: string; // short imperative, e.g. "Initiate moderate-intensity statin therapy"
+  detail: string | null; // target / dosing / timing detail
+  rationale: string; // short clinician-facing rationale, canonical English
+  factor_key: string | null; // tracked risk factor this step speaks to, or null
+  citation: Citation | null; // machine-validated verbatim guideline excerpt
+}
+
+export interface NextSteps {
+  steps: NextStep[]; // grouped client-side by category, most important first within each
+  model: string; // Cohere chat model id, or "mock" from the frontend mock adapter
+}
+
 // ---- Request bodies (contract: POST /cases, POST /cases/{id}/entries) ----
 
 export interface CreateCaseRequest {
