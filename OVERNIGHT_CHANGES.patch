@@ -1,0 +1,1832 @@
+--- /dev/null
++++ b/backend/app/evidence_draft.py
+@@ -0,0 +1,171 @@
++"""Draft model-ready lab and ECG evidence from a clinical note, for the clinician to confirm.
++
++The models only see labs and ECGs stored in the raw tables, and those are written only through
++POST /cases/{id}/reviewed-evidence (a clinician confirms each value and its times). Typing a troponin series
++from a note into that form is the slowest step of the demo. This module reads the note once with Cohere and
++returns drafts in exactly the reviewed-evidence shape, so the form can be prefilled; nothing is saved here.
++
++Guarantees, checked in code after the call (the schema already restricts names and findings to the model's
++vocabulary):
++- every draft carries a quote found verbatim in the note (`cohere_kit.grounding`);
++- a lab value's digits appear in its quote, and its unit is the model's unit or a listed conversion of it;
++- an ECG finding is kept only when the note states it; "no ST elevation" leaves st_segment unknown (it does not
++  rule out depression), it never becomes "Normal";
++- times are filled only from an explicit clock time on the presentation date, or hours after presentation.
++Drafts that fail a check are returned in `rejected` with the reason, so the clinician sees what was skipped.
++"""
++from __future__ import annotations
++
++import re
++from datetime import datetime, timedelta, timezone
++from typing import Literal
++
++from pydantic import BaseModel
++
++from cohere_kit.extract import extract
++from cohere_kit.grounding import find_span
++
++from . import config
++from .hdn_schema import ECG_VALUES, LAB_UNITS
++
++LabName = Literal[tuple(LAB_UNITS)]  # type: ignore[valid-type]
++
++# note unit (casefolded) -> factor into the model's unit, per test
++CONVERSIONS: dict[str, dict[str, float]] = {
++    "High-sensitivity troponin I": {"ng/l": 1.0, "pg/ml": 1.0, "ng/ml": 1000.0, "ug/l": 1000.0, "µg/l": 1000.0},
++    "creatinine": {"umol/l": 1.0, "µmol/l": 1.0, "mg/dl": 88.42},
++    "glucose": {"mmol/l": 1.0, "mg/dl": 1 / 18.016},
++    "haemoglobin": {"g/l": 1.0, "g/dl": 10.0},
++    "potassium": {"mmol/l": 1.0, "meq/l": 1.0},
++    "sodium": {"mmol/l": 1.0, "meq/l": 1.0},
++    "urea": {"mmol/l": 1.0},
++    "wbc": {"10^9/l": 1.0, "x10^9/l": 1.0, "×10^9/l": 1.0, "10*9/l": 1.0, "k/ul": 1.0, "10^3/ul": 1.0},
++}
++
++SYSTEM_PROMPT = f"""You extract laboratory results and ECG findings from one clinical note, for a clinician to
++review. Respond with a JSON object matching the schema, nothing else.
++
++labs: one entry per reported result value (a serial troponin gives one entry per draw). test_name must be one of
++the listed tests (hs-TnI, high-sensitivity troponin I -> "High-sensitivity troponin I"; Hb, hemoglobin ->
++"haemoglobin"; BUN is not urea in mmol/L unless stated). Skip tests that are not listed. value is the number as
++written; unit is the unit as written in the note (null if none). quote is the shortest span copied exactly from
++the note that contains the value. hours_after_presentation: set only when the note states the timing relative to
++presentation or arrival (e.g. "at 3 h" -> 3, "initial"/"on arrival" -> 0); clock_time: "HH:MM" only when the note
++gives a clock time for that result. Otherwise null.
++
++ecgs: one entry per ECG described. Set a finding only when the note states it; otherwise null. Allowed values:
++{"; ".join(f"{field}: {', '.join(values)}" for field, values in ECG_VALUES.items())}.
++"No ST elevation" says nothing about depression: leave st_segment null unless the ST segment is described as
++normal, elevated or depressed. "Sinus rhythm" at a normal rate is "Normal sinus". quote: the span copied exactly
++from the note that describes the ECG. Timing fields as for labs."""
++
++
++class _Lab(BaseModel):
++    test_name: LabName
++    value: float
++    unit: str | None
++    quote: str
++    hours_after_presentation: float | None
++    clock_time: str | None
++
++
++class _Ecg(BaseModel):
++    rhythm: Literal[ECG_VALUES["rhythm"]] | None  # type: ignore[valid-type]
++    st_segment: Literal[ECG_VALUES["st_segment"]] | None  # type: ignore[valid-type]
++    t_wave: Literal[ECG_VALUES["t_wave"]] | None  # type: ignore[valid-type]
++    q_wave: Literal[ECG_VALUES["q_wave"]] | None  # type: ignore[valid-type]
++    affected_region: Literal[ECG_VALUES["affected_region"]] | None  # type: ignore[valid-type]
++    conduction_abnormality: Literal[ECG_VALUES["conduction_abnormality"]] | None  # type: ignore[valid-type]
++    quote: str
++    hours_after_presentation: float | None
++    clock_time: str | None
++
++
++class _Draft(BaseModel):
++    labs: list[_Lab]
++    ecgs: list[_Ecg]
++
++
++class LabDraft(BaseModel):
++    kind: Literal["lab"] = "lab"
++    test_name: str
++    value: float
++    unit: str  # always the model's unit for the test
++    note_value: str  # the value and unit as written, e.g. "0.342 ng/mL"
++    quote: str
++    collected_at: datetime | None  # null when the note gives no usable time; the clinician fills it
++
++
++class EcgDraft(BaseModel):
++    kind: Literal["ecg"] = "ecg"
++    findings: dict[str, str]  # only the stated findings; omitted fields stay unknown
++    quote: str
++    performed_at: datetime | None
++
++
++class Rejected(BaseModel):
++    quote: str
++    reason: str
++
++
++class EvidenceDraft(BaseModel):
++    labs: list[LabDraft]
++    ecgs: list[EcgDraft]
++    rejected: list[Rejected]
++    model: str
++
++
++_CLOCK = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
++
++
++def _when(hours: float | None, clock: str | None, presentation: datetime | None) -> datetime | None:
++    if presentation is None:
++        return None
++    if hours is not None and 0 <= hours <= 72:
++        return presentation + timedelta(hours=hours)
++    match = _CLOCK.match(clock or "")
++    if match:  # a clock time on the presentation date, in UTC like every stored time
++        at = presentation.replace(hour=int(match[1]), minute=int(match[2]), second=0, microsecond=0)
++        return at if at >= presentation else None
++    return None
++
++
++def _digits_in(value: float, text: str) -> bool:
++    numbers = {float(n) for n in re.findall(r"\d+(?:\.\d+)?", text.replace(",", ""))}
++    return any(abs(n - value) < 1e-9 for n in numbers)
++
++
++def draft(note: str, presentation_time: str | None) -> EvidenceDraft:
++    presentation = (datetime.fromisoformat(presentation_time.replace("Z", "+00:00")).astimezone(timezone.utc)
++                    if presentation_time else None)
++    raw = extract(note, _Draft, model=config.FAST_CHAT_MODEL, system=SYSTEM_PROMPT,
++                  operation="evidence drafting")
++    labs, ecgs, rejected = [], [], []
++    for lab in raw.labs:
++        quote = find_span(lab.quote, note)
++        if quote is None:
++            rejected.append(Rejected(quote=lab.quote, reason="quote not found in the note"))
++            continue
++        if not _digits_in(lab.value, quote):
++            rejected.append(Rejected(quote=quote, reason=f"value {lab.value:g} is not in the quote"))
++            continue
++        unit = (lab.unit or LAB_UNITS[lab.test_name]).strip()
++        factor = CONVERSIONS.get(lab.test_name, {}).get(unit.casefold().replace(" ", ""))
++        if factor is None and unit.casefold() == LAB_UNITS[lab.test_name].casefold():
++            factor = 1.0
++        if factor is None:
++            rejected.append(Rejected(quote=quote, reason=f"{lab.test_name} in {unit} has no listed conversion"))
++            continue
++        labs.append(LabDraft(test_name=lab.test_name, value=lab.value if factor == 1 else round(lab.value * factor, 1),
++                             unit=LAB_UNITS[lab.test_name], note_value=f"{lab.value:g} {unit}", quote=quote,
++                             collected_at=_when(lab.hours_after_presentation, lab.clock_time, presentation)))
++    for ecg in raw.ecgs:
++        quote = find_span(ecg.quote, note)
++        findings = {field: getattr(ecg, field) for field in ECG_VALUES if getattr(ecg, field) is not None}
++        if quote is None or not findings:
++            rejected.append(Rejected(quote=ecg.quote, reason="quote not found in the note" if quote is None
++                                     else "no finding in the model's vocabulary"))
++            continue
++        ecgs.append(EcgDraft(findings=findings, quote=quote,
++                             performed_at=_when(ecg.hours_after_presentation, ecg.clock_time, presentation)))
++    return EvidenceDraft(labs=labs, ecgs=ecgs, rejected=rejected, model=config.FAST_CHAT_MODEL)
+--- a/backend/app/patient_brief.py
++++ b/backend/app/patient_brief.py
+@@ -77,14 +77,21 @@
+     return rows
+ 
+ 
+-def undocumented_mentions(text: str, present_keys) -> list[str]:
+-    """Tracked factors the reply names that the patient does not have on record — the hallucination check."""
++def undocumented_mentions(text: str, present_keys, documented_text: str = "") -> list[str]:
++    """Tracked factors the reply names that the patient does not have on record — the hallucination check.
++
++    A fragment that the documented input itself contains is backed (a family history of "myocardial infarction
++    at 58" may be restated without the patient having a prior MI)."""
+     lowered = text.lower()
++    documented_lower = documented_text.lower()
++    if "family_history_cad" in present_keys:
++        # "father had an MI" is the family history, not a prior MI: the MI words are backed by it.
++        documented_lower += " infarct heart attack"
+     mentioned = []
+     for key in RISK_FACTOR_LABELS:
+         if key in present_keys or key == AGE_FACTOR:
+             continue
+-        if any(fragment in lowered for fragment in FACTOR_FRAGMENTS.get(key, ())):
++        if any(fragment in lowered and fragment not in documented_lower for fragment in FACTOR_FRAGMENTS.get(key, ())):
+             mentioned.append(key)
+     return mentioned
+ 
+@@ -105,9 +112,18 @@
+     return noun.capitalize() if noun else "Patient"
+ 
+ 
++# The fast model reasons before answering and its thinking counts against max_tokens: at the old cap of 500 a
++# patient with several findings hit MAX_TOKENS (502) before writing a word. Measured live: ~600 tokens with a
++# 512-token thinking budget, ~1000 unbounded. Turning thinking off is not an option: without it the model copied
++# the prompt's example age ("68-year-old") instead of the patient's, which the number check rejects.
++THINKING_BUDGET = 512
++MAX_TOKENS = 2048
++
++
+ def _chat(payload: dict) -> _Brief:
+     return extract(json.dumps(payload), _Brief, model=config.FAST_CHAT_MODEL,
+-                   system=SYSTEM_PROMPT, operation="patient brief", max_tokens=500)
++                   system=SYSTEM_PROMPT, operation="patient brief", max_tokens=MAX_TOKENS,
++                   thinking={"type": "enabled", "token_budget": THINKING_BUDGET})
+ 
+ 
+ def give(case: "PatientCase") -> str:
+@@ -129,10 +145,10 @@
+     brief = _chat(payload).text.strip()
+     if not brief:
+         raise ValueError("empty brief")
+-    mentioned = undocumented_mentions(brief, present)
++    allowed_text = json.dumps(payload, ensure_ascii=False)
++    mentioned = undocumented_mentions(brief, present, allowed_text)
+     if mentioned:
+         raise ValueError(f"brief mentions undocumented factors: {', '.join(mentioned)}")
+-    allowed_text = json.dumps(payload, ensure_ascii=False)
+     invented = unbacked_numbers(brief, allowed_text)
+     if invented:
+         raise ValueError(f"brief invents numbers absent from the record: {', '.join(invented)}")
+--- /dev/null
++++ b/backend/app/vocabulary.py
+@@ -0,0 +1,149 @@
++"""Map a triage form's free text onto the model's closed vocabularies (admission reasons, comorbidities).
++
++The trained models read admission reasons and comorbidities as fixed categories (`hdn_schema`). A triage form
++records them as free text: "SOB and diaphoresis since 06:00", "Type 2 diabetes mellitus (HbA1c 8.1%)",
++"CKD stage 3a", "PAD". Exact string matching (the previous behaviour, still applied first) maps none of those,
++so the model scored an app-created patient as if they had no complaint category and no comorbidities.
++
++One Cohere structured call maps what exact matching missed. The response schema is enum-constrained, so the
++model can only answer with a vocabulary value; and every mapping is checked before it is used:
++- an admission reason must quote its evidence verbatim from the complaint or narrative;
++- a comorbidity must name the history item it came from, exactly as listed.
++Anything that fails a check is dropped. If Cohere is unavailable the exact matches are used alone (the record
++is still written; it is just as sparse as before).
++"""
++from __future__ import annotations
++
++import logging
++import re
++from dataclasses import dataclass, field
++from typing import Literal
++
++from pydantic import BaseModel
++
++from cohere_kit.extract import extract
++from cohere_kit.grounding import find_span
++
++from . import config
++from .hdn_schema import ADMISSION_REASONS, COMORBIDITIES
++from .schemas import TriageAssessmentInput
++
++logger = logging.getLogger(__name__)
++
++Reason = Literal[ADMISSION_REASONS]  # type: ignore[valid-type]
++Comorbidity = Literal[COMORBIDITIES]  # type: ignore[valid-type]
++
++_REASON_SYNONYMS = {"chest pain": "Chest discomfort"}
++_CONDITION_SYNONYMS = {"type 1 diabetes": "Diabetes", "type 2 diabetes": "Diabetes",
++                       "copd": "Chronic pulmonary disease, including COPD"}
++
++SYSTEM_PROMPT = f"""You map an emergency-department triage record onto two fixed category lists used by a
++statistical model. Respond with a JSON object matching the schema, nothing else.
++
++admission_reasons: every category below that the presenting complaint or narrative clearly describes as a
++current symptom. Synonyms count ("SOB", "dyspnea" -> Shortness of breath; "diaphoresis" -> Sweating;
++"chest pressure" -> Chest discomfort; "presyncope", "dizzy" -> Lightheadedness). A symptom the record denies
++("denies chest pain") is NOT a reason. For each, set evidence to one short phrase copied exactly from the record.
++Categories: {"; ".join(ADMISSION_REASONS)}.
++
++conditions: one entry per past-medical-history item, in the order given, with item copied exactly. Set category
++to the comorbidity it clearly denotes, or null when it denotes none of them. Hypertension, dyslipidemia, coronary
++artery disease, prior myocardial infarction, atrial fibrillation, obesity and smoking have no category: null.
++Use clinical meaning: any diabetes type -> Diabetes; CKD of any stage -> Chronic kidney disease; PAD or
++claudication -> Peripheral vascular disease; stroke or TIA -> Cerebrovascular disease; heart failure of any
++type -> Congestive heart failure; COPD, asthma -> Chronic pulmonary disease, including COPD; cancer ->
++Malignancy. Never infer a condition from a medication. Categories: {"; ".join(COMORBIDITIES)}."""
++
++
++class _ReasonMatch(BaseModel):
++    reason: Reason
++    evidence: str
++
++
++class _ConditionMatch(BaseModel):
++    item: str
++    category: Comorbidity | None
++
++
++class _Mapping(BaseModel):
++    admission_reasons: list[_ReasonMatch]
++    conditions: list[_ConditionMatch]
++
++
++@dataclass
++class TriageCategories:
++    admission_reasons: list[str] = field(default_factory=list)
++    comorbidities: list[str] = field(default_factory=list)
++    mapped_by: Literal["exact", "cohere"] = "exact"
++
++
++def _key(text: str | None) -> str:
++    return (text or "").strip().casefold()
++
++
++def exact(assessment: TriageAssessmentInput) -> TriageCategories:
++    """Exact vocabulary matches and explicit synonyms only (no model call)."""
++    reasons = {_key(reason): reason for reason in ADMISSION_REASONS} | _REASON_SYNONYMS
++    conditions = {_key(condition): condition for condition in COMORBIDITIES} | _CONDITION_SYNONYMS
++    reason = reasons.get(_key(assessment.complaint))
++    return TriageCategories(
++        admission_reasons=[reason] if reason else [],
++        comorbidities=sorted({conditions[_key(item)] for item in assessment.medical_history if _key(item) in conditions}),
++    )
++
++
++def _needs_model(assessment: TriageAssessmentInput, found: TriageCategories) -> bool:
++    conditions = {_key(condition) for condition in COMORBIDITIES} | set(_CONDITION_SYNONYMS)
++    unmatched_history = any(_key(item) not in conditions for item in assessment.medical_history if item.strip())
++    unmatched_complaint = bool((assessment.complaint or assessment.narrative or "").strip()) and not found.admission_reasons
++    return unmatched_history or unmatched_complaint or bool((assessment.narrative or "").strip())
++
++
++def _message(assessment: TriageAssessmentInput) -> str:
++    history = "\n".join(f"- {item}" for item in assessment.medical_history if item.strip()) or "(none listed)"
++    return (f"Presenting complaint: {assessment.complaint or '(not recorded)'}\n"
++            f"Narrative: {assessment.narrative or '(not recorded)'}\n"
++            f"Past medical history items:\n{history}")
++
++
++_WORD = re.compile(r"\w+")
++
++
++def _supported(evidence: str, source_text: str) -> bool:
++    """The evidence is a verbatim phrase of the record, or (when the model joined two phrases) every one of its
++    words is in the record. The evidence is only a check here; it is never stored or shown."""
++    if find_span(evidence, source_text) is not None:
++        return True
++    words = set(_WORD.findall(evidence.casefold()))
++    return bool(words) and words <= set(_WORD.findall(source_text.casefold()))
++
++
++def map_categories(assessment: TriageAssessmentInput) -> TriageCategories:
++    """Exact matches, plus Cohere's grounded mappings for what exact matching missed."""
++    found = exact(assessment)
++    if not _needs_model(assessment, found):
++        return found
++    try:
++        mapping = extract(_message(assessment), _Mapping, model=config.FAST_CHAT_MODEL, system=SYSTEM_PROMPT,
++                          operation="triage vocabulary mapping")
++    except Exception as exc:  # optional enrichment: never block saving the triage record
++        logger.warning("Triage vocabulary mapping unavailable (%s); using exact matches only", type(exc).__name__)
++        return found
++
++    source_text = "\n".join(value for value in (assessment.complaint, assessment.narrative) if value)
++    reasons = set(found.admission_reasons)
++    for match in mapping.admission_reasons:
++        if _supported(match.evidence, source_text):
++            reasons.add(match.reason)
++        else:
++            logger.info("Dropped admission reason %r: evidence not in the record", match.reason)
++    listed = {_key(item) for item in assessment.medical_history}
++    comorbidities = set(found.comorbidities)
++    for match in mapping.conditions:
++        if match.category is None:
++            continue
++        if _key(match.item) in listed:
++            comorbidities.add(match.category)
++        else:
++            logger.info("Dropped comorbidity %r: item %r is not in the history list", match.category, match.item)
++    return TriageCategories(admission_reasons=sorted(reasons), comorbidities=sorted(comorbidities), mapped_by="cohere")
+--- a/backend/cohere_kit/extract.py
++++ b/backend/cohere_kit/extract.py
+@@ -1,23 +1,65 @@
+-"""Structured extraction with Pydantic validation, adapted from Stage 2."""
++"""Structured extraction with Pydantic validation, adapted from Stage 2.
++
++The JSON schema constrains generation, but the reply is still validated locally: Cohere's JSON-schema mode
++ignores keywords such as minLength or minimum, and a reply can drift. One repair turn is allowed: the model
++sees its own reply and the validation errors and returns a corrected object. A second failure raises
++InvalidResponse (mapped to a 502 by the API), so a malformed object is never passed on.
++"""
+ import json
++import logging
++import os
+ 
+ from pydantic import ValidationError
+ 
+-from .chat import ask
++from .chat import complete
+ from .client import InvalidResponse
+ 
++logger = logging.getLogger(__name__)
++REPAIR_ATTEMPTS = 1
++# Both configured chat models reason before answering, and unbounded thinking occasionally ran away: one live
++# risk-factor extraction thought for 32 s and hit max_tokens before writing the JSON (502). Every structured call
++# gets a bounded thinking budget unless the caller passes its own. COHERE_THINKING_BUDGET=0 omits the parameter
++# (for a non-reasoning model that would reject it).
++_BUDGET = int(os.getenv("COHERE_THINKING_BUDGET", "2048"))
++DEFAULT_THINKING = {"type": "enabled", "token_budget": _BUDGET} if _BUDGET > 0 else None
++_MAX_ERRORS = 8
++
+ 
+-def extract(text, schema, *, model, system, operation="structured extraction", max_tokens=12_000):
+-    json_schema = schema.model_json_schema()
+-    reply = ask(text, model=model, system=system, operation=operation, temperature=0.0,
+-                response_format={"type": "json_object", "json_schema": json_schema}, max_tokens=max_tokens)
++def _decode(reply: str):
+     if reply.startswith("```"):
+         reply = reply.partition("\n")[2].rpartition("```")[0].strip()
+-    try:
+-        value, _ = json.JSONDecoder().raw_decode(reply)
+-    except ValueError as exc:
+-        raise InvalidResponse(f"Cohere {operation} returned malformed JSON") from exc
+-    try:
+-        return schema.model_validate(value)
+-    except ValidationError:
+-        raise InvalidResponse(f"Cohere {operation} did not match the response schema") from None
++    value, _ = json.JSONDecoder().raw_decode(reply)
++    return value
++
++
++def _problems(exc: Exception) -> str:
++    if isinstance(exc, ValidationError):
++        return "\n".join(f"- {'.'.join(str(part) for part in error['loc']) or '(root)'}: {error['msg']}"
++                         for error in exc.errors()[:_MAX_ERRORS])
++    return "- the reply was not a single valid JSON object"
++
++
++def extract(text, schema, *, model, system, operation="structured extraction", max_tokens=12_000, **kwargs):
++    """kwargs pass through to chat (e.g. thinking={"type": "enabled", "token_budget": n} for reasoning models,
++    whose thinking tokens count against max_tokens)."""
++    if DEFAULT_THINKING is not None:
++        kwargs.setdefault("thinking", DEFAULT_THINKING)
++    options = dict(temperature=0.0, max_tokens=max_tokens, **kwargs,
++                   response_format={"type": "json_object", "json_schema": schema.model_json_schema()})
++    messages = [{"role": "system", "content": system}, {"role": "user", "content": text}]
++    for attempt in range(REPAIR_ATTEMPTS + 1):
++        reply = complete(messages, model=model, operation=operation if not attempt else f"{operation} (repair)",
++                         **options)
++        try:
++            return schema.model_validate(_decode(reply))
++        except ValueError as exc:  # json.JSONDecodeError and pydantic.ValidationError are both ValueErrors
++            logger.warning("Cohere %s: reply failed validation (attempt %d)", operation, attempt + 1)
++            if attempt == REPAIR_ATTEMPTS:
++                kind = "did not match the response schema" if isinstance(exc, ValidationError) else "returned malformed JSON"
++                raise InvalidResponse(f"Cohere {operation} {kind}") from None
++            messages = messages + [
++                {"role": "assistant", "content": reply},
++                {"role": "user", "content": "Your reply could not be used:\n" + _problems(exc)
++                 + "\nReturn the complete corrected JSON object for the original input, nothing else."},
++            ]
++    raise AssertionError("unreachable")
+--- /dev/null
++++ b/backend/cohere_kit/grounding.py
+@@ -0,0 +1,45 @@
++"""Provenance checks shared by every Cohere call that quotes its input.
++
++A generated quote is evidence only when it can be found in the source text it claims to come from.
++`find_span` returns the exact source span (so what is stored or shown is always the source's own characters),
++tolerating only differences that do not change the words: runs of whitespace, typographic quotes and dashes,
++and letter case as a last resort. Anything else (a paraphrase, an elision, a merged pair of sentences) is
++rejected.
++"""
++from __future__ import annotations
++
++import re
++
++_EQUIVALENT = str.maketrans({
++    "‘": "'", "’": "'", "‛": "'", "′": "'",
++    "“": '"', "”": '"', "‟": '"', "″": '"',
++    "‐": "-", "‑": "-", "‒": "-", "–": "-", "—": "-", "−": "-",
++    " ": " ", " ": " ",
++})
++_TRIM = " \t\r\n\"'`.,;:"
++
++
++def _pattern(quote: str) -> str:
++    words = quote.translate(_EQUIVALENT).split()
++    return r"\s+".join(re.escape(word) for word in words)
++
++
++def find_span(quote: str | None, source: str) -> str | None:
++    """The span of `source` that `quote` reproduces, or None when the quote is not in the source.
++
++    Matching order: exact; whitespace- and punctuation-variant-insensitive; then the same ignoring case.
++    Surrounding quotation marks and trailing punctuation the model added are ignored."""
++    if quote is None:
++        return None
++    quote = quote.strip().strip(_TRIM).strip()
++    if not quote or not source:
++        return None
++    if quote in source:
++        return quote
++    normalized = source.translate(_EQUIVALENT)  # same length as source: every mapping is one char to one char
++    pattern = _pattern(quote)
++    for flags in (0, re.IGNORECASE):
++        match = re.search(pattern, normalized, flags)
++        if match:
++            return source[match.start():match.end()]
++    return None
+--- a/backend/cohere_kit/rerank.py
++++ b/backend/cohere_kit/rerank.py
+@@ -1,9 +1,44 @@
+-"""Passage reranking, adapted from Stage 2."""
++"""Passage reranking, adapted from Stage 2.
++
++`spans=True` also asks Rerank v5 for each document's most relevant spans (character offsets into the document,
++so a span is a verbatim excerpt by construction). A model or account that rejects the option gets a plain
++rerank instead, and the fallback is remembered for the process.
++"""
++import logging
++
++from cohere import RerankRelevantSpans
++from cohere.errors import BadRequestError, UnprocessableEntityError
++
+ from .client import call, get_client, request_options
+ 
++logger = logging.getLogger(__name__)
++_spans_unsupported: set[str] = set()
+ 
+-def rank(query, documents, *, model, top_n):
++
++def rank(query, documents, *, model, top_n, spans=False, max_spans=2):
++    if spans and model not in _spans_unsupported:
++        option = RerankRelevantSpans(mode="enabled", max_spans=max_spans)
++        try:
++            return call("passage reranking", lambda: get_client().rerank(
++                model=model, query=query, documents=documents, top_n=top_n, relevant_spans=option,
++                request_options=request_options(),
++            )).results
++        except (BadRequestError, UnprocessableEntityError) as exc:
++            logger.warning("Rerank %s rejected relevant_spans (HTTP %s); continuing without spans",
++                           model, getattr(exc, "status_code", None))
++            _spans_unsupported.add(model)
+     response = call("passage reranking", lambda: get_client().rerank(
+         model=model, query=query, documents=documents, top_n=top_n, request_options=request_options(),
+     ))
+     return response.results
++
++
++def span_texts(result, document: str) -> list[dict]:
++    """The result's relevant spans as verbatim excerpts of `document`, most relevant first."""
++    out = []
++    for span in getattr(result, "relevant_spans", None) or []:
++        start, end = max(0, span.start), min(len(document), span.end)
++        text = document[start:end].strip()
++        if text:
++            out.append({"text": text, "start": start, "end": end, "score": span.score})
++    return out
+--- /dev/null
++++ b/backend/scripts/live_check.py
+@@ -0,0 +1,321 @@
++"""Live end-to-end check of every Cohere-backed HTTP endpoint, against a running backend.
++
++    uvicorn app.main:app --port 8000          # in one terminal (needs CO_API_KEY in .env)
++    python scripts/live_check.py              # in another; --base http://127.0.0.1:8000 by default
++
++Synthetic inputs only (an invented patient, generated images). Each check prints PASS/FAIL, latency and what
++was verified: response schema, provenance (every stored risk-factor quote appears in the note it came from),
++citation markers that match the citation list, and no invented numbers. The patient it creates is deleted at
++the end. About 15-20 Cohere calls in total. Exit code 1 when any check fails.
++"""
++from __future__ import annotations
++
++import argparse
++import io
++import re
++import struct
++import sys
++import time
++import wave
++from pathlib import Path
++
++import httpx
++
++BACKEND = Path(__file__).resolve().parents[1]
++
++NOTE = """Patient: Rowan Test-Synthetic
++Age: 67  Sex: Male
++Reason for admission: shortness of breath and sweating since this morning
++History of presenting illness: 67-year-old man with two hours of exertional dyspnea and diaphoresis.
++He denies chest pain. No syncope.
++Past medical history: Type 2 diabetes mellitus (HbA1c 8.1%), hypertension, dyslipidemia,
++chronic kidney disease stage 3a.
++Medications: metformin 1000 mg twice daily, ramipril 10 mg daily, atorvastatin 40 mg daily.
++Allergies: none known.
++Social history: former smoker, quit 10 years ago (30 pack-years); drinks alcohol rarely.
++Family history: father had a myocardial infarction at 58.
++Vitals: BP 158/94 mmHg, HR 102/min, RR 22/min, SpO2 94% on room air, T 36.9 C.
++"""
++FOLLOW_UP = """Repeat high-sensitivity troponin I 212 ng/L at 3 h (initial 61 ng/L).
++ECG: sinus tachycardia, new T-wave inversion in V4-V6, no ST elevation."""
++TRIAGE_TEXT = """TRIAGE ASSESSMENT
++Date: 2026-12-11  Time: 08:15
++Name: Rowan Test-Synthetic   Age: 67   Sex: M
++Chief complaint: shortness of breath
++BP 158/94   HR 102   RR 22   SpO2 94%   Temp 36.9 C
++CTAS: 2"""
++
++
++def png(text: str) -> bytes:
++    from PIL import Image, ImageDraw, ImageFont
++    image = Image.new("RGB", (1100, 60 + 46 * text.count("\n")), "white")
++    ImageDraw.Draw(image).multiline_text((24, 24), text, fill="black", font=ImageFont.load_default(size=32), spacing=12)
++    with io.BytesIO() as buffer:
++        image.save(buffer, format="PNG")
++        return buffer.getvalue()
++
++
++def silent_wav(seconds: float = 1.5, rate: int = 16_000) -> bytes:
++    with io.BytesIO() as buffer:
++        with wave.open(buffer, "wb") as out:
++            out.setnchannels(1), out.setsampwidth(2), out.setframerate(rate)
++            out.writeframes(struct.pack("<h", 0) * int(seconds * rate))
++        return buffer.getvalue()
++
++
++class Checker:
++    def __init__(self, base: str, timeout: float, only: str | None = None):
++        self.http = httpx.Client(base_url=base, timeout=timeout)
++        self.only = only
++        self.failed = 0
++        self.rows: list[tuple[str, str, float, str]] = []
++
++    def run(self, name, fn):
++        if self.only and self.only.casefold() not in name.casefold() and not name.startswith("DELETE"):
++            return
++        started = time.monotonic()
++        try:
++            detail = fn() or ""
++            status = "PASS"
++        except Exception as exc:  # report and continue: one broken endpoint must not hide the others
++            self.failed += 1
++            status, detail = "FAIL", f"{type(exc).__name__}: {str(exc)[:300]}"
++        elapsed = time.monotonic() - started
++        self.rows.append((status, name, elapsed, detail))
++        print(f"{status} {name:<28} {elapsed:5.1f}s  {detail}", flush=True)
++
++    def ok(self, response: httpx.Response) -> dict | list:
++        if response.status_code != 200:
++            raise AssertionError(f"HTTP {response.status_code}: {response.text[:300]}")
++        return response.json()
++
++
++def expect(condition, message):
++    if not condition:
++        raise AssertionError(message)
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
++    parser.add_argument("--base", default="http://127.0.0.1:8000")
++    parser.add_argument("--audio", type=Path, help="a short spoken WAV/MP3 to transcribe (default: 1.5 s of silence)")
++    parser.add_argument("--timeout", type=float, default=90)
++    parser.add_argument("--only", help="run only the checks whose name contains this text")
++    parser.add_argument("--score-wait", type=float, default=120, help="seconds to wait for local model scoring")
++    args = parser.parse_args()
++    c = Checker(args.base, args.timeout, args.only)
++    state: dict = {}
++
++    c.run("health", lambda: expect(c.ok(c.http.get("/health"))["ok"], "not ok"))
++
++    def intake():
++        body = c.ok(c.http.post("/intake-parse", json={"text": NOTE}))
++        expect(body["age"] == 67 and body["sex"] == "male", f"age/sex {body['age']}/{body['sex']}")
++        expect(any("diabetes" in item.lower() for item in body["medical_history"]), "diabetes missing")
++        expect(len(body["medications"]) >= 3, "medications missing")
++        return f"{len(body['medical_history'])} history items, {len(body['medications'])} meds"
++    c.run("POST /intake-parse", intake)
++
++    def entry():
++        body = c.ok(c.http.post("/entry-parse", json={"text": FOLLOW_UP}))
++        expect(any("212" in item for item in body["lab_results"]), f"troponin missing: {body['lab_results']}")
++        expect(body["ecg_findings"] and "inversion" in body["ecg_findings"].lower(), "ECG missing")
++        return f"labs={body['lab_results']}"
++    c.run("POST /entry-parse", entry)
++
++    def triage_map():
++        body = c.ok(c.http.post("/triage-map", json={"text": TRIAGE_TEXT}))
++        intake = body.get("intake") or {}
++        expect(intake.get("heart_rate") == 102 and intake.get("systolic_bp") == 158, f"vitals {intake}")
++        return f"assessed_at={intake.get('assessed_at_local')}"
++    c.run("POST /triage-map", triage_map)
++
++    def triage_parse():
++        body = c.ok(c.http.post("/triage-parse", files={"file": ("sheet.png", png(TRIAGE_TEXT), "image/png")}))
++        expect("158/94" in body["source_text"] or "158" in body["source_text"], "OCR lost the BP")
++        expect(body.get("intake") is not None, "field mapping failed (intake is null)")
++        return f"{len(body['source_text'])} chars OCR'd"
++    c.run("POST /triage-parse (Parse)", triage_parse)
++
++    def vision():
++        body = c.ok(c.http.post("/vision", files={"file": ("ecg.png", png(FOLLOW_UP), "image/png")}))
++        expect("212" in body["text"], "value not transcribed")
++        return f"{len(body['text'])} chars"
++    c.run("POST /vision", vision)
++
++    def transcribe():
++        audio = args.audio.read_bytes() if args.audio else silent_wav()
++        name = args.audio.name if args.audio else "silence.wav"
++        response = c.http.post("/transcribe", files={"file": (name, audio)}, data={"language": "en"})
++        expect(response.status_code in (200, 422) if not args.audio else response.status_code == 200,
++               f"HTTP {response.status_code}: {response.text[:200]}")
++        return f"HTTP {response.status_code} {response.text[:80]}"
++    c.run("POST /transcribe", transcribe)
++
++    def translate_one():
++        body = c.ok(c.http.post("/translate", json={"texts": ["Heart rate 102/min."], "target_language": "fr"}))
++        expect("102" in body["translations"][0], "number lost")
++        return f"{body['model']}: {body['translations'][0]}"
++    c.run("POST /translate (single)", translate_one)
++
++    def translate_batch():
++        texts = ["Heart rate 102/min.", "No chest pain reported.", "Troponin I 212 ng/L."]
++        body = c.ok(c.http.post("/translate", json={"texts": texts, "target_language": "hi"}))
++        expect(len(body["translations"]) == 3 and "212" in body["translations"][2], "batch incomplete")
++        return body["model"]
++    c.run("POST /translate (batch)", translate_batch)
++
++    def create():
++        case = c.ok(c.http.post("/cases", json={"intake_note": NOTE}))
++        state["case"] = case["case_id"]
++        present = {f["key"] for f in case["risk_factors"] if f["present"]}
++        for factor in case["risk_factors"]:
++            if factor["quote"]:
++                expect(factor["quote"] in NOTE, f"quote not in note: {factor['key']}: {factor['quote']!r}")
++        expect({"diabetes", "hypertension", "ckd", "hyperlipidemia", "smoking", "family_history_cad"} <= present, f"missed factors, got {sorted(present)}")
++        expect(case["profile"]["age"] == 67, "age not extracted")
++        return f"present={sorted(present)}; all quotes verbatim"
++    c.run("POST /cases (extraction)", create)
++
++    def add_note():
++        expect("case" in state, "no case created")
++        case = c.ok(c.http.post(f"/cases/{state['case']}/entries",
++                                json={"type": "lab", "title": "Repeat troponin", "content": FOLLOW_UP}))
++        expect(len(case["entries"]) == 2, "entry not stored")
++        return "entry stored"
++    c.run("POST /cases/{id}/entries", add_note)
++
++    def evidence():
++        expect("case" in state, "no case created")
++        body = c.ok(c.http.post(f"/cases/{state['case']}/evidence-draft", json={"text": FOLLOW_UP}))
++        troponin = [lab["value"] for lab in body["labs"] if lab["test_name"] == "High-sensitivity troponin I"]
++        expect(212 in troponin, f"troponin draft missing: {body['labs']}")
++        expect(all(lab["quote"] in FOLLOW_UP for lab in body["labs"]), "draft quote not in the note")
++        ecg = body["ecgs"][0]["findings"] if body["ecgs"] else {}
++        expect(ecg.get("t_wave") == "Inverted" and "st_segment" not in ecg, f"ECG draft {ecg}")
++        return f"troponin={troponin} ecg={ecg} rejected={len(body['rejected'])}"
++    c.run("POST /cases/{id}/evidence-draft", evidence)
++
++    def guidance():
++        expect("case" in state, "no case created")
++        body = c.ok(c.http.get(f"/cases/{state['case']}/guidance"))
++        markers = {int(m) for m in re.findall(r"\[(\d+)\]", body["narrative"])}
++        expect(body["citations"], "no citations survived validation")
++        expect(markers <= set(range(1, len(body["citations"]) + 1)), f"dangling markers {markers}")
++        expect(not re.search(r"probabilit|risk score|\d+\s*% (risk|chance|probability)", body["narrative"], re.I),
++               f"mentions a score: {body['narrative']}")
++        return (f"{len(body['citations'])} citations ("
++                + "; ".join(f"{x['source']} {x['section']}" for x in body["citations"]) + f") | {body['narrative'][:200]}")
++    c.run("GET /cases/{id}/guidance (RAG)", guidance)
++
++    def brief():
++        expect("case" in state, "no case created")
++        body = c.ok(c.http.post(f"/cases/{state['case']}/brief"))
++        invented = set(re.findall(r"\d+", body["text"])) - set(re.findall(r"\d+", NOTE))
++        expect(not invented, f"invented numbers {invented}")
++        return body["text"]
++    c.run("POST /cases/{id}/brief", brief)
++
++
++    def queue():
++        # The demo cohort lives on a simulated clock. Find a moment when at least two patients wait with a current
++        # estimate (local order, no Cohere call), then ask for the Cohere-reranked queue at that moment.
++        from datetime import datetime, timedelta
++        clock = c.ok(c.http.get("/simulation-clock"))
++        params = {"rerank": "false", "limit": 20}
++        if clock.get("starts_at") and clock.get("ends_at"):
++            at, end = (datetime.fromisoformat(clock[k].replace("Z", "+00:00")) for k in ("starts_at", "ends_at"))
++            while at <= end:
++                local = c.ok(c.http.get("/review-queue", params={**params, "as_of": at.isoformat()}))
++                if sum(item["waiting"] and item["estimate_status"] == "current" for item in local["items"]) >= 2:
++                    params["as_of"] = at.isoformat()
++                    break
++                at += timedelta(minutes=30)
++        body = c.ok(c.http.get("/review-queue", params={**params, "rerank": "true"}))
++        expect("as_of" not in params or body["ranking"] == "cohere", f"rerank not applied: {body['ranking']}")
++        return f"ranking={body['ranking']} reranked={body['reranked_count']} total={body['total']}"
++    c.run("GET /review-queue?rerank", queue)
++
++    def triage_to_model():
++        # The Stage 2 bridge: free-text triage -> Cohere vocabulary mapping -> raw HDN tables -> local models.
++        from datetime import datetime, timedelta, timezone
++        assessed = (datetime.now(timezone.utc) - timedelta(hours=4)).replace(microsecond=0).isoformat()
++        state["presented"] = assessed
++        triage = {"assessed_at": assessed, "complaint": "SOB since this morning",
++                  "narrative": "Diaphoretic and short of breath on exertion. Denies chest pain.",
++                  "medical_history": ["Type 2 diabetes mellitus (HbA1c 8.1%)", "Hypertension", "CKD stage 3a",
++                                      "Peripheral arterial disease"],
++                  "systolic_bp": 158, "diastolic_bp": 94, "heart_rate": 102, "respiratory_rate": 22,
++                  "temperature_c": 36.9, "oxygen_saturation": 94}
++        case = c.ok(c.http.post("/cases", json={"intake_note": NOTE, "triage": triage}))
++        state["triage_case"] = case["case_id"]
++        deadline = time.monotonic() + args.score_wait
++        status = {}
++        while time.monotonic() < deadline:
++            status = c.ok(c.http.get(f"/cases/{case['case_id']}/score-status"))
++            if status["status"] in ("ready", "failed"):
++                break
++            time.sleep(2)
++        snap = c.http.get(f"/cases/{case['case_id']}/snapshot")
++        mapped = snap.json() if snap.status_code == 200 else {}
++        expect({"Diabetes", "Chronic kidney disease", "Peripheral vascular disease"} <= set(mapped.get("comorbidities", [])),
++               f"comorbidities not mapped: {mapped.get('comorbidities')} (snapshot HTTP {snap.status_code})")
++        expect({"Shortness of breath", "Sweating"} <= set(mapped.get("admission_reasons", [])),
++               f"reasons not mapped: {mapped.get('admission_reasons')}")
++        expect("Chest discomfort" not in mapped.get("admission_reasons", []), "a denied symptom was mapped")
++        expect(status.get("status") == "ready", f"local scoring {status}")
++        scores = {p["model"]: round(p["probability"], 3) for p in mapped.get("predictions", []) if p.get("probability") is not None}
++        expect(scores, "no model predictions")
++        state["scores"] = scores
++        return f"reasons={mapped['admission_reasons']} comorbidities={mapped['comorbidities']} scores={scores}"
++    c.run("triage -> vocab -> model", triage_to_model)
++
++    def wait_ready(case_id, revision_after=0):
++        deadline = time.monotonic() + args.score_wait
++        status = {}
++        while time.monotonic() < deadline:
++            status = c.ok(c.http.get(f"/cases/{case_id}/score-status"))
++            if status["status"] in ("ready", "failed") and (status["revision"] or 0) > revision_after:
++                break
++            time.sleep(2)
++        return status
++
++    def evidence_to_rescore():
++        # Note -> Cohere evidence draft -> clinician-confirmed reviewed evidence -> local rescoring.
++        from datetime import datetime, timedelta
++        expect("scores" in state, "triage case was not scored")
++        case_id = state["triage_case"]
++        presented = datetime.fromisoformat(state["presented"])
++        drafts = c.ok(c.http.post(f"/cases/{case_id}/evidence-draft", json={"text": FOLLOW_UP}))
++        before = c.ok(c.http.get(f"/cases/{case_id}/score-status"))["revision"]
++        saved = 0
++        for index, lab in enumerate(drafts["labs"]):
++            collected = datetime.fromisoformat(lab["collected_at"]) if lab["collected_at"] else presented + timedelta(hours=1)
++            evidence = {"kind": "lab", "result_id": f"live-check-{index}", "test_name": lab["test_name"],
++                        "value": lab["value"], "collected_at": collected.isoformat(),
++                        "resulted_at": (collected + timedelta(minutes=40)).isoformat()}
++            c.ok(c.http.post(f"/cases/{case_id}/reviewed-evidence", json=evidence))
++            saved += 1
++        for ecg in drafts["ecgs"]:
++            performed = datetime.fromisoformat(ecg["performed_at"]) if ecg["performed_at"] else presented + timedelta(minutes=15)
++            c.ok(c.http.post(f"/cases/{case_id}/reviewed-evidence",
++                             json={"kind": "ecg", "performed_at": performed.isoformat(), "findings": ecg["findings"]}))
++            saved += 1
++        status = wait_ready(case_id, before)
++        expect(status.get("status") == "ready", f"rescoring {status}")
++        snap = c.ok(c.http.get(f"/cases/{case_id}/snapshot"))
++        after = {p["model"]: round(p["probability"], 3) for p in snap["predictions"] if p.get("probability") is not None}
++        return f"{saved} drafts confirmed; scores {state['scores']} -> {after}"
++    c.run("evidence draft -> rescore", evidence_to_rescore)
++
++    for key in ("case", "triage_case"):
++        if key in state:
++            c.run(f"DELETE {key} (cleanup)", lambda key=key: expect(c.ok(c.http.delete(f"/cases/{state[key]}"))["ok"], "not deleted"))
++
++    print(f"\n{len(c.rows) - c.failed}/{len(c.rows)} passed; slowest: "
++          + ", ".join(f"{name} {t:.1f}s" for _, name, t, _ in sorted(c.rows, key=lambda r: -r[2])[:3]))
++    return int(bool(c.failed))
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+--- /dev/null
++++ b/backend/tests/test_cohere_kit.py
+@@ -0,0 +1,303 @@
++"""Offline tests for the Cohere layer: provenance grounding, extraction repair, rerank spans, index freshness.
++
++No network or key: every Cohere call is replaced at the adapter boundary.
++"""
++import sys
++import tempfile
++import unittest
++from pathlib import Path
++from types import SimpleNamespace
++from unittest import mock
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++
++from pydantic import BaseModel  # noqa: E402
++
++from app import agent, guidance, rag  # noqa: E402
++from app.schemas import ExtractedFactor, Extraction  # noqa: E402
++from cohere_kit import extract as extract_mod, rerank  # noqa: E402
++from cohere_kit.client import InvalidResponse  # noqa: E402
++from cohere_kit.grounding import find_span  # noqa: E402
++
++NOTE = ("64-year-old man with dyspnea and diaphoresis.\nPMH: Type 2 diabetes mellitus (HbA1c 8.9%),\n"
++        "CKD stage 3b. Denies smoking — never smoker.")
++
++
++class FindSpanTests(unittest.TestCase):
++    def test_exact_whitespace_case_and_typography(self):
++        self.assertEqual(find_span("Type 2 diabetes mellitus", NOTE), "Type 2 diabetes mellitus")
++        self.assertEqual(find_span("(HbA1c 8.9%), CKD stage 3b", NOTE), "(HbA1c 8.9%),\nCKD stage 3b")
++        self.assertEqual(find_span("denies smoking - never smoker", NOTE), "Denies smoking — never smoker")
++        self.assertEqual(find_span('"CKD stage 3b."', NOTE), "CKD stage 3b")
++
++    def test_paraphrase_and_empty_are_rejected(self):
++        self.assertIsNone(find_span("type 2 diabetes with CKD", NOTE))
++        self.assertIsNone(find_span("diabetes mellitus type 2", NOTE))
++        self.assertIsNone(find_span("", NOTE))
++        self.assertIsNone(find_span(None, NOTE))
++
++
++class GroundExtractionTests(unittest.TestCase):
++    def test_ungrounded_quotes_lose_their_evidence(self):
++        raw = Extraction(age=64, risk_factors=[
++            ExtractedFactor(key="diabetes", present=True, value="T2DM", quote="type 2 diabetes mellitus"),
++            ExtractedFactor(key="ckd", present=True, value="CKD 3b", quote="chronic kidney disease stage 3b"),
++            ExtractedFactor(key="smoking", present=False, quote="Denies smoking"),
++            ExtractedFactor(key="hypertension", present=False),
++        ])
++        grounded = {f.key: f for f in agent.ground(raw, NOTE).risk_factors}
++        self.assertEqual(grounded["diabetes"].quote, "Type 2 diabetes mellitus")  # the note's own characters
++        self.assertTrue(grounded["diabetes"].present)
++        self.assertEqual((grounded["ckd"].present, grounded["ckd"].quote, grounded["ckd"].value), (False, None, None))
++        self.assertEqual((grounded["smoking"].present, grounded["smoking"].quote), (False, "Denies smoking"))
++        self.assertIsNone(grounded["hypertension"].quote)
++
++    def test_duplicate_keys_keep_the_grounded_record(self):
++        raw = Extraction(risk_factors=[
++            ExtractedFactor(key="diabetes", present=False),
++            ExtractedFactor(key="diabetes", present=True, quote="Type 2 diabetes"),
++        ])
++        [factor] = agent.ground(raw, NOTE).risk_factors
++        self.assertEqual((factor.present, factor.quote), (True, "Type 2 diabetes"))
++
++
++class _Schema(BaseModel):
++    value: int
++
++
++class ExtractRepairTests(unittest.TestCase):
++    def test_one_repair_turn_fixes_a_bad_reply(self):
++        replies = iter(['{"value": "many"}', '```json\n{"value": 3}\n```'])
++        with mock.patch.object(extract_mod, "complete", side_effect=lambda *a, **k: next(replies)) as complete:
++            self.assertEqual(extract_mod.extract("x", _Schema, model="m", system="s").value, 3)
++        second = complete.call_args_list[1].args[0]
++        self.assertEqual([m["role"] for m in second], ["system", "user", "assistant", "user"])
++        self.assertIn("value", second[-1]["content"])
++
++    def test_two_failures_raise_invalid_response(self):
++        with mock.patch.object(extract_mod, "complete", return_value="not json"):
++            with self.assertRaises(InvalidResponse):
++                extract_mod.extract("x", _Schema, model="m", system="s")
++
++    def test_structured_calls_bound_thinking_by_default(self):
++        with mock.patch.object(extract_mod, "complete", return_value='{"value": 1}') as complete:
++            extract_mod.extract("x", _Schema, model="m", system="s")
++        self.assertEqual(complete.call_args.kwargs["thinking"], extract_mod.DEFAULT_THINKING)
++
++    def test_chat_options_pass_through(self):
++        with mock.patch.object(extract_mod, "complete", return_value='{"value": 1}') as complete:
++            extract_mod.extract("x", _Schema, model="m", system="s", max_tokens=99,
++                                thinking={"type": "enabled", "token_budget": 10})
++        kwargs = complete.call_args.kwargs
++        self.assertEqual((kwargs["max_tokens"], kwargs["thinking"]["token_budget"]), (99, 10))
++        self.assertEqual(kwargs["response_format"]["type"], "json_object")
++
++
++class RerankSpanTests(unittest.TestCase):
++    def setUp(self):
++        rerank._spans_unsupported.clear()
++
++    def test_spans_are_verbatim_slices(self):
++        doc = "Aspirin is recommended. Statins reduce LDL cholesterol in all patients."
++        result = SimpleNamespace(index=0, relevance_score=0.9,
++                                 relevant_spans=[SimpleNamespace(start=24, end=72, score=0.8)])
++        self.assertEqual(rerank.span_texts(result, doc)[0]["text"], "Statins reduce LDL cholesterol in all patients.")
++        self.assertEqual(rerank.span_texts(SimpleNamespace(), doc), [])
++
++    def test_rejected_spans_fall_back_to_plain_rerank_once(self):
++        from cohere.errors import BadRequestError
++        client = mock.Mock()
++        client.rerank.side_effect = [BadRequestError(body={"message": "unknown field"}),
++                                     SimpleNamespace(results=["plain"]), SimpleNamespace(results=["plain2"])]
++        with mock.patch.object(rerank, "get_client", return_value=client):
++            self.assertEqual(rerank.rank("q", ["d"], model="r", top_n=1, spans=True), ["plain"])
++            self.assertEqual(rerank.rank("q", ["d"], model="r", top_n=1, spans=True), ["plain2"])
++        self.assertIn("relevant_spans", client.rerank.call_args_list[0].kwargs)
++        self.assertNotIn("relevant_spans", client.rerank.call_args_list[2].kwargs)  # remembered
++
++
++class GuidanceCitationTests(unittest.TestCase):
++    PASSAGE = {"text": "In patients with diabetes, statin therapy is recommended to lower LDL cholesterol.",
++               "source": "s.md", "section": "Lipids", "url": "",
++               "spans": [{"text": "statin therapy is recommended to lower LDL cholesterol", "score": 0.7}]}
++
++    def raw(self, quote):
++        return guidance._RawGuidance(narrative="Statins are advised [1]. Other [2].", citations=[
++            guidance._RawCitation(passage=1, quote=quote, factor_key="diabetes"),
++            guidance._RawCitation(passage=3, quote="x", factor_key=None),
++        ])
++
++    def test_verbatim_quote_kept_out_of_range_dropped(self):
++        cites, narrative = guidance._validate(self.raw("statin therapy is recommended"), [self.PASSAGE])
++        self.assertEqual([c.quote for c in cites], ["statin therapy is recommended"])
++        self.assertEqual(narrative, "Statins are advised [1]. Other.")
++
++    def test_paraphrase_uses_matching_rerank_span_or_is_dropped(self):
++        cites, _ = guidance._validate(self.raw("statin therapy recommended to lower the LDL"), [self.PASSAGE])
++        self.assertEqual(cites[0].quote, "statin therapy is recommended to lower LDL cholesterol")
++        cites, _ = guidance._validate(self.raw("beta blockers after infarction"), [self.PASSAGE])
++        self.assertEqual(cites, [])
++
++    def test_guidance_bounds_thinking(self):
++        with mock.patch.object(guidance, "extract") as extract:
++            guidance._chat("msg")
++        kwargs = extract.call_args.kwargs
++        self.assertGreater(kwargs["max_tokens"], kwargs["thinking"]["token_budget"])
++
++
++class IndexFreshnessTests(unittest.TestCase):
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.tmp.cleanup)
++        self.chunks = [{"id": "a.md::0", "text": "alpha", "source": "a.md", "section": "s", "url": ""},
++                       {"id": "a.md::1", "text": "beta", "source": "a.md", "section": "s", "url": ""}]
++        mock.patch.object(rag, "CHROMA_DIR", Path(self.tmp.name) / "chroma").start()
++        mock.patch.object(rag, "CHUNKS_FILE", Path(self.tmp.name) / "chunks.jsonl").start()
++        mock.patch.object(rag, "build_chunks", side_effect=lambda: [dict(c) for c in self.chunks]).start()
++        self.embed = mock.patch.object(rag, "embed_documents",
++                                       side_effect=lambda texts, model: [[float(len(t)), 1.0] for t in texts]).start()
++        self.addCleanup(mock.patch.stopall)
++        rag._fingerprint_cache.clear()
++        self.addCleanup(rag._fingerprint_cache.clear)
++
++    def test_built_once_then_rebuilt_only_when_corpus_or_model_changes(self):
++        self.assertEqual(rag.ensure_index(), 2)
++        self.assertEqual(rag.ensure_index(), 2)
++        self.assertEqual(self.embed.call_count, 1)
++        self.chunks.append({"id": "a.md::2", "text": "gamma", "source": "a.md", "section": "s", "url": ""})
++        rag._fingerprint_cache.clear()  # a new process sees the new corpus
++        self.assertEqual(rag.ensure_index(), 3)
++        self.assertEqual(self.embed.call_count, 2)
++        with mock.patch.object(rag, "EMBED_MODEL", "another-embed-model"):
++            rag.ensure_index()
++        self.assertEqual(self.embed.call_count, 3)
++
++    def test_failed_rebuild_keeps_the_old_index(self):
++        rag.ensure_index()
++        self.chunks.append({"id": "a.md::2", "text": "gamma", "source": "a.md", "section": "s", "url": ""})
++        rag._fingerprint_cache.clear()
++        self.embed.side_effect = RuntimeError("cohere down")
++        with self.assertRaises(RuntimeError):
++            rag.ensure_index()
++        self.assertEqual(rag._chroma().get_collection(rag.COLLECTION).count(), 2)
++
++    def test_legacy_collection_with_matching_size_is_adopted(self):
++        client = rag._chroma()
++        coll = client.create_collection(rag.COLLECTION)
++        coll.add(ids=["a.md::0", "a.md::1"], embeddings=[[1.0, 1.0], [2.0, 1.0]], documents=["alpha", "beta"])
++        self.assertEqual(rag.ensure_index(), 2)
++        self.embed.assert_not_called()
++        self.assertIn("fingerprint", client.get_collection(rag.COLLECTION).metadata)
++
++
++class BriefCheckTests(unittest.TestCase):
++    def test_family_history_mi_is_not_a_prior_mi(self):
++        from app import patient_brief
++        reply = "67-year-old man with diabetes and a father who had a myocardial infarction at 58."
++        self.assertEqual(patient_brief.undocumented_mentions(reply, {"diabetes", "family_history_cad"}), [])
++        self.assertEqual(patient_brief.undocumented_mentions(reply, {"diabetes"}), ["family_history_cad", "prior_mi"])
++        self.assertEqual(patient_brief.undocumented_mentions("man with kidney disease", {"diabetes"}, "CKD"), ["ckd"])
++        self.assertEqual(patient_brief.undocumented_mentions("man with kidney disease", {"diabetes"},
++                                                             '{"detail": "kidney transplant 2019"}'), [])
++
++    def test_brief_bounds_thinking(self):
++        from app import patient_brief
++        with mock.patch.object(patient_brief, "extract") as extract:
++            patient_brief._chat({"age": 1})
++        kwargs = extract.call_args.kwargs
++        self.assertGreater(kwargs["max_tokens"], 1000)
++        self.assertGreater(kwargs["max_tokens"], kwargs["thinking"]["token_budget"])
++
++
++class SilenceTests(unittest.TestCase):
++    @staticmethod
++    def wav(samples):
++        import io
++        import struct
++        import wave
++        with io.BytesIO() as buffer:
++            with wave.open(buffer, "wb") as out:
++                out.setnchannels(1), out.setsampwidth(2), out.setframerate(16000)
++                out.writeframes(struct.pack(f"<{len(samples)}h", *samples))
++            return buffer.getvalue()
++
++    def test_silence_is_refused_speech_and_other_formats_pass(self):
++        from app import transcribe
++        self.assertTrue(transcribe.is_silent(self.wav([0, 5, -12] * 1000)))
++        self.assertFalse(transcribe.is_silent(self.wav([0, 4000, -9000] * 1000)))
++        self.assertFalse(transcribe.is_silent(b"ID3 not a wav"))
++        self.assertFalse(transcribe.is_silent(self.wav([])))
++
++
++class VocabularyMappingTests(unittest.TestCase):
++    def triage(self, **kwargs):
++        from datetime import datetime, timezone
++        from app.schemas import TriageAssessmentInput
++        return TriageAssessmentInput(assessed_at=datetime(2026, 12, 11, 8, tzinfo=timezone.utc), **kwargs)
++
++    def test_exact_matches_need_no_model_call(self):
++        from app import vocabulary
++        with mock.patch.object(vocabulary, "extract") as extract:
++            found = vocabulary.map_categories(self.triage(complaint="Chest pain", medical_history=["COPD", "Diabetes"]))
++        extract.assert_not_called()
++        self.assertEqual((found.admission_reasons, found.comorbidities, found.mapped_by),
++                         (["Chest discomfort"], ["Chronic pulmonary disease, including COPD", "Diabetes"], "exact"))
++
++    def test_model_mappings_are_grounded_before_use(self):
++        from app import vocabulary
++        reply = vocabulary._Mapping(
++            admission_reasons=[vocabulary._ReasonMatch(reason="Shortness of breath", evidence="SOB"),
++                               vocabulary._ReasonMatch(reason="Sweating", evidence="diaphoretic"),
++                               vocabulary._ReasonMatch(reason="Chest discomfort", evidence="crushing chest pain")],
++            conditions=[vocabulary._ConditionMatch(item="Type 2 diabetes mellitus (HbA1c 8.1%)", category="Diabetes"),
++                        vocabulary._ConditionMatch(item="CKD stage 3a", category="Chronic kidney disease"),
++                        vocabulary._ConditionMatch(item="Hypertension", category=None),
++                        vocabulary._ConditionMatch(item="Prior stroke", category="Cerebrovascular disease")])
++        triage = self.triage(complaint="SOB since 06:00", narrative="Diaphoretic, denies chest pain.",
++                             medical_history=["Type 2 diabetes mellitus (HbA1c 8.1%)", "CKD stage 3a", "Hypertension"])
++        with mock.patch.object(vocabulary, "extract", return_value=reply):
++            found = vocabulary.map_categories(triage)
++        self.assertEqual(found.admission_reasons, ["Shortness of breath", "Sweating"])  # invented evidence dropped
++        self.assertEqual(found.comorbidities, ["Chronic kidney disease", "Diabetes"])  # unlisted item dropped
++        self.assertEqual(found.mapped_by, "cohere")
++
++    def test_cohere_failure_falls_back_to_exact(self):
++        from app import vocabulary
++        with mock.patch.object(vocabulary, "extract", side_effect=InvalidResponse("x")):
++            found = vocabulary.map_categories(self.triage(complaint="Cough", medical_history=["CKD 3a"]))
++        self.assertEqual((found.admission_reasons, found.comorbidities, found.mapped_by), (["Cough"], [], "exact"))
++
++
++class EvidenceDraftTests(unittest.TestCase):
++    NOTE = ("hs-TnI 185 ng/L on arrival, 0.342 ng/mL at 3 h. Creatinine 1.9 mg/dL.\n"
++            "ECG: T-wave inversion and pathological Q waves, no ST elevation.")
++
++    def test_drafts_are_grounded_converted_and_timed(self):
++        from app import evidence_draft as ed
++        raw = ed._Draft(labs=[
++            ed._Lab(test_name="High-sensitivity troponin I", value=185, unit="ng/L", quote="hs-TnI 185 ng/L",
++                    hours_after_presentation=0, clock_time=None),
++            ed._Lab(test_name="High-sensitivity troponin I", value=0.342, unit="ng/mL", quote="0.342 ng/mL at 3 h",
++                    hours_after_presentation=3, clock_time=None),
++            ed._Lab(test_name="creatinine", value=1.9, unit="mg/dL", quote="Creatinine 1.9 mg/dL",
++                    hours_after_presentation=None, clock_time=None),
++            ed._Lab(test_name="potassium", value=5.1, unit="mmol/L", quote="K 5.1",
++                    hours_after_presentation=None, clock_time=None),
++            ed._Lab(test_name="glucose", value=9.0, unit="mmol/L", quote="Creatinine 1.9 mg/dL",
++                    hours_after_presentation=None, clock_time=None),
++        ], ecgs=[ed._Ecg(rhythm=None, st_segment=None, t_wave="Inverted", q_wave="Pathological",
++                         affected_region=None, conduction_abnormality=None,
++                         quote="T-wave inversion and pathological Q waves", hours_after_presentation=None,
++                         clock_time=None)])
++        with mock.patch.object(ed, "extract", return_value=raw):
++            out = ed.draft(self.NOTE, "2026-12-11T08:00:00Z")
++        self.assertEqual([(lab.value, lab.unit) for lab in out.labs],
++                         [(185.0, "ng/L"), (342.0, "ng/L"), (168.0, "umol/L")])
++        self.assertEqual(out.labs[1].collected_at.isoformat(), "2026-12-11T11:00:00+00:00")
++        self.assertIsNone(out.labs[2].collected_at)
++        self.assertEqual(out.ecgs[0].findings, {"t_wave": "Inverted", "q_wave": "Pathological"})
++        self.assertEqual(sorted(r.reason[:10] for r in out.rejected), ["quote not ", "value 9 is"])
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- a/backend/tests/test_triage.py
++++ b/backend/tests/test_triage.py
+@@ -92,6 +92,8 @@
+             store = CaseStore(str(Path(directory) / "test.sqlite3"))
+             with patch.object(main, "store", store), patch.object(
+                 main.agent, "extract", return_value=Extraction(risk_factors=[])
++            ), patch.object(  # exact vocabulary matches only: no Cohere call in this test
++                main.vocabulary, "map_categories", side_effect=main.vocabulary.exact
+             ), TestClient(main.app) as api:
+                 assessment = {
+                     "assessed_at": "2026-01-01T07:15:00-05:00", "complaint": "Chest pain",
+--- a/README.md
++++ b/README.md
+@@ -13,7 +13,9 @@
+   app/
+     config.py       Env-var configuration (.env)
+     schemas.py      Contract types + 10-key risk-factor taxonomy
+-    agent.py        Cohere extraction: structured JSON + provenance quotes + note language
++    agent.py        Cohere extraction: structured JSON + provenance quotes (checked against the note) + note language
++    vocabulary.py   Triage free text -> the model's admission-reason/comorbidity vocabulary (exact, then grounded Cohere mapping)
++    evidence_draft.py  Note -> lab/ECG drafts in the reviewed-evidence shape (verbatim quotes, unit conversion)
+     ml_tool.py      Mock Stage 1 scorer (real artifact swaps in, same shape)
+     db.py           SQLite: connections, versioned checksummed migrations, integrity checks
+     case_store.py   SQLite case store: atomic writes, merge rules (quotes = evidence), patient search
+@@ -33,6 +35,8 @@
+     translate.py    Cohere translation: batched display text -> target locale (POST /translate)
+   data/guidelines/  CCS corpus dev seeds (see its README; copyright CCS/CJC)
+   scripts/smoke_test.py   Handbook §5.2 API verification (passes)
++  scripts/live_check.py   Live end-to-end check of every Cohere-backed HTTP route against a running server
++                          (synthetic patient; provenance, citations, note -> model -> rescore). ~2 min
+   scripts/import_synthetic.py   Load the synthetic cohort into the patient database (idempotent)
+   scripts/score_patients.py     Run the models on every imported patient, store predictions and cache the flags, report accuracy
+   scripts/recompute_flags.py    Re-cache the disagreement flags after changing INVESTIGATE_THRESHOLD or DISAGREEMENT_MARGIN
+--- a/backend/app/agent.py
++++ b/backend/app/agent.py
+@@ -5,10 +5,15 @@
+ """
+ from __future__ import annotations
+ 
++import logging
++
+ from cohere_kit.extract import extract as extract_structured
++from cohere_kit.grounding import find_span
+ 
+ from . import config
+-from .schemas import Extraction
++from .schemas import ExtractedFactor, Extraction
++
++logger = logging.getLogger(__name__)
+ 
+ SYSTEM_PROMPT = """You extract structured clinical facts from a single clinician note.
+ Respond with a JSON object matching the given schema, nothing else.
+@@ -22,6 +27,12 @@
+   present=false and quote the denial or the normal result.
+ - If the note does not mention a factor, set present=false with null value/quote.
+ - age_over_65: present=true only when the note states an age over 65; quote the age text.
++- hyperlipidemia includes dyslipidemia, hypercholesterolemia and "high cholesterol"; hypertension includes "HTN";
++  ckd includes chronic kidney disease of any stage and "CKD".
++- smoking: present=true for current or former tobacco smoking (say which in value, with pack-years if given);
++  present=false with the quote only when the note says the patient never smoked.
++- alcohol_use: present=true only for heavy or harmful drinking (e.g. daily heavy use, binge drinking, alcohol
++  use disorder). Occasional, rare, social or no drinking is present=false, quoting that statement.
+ - Fill name, age (in years), and sex ("male"/"female") only when the note states them; otherwise null.
+ - The note may be written in any language; extract from it regardless.
+ - quote is copied verbatim from the note, in the note's original language.
+@@ -31,5 +42,31 @@
+ 
+ 
+ def extract(note: str) -> Extraction:
+-    return extract_structured(note, Extraction, model=config.FAST_CHAT_MODEL,
+-                              system=SYSTEM_PROMPT, operation="risk-factor extraction")
++    raw = extract_structured(note, Extraction, model=config.FAST_CHAT_MODEL,
++                             system=SYSTEM_PROMPT, operation="risk-factor extraction")
++    return ground(raw, note)
++
++
++def ground(extraction: Extraction, note: str) -> Extraction:
++    """Keep a factor's quote only when it is found in the note, replaced by the note's own span.
++
++    The store treats a quote as evidence (a positive needs one; a negative with one overwrites), so an
++    ungrounded quote must not survive: its factor falls back to "not mentioned in this note". Duplicate keys
++    keep the first grounded record."""
++    grounded: dict[str, ExtractedFactor] = {}
++    dropped = []
++    for factor in extraction.risk_factors:
++        span = find_span(factor.quote, note)
++        if factor.quote is not None and span is None:
++            if factor.quote.strip():
++                dropped.append(factor.key)
++            factor = factor.model_copy(update={"present": False, "value": None, "quote": None})
++        elif span is not None:
++            factor = factor.model_copy(update={"quote": span})
++        existing = grounded.get(factor.key)
++        if existing is None or (existing.quote is None and factor.quote is not None):
++            grounded[factor.key] = factor
++    if dropped:
++        logger.warning("Risk-factor extraction: dropped %d quote(s) not found in the note: %s",
++                       len(dropped), ", ".join(dropped))
++    return extraction.model_copy(update={"risk_factors": list(grounded.values())})
+--- a/backend/app/case_store.py
++++ b/backend/app/case_store.py
+@@ -23,8 +23,9 @@
+ from datetime import datetime, timedelta, timezone
+ from typing import Callable, Iterator, Sequence
+ 
+-from . import config, db, flags
++from . import config, db, flags, vocabulary
+ from .hdn_schema import ADMISSION_REASONS, COMORBIDITIES, ECG_COLUMNS, VITAL_UNITS, RawRecord
++from .vocabulary import TriageCategories
+ from .schemas import (
+     AdmissionWindow,
+     Decision,
+@@ -173,20 +174,19 @@
+ 
+ 
+ def _insert_initial_triage_categories(
+-    conn: sqlite3.Connection, case_id: str, assessment: TriageAssessmentInput
++    conn: sqlite3.Connection, case_id: str, assessment: TriageAssessmentInput,
++    categories: TriageCategories | None = None,
+ ) -> None:
+-    # Exact vocabulary matches and explicit synonyms only. Free text is retained in the assessment.
+-    reasons = {reason.casefold(): reason for reason in ADMISSION_REASONS}
+-    reasons["chest pain"] = "Chest discomfort"
+-    reason = reasons.get((assessment.complaint or "").strip().casefold())
+-    if reason:
+-        conn.execute("INSERT INTO admission_reasons VALUES (?, ?)", (case_id, reason))
+-    conditions = {condition.casefold(): condition for condition in COMORBIDITIES}
+-    conditions.update({"type 1 diabetes": "Diabetes", "type 2 diabetes": "Diabetes",
+-                       "copd": "Chronic pulmonary disease, including COPD"})
+-    matches = {conditions[value.strip().casefold()] for value in assessment.medical_history
+-               if value.strip().casefold() in conditions}
+-    conn.executemany("INSERT INTO comorbidities VALUES (?, ?)", [(case_id, value) for value in sorted(matches)])
++    """Store the triage record's admission reasons and comorbidities in the model's vocabulary.
++
++    `categories` comes from vocabulary.map_categories (exact matches plus Cohere's grounded mappings), computed
++    by the caller before the transaction. Without it, exact vocabulary matches and explicit synonyms only.
++    Free text is retained in the assessment either way."""
++    categories = categories or vocabulary.exact(assessment)
++    conn.executemany("INSERT OR IGNORE INTO admission_reasons VALUES (?, ?)",
++                     [(case_id, reason) for reason in categories.admission_reasons if reason in ADMISSION_REASONS])
++    conn.executemany("INSERT OR IGNORE INTO comorbidities VALUES (?, ?)",
++                     [(case_id, value) for value in categories.comorbidities if value in COMORBIDITIES])
+ 
+ 
+ def _apply_extraction(conn: sqlite3.Connection, case_id: str, extraction: Extraction, now: datetime) -> None:
+@@ -516,7 +516,7 @@
+ 
+     def create_case(
+         self, profile: PatientProfile, intake: Entry, extraction: Extraction, assess: Assess,
+-        triage: TriageAssessmentInput | None = None,
++        triage: TriageAssessmentInput | None = None, categories: TriageCategories | None = None,
+     ) -> PatientCase:
+         """Create a patient with its intake note, merged extraction and first risk assessment, or nothing at all."""
+         now = utcnow()
+@@ -533,7 +533,7 @@
+                          presentation_time=_triage_stamp(triage) if triage else None)
+             if triage:
+                 _insert_triage(conn, case.case_id, intake.entry_id, triage)
+-                _insert_initial_triage_categories(conn, case.case_id, triage)
++                _insert_initial_triage_categories(conn, case.case_id, triage, categories)
+                 request_score(conn, case.case_id)
+             _apply_extraction(conn, case.case_id, extraction, now)
+             _insert_risk(conn, case.case_id, assess(_load_case(conn, case.case_id)))
+@@ -541,7 +541,7 @@
+ 
+     def add_entry(
+         self, case_id: str, entry: Entry, extraction: Extraction, assess: Assess,
+-        triage: TriageAssessmentInput | None = None,
++        triage: TriageAssessmentInput | None = None, categories: TriageCategories | None = None,
+     ) -> PatientCase:
+         """Append a note, merge its extraction and re-assess, or change nothing. Raises CaseNotFound."""
+         now = utcnow()
+@@ -561,7 +561,7 @@
+                     complaint = " ".join(value for value in (triage.complaint, triage.narrative) if value)
+                     conn.execute("UPDATE patients SET presentation_time=?, presenting_complaint=? WHERE id=?",
+                                  (_triage_stamp(triage), complaint or None, case_id))
+-                    _insert_initial_triage_categories(conn, case_id, triage)
++                    _insert_initial_triage_categories(conn, case_id, triage, categories)
+                 request_score(conn, case_id)
+             _apply_extraction(conn, case_id, extraction, now)
+             conn.execute("UPDATE patients SET updated_at = ? WHERE id = ?", (now.isoformat(), case_id))
+--- a/backend/app/guidance.py
++++ b/backend/app/guidance.py
+@@ -14,6 +14,7 @@
+ import re
+ 
+ from cohere_kit.extract import extract
++from cohere_kit.grounding import find_span
+ from pydantic import BaseModel
+ 
+ from . import config, rag
+@@ -37,6 +38,8 @@
+ - Ground every guideline statement in a provided passage. Never invent guideline content.
+ - Do NOT mention risk scores, probabilities, risk levels, or confidence, and do NOT evaluate or estimate this patient's risk.
+ - You may restate the patient's documented facts (age, sex, conditions, values).
++- Respect each fact's detail: do not apply a recommendation for a different status (e.g. smoking-cessation
++  therapy for a former smoker who has quit, or a dose meant for a different kidney-function range).
+ - Address the clinician, never the patient; do not give the patient direct instructions.
+ - Write the narrative in English only.
+ - Use [n] markers only for citations; write no other bracketed numbers in the narrative.
+@@ -85,7 +88,7 @@
+     else:
+         factors_text = "cardiovascular risk factor modification and secondary prevention"
+     query = f"cardiovascular guideline recommendations for: {factors_text}"
+-    passages = rag.retrieve(query, candidates=8, top_n=4)
++    passages = rag.retrieve(query, top_n=4, spans=True)
+     if not passages:
+         raise GuidanceRetrievalEmpty(
+             "no guideline passages retrieved for the patient's documented factors"
+@@ -119,9 +122,18 @@
+     return "\n".join(lines) + "\n\nGuideline passages:\n" + "\n\n".join(passage_blocks)
+ 
+ 
++# Command A+ always reasons before answering, and its thinking tokens count against max_tokens: the old 1800-token
++# cap was used up by thinking on real passages (finish_reason MAX_TOKENS -> 502). Bound the thinking instead and
++# leave the answer its own room.
++THINKING_BUDGET = 1536
++ANSWER_TOKENS = 1800
++
++
+ def _chat(user_message: str) -> _RawGuidance:
+     return extract(user_message, _RawGuidance, model=config.CHAT_MODEL,
+-                   system=SYSTEM_PROMPT, operation="guideline narrative", max_tokens=1800)
++                   system=SYSTEM_PROMPT, operation="guideline narrative",
++                   max_tokens=THINKING_BUDGET + ANSWER_TOKENS,
++                   thinking={"type": "enabled", "token_budget": THINKING_BUDGET})
+ 
+ 
+ def _validate(
+@@ -139,7 +151,15 @@
+             )
+             continue
+         p = passages[c.passage - 1]
+-        quote = _source_quote(c.quote, p["text"])
++        quote = find_span(c.quote, p["text"])
++        if quote is None:
++            # The model paraphrased instead of copying. If one of Rerank's relevant spans of that passage
++            # (verbatim by construction) carries most of the quote's words, the model was pointing at that span:
++            # cite the span's own text. Otherwise the citation is dropped as before.
++            quote = _matching_span(c.quote, p.get("spans") or [])
++            if quote is not None:
++                logger.info("Citation %d: quote paraphrased; using Rerank's verbatim span of passage %d",
++                            i, c.passage)
+         if quote is None:
+             logger.warning(
+                 "Dropping citation %d: quote not found verbatim in passage %d",
+@@ -168,13 +188,20 @@
+     return kept, narrative.strip()
+ 
+ 
+-def _source_quote(quote: str, passage: str) -> str | None:
+-    """Return the original source span, allowing whitespace differences in the generated quote."""
+-    quote = quote.strip()
+-    if not quote:
++_WORD = re.compile(r"[a-z0-9]+")
++SPAN_OVERLAP = 0.7  # share of the quote's distinct words that must appear in the span
++
++
++def _matching_span(quote: str, spans: list[dict]) -> str | None:
++    words = set(_WORD.findall(quote.lower()))
++    if len(words) < 3:
+         return None
+-    if quote in passage:
+-        return quote
+-    pattern = r"\s+".join(re.escape(word) for word in quote.split())
+-    match = re.search(pattern, passage)
+-    return match.group() if match else None
++    for span in spans:
++        if len(words & set(_WORD.findall(span["text"].lower()))) / len(words) >= SPAN_OVERLAP:
++            return span["text"]
++    return None
++
++
++def _source_quote(quote: str, passage: str) -> str | None:
++    """Return the original source span (kept for callers; see cohere_kit.grounding.find_span)."""
++    return find_span(quote, passage)
+--- a/backend/app/main.py
++++ b/backend/app/main.py
+@@ -9,6 +9,7 @@
+ import re
+ import sqlite3
+ import uuid
++from concurrent.futures import ThreadPoolExecutor
+ from contextlib import asynccontextmanager, suppress
+ from typing import Literal
+ 
+@@ -21,9 +22,9 @@
+ from fastapi.responses import JSONResponse
+ from pydantic import AwareDatetime
+ 
+-from . import agent, benchmarks, config, driver_notes, factor_overview, flags, guidance, outcomes, intake_parse, ml_tool, patient_brief, snapshot, translate, transcribe, vision
++from . import agent, benchmarks, config, driver_notes, factor_overview, flags, guidance, outcomes, intake_parse, ml_tool, patient_brief, snapshot, translate, transcribe, vision, vocabulary
+ from .case_store import CaseNotFound, CaseStore
+-from . import live_scoring, review_queue
++from . import evidence_draft, live_scoring, review_queue
+ from .hdn_schema import ECG_VALUES, LAB_UNITS
+ from .optional_context import ContextBusy
+ from . import triage
+@@ -57,6 +58,7 @@
+     TranscribeResponse,
+     TranslateRequest,
+     TranslateResponse,
++    TriageAssessmentInput,
+     TriageDraft,
+     VisionResponse,
+     utcnow,
+@@ -240,10 +242,24 @@
+     return DeleteResult(ok=True)
+ 
+ 
++_cohere_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="cohere")
++
++
++def _extract_and_map(note: str, triage: TriageAssessmentInput | None):
++    """The note's risk-factor extraction and the triage form's vocabulary mapping are independent Cohere calls:
++    run them side by side (about 5 s each) so a new chart waits for one call, not two. Both finish before any
++    write. The mapping never raises (it falls back to exact matches); an extraction failure propagates."""
++    if triage is None:
++        return agent.extract(note), None
++    mapping = _cohere_pool.submit(vocabulary.map_categories, triage)
++    extraction = agent.extract(note)
++    return extraction, mapping.result()
++
++
+ @app.post("/cases", response_model=PatientCase)
+ def create_case(body: CaseCreate) -> PatientCase:
+     # Extract first: if Cohere fails nothing has been written, so no half-created patient is left behind.
+-    extraction = agent.extract(body.intake_note)
++    extraction, categories = _extract_and_map(body.intake_note, body.triage)
+     intake = Entry(
+         entry_id=uuid.uuid4().hex,
+         type=EntryType.intake,
+@@ -253,7 +269,7 @@
+     )
+     return store.create_case(
+         PatientProfile(name=body.name, age=body.age, sex=body.sex), intake, extraction, ml_tool.assess,
+-        triage=body.triage,
++        triage=body.triage, categories=categories,
+     )
+ 
+ 
+@@ -265,7 +281,7 @@
+ @app.post("/cases/{case_id}/entries", response_model=PatientCase)
+ def add_entry(case_id: str, body: EntryCreate) -> PatientCase:
+     _case_or_404(case_id)
+-    extraction = agent.extract(body.content)
++    extraction, categories = _extract_and_map(body.content, body.triage)
+     entry = Entry(
+         entry_id=uuid.uuid4().hex,
+         type=EntryType(body.type),
+@@ -274,7 +290,7 @@
+         created_at=utcnow(),
+     )
+     try:
+-        return store.add_entry(case_id, entry, extraction, ml_tool.assess, triage=body.triage)
++        return store.add_entry(case_id, entry, extraction, ml_tool.assess, triage=body.triage, categories=categories)
+     except CaseNotFound:
+         raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+ 
+@@ -305,6 +321,8 @@
+         filename = transcribe.resolve_audio_name(audio, file.filename)
+     except ValueError as e:
+         raise HTTPException(status_code=422, detail=str(e))
++    if transcribe.is_silent(audio):
++        raise HTTPException(status_code=422, detail="No speech detected in the recording; check the microphone and record again")
+     try:
+         text = transcribe.transcribe(audio, filename, lang)
+     except TooManyRequestsError:
+@@ -547,6 +565,17 @@
+     return driver_notes.give(store, case, body)
+ 
+ 
++@app.post("/cases/{case_id}/evidence-draft", response_model=evidence_draft.EvidenceDraft)
++def draft_evidence(case_id: str, body: IntakeParseRequest) -> evidence_draft.EvidenceDraft:
++    """Lab and ECG drafts read from a note, in the reviewed-evidence shape, for the clinician to confirm and send
++    to POST /cases/{id}/reviewed-evidence. Nothing is saved. Times are filled only when the note states them
++    relative to presentation (or as a clock time) and the patient has a recorded presentation time."""
++    _case_or_404(case_id)
++    with store._conn() as conn:
++        row = conn.execute("SELECT presentation_time FROM patients WHERE id=?", (case_id,)).fetchone()
++    return evidence_draft.draft(body.text, row["presentation_time"] if row else None)
++
++
+ @app.post("/cases/{case_id}/brief", response_model=BriefResponse)
+ def get_patient_brief(case_id: str) -> BriefResponse:
+     """The one-line patient brief for the summary ticker: age, sex and the documented findings as natural
+--- a/backend/app/rag.py
++++ b/backend/app/rag.py
+@@ -2,25 +2,29 @@
+ 
+ Build time (ensure_index): chunk the corpus in data/guidelines/ -> one batched
+ embed call (input_type="search_document") -> persist vectors to ./.chroma_db.
+-Idempotent: skips if the collection is already populated (org-shared embed quota).
++Idempotent: skips when the collection's fingerprint (embed model + chunks) matches; rebuilds when stale.
+ 
+ Query time (retrieve): embed the query (input_type="search_query") -> wide
+-Chroma recall -> Rerank v5 narrows to the cited top-n.
++Chroma recall (30) -> Rerank v5 narrows to the cited top-n, optionally with its
++relevant spans (verbatim excerpts used as citation quotes).
+ 
+ Local guideline PDFs are extracted with pypdf.
+ """
+ from __future__ import annotations
+ 
++import hashlib
+ import json
++import logging
+ import re
+ from pathlib import Path
+ from typing import Literal
+ 
+ from cohere_kit.embed import embed_documents, embed_query
+-from cohere_kit.rerank import rank
++from cohere_kit.rerank import rank, span_texts
+ 
+ from .config import EMBED_MODEL, RERANK_MODEL
+ 
++logger = logging.getLogger(__name__)
+ BACKEND_DIR = Path(__file__).resolve().parent.parent
+ CHROMA_DIR = BACKEND_DIR / ".chroma_db"
+ CORPUS_DIR = BACKEND_DIR / "data" / "guidelines"
+@@ -141,32 +145,58 @@
+ 
+ # ---------- index ----------
+ 
++_fingerprint_cache: dict[str, tuple[str, list[dict]]] = {}
++
++
++def _corpus(fresh: bool = False) -> tuple[str, list[dict]]:
++    """The corpus chunks and their fingerprint (embed model + every chunk id and text), computed once per
++    process: PDF extraction is slow, and the corpus only changes between deployments."""
++    if fresh or EMBED_MODEL not in _fingerprint_cache:
++        chunks = build_chunks()
++        digest = hashlib.sha256(EMBED_MODEL.encode())
++        for c in chunks:
++            digest.update(b"\0" + c["id"].encode() + b"\0" + c["text"].encode())
++        _fingerprint_cache[EMBED_MODEL] = (digest.hexdigest()[:16], chunks)
++    return _fingerprint_cache[EMBED_MODEL]
++
++
+ def ensure_index(force: bool = False) -> int:
+-    """Idempotent: embed + index the corpus only if the collection is empty.
+-    Pass force=True to drop and rebuild after adding corpus documents."""
+-    client = _chroma()
+-    if force:
+-        try:
+-            client.delete_collection(COLLECTION)
+-        except Exception:
+-            pass
+-    coll = client.get_or_create_collection(COLLECTION)
+-    if coll.count() > 0:
+-        return coll.count()
++    """Embed + index the corpus when the collection is missing or stale.
+ 
+-    chunks = build_chunks()
++    The collection records the fingerprint it was built from (embed model + chunks). A changed corpus or embed
++    model rebuilds it: vectors from another model live in a different space (or dimension), so querying them
++    with the new model's query vector would return noise or fail. New vectors are computed before the old
++    collection is dropped, so a failed rebuild leaves the previous index serving. A collection from before
++    fingerprints existed is adopted when it holds exactly the current chunk count. Pass force=True to rebuild."""
++    client = _chroma()
++    fingerprint, chunks = _corpus(fresh=force)
+     if not chunks:
+         return 0
++    try:
++        coll = client.get_collection(COLLECTION)
++    except Exception:
++        coll = None
++    if coll is not None and not force:
++        stored = (coll.metadata or {}).get("fingerprint")
++        if stored == fingerprint:
++            return coll.count()
++        if stored is None and coll.count() == len(chunks):
++            coll.modify(metadata={**(coll.metadata or {}), "fingerprint": fingerprint, "embed_model": EMBED_MODEL})
++            return coll.count()
++        logger.info("Guideline index is stale (fingerprint %s, corpus %s); rebuilding", stored, fingerprint)
+ 
+     texts = [c["text"] for c in chunks]
+     embs: list[list[float]] = []
+     for i in range(0, len(texts), EMBED_BATCH_SIZE):
+         embs.extend(embed_documents(texts[i:i + EMBED_BATCH_SIZE], model=EMBED_MODEL))
+ 
++    if coll is not None:
++        client.delete_collection(COLLECTION)
++    coll = client.create_collection(COLLECTION, metadata={"fingerprint": fingerprint, "embed_model": EMBED_MODEL})
+     coll.add(
+         ids=[c["id"] for c in chunks],
+         embeddings=embs,
+-        documents=[c["text"] for c in chunks],
++        documents=texts,
+         metadatas=[{key: value for key, value in c.items() if key not in {"text", "id"}} for c in chunks],
+     )
+     # Sidecar for inspection / rebuild without re-calling the API.
+@@ -178,8 +208,17 @@
+ 
+ # ---------- retrieval ----------
+ 
+-def retrieve(query: str, candidates: int = 8, top_n: int = 3, *, purpose: Purpose | None = None) -> list[dict]:
+-    """Embed query -> wide Chroma recall -> Rerank to cited top-n."""
++# Recall wide, then let Rerank choose: the embedding pass only has to get the right passage into the candidate
++# set, and one rerank call costs the same for 8 or 30 short passages.
++DEFAULT_CANDIDATES = 30
++
++
++def retrieve(query: str, candidates: int = DEFAULT_CANDIDATES, top_n: int = 3, *,
++             purpose: Purpose | None = None, spans: bool = False) -> list[dict]:
++    """Embed query -> wide Chroma recall -> Rerank to cited top-n.
++
++    With spans=True each passage also carries `spans`: Rerank v5's most query-relevant excerpts of it, verbatim
++    by construction (empty when the model returned none or the account does not support them)."""
+     ensure_index()
+     coll = _chroma().get_collection(COLLECTION)
+     sources = _sources()
+@@ -192,14 +231,17 @@
+         source_filter = {"source": {"$in": allowed}}
+ 
+     q_emb = embed_query(query, model=EMBED_MODEL)
+-    hits = coll.query(query_embeddings=[q_emb], n_results=candidates, where=source_filter)
++    hits = coll.query(query_embeddings=[q_emb], n_results=min(candidates, coll.count()), where=source_filter)
+     docs = hits["documents"][0]
+     metas = hits["metadatas"][0]
+     if not docs:
+         return []
+ 
+-    ranked = rank(query, docs, model=RERANK_MODEL, top_n=top_n)
+-    return [
+-        {"text": docs[r.index], **_metadata(metas[r.index], sources), "relevance": r.relevance_score}
+-        for r in ranked
+-    ]
++    ranked = rank(query, docs, model=RERANK_MODEL, top_n=min(top_n, len(docs)), spans=spans)
++    out = []
++    for r in ranked:
++        passage = {"text": docs[r.index], **_metadata(metas[r.index], sources), "relevance": r.relevance_score}
++        if spans:
++            passage["spans"] = span_texts(r, docs[r.index])
++        out.append(passage)
++    return out
+--- a/backend/app/transcribe.py
++++ b/backend/app/transcribe.py
+@@ -39,5 +39,31 @@
+     )
+ 
+ 
++# Speech models invent text for silence (a silent WAV came back live as " Thank you."), and a dictated note that
++# says something the clinician never said is worse than no note. A 16-bit WAV (what the frontend uploads) whose
++# loudest sample stays under about -40 dBFS has no speech in it, so it is refused before any call is made.
++SILENCE_PEAK = 330  # of 32767
++
++
++def is_silent(audio: bytes) -> bool:
++    """True for a readable 16-bit PCM WAV with no sample above SILENCE_PEAK. Other formats are never judged."""
++    import io
++    import sys
++    import wave
++    from array import array
++    try:
++        with wave.open(io.BytesIO(audio)) as recording:
++            if recording.getsampwidth() != 2:
++                return False
++            frames = recording.readframes(recording.getnframes())
++    except (wave.Error, EOFError):
++        return False
++    samples = array("h")
++    samples.frombytes(frames[: len(frames) // 2 * 2])
++    if sys.byteorder == "big":
++        samples.byteswap()
++    return len(samples) > 0 and max(map(abs, samples)) < SILENCE_PEAK
++
++
+ def transcribe(audio: bytes, filename: str, language: str) -> str:
+     return transcribe_audio(audio, filename, language=language, model=config.TRANSCRIBE_MODEL)
+--- a/docs/api-contract.md
++++ b/docs/api-contract.md
+@@ -234,6 +234,7 @@
+ | GET | `/cases/{case_id}/simulation` | — | `Snapshot[]` — all recorded snapshots ordered by scored cutoff, with the same visibility rules as the single snapshot endpoint. Playback loads this once per record revision. Evidence after the last scored cutoff can appear in later frames with the previous prediction and its original driver values. 404 when the patient is unknown or has no time-resolved record |
+ | GET | `/cases/{case_id}/risk` | — | `RiskAssessment` |
+ | GET | `/cases/{case_id}/factor-overview` | — | `{ text: string \| null, factor_keys: string[] }` — short overview and ordered keys drawn from the case's present factors. The frontend adds the recorded age when the age factor is present. Text is null when there are no other factors. |
++| POST | `/cases/{case_id}/evidence-draft` | `{ text: string }` (up to 20,000 characters) | `EvidenceDraft` — `{ labs: [{ kind: "lab", test_name, value, unit, note_value, quote, collected_at \| null }], ecgs: [{ kind: "ecg", findings, quote, performed_at \| null }], rejected: [{ quote, reason }], model }`. Cohere reads lab results and ECG findings from a note into the reviewed-evidence vocabulary to prefill `POST /cases/{case_id}/reviewed-evidence`; nothing is saved. Every draft's quote is verbatim in the note, lab values appear in their quote and are converted to the model's unit (e.g. troponin ng/mL → ng/L, creatinine mg/dL → µmol/L), ECG fields the note does not state stay unknown ("no ST elevation" never becomes Normal), and times are filled only from hours-after-presentation or a clock time. Failed drafts are listed in `rejected` with a reason. 404 unknown case; 502/503 as other Cohere routes |
+ | POST | `/cases/{case_id}/brief` | — | `BriefResponse` — the one-line patient brief for the summary ticker: age, sex and the documented findings in natural prose, written by the fast chat model. Closed-world, machine-checked against the factor taxonomy and the record's numbers: a reply naming anything undocumented is never served (502); 503 when rate-limited |
+ | GET | `/cases/{case_id}/guidance` | — | `Guidance` — guideline-context card: retrieves corpus passages for the present factors, Command+ writes the narrative, every citation machine-validated verbatim |
+ | POST | `/cases/{case_id}/driver-notes` | `DriverNoteRequest` | `DriverNoteResponse` — compatibility endpoint returning recorded evidence at the requested score cutoff. The chart reads values directly from `Snapshot.driver_values`; no generated explanation is involved |
+@@ -244,7 +245,7 @@
+ ## Behavioral rules
+ 
+ - Triage upload produces a draft. PDF pages are rendered locally and sent as images to Cohere Parse. A schema-constrained text pass proposes editable fields and additional findings for review. If field mapping fails, the response still includes `source_text` with `intake: null`; the transcription can be used for manual entry or retried without another upload. Name matches are prompts to verify identity.
+-- The optional `triage` body carries an offset-aware `assessed_at`, the reviewed complaint, narrative, history, medications, allergies, social history, family history, other findings, numeric vitals, additional findings, and source transcription. Saving writes the note and `triage_assessments` row in the same transaction. Model-compatible vital rows use the assessment time as `vitals.measurement_time`. SpO₂ is kept in `triage_assessments.oxygen_saturation`. For a new case, the first assessment time serves as `patients.presentation_time`, and exact vocabulary matches or approved aliases populate admission reasons and comorbidities. The trained models still run through the batch scorer.
++- The optional `triage` body carries an offset-aware `assessed_at`, the reviewed complaint, narrative, history, medications, allergies, social history, family history, other findings, numeric vitals, additional findings, and source transcription. Saving writes the note and `triage_assessments` row in the same transaction. Model-compatible vital rows use the assessment time as `vitals.measurement_time`. SpO₂ is kept in `triage_assessments.oxygen_saturation`. For a new case, the first assessment time serves as `patients.presentation_time`, and the complaint, narrative and history populate admission reasons and comorbidities in the model's vocabulary: exact matches and approved aliases first, then one enum-constrained Cohere mapping call for anything they miss (`app/vocabulary.py`; e.g. "SOB", "diaphoretic", "CKD stage 3a", "PAD"). A mapped reason must quote its evidence from the record and a mapped comorbidity must name a listed history item; anything else is dropped. The call runs alongside the note's extraction, before the write; if it fails, exact matches are used alone. The trained models still run through the batch scorer.
+ 
+ - **Persistence**: cases live in a SQLite database (`DATABASE_PATH`, default
+   `backend/data/patients.sqlite3`), so they survive restarts. The schema is
+@@ -303,7 +304,12 @@
+ 
+ - **Extraction** uses Cohere (fast model `north-internal-experimental`,
+   structured JSON output) and returns one `RiskFactor` per tracked factor
+-  key; `present: true` only when supported by a verbatim `quote`.
++  key; `present: true` only when supported by a verbatim `quote`. Every quote
++  is checked against the note before it is stored (`cohere_kit.grounding`):
++  the stored quote is the note's own span; a quote that is not in the note is
++  discarded and its factor treated as not mentioned in that note.
++- Structured Cohere outputs are validated locally; one repair turn (the model
++  sees its reply and the validation errors) precedes a 502.
+ - **Missing data is uncertainty, never silence**: unknown inputs land in
+   `imputed_fields` and widen the confidence interval.
+ - **Risk score** comes from the mock scorer (clearly labeled `model:
+@@ -319,7 +325,9 @@
+   anything else (webm, mp4, m4a…) to 16 kHz mono WAV before upload; the
+   server sniffs extensionless uploads by magic bytes and rejects unknown
+   formats.
+-- Transcribe errors: empty audio → 422; audio > 25 MB → 413; unsupported or
++- Transcribe errors: empty audio → 422; audio > 25 MB → 413; a 16-bit WAV
++  with no sample above about -40 dBFS (no speech) → 422 before any Cohere call
++  (speech models invent text for silence); unsupported or
+   rejected audio format → 422; other upstream Cohere failure → 502; still
+   rate-limited after retries → 503.
+ - **Photo intake** (`POST /vision`): one `co.chat` vision call per image
+@@ -367,11 +375,18 @@
+ - Guidance retrieval reuses the guideline RAG index (chunk → Embed v5 →
+   Chroma → Rerank v5): the query is built from the present factors and the
+   top-4 passages ground one `command-a-plus-05-2026` call
+-  (`COHERE_CHAT_MODEL`; temperature 0; JSON-schema-forced output).
++  (`COHERE_CHAT_MODEL`; temperature 0; JSON-schema-forced output; thinking
++  bounded to 1,536 tokens, since this model always reasons and its thinking
++  counts against `max_tokens`). Chroma recalls 30 candidates for Rerank, which
++  also returns each passage's relevant spans. The index records the embed model
++  and corpus it was built from and rebuilds itself when either changes.
+ - **Citations are machine-validated verbatim.** Each returned quote is an
+   exact substring of the retrieved passage it names. If the model changed
+-  only whitespace, the backend restores the original source text. It drops
+-  quotes that fail validation and renumbers the narrative markers.
++  only whitespace or typography, the backend restores the original source text.
++  If the model paraphrased, a Rerank relevant span of the same passage that
++  holds at least 70% of the quote's words is cited instead (verbatim by
++  construction). It drops quotes that fail validation and renumbers the
++  narrative markers.
+ - Guidance narrative rules (prompt-enforced): ground every guideline
+   statement in a provided passage; never mention scores, probabilities, or
+   risk levels; never evaluate the patient's risk; English only; address the

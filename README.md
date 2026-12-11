@@ -1,10 +1,10 @@
 # MI Risk Assessment — Canada–India AI Hackathon
 
-Stage 2 application: an explainable heart-attack risk system. Patient
-information arrives in three clinical stages — **A: risk factors/demographics →
-B: reason for arrival → C: diagnostic tests** — and the system re-scores after
-each, showing the risk estimate and confidence interval evolving as evidence
-accumulates.
+Second Look is an ED review queue for patients with possible acute myocardial
+infarction. It shows the latest local model estimate and the recorded evidence
+that contributed to it. Cohere Rerank helps order eligible synthetic cases
+within clinician-defined priority. Clinicians control escalation and review
+status. See the [review queue workflow and evaluation](docs/review-queue.md).
 
 ## Layout
 
@@ -13,7 +13,9 @@ backend/    FastAPI + Cohere (Python 3.12)
   app/
     config.py       Env-var configuration (.env)
     schemas.py      Contract types + 10-key risk-factor taxonomy
-    agent.py        Cohere extraction: structured JSON + provenance quotes + note language
+    agent.py        Cohere extraction: structured JSON + provenance quotes (checked against the note) + note language
+    vocabulary.py   Triage free text -> the model's admission-reason/comorbidity vocabulary (exact, then grounded Cohere mapping)
+    evidence_draft.py  Note -> lab/ECG drafts in the reviewed-evidence shape (verbatim quotes, unit conversion)
     ml_tool.py      Mock Stage 1 scorer (real artifact swaps in, same shape)
     db.py           SQLite: connections, versioned checksummed migrations, integrity checks
     case_store.py   SQLite case store: atomic writes, merge rules (quotes = evidence), patient search
@@ -22,6 +24,7 @@ backend/    FastAPI + Cohere (Python 3.12)
     importer.py     Imports a GEMMI-shaped synthetic cohort (CSV tables) as patients, raw tables included
     model_input.py  Dumps the database's raw tables to the CSV files the kit reads (no mapping)
     predictions.py  Parses the runner's output files into stored predictions
+    flags.py        Binary calls and the narrow-vs-embedding disagreement flag (two configurable thresholds)
     evaluation.py   Aggregate accuracy against ground-truth outcomes (never stored)
     main.py         Case API per docs/api-contract.md (patients -> cases -> entries -> risk)
     rag.py          Guideline RAG: chunk -> Embed v5 index (Chroma) -> Rerank v5
@@ -32,8 +35,11 @@ backend/    FastAPI + Cohere (Python 3.12)
     translate.py    Cohere translation: batched display text -> target locale (POST /translate)
   data/guidelines/  CCS corpus dev seeds (see its README; copyright CCS/CJC)
   scripts/smoke_test.py   Handbook §5.2 API verification (passes)
+  scripts/live_check.py   Live end-to-end check of every Cohere-backed HTTP route against a running server
+                          (synthetic patient; provenance, citations, note -> model -> rescore). ~2 min
   scripts/import_synthetic.py   Load the synthetic cohort into the patient database (idempotent)
-  scripts/score_patients.py     Run both models on every imported patient, store predictions, report accuracy
+  scripts/score_patients.py     Run the models on every imported patient, store predictions and cache the flags, report accuracy
+  scripts/recompute_flags.py    Re-cache the disagreement flags after changing INVESTIGATE_THRESHOLD or DISAGREEMENT_MARGIN
   tests/          Database, import and API tests (python -m unittest discover -s tests)
   model/          Second Look models (embedding, embedding-narrow) and their runner (run_models.py)
 frontend/   Next.js patient profile UI in the printed-chart design system
