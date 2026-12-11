@@ -72,7 +72,9 @@ interface PatientCase {
   profile: PatientProfile;
   risk_factors: RiskFactor[];   // all tracked factors; highlighted = present
   entries: Entry[];             // oldest first (timeline grows)
-  risk: RiskAssessment | null;  // null until first assessment
+  risk: RiskAssessment | null;  // null until first assessment; the embedding model's when it has scored the patient
+  model_risks: RiskAssessment[];// every trained model's full-window prediction, embedding first, for side-by-side
+                            // display; [] for a patient the models have not scored
 }
 
 interface PatientSummary {
@@ -84,8 +86,8 @@ interface PatientSummary {
   source_ref: string | null;// the dataset's own id for an imported patient
   hospital_num: number | null;
   summary: string | null;   // admission reason, or the first 140 chars of the intake note
-  risk_score: number | null;// latest assessment; null until one exists
-  risk_model: string | null;
+  risks: { model: string; score: number }[];  // one per model with a stored prediction, embedding first; the
+                            // mock assessment's score for a patient the models cannot score yet; [] until any
   created_at: string;       // ISO timestamp
   updated_at: string;       // last note or assessment; the list is sorted by this, newest first
 }
@@ -143,6 +145,7 @@ interface Guidance {
 | POST | `/vision` | multipart/form-data: `file` (photo: png, jpeg, webp, or non-animated gif) | `VisionResponse` — photo intake: the vision model transcribes the text visible in an ECG/lab photo; the transcription fills the Add-entry form's content for clinician review |
 | POST | `/translate` | `TranslateRequest` | `TranslateResponse` — batched translation for UI display via the Cohere translate model; canonical data stays English |
 | GET | `/cases/{case_id}/predictions` | — | `ModelPrediction[]` — every stored prediction (all models, all cutoff hours); empty for a patient with no structured record |
+| GET | `/cases/{case_id}/snapshot?hours=h` | — | `Snapshot` — the patient `h` hours after presentation (0–6, default 6): only the data known by then and each model's prediction at that moment. `h` snaps down to the latest scored cutoff and the data uses the snapped time, so the two always agree. A lab counts once collected **and** resulted; one not yet resulted is `pending` with `value: null`. 404 for an unknown patient or one with no time-resolved record (e.g. created from a note); 422 for `h` outside 0–6 |
 | GET | `/cases/{case_id}/risk` | — | `RiskAssessment` |
 | GET | `/cases/{case_id}/guidance` | — | `Guidance` — guideline-context card: retrieves corpus passages for the present factors, Command+ writes the narrative, every citation machine-validated verbatim |
 | GET | `/health` | — | `{ ok: true }`; 503 when the patient database is unavailable |
@@ -163,23 +166,31 @@ Errors: unknown case → 404; database busy or unavailable → 503; invalid body
   extraction runs before any write, so an upstream failure leaves no
   half-created patient. Every assessment is kept (history); the latest one is
   returned as `risk`.
-- **Imported patients** (`source` other than `"app"`, from
-  `scripts/import_synthetic.py`) are built from a structured record. Their
-  intake note is rebuilt from it (age/sex, complaint, admission reason,
-  comorbidities on record) and their risk factors are derived from the
-  comorbidity list: a present factor quotes the condition, an absent one quotes
-  the list that omits it, and factors the record does not cover (family
-  history, prior MI, obesity, alcohol use) stay unknown. The structured tables
-  (vitals, labs, ECG, imaging) are stored but not yet exposed by the API.
+- **Raw patient data is stored in the models' own schema.** For a patient with a record, the database holds the
+  HDN tables the Second Look models were trained on: `presentation_time`, `hospital_num`, `income_quintile`
+  (NULL = the raw data's "NA") and `presenting_complaint` on the patient, plus `comorbidities`,
+  `admission_reasons`, `ecg` (six columns, NULL when unknown), `vitals`, `labs` (value, unit, collection and result
+  time) and `imaging`. Category values and units are enforced by the database (`app/hdn_schema.py`, migration 3),
+  so a value outside the models' vocabulary cannot be stored. **Computed features** (lab statistics, first vitals,
+  one-hot ECG, parsed symptoms, text scores) are derived from these tables by the kit when scoring and are never
+  stored; only the resulting predictions are.
+- **Imported patients** (`source` other than `"app"`, from `scripts/import_synthetic.py`) are mapped into that raw
+  schema at import (`app/gemmi_mapping.py`). Only values with a real counterpart in the model's vocabulary are kept;
+  the rest are dropped and counted in the import report, never guessed (an ECG row fills only the column it states).
+  The intake note is rebuilt from the source record and still lists every comorbidity, and the app's 10 risk
+  factors are derived from that list: a present factor quotes the condition, an absent one quotes the list that
+  omits it, and factors the record does not cover (family history, prior MI, obesity, alcohol use) stay unknown.
 - **Precomputed model predictions**: for imported patients, `scripts/score_patients.py` reshapes the structured
   record into the tables the Second Look models were trained on (`app/model_input.py`: only values with a real
   counterpart in the model's vocabulary are kept, everything else is dropped and counted, nothing is guessed),
   runs both models at every cutoff hour, and stores the result in `model_predictions` (one row per patient, model
-  and cutoff; recomputing replaces it). `embedding` is the primary model: its full-window (6 h) prediction is the
-  patient's displayed `risk` (also in the picker's `risk_score`), with `ci_lower`/`ci_upper` null and drivers in
-  percentage points per evidence group. `embedding-narrow` is stored and available at
-  `/cases/{id}/predictions` but not shown. New notes on such a patient do not change the displayed risk yet,
-  because notes cannot be fed to these models until extraction produces their table schema.
+  and cutoff; recomputing replaces it). Both models' full-window (6 h) predictions are shown side by side, the
+  embedding model first: `model_risks` on the case (rendered as one risk panel per model) and `risks` on each
+  picker row. `risk` stays the primary (embedding) model's prediction. Each prediction has `ci_lower`/`ci_upper`
+  null and drivers in percentage points per evidence group; `embedding-narrow` is the same model blind to the
+  ECG and troponin. Other cutoff hours are available at `/cases/{id}/predictions`. New notes on such a patient
+  do not change these risks yet, because notes cannot be fed to the models until extraction produces their raw
+  table schema.
 - **No outcome is stored.** Whether a patient actually had an MI is never written to the database. The scoring
   script reads it from the dataset's label files only to compute the aggregate accuracy report.
 

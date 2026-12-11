@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import sys
 import uuid
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import timedelta
 from pathlib import Path
@@ -28,7 +29,7 @@ from pathlib import Path
 BACKEND = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND))
 
-from app import config, db, ml_tool  # noqa: E402
+from app import config, db, gemmi_mapping, ml_tool  # noqa: E402
 from app.case_store import CaseStore  # noqa: E402
 from app.importer import build_case  # noqa: E402
 from app.schemas import (  # noqa: E402
@@ -251,8 +252,8 @@ IMPORTED_PATIENTS = [
             ("glucose_mmol_l", 0.0, 11.2),
             ("creatinine_umol_l", 1.0, 118.0),
         ],
-        ecgs=[(0.5, "ST elevation V2-V4, sinus rhythm 102")],
-        imaging=[(1.5, "portable chest x-ray")],
+        ecgs=[(0.5, "ST elevation")],  # the raw ECG schema has no leads or rates
+        imaging=[(1.5, "chest_xray")],
     ),
     ImportedSeed(
         genc_id="SEED-0002", age=54, sex="female", hospital_num=7,
@@ -261,7 +262,7 @@ IMPORTED_PATIENTS = [
         conditions=["hyperlipidemia"],
         vitals=[(0.0, 78, 132, 82, 98, 16, 36.6)],
         labs=[("ldl_mmol_l", 0.0, 4.3), ("hemoglobin_g_l", 0.5, 134.0)],
-        ecgs=[(1.0, "non-specific T-wave changes, sinus rhythm 74")],
+        ecgs=[(1.0, "non-specific ST changes")],
     ),
 ]
 
@@ -363,11 +364,15 @@ def seed_imported(store: CaseStore, seed: ImportedSeed) -> str:
         case = build_case(seed.genc_id, SEED_SOURCE, seed.age, seed.sex, seed.complaint, seed.reason,
                           seed.conditions, now)
         case = case.model_copy(update={"risk": ml_tool.assess(case)})
+        # The record is stored in the models' own raw schema (app/hdn_schema.py); values with no counterpart in the
+        # models' vocabulary are left out of it, exactly as import_synthetic.py does.
+        raw = gemmi_mapping.to_raw(
+            seed.genc_id, conditions=seed.conditions, reason=seed.reason, ecgs=seed.ecgs, vitals=seed.vitals,
+            labs=seed.labs, imaging=seed.imaging, dropped=Counter())
         store.insert_imported(
             conn, case, created_at=now, source=SEED_SOURCE, source_ref=seed.genc_id,
             hospital_num=seed.hospital_num, admission_reason=seed.reason,
-            presenting_complaint=seed.complaint, conditions=seed.conditions,
-            vitals=seed.vitals, labs=seed.labs, ecgs=seed.ecgs, imaging=seed.imaging,
+            presenting_complaint=seed.complaint, raw=raw,
         )
     return "created"
 

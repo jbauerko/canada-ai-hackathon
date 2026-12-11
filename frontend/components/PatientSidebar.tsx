@@ -17,6 +17,7 @@ import { useEffect, useState } from "react";
 import { deletePatient, listPatients } from "@/lib/api";
 import type { PatientList, PatientSummary } from "@/lib/types";
 import { LOCALES, languageNames, useI18n } from "@/lib/i18n";
+import { modelTerms } from "@/lib/i18n/terms";
 import { formatPercent } from "./ui";
 
 const PAGE_SIZE = 20;
@@ -251,11 +252,26 @@ export function PatientSidebar({
                               {t("hospitalLabel")(patient.hospital_num)}
                             </span>
                           )}
-                          {patient.risk_score !== null && (
-                            <span className="block font-medium text-slate-700">
-                              {t("riskShort")(formatPercent(patient.risk_score))}
-                            </span>
-                          )}
+                          {/* One line per scored model, embedding first; the placeholder scorer keeps the old wording. */}
+                          {patient.risks.map((risk) => {
+                            const named = modelTerms[locale][risk.model];
+                            return (
+                              <span
+                                key={risk.model}
+                                className="block font-medium text-slate-700"
+                                title={named?.description}
+                              >
+                                {risk.model === "mock" || !named ? (
+                                  t("riskShort")(formatPercent(risk.score))
+                                ) : (
+                                  <>
+                                    <span className="font-normal text-slate-400">{named.label}</span>{" "}
+                                    {formatPercent(risk.score)}
+                                  </>
+                                )}
+                              </span>
+                            );
+                          })}
                         </>
                       )}
                     </span>

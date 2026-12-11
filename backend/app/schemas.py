@@ -94,12 +94,64 @@ class ModelPrediction(BaseModel):
     computed_at: datetime
 
 
+class SnapshotVitals(BaseModel):
+    hours: float
+    values: dict[str, float]  # vital type (hr, sbp, ...) -> value, for one measurement time
+
+
+class SnapshotLab(BaseModel):
+    test_name: str
+    unit: str
+    collected_hours: float
+    resulted_hours: float
+    status: Literal["resulted", "pending"]
+    value: float | None  # null while pending: a result is never shown before it is available
+
+
+class SnapshotEcg(BaseModel):
+    hours: float
+    findings: dict[str, str]  # only the fields the tracing states
+
+
+class SnapshotImaging(BaseModel):
+    order_id: str
+    modality: str
+    hours: float
+
+
+class Snapshot(BaseModel):
+    """What was known about a patient `hours` after presentation, with each model's prediction at that moment."""
+    case_id: str
+    hours: float  # the requested time snapped down to the prediction grid; data and predictions both use it
+    requested_hours: float
+    cutoffs: list[float]  # the grid the patient has predictions for, ascending (the slider's stops)
+    presentation_time: str
+    as_of_time: str
+    complaint: str | None
+    admission_reasons: list[str]
+    comorbidities: list[str]
+    vitals: list[SnapshotVitals]
+    labs: list[SnapshotLab]
+    ecgs: list[SnapshotEcg]
+    imaging: list[SnapshotImaging]
+    predictions: list[ModelPrediction]  # one per model, at `hours`
+
+
 class PatientCase(BaseModel):
     case_id: str
     profile: PatientProfile
     risk_factors: list[RiskFactor]
     entries: list[Entry]
-    risk: RiskAssessment | None = None
+    risk: RiskAssessment | None = None  # the primary risk (the embedding model's when it has scored the patient)
+    # Every trained model's full-window prediction, in display order, for side-by-side display. Empty for a patient
+    # the models have not scored.
+    model_risks: list[RiskAssessment] = Field(default_factory=list)
+
+
+class ModelScore(BaseModel):
+    """A model's full-window risk for one patient: one entry per model in the picker."""
+    model: str
+    score: float
 
 
 class PatientSummary(BaseModel):
@@ -112,8 +164,9 @@ class PatientSummary(BaseModel):
     source_ref: str | None = None  # the dataset's own id for an imported patient
     hospital_num: int | None = None
     summary: str | None = None  # admission reason, or the start of the intake note
-    risk_score: float | None = None  # latest assessment, null until one exists
-    risk_model: str | None = None
+    # One entry per model with a stored prediction, in display order (embedding first). A patient the models cannot
+    # score yet has the mock assessment's score instead; none until any assessment exists.
+    risks: list[ModelScore] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
 

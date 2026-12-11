@@ -256,6 +256,28 @@ export const driverTerms: Record<Locale, Record<string, string | undefined>> = {
   pa: { ...paDriverTerms, ...groupTerms.pa },
 };
 
+// --- Trained models --------------------------------------------------------------
+
+/** Short name and one-line description of each trained model, for badges and tooltips. */
+export const modelTerms: Record<Locale, Record<string, { label: string; description: string } | undefined>> = {
+  en: {
+    embedding: { label: "Embedding", description: "Uses all the evidence: complaint, history, ECG, labs, vitals" },
+    "embedding-narrow": { label: "Narrow", description: "The same model, blind to the ECG and troponin" },
+  },
+  fr: {
+    embedding: { label: "Embedding", description: "Utilise toutes les données : plainte, antécédents, ECG, analyses, signes vitaux" },
+    "embedding-narrow": { label: "Restreint", description: "Le même modèle, aveugle à l'ECG et à la troponine" },
+  },
+  hi: {
+    embedding: { label: "एम्बेडिंग", description: "सभी जानकारी का उपयोग करता है: शिकायत, इतिहास, ईसीजी, प्रयोगशाला, महत्वपूर्ण संकेत" },
+    "embedding-narrow": { label: "सीमित", description: "वही मॉडल, ईसीजी और ट्रोपोनिन को नहीं देखता" },
+  },
+  pa: {
+    embedding: { label: "ਐਮਬੈਡਿੰਗ", description: "ਸਾਰੀ ਜਾਣਕਾਰੀ ਵਰਤਦਾ ਹੈ: ਸ਼ਿਕਾਇਤ, ਇਤਿਹਾਸ, ਈ.ਸੀ.ਜੀ., ਪ੍ਰਯੋਗਸ਼ਾਲਾ, ਜ਼ਰੂਰੀ ਸੰਕੇਤ" },
+    "embedding-narrow": { label: "ਸੀਮਤ", description: "ਉਹੀ ਮਾਡਲ, ਈ.ਸੀ.ਜੀ. ਅਤੇ ਟ੍ਰੋਪੋਨਿਨ ਨੂੰ ਨਹੀਂ ਵੇਖਦਾ" },
+  },
+};
+
 // --- Entry types ---------------------------------------------------------------
 
 const enEntryTypeTerms: Record<EntryType, string> = {
