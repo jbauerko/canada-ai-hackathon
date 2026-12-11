@@ -27,7 +27,7 @@ export function Timeline({
 }) {
   const { locale, t } = useI18n();
   return (
-    <ChartSection label={t("timelineTitle")} note={t("timelineSubtitle")} className="h-full">
+    <ChartSection label={t("timelineTitle")} note={t("timelineSubtitle")} className="flex-1 min-h-0">
       <ul className="space-y-3">
         {entries.map((entry) => {
           const languageName =

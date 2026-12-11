@@ -390,11 +390,12 @@ export default function Home() {
 
           <div className={`grid gap-4 ${showNotesColumn
             ? "lg:grid-cols-3" : "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"}`}>
-            {/* Each column is capped near the viewport height; the grid
+            {/* Each column is capped near the viewport height and the grid
                 stretches them equal so the columns' cards align along the
-                bottom, and each scrolls internally (the pre-deslop card
-                behavior). The page scroll carries the risk document above
-                and the trend below. */}
+                bottom. Every card is bounded by its column and scrolls
+                INTERNALLY - no column scrolls its cards as a group (the
+                column overflow is only an edge-case safety). The page scroll
+                carries the risk document above and the trend below. */}
             {/* Column A: the guideline context, with the guideline-based
                 next-steps checklist beneath it: score → guideline
                 context → what to do next. */}
@@ -412,7 +413,7 @@ export default function Home() {
             </div>
 
             {/* Column B: everything known at the slider's moment. */}
-            <div className="min-w-0 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
+            <div className="flex min-w-0 flex-col lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
               {!mockMode && (
                 <div className="mb-3 rounded-md border border-stone-200 bg-white p-3">
                   <p className="mb-2 text-xs leading-relaxed text-stone-700">{t("reviewClinicalNotice")}</p>
@@ -428,7 +429,7 @@ export default function Home() {
             </div>
 
             {showNotesColumn && (
-              <div className="min-w-0 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
+              <div className="flex min-w-0 flex-col lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
                 {timelineNotes.length > 0 && <Timeline entries={timelineNotes} translations={translations} />}
                 {otherNotes.length > 0 && (
                   <Disclosure summary={t("scrubOtherNotes")}>
