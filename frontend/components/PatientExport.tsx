@@ -3,6 +3,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { downloadClinicalReport, textClinicalExport, textClinicalPdf, type ClinicalReport } from "@/lib/api";
+import { BASELINE_MODEL } from "@/lib/baseline";
 import { useI18n } from "@/lib/i18n";
 import type { Translator } from "@/lib/i18n";
 import { riskFactorTerms } from "@/lib/i18n/terms";
@@ -38,6 +39,25 @@ function modelLabel(model: string, t: Translator) {
   if (model === "embedding-narrow") return t("scrubModelNarrow");
   if (model === "base-unmasked") return t("scrubLegendBaseline");
   return model;
+}
+
+/** The report's text with its emphasis kept: <strong> runs become ** markers, which the
+ * PDF renderer turns back into bold — plain textContent would flatten them away. */
+function markedText(node: Node): string {
+  if (node instanceof Text) return node.data;
+  if (!(node instanceof Element)) return "";
+  const text = Array.from(node.childNodes).map(markedText).join("");
+  return node.tagName === "STRONG" || node.tagName === "B" ? `**${text}**` : text;
+}
+
+/** One row of a side-by-side model table: each model's value in its own column, N/A where
+ * it has none, and the higher value bolded when there is more than one to compare. */
+function sideBySide(cells: ({ text: string; value: number } | null)[], t: Translator): ReactNode[] {
+  const present = cells.filter((cell): cell is { text: string; value: number } => cell !== null);
+  const higher = present.length > 1 ? Math.max(...present.map((cell) => cell.value)) : null;
+  return cells.map((cell) => cell === null
+    ? t("exportNotApplicable")
+    : cell.value === higher ? <strong>{cell.text}</strong> : cell.text);
 }
 
 /** FirstName_LastName_ClinicalHandoff.pdf; letters and digits only so the name is safe on any OS. */
@@ -159,6 +179,42 @@ export function PatientExport({
   ].filter(Boolean) as string[];
   const handoff = glance.join("\n");
   const predictions = trajectory.filter((prediction) => snapshot && prediction.cutoff_hours <= snapshot.hours);
+  // The model tables are side by side: one row per driver or per moment, one column per
+  // model — never a Model column of its own — with N/A where a model has no value and the
+  // higher value bolded in each row.
+  const driverFeatures = [...new Set(risks.flatMap((risk) => risk.drivers.map((driver) => driver.feature)))];
+  const driverRows = driverFeatures.map((feature) => [
+    feature,
+    ...sideBySide(risks.map((risk) => {
+      const driver = risk.drivers.find((candidate) => candidate.feature === feature);
+      return driver ? {
+        text: `${driver.contribution > 0 ? "+" : ""}${driver.contribution.toFixed(2)} ${risk.driver_unit === "probability_points" ? "pp" : "log-odds"}`,
+        value: driver.contribution,
+      } : null;
+    }), t),
+  ]);
+  // The table's bottom line, in place of the old per-model opinion paragraphs: each model's
+  // total estimate with its confidence interval, the higher total bolded like every other row.
+  const totalRow = [
+    <strong key="total">{t("exportTotal")}</strong>,
+    ...sideBySide(risks.map((risk) => ({
+      text: `${percent(risk.score, locale)}${risk.ci_lower != null && risk.ci_upper != null
+        ? ` (${percent(risk.ci_lower, locale)}–${percent(risk.ci_upper, locale)})`
+        : ""}`,
+      value: risk.score,
+    })), t),
+  ];
+  const trendModels = [...new Set(predictions.map((prediction) => prediction.model))]
+    .filter((model) => model !== BASELINE_MODEL); // the unmasked baseline stays a footnote, not a column
+  const trendCutoffs = [...new Set(predictions.map((prediction) => prediction.cutoff_hours))].sort((a, b) => a - b);
+  const trendRows = trendCutoffs.map((hours) => [
+    `${hours.toFixed(2)} h`,
+    ...sideBySide(trendModels.map((model) => {
+      const prediction = predictions.find((candidate) => candidate.model === model && candidate.cutoff_hours === hours);
+      return prediction ? { text: percent(prediction.probability, locale), value: prediction.probability } : null;
+    }), t),
+  ]);
+  const baselinePrediction = predictions.findLast((prediction) => prediction.model === BASELINE_MODEL);
 
   // Copy opens an editable preview so the clinician sees, and can trim, exactly what lands on the clipboard.
   const shownDraft = draft ?? handoff;
@@ -203,13 +259,13 @@ export function PatientExport({
         if (item instanceof HTMLTableRowElement) {
           return Array.from(item.cells, (cell) =>
             cell.querySelector("p")
-              ? Array.from(cell.querySelectorAll("p"), (line) => line.textContent?.trim()).join(" · ")
-              : cell.textContent?.trim()).join(" | ");
+              ? Array.from(cell.querySelectorAll("p"), (line) => markedText(line).trim()).join(" · ")
+              : markedText(cell).trim()).join(" | ");
         }
         if (item instanceof HTMLLIElement) {
-          return Array.from(item.children, (child) => child.textContent?.trim()).filter(Boolean).join("\n");
+          return Array.from(item.children, (child) => markedText(child).trim()).filter(Boolean).join("\n");
         }
-        return item.textContent?.trim() ?? "";
+        return markedText(item).trim() || "";
       }),
     }));
     return { title: t("exportReport"), subject: name, intro, sections };
@@ -255,7 +311,9 @@ export function PatientExport({
         const report = textKind === "report" ? reportDocument() : null;
         const body = report ? [
           report.title, report.subject, report.intro.join("\n"),
-          ...report.sections.map(({ heading, lines }) => [heading, ...lines].join("\n")),
+          // SMS is plain text: the PDF's bold markers would only be noise.
+          ...report.sections.map(({ heading, lines }) =>
+            [heading, ...lines.map((line) => line.replaceAll("**", ""))].join("\n")),
         ].join("\n\n") : handoff;
         setReceipt(await textClinicalExport(patient.case_id, recipient, body));
       }
@@ -371,21 +429,17 @@ export function PatientExport({
             {factors.length ? <ReportTable headers={[t("exportFinding"), t("exportEvidence")]}
               rows={factors.map(({ key, label, value, present, quote }) => [
                 <><strong>{factorLabel(key, label)}</strong>{!present && ` · ${t("exportNegative")}`}</>,
-                <>{value && <p>{value}</p>}{quote && <p className="report-text">“{quote}”</p>}</>,
+                // The verbatim quote is the evidence; the factor's value only restates it. It
+                // stands in alone when no quote exists (table-derived factors carry no note).
+                quote ? <p className="report-text">“{quote}”</p> : value ? <p>{value}</p> : null,
               ])} /> : <p>{t("noDocumentedFactors")}</p>}
           </ReportSection>
           <ReportSection title={t("scrubPredictions")}>
             {risks.length ? <>
               <p>{t("reviewClinicalNotice")}</p>
-              {risks.map(({ model, ci_lower, ci_upper }, i) => <p key={model}><strong>{riskLines[i]}</strong>
-                {ci_lower != null && ci_upper != null &&
-                  ` (${percent(ci_lower, locale)}–${percent(ci_upper, locale)})`}</p>)}
               {disagreement?.raises_flag && <p>{t("exportDisagreement")}</p>}
-              <ReportTable headers={[t("exportModel"), t("topDrivers"), t("exportContribution")]}
-                rows={risks.flatMap((risk) => risk.drivers.map((driver) => [
-                  modelLabel(risk.model, t), driver.feature,
-                  `${driver.contribution > 0 ? "+" : ""}${driver.contribution.toFixed(2)} ${risk.driver_unit === "probability_points" ? "pp" : "log-odds"}`,
-                ]))} />
+              <ReportTable headers={[t("topDrivers"), ...risks.map((risk) => modelLabel(risk.model, t))]}
+                rows={[...driverRows, totalRow]} />
             </> : <p>{t("scoreUnavailable")}</p>}
           </ReportSection>
           {recordedEvidence.length > 0 && <ReportSection title={t("exportEvidence")}>
@@ -419,9 +473,11 @@ export function PatientExport({
             </ReportSection>
           </>}
           {predictions.length > 0 && <ReportSection title={t("scrubTrend")}>
-            <ReportTable headers={[t("scrubSliderLabel"), t("exportModel"), t("riskTitle")]}
-              rows={predictions.map((prediction) => [`${prediction.cutoff_hours.toFixed(2)} h`,
-                modelLabel(prediction.model, t), percent(prediction.probability, locale)])} />
+            {trendModels.length > 0 && <ReportTable headers={[t("scrubSliderLabel"), ...trendModels.map((model) => modelLabel(model, t))]}
+              rows={trendRows} />}
+            {baselinePrediction && <p className="report-text">
+              {modelLabel(baselinePrediction.model, t)}: {percent(baselinePrediction.probability, locale)} · {baselinePrediction.cutoff_hours.toFixed(2)} h
+            </p>}
           </ReportSection>}
           {guidance?.citations.length ? <ReportSection title={t("guidanceTitle")}>
             <p className="report-text">{guidance.narrative}</p>
