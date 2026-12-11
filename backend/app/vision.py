@@ -9,24 +9,23 @@ machine-checkable against reviewable text.
 """
 from __future__ import annotations
 
-import base64
-import logging
-import time
+import io
 
-import cohere
-from cohere.errors import TooManyRequestsError
+from cohere_kit.vision import look
 
 from . import config
-
-logger = logging.getLogger(__name__)
-
-MAX_RETRIES = 3
-FIRST_RETRY_DELAY = 2.0  # seconds; doubles per attempt
 
 # Image formats Cohere's chat vision accepts. The frontend downsizes camera
 # photos to JPEG before upload; this sniffing is the server-side safety net
 # for extensionless uploads.
 SUPPORTED_EXTENSIONS = ("png", "jpg", "jpeg", "webp", "gif")
+
+# Cohere's high-detail vision reads about this many pixels on the long edge;
+# beyond it the call slows to a timeout without gaining legibility on scans.
+# The frontend downsizes camera photos, but direct uploads (original scans,
+# screenshots) arrive at full size — so the server brings them down too.
+MAX_EDGE = 1568
+JPEG_QUALITY = 85
 
 SYSTEM_PROMPT = """You transcribe the clinically relevant text visible in a clinical photo.
 The photo is typically an ECG printout, a lab report, or a referral letter.
@@ -76,55 +75,29 @@ def image_mime(filename: str) -> str:
     raise ValueError(f"unsupported image extension: {filename}")
 
 
+def downscale(image: bytes) -> tuple[bytes, str]:
+    """Bring a photo inside Cohere's high-detail reading range: cap the long
+    edge at MAX_EDGE and re-encode as JPEG (scans and photographs carry no
+    meaningful loss). Small JPEGs pass through untouched; animated GIFs (the
+    endpoint refuses them anyway) pass through as-is. Returns the bytes and
+    their MIME type."""
+    from PIL import Image
+
+    opened = Image.open(io.BytesIO(image))
+    if getattr(opened, "is_animated", False):
+        return image, image_mime(resolve_image_name(image, None))
+    width, height = opened.size
+    if max(width, height) > MAX_EDGE:
+        scale = MAX_EDGE / max(width, height)
+        opened = opened.resize((round(width * scale), round(height * scale)), Image.LANCZOS)
+    if opened.mode != "RGB":
+        opened = opened.convert("RGB")
+    buffer = io.BytesIO()
+    opened.save(buffer, format="JPEG", quality=JPEG_QUALITY)
+    return buffer.getvalue(), "image/jpeg"
+
+
 def read_image(image: bytes, filename: str) -> str:
-    """Run one vision chat call over the image and return the transcription."""
-    data_url = (
-        f"data:{image_mime(filename)};base64,"
-        f"{base64.b64encode(image).decode('ascii')}"
-    )
-    client = cohere.ClientV2()  # CO_API_KEY comes from the env loaded by config
-    messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {
-            "role": "user",
-            "content": [
-                {
-                    "type": "text",
-                    "text": "Transcribe the clinically relevant text visible in this photo.",
-                },
-                {
-                    "type": "image_url",
-                    "image_url": {"url": data_url, "detail": "high"},
-                },
-            ],
-        },
-    ]
-    delay = FIRST_RETRY_DELAY
-    for attempt in range(MAX_RETRIES + 1):
-        try:
-            response = client.chat(
-                model=config.VISION_MODEL,
-                messages=messages,
-                temperature=0.0,
-            )
-            text, thinking = _text_and_thinking(response)
-            logger.debug("vision thinking trace: %s", thinking)
-            return text
-        except TooManyRequestsError:
-            if attempt == MAX_RETRIES:
-                raise
-            logger.warning("Cohere rate-limited; retrying in %.0fs", delay)
-            time.sleep(delay)
-            delay *= 2
-    raise AssertionError("unreachable")
-
-
-def _text_and_thinking(response: cohere.V2ChatResponse) -> tuple[str, str]:
-    """The vision model may emit thinking blocks before the text block,
-    so filter by block type instead of assuming an order (mirrors agent.py)."""
-    blocks = response.message.content
-    text = "".join(getattr(b, "text", "") for b in blocks if b.type == "text")
-    thinking = "".join(
-        getattr(b, "thinking", "") for b in blocks if b.type == "thinking"
-    )
-    return text, thinking
+    data, mime = downscale(image)
+    return look(data, mime, "Transcribe the clinically relevant text visible in this photo.",
+                system=SYSTEM_PROMPT, model=config.VISION_MODEL)
