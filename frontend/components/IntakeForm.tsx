@@ -23,12 +23,21 @@ const VITALS = [
   { key: "oxygen_saturation", label: "spo2Label", noteLabel: "SpO₂", unit: "%", sql: "triage_assessments.oxygen_saturation" },
 ] as const;
 
+const ARRIVALS = [
+  ["Walk-in", "arrivalWalkIn"], ["Ambulance", "arrivalAmbulance"], ["Transfer", "arrivalTransfer"],
+] as const;
+const STRUCTURED_LABEL = /^(ctas( level)?|arrival( mode)?|pain( score)?|weight|height|bmi)$/i;
+
 function currentLocalTime() {
   const now = new Date();
   return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
+/** The database column behind a field: a developer aid, shown only with ?schema in the address. */
 function SqlField({ name }: { name: string }) {
+  const [shown, setShown] = useState(false);
+  useEffect(() => { setShown(new URLSearchParams(window.location.search).has("schema")); }, []);
+  if (!shown) return null;
   return <code className="mt-0.5 block break-words text-[10px] leading-snug text-stone-500">{name}</code>;
 }
 
@@ -61,6 +70,12 @@ export function IntakeForm({
   const [social, setSocial] = useState("");
   const [family, setFamily] = useState("");
   const [note, setNote] = useState("");
+  const [weight, setWeight] = useState("");
+  const [height, setHeight] = useState("");
+  const [pain, setPain] = useState("");
+  const [ctas, setCtas] = useState("");
+  const [arrival, setArrival] = useState("");
+  const [investigationsOpen, setInvestigationsOpen] = useState(false);
   const [vitals, setVitals] = useState<Partial<Record<TriageVital, string>>>({});
   const [assessedAt, setAssessedAt] = useState(currentLocalTime);
   const [assessedAtEdited, setAssessedAtEdited] = useState(false);
@@ -94,7 +109,10 @@ export function IntakeForm({
     setSocial((current) => current.trim() ? current : (parsed.social_history ?? ""));
     setFamily((current) => current.trim() ? current : (parsed.family_history ?? ""));
     const remaining = parsed.remaining_text.trim();
-    if (remaining) setNote((current) => current.trim() ? `${current}\n\n${remaining}` : remaining);
+    if (remaining) {
+      setNote((current) => current.trim() ? `${current}\n\n${remaining}` : remaining);
+      setInvestigationsOpen(true);
+    }
   }
 
   function applyTriageFields(draft: TriageDraft) {
@@ -113,7 +131,22 @@ export function IntakeForm({
       !Number.isNaN(new Date(detectedTime).getTime())) {
       setAssessedAt(detectedTime);
     }
-    setAdditionalFindings(parsed.additional_findings ?? []);
+    const extra: TriageFinding[] = [];
+    for (const finding of parsed.additional_findings ?? []) {
+      const label = finding.label.trim().toLowerCase();
+      const number = finding.value.match(/\d+(\.\d+)?/)?.[0] ?? "";
+      if (!STRUCTURED_LABEL.test(label)) extra.push(finding);
+      else if (label.startsWith("ctas")) setCtas((current) => current || (/^[1-5]$/.test(number[0] ?? "") ? number[0] : ""));
+      else if (label.startsWith("weight")) setWeight((current) => current || number);
+      else if (label.startsWith("height")) setHeight((current) => current || number);
+      else if (label.startsWith("pain")) setPain((current) => current || number);
+      else if (label.startsWith("arrival")) {
+        const match = ARRIVALS.find(([value]) => finding.value.toLowerCase().includes(value.toLowerCase().replace("-", "")) ||
+          finding.value.toLowerCase().includes(value.toLowerCase()));
+        if (match) setArrival((current) => current || match[0]);
+      }
+    }
+    setAdditionalFindings(extra);
   }
 
   async function retryTriageMapping() {
@@ -191,6 +224,12 @@ export function IntakeForm({
     setSocial("");
     setFamily("");
     setNote("");
+    setWeight("");
+    setHeight("");
+    setPain("");
+    setCtas("");
+    setArrival("");
+    setInvestigationsOpen(false);
     setVitals({});
     setAssessedAt(currentLocalTime());
     setAssessedAtEdited(false);
@@ -223,7 +262,7 @@ export function IntakeForm({
     if (social.trim()) sections.push(`Social history: ${social.trim()}`);
     if (family.trim()) sections.push(`Family history: ${family.trim()}`);
     if (note.trim()) sections.push(`Other findings:\n${note.trim()}`);
-    if (findings.length) sections.push(`Additional triage findings:\n${findings.map(({ label, value }) => `${label}: ${value}`).join("\n")}`);
+    if (allFindings.length) sections.push(`Additional triage findings:\n${allFindings.map(({ label, value }) => `${label}: ${value}`).join("\n")}`);
     const intakeNote = sections.join("\n\n");
     const time = new Date(assessedAt);
     if (!intakeNote || locked || Number.isNaN(time.getTime())) return;
@@ -237,7 +276,7 @@ export function IntakeForm({
       social_history: social.trim() || undefined,
       family_history: family.trim() || undefined,
       other_findings: note.trim() || undefined,
-      additional_findings: findings,
+      additional_findings: allFindings,
       source_text: triage?.source_text,
       ...Object.fromEntries(VITALS.flatMap(({ key }) => {
         const value = vitals[key]?.trim();
@@ -262,9 +301,19 @@ export function IntakeForm({
     onSubmit(request);
   }
 
+  const bmi = Number(weight) > 0 && Number(height) > 0 ? (Number(weight) / (Number(height) / 100) ** 2).toFixed(1) : "";
+  const structuredFindings: TriageFinding[] = [
+    ctas && { label: "CTAS", value: ctas },
+    arrival && { label: "Arrival mode", value: arrival },
+    pain && { label: "Pain score", value: `${pain}/10` },
+    weight && { label: "Weight", value: `${weight} kg` },
+    height && { label: "Height", value: `${height} cm` },
+    bmi && { label: "BMI", value: `${bmi} kg/m²` },
+  ].filter(Boolean) as TriageFinding[];
   const findings = additionalFindings.map(({ label, value }) => ({ label: label.trim(), value: value.trim() }))
     .filter(({ label, value }) => label && value);
-  const hasNote = findings.length > 0 || [reason, hpi, pmh, meds, allergies, social, family, note, ...Object.values(vitals)]
+  const allFindings = [...structuredFindings, ...findings];
+  const hasNote = allFindings.length > 0 || [reason, hpi, pmh, meds, allergies, social, family, note, ...Object.values(vitals)]
     .some((value) => value.trim());
   const hasContent = hasNote || Boolean(name.trim() || age.trim() || sex);
 
@@ -414,6 +463,28 @@ export function IntakeForm({
             </label>
           </div>
 
+          <div className="grid grid-cols-3 gap-3">
+            <label className="block">
+              <span className={fieldLabel}>{t("ctasLabel")}</span>
+              <select value={ctas} onChange={(e) => setCtas(e.target.value)} className={inputClass}>
+                <option value="">{t("optional")}</option>
+                {[1, 2, 3, 4, 5].map((level) => <option key={level} value={String(level)}>{level}</option>)}
+              </select>
+            </label>
+            <label className="block">
+              <span className={fieldLabel}>{t("arrivalLabel")}</span>
+              <select value={arrival} onChange={(e) => setArrival(e.target.value)} className={inputClass}>
+                <option value="">{t("optional")}</option>
+                {ARRIVALS.map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}
+              </select>
+            </label>
+            <label className="block">
+              <span className={fieldLabel}>{t("painLabel")} <span className="font-normal text-stone-500">(0–10)</span></span>
+              <input type="number" inputMode="numeric" min="0" max="10" step="1" value={pain}
+                onChange={(e) => setPain(e.target.value)} className={`${inputClass} tabular-nums`} />
+            </label>
+          </div>
+
           <label className="block">
             <span className={fieldLabel}>{t("triageComplaint")}</span>
             <input
@@ -461,6 +532,23 @@ export function IntakeForm({
                 ))}
               </div>
               <SqlField name="vitals.measurement_time · vitals.vital_type · vitals.unit" />
+              <div className="mt-3 grid grid-cols-3 gap-x-3 gap-y-2 border-t border-stone-200 pt-3">
+                <label className="min-w-0">
+                  <span className="mb-1 block text-xs text-stone-600">{t("weightLabel")} <span className="text-stone-500">(kg)</span></span>
+                  <input type="number" inputMode="decimal" step="any" min="1" max="500" value={weight}
+                    onChange={(event) => setWeight(event.target.value)} className={`${inputClass} py-1.5 tabular-nums`} />
+                </label>
+                <label className="min-w-0">
+                  <span className="mb-1 block text-xs text-stone-600">{t("heightLabel")} <span className="text-stone-500">(cm)</span></span>
+                  <input type="number" inputMode="decimal" step="any" min="30" max="250" value={height}
+                    onChange={(event) => setHeight(event.target.value)} className={`${inputClass} py-1.5 tabular-nums`} />
+                </label>
+                <label className="min-w-0">
+                  <span className="mb-1 block text-xs text-stone-600">{t("bmiLabel")} <span className="text-stone-500">(kg/m²)</span></span>
+                  <input type="text" readOnly tabIndex={-1} value={bmi} placeholder="—"
+                    className={`${inputClass} cursor-default bg-stone-100 py-1.5 tabular-nums`} />
+                </label>
+              </div>
             </fieldset>
           </div>
 
@@ -526,25 +614,30 @@ export function IntakeForm({
             {!selectedChart && <p className="mt-2 text-xs text-stone-500">* {t("triageVocabulary")}</p>}
           </section>
 
-          <label className="block border-t border-stone-200 pt-4">
-            <span className={fieldLabel}>{t("intakeNoteLabel")}</span>
-            <textarea
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              onPaste={handlePaste}
-              rows={3}
-              placeholder={t("intakeNotePlaceholder")}
-              className={inputClass}
-            />
-            <SqlField name="triage_assessments.other_findings" />
-            {extracting && (
-              <span className="mt-1 flex items-center gap-1.5 text-xs text-stone-700">
-                <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-stone-900 border-t-transparent" />
-                {t("extractBusy")}
-              </span>
-            )}
-            {extractError && <span className="mt-1 block text-xs text-red-600">{extractError}</span>}
-          </label>
+          <details open={investigationsOpen} onToggle={(event) => setInvestigationsOpen(event.currentTarget.open)}
+            className="rounded-lg border border-stone-200 px-3 py-2">
+            <summary className="cursor-pointer text-sm font-medium text-stone-700">{t("investigationsTitle")}</summary>
+            <p className="mt-2 text-xs text-stone-500">{t("investigationsHint")}</p>
+            <label className="mt-2 block">
+              <span className={fieldLabel}>{t("intakeNoteLabel")}</span>
+              <textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                onPaste={handlePaste}
+                rows={4}
+                placeholder={t("intakeNotePlaceholder")}
+                className={inputClass}
+              />
+              <SqlField name="triage_assessments.other_findings" />
+              {extracting && (
+                <span className="mt-1 flex items-center gap-1.5 text-xs text-stone-700">
+                  <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-stone-900 border-t-transparent" />
+                  {t("extractBusy")}
+                </span>
+              )}
+              {extractError && <span className="mt-1 block text-xs text-red-600">{extractError}</span>}
+            </label>
+          </details>
 
           <div className="flex gap-3">
             <button
