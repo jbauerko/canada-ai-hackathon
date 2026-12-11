@@ -175,6 +175,7 @@ export default function Home() {
   const showNotesColumn = timelineNotes.length > 0 || otherNotes.length > 0;
   const [intakeBusy, setIntakeBusy] = useState(false);
   const [addBusy, setAddBusy] = useState(false);
+  const [copyRequest, setCopyRequest] = useState(0);
   const [selectBusy, setSelectBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mockMode, setMockMode] = useState(false);
@@ -401,10 +402,12 @@ export default function Home() {
             risk={primaryRisk}
             decision={decision}
             snapshot={snapshot}
+            onCopy={() => setCopyRequest((value) => value + 1)}
             action={
               <div className="flex flex-wrap items-center gap-2">
                 <PatientExport
                   key={`export:${caseData.case_id}`}
+                  copyRequest={copyRequest}
                   patient={{ ...caseData, risk_factors: visibleFactors }}
                   brief={brief}
                   asOf={asOfIso}

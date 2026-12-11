@@ -274,6 +274,16 @@ export function PatientSidebar({
   const displayName = (patient: PatientSummary): string =>
     patient.name ?? t("unnamedPatient");
 
+  /** The review outcome, in full, for the row's tooltip (the row itself carries only a small MI stamp). */
+  const outcomeTitle = (review: ReviewRow | null | undefined): string => {
+    if (!review || review.waiting) return "";
+    const outcome = review.had_mi == null ? t("reviewMiUnknown") : review.had_mi ? t("reviewMiOutcome") : t("reviewNoMi");
+    const attention = review.received_mi_attention != null
+      ? review.received_mi_attention ? t("reviewYes") : t("reviewNo")
+      : review.had_mi === false ? t("reviewNotApplicable") : t("reviewUndocumented");
+    return `${outcome}. ${t("reviewMiAttention")}: ${attention}`;
+  };
+
   /** The queue row's reason: why this patient ranks where they do (the backend's
    * priority band). Scored patients show their number instead — no chip: the
    * score's size and colour say who is flagged, a "Flagged" chip would only
@@ -336,7 +346,7 @@ export function PatientSidebar({
           disabled={selectBusy}
           onClick={() => pick(patient.case_id)}
           aria-current={active ? "true" : undefined}
-          title={demographics || undefined}
+          title={[demographics, outcomeTitle(review)].filter(Boolean).join(" — ") || undefined}
           className={`flex w-full min-w-0 items-center gap-3 rounded-[4px] border px-3 py-2.5 text-left transition focus:outline-none focus:ring-2 focus:ring-stone-900/20 disabled:cursor-wait ${
             active ? "border-stone-400 bg-white ring-1 ring-stone-300"
               : waiting ? "border-transparent bg-white/70 hover:border-sky-200 hover:bg-white"
@@ -358,17 +368,10 @@ export function PatientSidebar({
                   {priority}
                 </Stamp>
               )}
+              {review && !review.waiting && review.had_mi != null && (
+                <Stamp tone={review.had_mi ? "blue" : "ink"}>{review.had_mi ? "MI" : `${t("reviewNo")} MI`}</Stamp>
+              )}
             </span>
-            {review && !review.waiting && (
-              <span className="mt-1 block space-y-0.5 text-xs text-stone-600">
-                <span className="block font-medium">{t("reviewProcessed")}</span>
-                <span className="block">{review.had_mi == null
-                  ? t("reviewMiUnknown") : review.had_mi ? t("reviewMiOutcome") : t("reviewNoMi")}</span>
-                <span className="block">{t("reviewMiAttention")} · {review.received_mi_attention != null
-                  ? review.received_mi_attention ? t("reviewYes") : t("reviewNo")
-                  : review.had_mi === false ? t("reviewNotApplicable") : t("reviewUndocumented")}</span>
-              </span>
-            )}
           </span>
           <span className="shrink-0 text-right text-xs">
             {chosen === patient.case_id && selectBusy ? (
