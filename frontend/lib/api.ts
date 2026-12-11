@@ -19,6 +19,7 @@
 
 import type {
   AddEntryRequest,
+  BaselineBenchmark,
   Citation,
   Driver,
   Entry,
@@ -164,6 +165,16 @@ export async function getPredictions(caseId: string): Promise<ModelPrediction[]>
     return await request<ModelPrediction[]>(`/cases/${encodeURIComponent(caseId)}/predictions`);
   } catch (err) {
     if (isUnreachable(err)) return [];
+    throw err;
+  }
+}
+
+/** The unmasked-baseline footnote data (percentages only), or null when it has not been computed or is unreachable. */
+export async function getBaselineBenchmark(): Promise<BaselineBenchmark | null> {
+  try {
+    return await request<BaselineBenchmark>("/benchmarks/unmasked-baseline");
+  } catch (err) {
+    if (isUnreachable(err) || (err instanceof ApiError && err.status === 404)) return null;
     throw err;
   }
 }

@@ -10,6 +10,7 @@
 import type { ModelPrediction, Snapshot, SnapshotLab } from "@/lib/types";
 import type { TimeScrub } from "@/lib/useTimeScrub";
 import { useI18n } from "@/lib/i18n";
+import { BaselineFootnote } from "./BaselineFootnote";
 import { SectionCard, formatPercent } from "./ui";
 
 export const MODELS = [
@@ -295,6 +296,7 @@ export function SnapshotPanel({ scrub }: { scrub: TimeScrub }) {
         <div className="space-y-4">
           <Block title={t("scrubPredictions")}>
             <Predictions snapshot={snapshot} />
+            <BaselineFootnote hours={snapshot.hours} />
           </Block>
           <Trend scrub={scrub} snapshot={snapshot} />
         </div>

@@ -26,6 +26,7 @@ import { AddEntrySection } from "@/components/AddEntrySection";
 import { AppShell } from "@/components/AppShell";
 import { GuidancePanel } from "@/components/GuidancePanel";
 import { IntakeForm } from "@/components/IntakeForm";
+import { BaselineFootnote } from "@/components/BaselineFootnote";
 import { PatientHeader } from "@/components/PatientHeader";
 import { PatientSidebar } from "@/components/PatientSidebar";
 import { RiskFactorPanel } from "@/components/RiskFactorPanel";
@@ -281,6 +282,7 @@ export default function Home() {
                   <RiskPanel key={risk.model} risk={risk} />
                 ))}
               </div>
+              <BaselineFootnote hours={scrubbedRisks.length > 0 && scrub.snapshot ? scrub.snapshot.hours : 6} />
             </>
           ) : (
             <div className="grid gap-6 lg:grid-cols-5">

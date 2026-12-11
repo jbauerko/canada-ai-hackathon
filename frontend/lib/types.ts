@@ -238,3 +238,14 @@ export interface AddEntryRequest {
   title: string;
   content: string;
 }
+
+// ---- Unmasked-baseline footnote (contract: GET /benchmarks/unmasked-baseline) ----
+
+/** Percentages only: how a model trained without masking compares with the trained models. No patient-level data. */
+export interface BaselineBenchmark {
+  baseline: string; // e.g. "base-unmasked"
+  metric: string; // "mi_found_in_top_10pct": percent of MIs found in each model's top 10% of patients
+  patients: number;
+  mi_cases: number;
+  by_cutoff: { hours: number; found: Record<string, number> }[]; // model -> percent
+}

@@ -72,3 +72,21 @@ def evaluate(y, probability) -> dict:
         f"at_threshold_{THRESHOLD:g}": _confusion(y, p >= THRESHOLD),
         f"at_top_{round(CAPACITY * 100)}pct": _confusion(y, top),
     }
+
+
+def share_of_mi_in_top(y, probability, fraction: float = CAPACITY) -> float:
+    """Percent of all MIs that fall in the highest-risk `fraction` of patients (default the top 10%).
+
+    Patients with identical scores at the cut-off are split in proportion, so a model whose scores saturate into many
+    ties (an uncapped calibrator can do that) is neither helped nor hurt by the order its rows happen to be in."""
+    import numpy as np
+
+    y, p = np.asarray(y, dtype=int), np.asarray(probability, dtype=float)
+    if len(y) != len(p) or y.sum() == 0:
+        raise ValueError("need aligned probabilities and at least one MI")
+    k = max(1, round(len(y) * fraction))
+    ordered = np.sort(p)[::-1]
+    edge = ordered[k - 1]
+    above, tied = p > edge, p == edge
+    found = y[above].sum() + y[tied].sum() * (k - above.sum()) / tied.sum()
+    return float(100 * found / y.sum())

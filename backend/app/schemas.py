@@ -148,6 +148,21 @@ class PatientCase(BaseModel):
     model_risks: list[RiskAssessment] = Field(default_factory=list)
 
 
+class BaselineCutoff(BaseModel):
+    hours: float
+    found: dict[str, float]  # model -> percent of MIs found in its top 10% of patients, at this cutoff hour
+
+
+class BaselineBenchmark(BaseModel):
+    """Aggregate-only comparison of the trained models with the unmasked baseline, for the footnote shown under every
+    model comparison. It holds percentages only: no patient-level prediction of the baseline is stored anywhere."""
+    baseline: str  # e.g. "base-unmasked": the same model trained without masking
+    metric: str  # what `found` measures
+    patients: int
+    mi_cases: int
+    by_cutoff: list[BaselineCutoff]
+
+
 class ModelScore(BaseModel):
     """A model's full-window risk for one patient: one entry per model in the picker."""
     model: str

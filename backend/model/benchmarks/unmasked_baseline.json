@@ -1,0 +1,64 @@
+{
+  "baseline": "base-unmasked",
+  "metric": "mi_found_in_top_10pct",
+  "patients": 15000,
+  "mi_cases": 1022,
+  "by_cutoff": [
+    {
+      "hours": 0.0,
+      "found": {
+        "base-unmasked": 32.7,
+        "embedding": 52.6,
+        "embedding-narrow": 43.9
+      }
+    },
+    {
+      "hours": 0.5,
+      "found": {
+        "base-unmasked": 63.5,
+        "embedding": 64.8,
+        "embedding-narrow": 43.6
+      }
+    },
+    {
+      "hours": 1.0,
+      "found": {
+        "base-unmasked": 75.2,
+        "embedding": 75.3,
+        "embedding-narrow": 43.8
+      }
+    },
+    {
+      "hours": 2.0,
+      "found": {
+        "base-unmasked": 75.0,
+        "embedding": 76.0,
+        "embedding-narrow": 44.0
+      }
+    },
+    {
+      "hours": 3.0,
+      "found": {
+        "base-unmasked": 82.7,
+        "embedding": 82.7,
+        "embedding-narrow": 45.2
+      }
+    },
+    {
+      "hours": 4.0,
+      "found": {
+        "base-unmasked": 82.8,
+        "embedding": 82.7,
+        "embedding-narrow": 47.1
+      }
+    },
+    {
+      "hours": 6.0,
+      "found": {
+        "base-unmasked": 83.2,
+        "embedding": 82.8,
+        "embedding-narrow": 48.5
+      }
+    }
+  ]
+}

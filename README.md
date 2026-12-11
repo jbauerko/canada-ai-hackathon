@@ -78,4 +78,6 @@ python -m unittest discover -s tests          # database, import and API tests
 `score_patients.py` needs the model artifacts in `backend/model/models/` and downloads BGE-large on first
 use (about 1.3 GB). It stores every model's prediction for every patient and cutoff hour; the case and
 patient list show the `embedding` and `embedding-narrow` models side by side (embedding first). The ground-truth outcome is used only for the printed
-accuracy report (`backend/model/output/accuracy_report.json`, aggregates only) and is never stored.
+accuracy report (`backend/model/output/accuracy_report.json`, aggregates only) and is never stored. The same run compares the
+models with the unmasked baseline (`base-unmasked`) and keeps only percentages (`backend/model/benchmarks/`), shown as a
+footnote under every model comparison; the baseline's per-patient scores are discarded.

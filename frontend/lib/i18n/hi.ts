@@ -160,6 +160,18 @@ export const hi: Dictionary = {
   driversCaption: "चिह्नित लॉग-ऑड्स योगदान · धनात्मक मान जोखिम बढ़ाता है",
   driversCaptionPoints: "प्रतिशत अंकों में चिह्नित योगदान · धनात्मक मान जोखिम बढ़ाता है",
   noIntervalCaption: "यह मॉडल केवल एक बिंदु अनुमान देता है (कोई विश्वास अंतराल नहीं)।",
+  baselineFootnote: (hours: string, baseline: number, ours: number) => {
+    const gap = Math.round(Math.abs(ours - baseline) * 10) / 10; // under 2 points is within sampling noise
+    const verdict =
+      gap < 2
+        ? "लगभग समान"
+        : ours > baseline
+          ? `हमारा मॉडल ${gap} अंक अधिक पकड़ता है`
+          : `आधार मॉडल ${gap} अंक अधिक पकड़ता है`;
+    return `बिना मास्किंग के प्रशिक्षित आधार मॉडल: ${hours} घंटे पर अपने शीर्ष 10% में ${baseline}% हृदयाघात पकड़ता है। एम्बेडिंग मॉडल: ${ours}% (${verdict})।`;
+  },
+  baselineFootnoteTitle:
+    "यह पूरे समूह का आँकड़ा है, इस मरीज़ का नहीं। मास्किंग मॉडल को आंशिक रूप से छिपे रिकॉर्ड पर प्रशिक्षित करती है ताकि परिणाम आने से पहले भी वह काम करे।",
   imputedNote: (count: number) =>
     `${count} अज्ञात ${count === 1 ? "इनपुट" : "इनपुट"} पर आधारित (अंतराल चौड़ा करता है):`,
 

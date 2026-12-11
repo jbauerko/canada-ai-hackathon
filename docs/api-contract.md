@@ -117,6 +117,14 @@ interface TranslateResponse {
   model: string;           // translate model id, or "identity" when target is "en"
 }
 
+interface BaselineBenchmark {
+  baseline: string;           // "base-unmasked": the same kind of model trained without masking
+  metric: string;             // "mi_found_in_top_10pct": percent of MIs found in each model's top 10% of patients
+  patients: number;
+  mi_cases: number;
+  by_cutoff: { hours: number; found: Record<string, number> }[];  // model -> percent, per scored cutoff hour
+}
+
 interface Citation {
   factor_key: string | null; // tracked factor key this passage speaks to, or null for general context
   quote: string;             // verbatim excerpt of a retrieved guideline chunk (machine-validated)
@@ -143,6 +151,7 @@ interface Guidance {
 | POST | `/transcribe` | multipart/form-data: `file` (audio recording), `language` (ISO-639-1 code, default `"en"`) | `TranscribeResponse` — dictation: speech-to-text via Cohere Transcribe; the transcript fills the Add-entry form's content for clinician review |
 | POST | `/vision` | multipart/form-data: `file` (photo: png, jpeg, webp, or non-animated gif) | `VisionResponse` — photo intake: the vision model transcribes the text visible in an ECG/lab photo; the transcription fills the Add-entry form's content for clinician review |
 | POST | `/translate` | `TranslateRequest` | `TranslateResponse` — batched translation for UI display via the Cohere translate model; canonical data stays English |
+| GET | `/benchmarks/unmasked-baseline` | — | `BaselineBenchmark` — footnote data; 404 until `scripts/score_patients.py` has computed it |
 | GET | `/cases/{case_id}/predictions` | — | `ModelPrediction[]` — every stored prediction (all models, all cutoff hours); empty for a patient with no structured record |
 | GET | `/cases/{case_id}/snapshot?hours=h` | — | `Snapshot` — the patient `h` hours after presentation (0–6, default 6): only the data known by then and each model's prediction at that moment. `h` snaps down to the latest scored cutoff and the data uses the snapped time, so the two always agree. A lab counts once collected **and** resulted; one not yet resulted is `pending` with `value: null`. 404 for an unknown patient or one with no time-resolved record (e.g. created from a note); 422 for `h` outside 0–6 |
 | GET | `/cases/{case_id}/risk` | — | `RiskAssessment` |
@@ -190,6 +199,13 @@ Errors: unknown case → 404; database busy or unavailable → 503; invalid body
   ECG and troponin. Other cutoff hours are available at `/cases/{id}/predictions`. New notes on such a patient
   do not change these risks yet, because notes cannot be fed to the models until extraction produces their raw
   table schema.
+- **Unmasked-baseline footnote.** Every model comparison in the UI (the side-by-side risk panels and the snapshot
+  panel) carries a footnote comparing the trained model with `base-unmasked`, the same kind of model trained without
+  masking (complete records only). It shows percentages only: the share of MIs found in each model's top 10% of
+  patients at the hour on screen, computed over the whole cohort, not for the patient. `scripts/score_patients.py`
+  runs the baseline over the same patients, keeps the percentages in `backend/model/benchmarks/unmasked_baseline.json`,
+  and deletes the baseline's per-patient scores: they are never written to the database or the report. The
+  sentence states which side finds more, and says "about the same" under 2 points (within sampling noise).
 - **No outcome is stored.** Whether a patient actually had an MI is never written to the database. The scoring
   script reads it from the dataset's label files only to compute the aggregate accuracy report.
 

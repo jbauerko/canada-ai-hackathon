@@ -162,6 +162,18 @@ export const fr: Dictionary = {
   driversCaption: "Contributions log-odds signées · une valeur positive augmente le risque",
   driversCaptionPoints: "Contributions signées en points de pourcentage · une valeur positive augmente le risque",
   noIntervalCaption: "Ce modèle fournit seulement une estimation ponctuelle (pas d'intervalle de confiance).",
+  baselineFootnote: (hours: string, baseline: number, ours: number) => {
+    const gap = Math.round(Math.abs(ours - baseline) * 10) / 10; // under 2 points is within sampling noise
+    const verdict =
+      gap < 2
+        ? "à peu près pareil"
+        : ours > baseline
+          ? `le nôtre en trouve ${gap} points de plus`
+          : `la référence en trouve ${gap} points de plus`;
+    return `Référence entraînée sans masquage : trouve ${baseline} % des IM dans ses 10 % les plus à risque à ${hours} h. Modèle embedding : ${ours} % (${verdict}).`;
+  },
+  baselineFootnoteTitle:
+    "Un chiffre pour toute la cohorte, pas pour ce patient. Le masquage entraîne un modèle sur des dossiers partiellement cachés pour qu'il fonctionne avant l'arrivée des résultats.",
   imputedNote: (count: number) =>
     `Basé sur ${count} ${
       count === 1 ? "entrée inconnue" : "entrées inconnues"
