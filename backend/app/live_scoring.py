@@ -75,14 +75,24 @@ def save(store: CaseStore, case_id: str, evidence: Evidence) -> None:
                 """SELECT test_name,value,unit,collection_time,result_available_time
                    FROM labs WHERE patient_id=? AND lab_id=?""", (case_id, evidence.result_id),
             ).fetchone()
-            if existing is not None:
-                if tuple(existing) == row:
+            if existing is None:
+                conn.execute(
+                    "INSERT INTO labs (patient_id,lab_id,test_name,value,unit,collection_time,result_available_time) VALUES (?,?,?,?,?,?,?)",
+                    (case_id, evidence.result_id, *row),
+                )
+            elif tuple(existing) != row:
+                # A newer result for the same ID takes precedence silently; an older one is
+                # silently ignored (the stored result keeps precedence). The UTC stamps compare
+                # lexicographically.
+                if _stamp(evidence.resulted_at) < existing["result_available_time"]:
                     return
-                raise ValueError("This result ID already exists with different evidence")
-            conn.execute(
-                "INSERT INTO labs (patient_id,lab_id,test_name,value,unit,collection_time,result_available_time) VALUES (?,?,?,?,?,?,?)",
-                (case_id, evidence.result_id, *row),
-            )
+                conn.execute(
+                    """UPDATE labs SET test_name=?,value=?,unit=?,collection_time=?,result_available_time=?
+                       WHERE patient_id=? AND lab_id=?""",
+                    (*row, case_id, evidence.result_id),
+                )
+            else:
+                return  # already saved verbatim — nothing to do
         else:
             fields = [evidence.findings.get(key) for key in ECG_COLUMNS]
             columns = ", ".join(ECG_COLUMNS)

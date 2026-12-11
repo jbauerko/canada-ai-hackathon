@@ -244,6 +244,34 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(frames[-1].driver_values, frames[1].driver_values)
         self.assertEqual(frames[-1].driver_sources, frames[1].driver_sources)
 
+    def test_a_newer_result_for_the_same_id_replaces_the_stored_one_silently(self):
+        patient = self.patient("Lab patient", .2)
+        first = live_scoring.LabEvidence(
+            kind="lab", result_id="same", test_name="High-sensitivity troponin I", value=61,
+            collected_at=TRIAGE, resulted_at=TRIAGE + timedelta(minutes=30),
+        )
+        live_scoring.save(self.store, patient, first)
+
+        # A newer result for the same ID silently replaces the stored one — no "different evidence" error.
+        corrected = first.model_copy(update={"value": 185, "resulted_at": TRIAGE + timedelta(hours=1)})
+        live_scoring.save(self.store, patient, corrected)
+        with self.store._conn() as conn:
+            row = conn.execute(
+                "SELECT value, result_available_time FROM labs WHERE patient_id=? AND lab_id=?",
+                (patient, "same"),
+            ).fetchone()
+        self.assertEqual(row["value"], 185)
+        self.assertEqual(row["result_available_time"], live_scoring._stamp(TRIAGE + timedelta(hours=1)))
+
+        # An older submission for the same ID is silently ignored: the stored, newer one keeps precedence.
+        older = first.model_copy(update={"value": 90, "resulted_at": TRIAGE + timedelta(minutes=45)})
+        live_scoring.save(self.store, patient, older)
+        with self.store._conn() as conn:
+            row = conn.execute(
+                "SELECT value FROM labs WHERE patient_id=? AND lab_id=?", (patient, "same"),
+            ).fetchone()
+        self.assertEqual(row["value"], 185)
+
     def test_reviewed_lab_is_idempotent_and_new_revisions_cannot_be_overwritten(self):
         patient = self.patient("Lab patient", .2)
         evidence = live_scoring.LabEvidence(
