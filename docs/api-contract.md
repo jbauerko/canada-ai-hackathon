@@ -315,11 +315,12 @@ Errors: unknown case → 404; database busy or unavailable → 503; invalid body
   previous assessment scored below it — an upward crossing. The first
   assessment counts as a crossing; a later dip below the line and rise
   back over it is a new one.
-- **Message**: `MI RISK ALERT — {name} (case {case_id[:4]}): risk
-  {score_after}, up from {score_before} after "{trigger_title}".
-  Threshold {threshold}. Open the case in MI Risk.` — with `patient` in
-  place of a null name and the `after "{trigger_title}"` clause alone (no
-  "up from") when `score_before` is null. One SMS segment.
+- **Message** (header line, risk details, action line):
+  `MI RISK ALERT - {name} (case {case_id[:4]})` / `Risk {score_after},
+  up from {score_before} after "{trigger_title}". Threshold {threshold}.` /
+  `Open the case in MI Risk.` — with `patient` in place of a null name
+  and the "up from" clause dropped when `score_before` is null. ASCII
+  only, so a message stays GSM-7 and one 160-char segment.
 - **Statuses**: `sent` (Twilio accepted), `failed` (Twilio rejected;
   error detail stored), `skipped` (no Twilio credentials or no
   recipients configured — the rule still evaluated and is logged, so

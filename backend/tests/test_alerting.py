@@ -119,14 +119,22 @@ class MessageTests(AlertingCase):
     def test_message_text(self):
         self.assertEqual(
             alerting.build_message("f" * 32, "Grace", "Cardiology follow-up", 0.85, 0.55, 0.7),
-            'MI RISK ALERT \u2014 Grace (case ffff): risk 0.85, up from 0.55 after "Cardiology follow-up". '
-            "Threshold 0.7. Open the case in MI Risk.",
+            'MI RISK ALERT - Grace (case ffff)\n'
+            'Risk 0.85, up from 0.55 after "Cardiology follow-up". Threshold 0.7.\n'
+            "Open the case in MI Risk.",
         )
         self.assertEqual(
             alerting.build_message("f" * 32, None, "Initial intake", 0.8, None, 0.7),
-            'MI RISK ALERT \u2014 patient (case ffff): risk 0.8 after "Initial intake". '
-            "Threshold 0.7. Open the case in MI Risk.",
+            'MI RISK ALERT - patient (case ffff)\n'
+            'Risk 0.8 after "Initial intake". Threshold 0.7.\n'
+            "Open the case in MI Risk.",
         )
+
+    def test_message_text_is_ascii(self):
+        for name in ("Grace", None):
+            message = alerting.build_message("f" * 32, name, "Cardiology follow-up", 0.85, 0.55, 0.7)
+            self.assertTrue(message.isascii())
+            self.assertLessEqual(len(message), 160)  # GSM-7 keeps one segment
 
 
 class StatusTests(AlertingCase):

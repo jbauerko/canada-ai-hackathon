@@ -88,12 +88,15 @@ def build_message(
     case_id: str, name: str | None, trigger_title: str, score_after: float,
     score_before: float | None, threshold: float,
 ) -> str:
-    """The exact SMS text per the contract (one segment). Null name reads "patient";
-    a null score_before (the first assessment) drops the "up from" clause."""
+    """The exact SMS text per the contract: a header line, then the risk
+    details, then the action line. ASCII only, so the message stays GSM-7
+    and one 160-char segment. Null name reads "patient"; a null
+    score_before (the first assessment) drops the "up from" clause."""
     movement = f", up from {score_before}" if score_before is not None else ""
     return (
-        f'MI RISK ALERT \u2014 {name or "patient"} (case {case_id[:4]}): risk {score_after}{movement} '
-        f'after "{trigger_title}". Threshold {threshold}. Open the case in MI Risk.'
+        f'MI RISK ALERT - {name or "patient"} (case {case_id[:4]})\n'
+        f'Risk {score_after}{movement} after "{trigger_title}". Threshold {threshold}.\n'
+        f'Open the case in MI Risk.'
     )
 
 
