@@ -22,10 +22,12 @@ TRANSCRIBE_MODEL = os.getenv("COHERE_TRANSCRIBE_MODEL", "cohere-transcribe-03-20
 
 EXPORTED_MODEL_PATH = os.getenv("EXPORTED_MODEL_PATH", "./models/mock_model.json")
 
-# SQLite file holding patients, notes, risk assessments and the structured clinical record
-DATABASE_PATH = os.getenv(
-    "DATABASE_PATH", str(Path(__file__).resolve().parent.parent / "data" / "patients.sqlite3")
-)
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+DEMO_DATABASE_PATH = DATA_DIR / "demo.sqlite3"
+DEMO_LABELS_DIR = DATA_DIR / "demo_labels"
+DATABASE_PATH = os.getenv("DATABASE_PATH", str(DEMO_DATABASE_PATH))
+# Keep the large cohort and optional seeds separate from the checked-in demo by default.
+BATCH_DATABASE_PATH = os.getenv("DATABASE_PATH", str(DATA_DIR / "patients.sqlite3"))
 
 # SMS alerting (Twilio, outbound only). Empty credentials or recipients disable
 # sending; the rule still evaluates and records skipped alerts.
@@ -62,5 +64,5 @@ INVESTIGATE_THRESHOLD = _fraction("INVESTIGATE_THRESHOLD", 0.10)
 DISAGREEMENT_MARGIN = _fraction("DISAGREEMENT_MARGIN", 0.10)
 
 # Folder holding the synthetic dataset's label files (labels_train.csv, ...). Labels are read without copying them
-# into the database. Cohere demo cases use the generated demo label directory in the queue.
+# into the database. Cohere demo cases use the bundled demo labels.
 OUTCOME_LABELS_DIR = os.getenv("OUTCOME_LABELS_DIR") or os.getenv("SYNTHETIC_DATA_DIR") or ""

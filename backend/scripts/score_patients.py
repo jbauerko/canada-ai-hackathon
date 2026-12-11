@@ -78,7 +78,7 @@ def format_footnote(benchmark) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--db", type=Path, default=Path(config.DATABASE_PATH))
+    parser.add_argument("--db", type=Path, default=Path(config.BATCH_DATABASE_PATH))
     parser.add_argument("--source", default=DEFAULT_SOURCE, help="which imported dataset to score")
     parser.add_argument("--labels-dir", type=Path, default=DEFAULT_LABELS, required=DEFAULT_LABELS is None,
                         help="folder with the dataset's label files (default: $SYNTHETIC_DATA_DIR)")

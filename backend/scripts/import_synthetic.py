@@ -24,7 +24,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE, required=DEFAULT_SOURCE is None,
                         help="folder holding the dataset CSVs (default: $SYNTHETIC_DATA_DIR)")
-    parser.add_argument("--db", type=Path, default=Path(config.DATABASE_PATH), help="database file to import into")
+    parser.add_argument("--db", type=Path, default=Path(config.BATCH_DATABASE_PATH), help="database file to import into")
     parser.add_argument("--limit", type=int, help="import only the first N encounters")
     parser.add_argument("--splits", nargs="+", choices=sorted(SPLITS), help="dataset splits to include (default: all)")
     args = parser.parse_args()

@@ -21,8 +21,8 @@ Freeze the model artifacts, ordering policy, thresholds, and candidate fields. R
 
 ```sh
 cd backend
-.venv/bin/python scripts/evaluate_review_queue.py --source demo_cohere \
-  --labels-dir model/output/demo_labels --reviews-per-tick 1
+.venv/bin/python scripts/evaluate_review_queue.py --db data/demo.sqlite3 \
+  --source demo_cohere --labels-dir data/demo_labels --reviews-per-tick 1
 ```
 
 The replay compares arrival order and local model ordering at a fixed review capacity. The optional `--cohere` run adds the rerank and reports the number of ticks that actually used it. Use `--holdout-only` with an independent cohort. Set the review capacity and clock interval in advance. The report includes MI capture and misses, time to first review, PPV, peak per-shift workload, performance by age and sex, and calibration bands and Brier scores by cutoff. For a larger study, estimate uncertainty intervals and check performance by site and by ECG and troponin availability. Audit performance after removing workflow features such as test ordering, hospital, and income. Test whether clinicians can locate supporting measurements and override the order, and measure missed or delayed escalations and alert burden in a silent prospective evaluation before using the queue in care.

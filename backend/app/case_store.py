@@ -587,11 +587,13 @@ class CaseStore:
                 _insert_risk(conn, case_id, assess(_load_case(conn, case_id)))
             return _load_case(conn, case_id)
 
-    def source_ref(self, case_id: str) -> str | None:
-        """The dataset's own id for an imported patient (None for an app-created or unknown patient)."""
+    def source_identity(self, case_id: str) -> tuple[str, str | None]:
+        """Return the dataset and its encounter ID. App-created charts have no encounter ID."""
         with self._conn() as conn:
-            row = conn.execute("SELECT source_ref FROM patients WHERE id = ?", (case_id,)).fetchone()
-        return row["source_ref"] if row else None
+            row = conn.execute("SELECT source, source_ref FROM patients WHERE id = ?", (case_id,)).fetchone()
+        if row is None:
+            raise CaseNotFound(case_id)
+        return row["source"], row["source_ref"]
 
     def delete_case(self, case_id: str) -> bool:
         """Delete a patient and, via ON DELETE CASCADE, every stored row about them.

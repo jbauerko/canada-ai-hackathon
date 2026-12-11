@@ -22,8 +22,9 @@ backend/data/chunks.jsonl
 # scripts/import_synthetic.py + scripts/score_patients.py instead of committing it.
 backend/data/patients.sqlite3
 
-# backend/data/demo.sqlite3 (the demo patients and their model predictions) IS committed
-# so teammates get a ready-to-run demo database.
+# The shared synthetic demo database and outcome labels are committed.
+!/backend/data/demo.sqlite3
+!/backend/data/demo_labels/labels_train.csv
 
 # OS
 .DS_Store

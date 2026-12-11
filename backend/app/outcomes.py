@@ -10,9 +10,6 @@ from pathlib import Path
 
 from . import config, evaluation
 
-DEMO_LABELS = Path(__file__).resolve().parents[1] / "model" / "output" / "demo_labels"
-
-
 @lru_cache(maxsize=4)
 def _labels(directory: str, versions: tuple[int, ...]) -> dict[str, int]:
     return evaluation.read_labels(Path(directory))
@@ -20,7 +17,7 @@ def _labels(directory: str, versions: tuple[int, ...]) -> dict[str, int]:
 
 def had_mi(source_ref: str | None, *, source: str | None = None) -> bool | None:
     """True or False when a label exists for this id; None when labels are not configured or the id has none."""
-    directory = str(DEMO_LABELS) if source == "demo_cohere" else config.OUTCOME_LABELS_DIR
+    directory = str(config.DEMO_LABELS_DIR) if source == "demo_cohere" else config.OUTCOME_LABELS_DIR
     if not source_ref or not directory:
         return None
     try:

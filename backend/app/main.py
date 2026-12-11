@@ -468,9 +468,12 @@ def translate_texts(body: TranslateRequest) -> TranslateResponse:
 
 @app.get("/cases/{case_id}/outcome", response_model=Outcome)
 def get_outcome(case_id: str) -> Outcome:
-    """Whether the patient actually had an MI, read on demand from the label files (OUTCOME_LABELS_DIR); never stored."""
-    _case_or_404(case_id)
-    return Outcome(had_mi=outcomes.had_mi(store.source_ref(case_id)))
+    """Reveal the outcome from the label files for this patient's dataset."""
+    try:
+        source, source_ref = store.source_identity(case_id)
+    except CaseNotFound:
+        raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+    return Outcome(had_mi=outcomes.had_mi(source_ref, source=source))
 
 
 @app.get("/cases/{case_id}/flags", response_model=list[ModelFlags])

@@ -53,8 +53,8 @@ from cohere.errors import TooManyRequestsError  # noqa: E402
 
 SOURCE = "demo_cohere"
 CACHE = BACKEND / "data" / "demo_patients"
-DEFAULT_DB = BACKEND / "data" / "demo.sqlite3"
-DEFAULT_LABELS = BACKEND / "model" / "output" / "demo_labels"
+DEFAULT_DB = config.DEMO_DATABASE_PATH
+DEFAULT_LABELS = config.DEMO_LABELS_DIR
 WINDOW = 6.0
 TROPONIN = "High-sensitivity troponin I"
 URL_99 = 26.0  # the assay's 99th-percentile upper reference limit, ng/L

@@ -69,12 +69,13 @@ API docs at http://localhost:8000/docs.
 
 ## Patient database
 
-Patients are stored in SQLite (`backend/data/patients.sqlite3`, git-ignored; override with
-`DATABASE_PATH`). The schema is created on first start. To load the 15,000-encounter synthetic
-cohort so it can be picked from the start screen:
+The app opens the checked-in `backend/data/demo.sqlite3` by default. It contains 100 synthetic patients and stored predictions. The bundled `backend/data/demo_labels/labels_train.csv` supplies the processed queue and outcome reveal. Each clone starts with the same snapshot and stores its own edits locally.
+
+Set `DATABASE_PATH` to open a different database. To import and score the separate 15,000-encounter synthetic cohort, set it to the local `patients.sqlite3` before running the scripts and starting the app:
 
 ```bash
 cd backend
+export DATABASE_PATH=./data/patients.sqlite3
 export SYNTHETIC_DATA_DIR=/path/to/gemmi_synth_fresh2   # the dataset folder (CSV tables + label files)
 python scripts/import_synthetic.py            # safe to re-run; skips patients already present
                                               # (a database from before schema v3 loses its imported patients on

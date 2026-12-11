@@ -44,10 +44,20 @@ class OutcomeTests(unittest.TestCase):
             "VALUES (?, 'x', '1', '2026-12-09T10:00:00+00:00', '2026-12-09T10:00:00+00:00')",
             ("a" * 32,),
         )
+        conn.execute(
+            "INSERT INTO patients (id, source, source_ref, created_at, updated_at) "
+            "VALUES (?, 'demo_cohere', '1', '2026-12-09T10:00:00+00:00', '2026-12-09T10:00:00+00:00')",
+            ("b" * 32,),
+        )
         conn.commit(); conn.close()
-        with mock.patch.object(main, "store", store), mock.patch.object(config, "OUTCOME_LABELS_DIR", self.tmp.name):
+        demo = Path(self.tmp.name, "demo")
+        demo.mkdir()
+        (demo / "labels_train.csv").write_text("genc_id,mi_6h\n1,0\n")
+        with mock.patch.object(main, "store", store), mock.patch.object(config, "OUTCOME_LABELS_DIR", self.tmp.name), \
+                mock.patch.object(config, "DEMO_LABELS_DIR", demo):
             client = TestClient(main.app)
             self.assertEqual(client.get("/cases/" + "a" * 32 + "/outcome").json(), {"had_mi": True})
+            self.assertEqual(client.get("/cases/" + "b" * 32 + "/outcome").json(), {"had_mi": False})
             self.assertEqual(client.get("/cases/" + "0" * 32 + "/outcome").status_code, 404)
         conn = sqlite3.connect(db_path)
         cols = {r[1] for (t,) in conn.execute("SELECT name FROM sqlite_master WHERE type='table'") for r in conn.execute(f"PRAGMA table_info({t})")}

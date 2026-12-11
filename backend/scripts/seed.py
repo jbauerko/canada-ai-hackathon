@@ -379,8 +379,8 @@ def seed_imported(store: CaseStore, seed: ImportedSeed) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--db", type=Path, default=Path(config.DATABASE_PATH),
-                        help="database file to seed (default: the app's configured database)")
+    parser.add_argument("--db", type=Path, default=Path(config.BATCH_DATABASE_PATH),
+                        help="database file to seed (default: patients.sqlite3 or DATABASE_PATH)")
     args = parser.parse_args()
 
     validate()
