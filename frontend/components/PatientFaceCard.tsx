@@ -1,42 +1,56 @@
 "use client";
 
-/**
- * Patient face sheet: identity, and the factor list where each present
- * factor discloses its verbatim provenance quote on click — evidence is
- * discoverable, not thrown at the reader. Present factors carry a red dot
- * (a risk mark); absent ones fold into one muted line.
- *
- * Labels come from the localized slug map (riskFactorTerms) with the
- * server's English label as fallback; factor *values* display their
- * translation from the clinical-content flow, while verbatim quotes are
- * NEVER translated.
- */
-
-import type { PatientProfile, RiskFactor } from "@/lib/types";
+import { useEffect, useState } from "react";
+import { getFactorOverview } from "@/lib/api";
+import type { FactorOverview, PatientProfile, RiskFactor } from "@/lib/types";
 import { riskFactorTerms } from "@/lib/i18n/terms";
 import { useI18n } from "@/lib/i18n";
 import { ChartSection } from "./chart";
+
+const AGE_FACTOR = "age_over_65";
 
 export function PatientFaceCard({
   profile,
   caseId,
   factors,
-  translations = {},
 }: {
   profile: PatientProfile;
   caseId: string;
   factors: RiskFactor[];
-  /** Source-text → translated-text map for factor values (presentation only). */
-  translations?: Record<string, string>;
 }) {
   const { locale, t } = useI18n();
   const present = factors.filter((factor) => factor.present);
-  const absent = factors.filter((factor) => !factor.present);
+  const absent = factors.filter((factor) => !factor.present && factor.key !== AGE_FACTOR);
   const terms = riskFactorTerms[locale];
+  const factorSignature = present.map(({ key }) => key).sort().join("|");
+  const overviewKey = `${caseId}:${factorSignature}`;
+  const [overview, setOverview] = useState<{ key: string; result: FactorOverview } | null>(null);
+
+  useEffect(() => {
+    if (!factorSignature) return;
+    let active = true;
+    getFactorOverview(caseId)
+      .then((result) => {
+        if (active && [...result.factor_keys].sort().join("|") === factorSignature) {
+          setOverview({ key: overviewKey, result });
+        }
+      })
+      .catch(() => { /* The chart already displays a local summary. */ });
+    return () => { active = false; };
+  }, [caseId, factorSignature, overviewKey]);
 
   const labelFor = (factor: RiskFactor) => terms[factor.key] ?? factor.label;
-  const valueFor = (factor: RiskFactor) =>
-    factor.value === null ? null : translations[factor.value] ?? factor.value;
+  const generated = overview?.key === overviewKey ? overview.result : null;
+  const orderedKeys = generated?.factor_keys ?? present.map(({ key }) => key);
+  const labels = orderedKeys.filter((key) => key !== AGE_FACTOR).map((key) => {
+    const label = terms[key] ?? present.find((factor) => factor.key === key)?.label ?? key;
+    return label.charAt(0).toLocaleLowerCase(locale) + label.slice(1);
+  });
+  const factorList = new Intl.ListFormat(locale).format(labels);
+  const age = orderedKeys.includes(AGE_FACTOR) ? profile.age : null;
+  const summary = age !== null
+    ? t("factorsWithAge")(age, factorList)
+    : (locale === "en" && generated?.text) || (factorList ? t("factorsSummary")(factorList) : t("noDocumentedFactors"));
 
   const demographics =
     [
@@ -48,54 +62,17 @@ export function PatientFaceCard({
 
   return (
     <ChartSection label={t("patientLabel")} className="h-full">
-      <h3 className="text-xl font-semibold text-stone-900">
+      <h3 className="text-lg font-semibold text-stone-900">
         {profile.name ?? t("unnamedPatient")}
       </h3>
       <p className="mt-1 font-mono text-xs text-stone-500">
         {demographics} · {caseId}
       </p>
 
-      <div className="mt-6">
-        <p className="text-xs text-stone-500">{t("factorsSummary")(present.length, factors.length)}</p>
-        <ul className="mt-2">
-          {present.map((factor) => (
-            <li key={factor.key}>
-              <details className="group">
-                <summary
-                  className="flex cursor-pointer list-none items-baseline gap-2.5 py-2 [&::-webkit-details-marker]:hidden"
-                  title={t("verbatimEvidence")}
-                >
-                  {/* A risk mark, not decoration: red flags this factor. */}
-                  <span
-                    className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-red-700"
-                    aria-hidden="true"
-                  />
-                  <p className="min-w-0 flex-1 text-sm text-stone-800">
-                    {labelFor(factor)}
-                    {valueFor(factor) !== null && (
-                      <span className="ml-1.5 text-xs text-stone-500">{valueFor(factor)}</span>
-                    )}
-                  </p>
-                  {factor.quote !== null && (
-                    <span
-                      className="shrink-0 text-[10px] text-stone-300 transition-transform group-open:rotate-90"
-                      aria-hidden="true"
-                    >
-                      ▸
-                    </span>
-                  )}
-                </summary>
-                {factor.quote !== null && (
-                  <blockquote className="mb-2 border-l-2 border-red-800 pl-3 text-sm italic text-stone-600">
-                    &ldquo;{factor.quote}&rdquo;
-                  </blockquote>
-                )}
-              </details>
-            </li>
-          ))}
-        </ul>
+      <div className="mt-3">
+        <p className="text-sm text-stone-700">{summary}</p>
         {absent.length > 0 && (
-          <p className="mt-4 text-xs text-stone-400" title={t("absentFactorTitle")}>
+          <p className="mt-2 text-xs text-stone-400" title={t("absentFactorTitle")}>
             {t("notDocumented")} {absent.map(labelFor).join(", ")}
           </p>
         )}

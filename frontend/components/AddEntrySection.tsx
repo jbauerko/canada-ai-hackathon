@@ -99,10 +99,13 @@ export function AddEntrySection({
   onAdd,
   busy,
   intakeContent = "",
+  slim = false,
 }: {
   /** Resolves true when the entry was added; false (or a throw) keeps the dialog open. */
   onAdd: (request: AddEntryRequest) => Promise<boolean>;
   busy: boolean;
+  /** Button-only closed state: for strips where the bar form takes too much space. */
+  slim?: boolean;
   /** The intake entry's content; its sections pre-fill this form. */
   intakeContent?: string;
 }) {
@@ -318,12 +321,23 @@ export function AddEntrySection({
   const fieldLabel = "mb-1 block text-sm font-medium text-stone-700";
 
   if (!open) {
+    if (slim) {
+      return (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="shrink-0 rounded-[4px] border border-stone-900 px-3.5 py-1.5 text-sm font-semibold text-stone-900 transition hover:bg-stone-100"
+        >
+          {t("addInfoButton")}
+        </button>
+      );
+    }
     return (
-      <section className="rounded-md border border-stone-200 bg-white p-6">
+      <section className="rounded-md border border-stone-200 bg-white p-6 lg:px-4 lg:py-3">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-base font-semibold text-stone-900">{t("addInfoTitle")}</h2>
-            <p className="mt-0.5 text-sm text-stone-500">{t("addInfoIntro")}</p>
+            <p className="mt-0.5 hidden text-sm text-stone-500 lg:block">{t("addInfoIntro")}</p>
           </div>
           <button
             type="button"

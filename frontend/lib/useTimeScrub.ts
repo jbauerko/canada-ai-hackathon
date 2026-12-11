@@ -1,171 +1,76 @@
 "use client";
 
-/**
- * State for scrubbing a patient through the first hours after presentation.
- *
- * The slider position is a request; the backend snaps it down to the latest scored cutoff and returns the patient as of
- * that moment (GET /cases/{id}/snapshot), so the data and the predictions always describe the same instant.
- * `picked === null` means "latest" (the end of the window), which is what the page shows before anyone scrubs.
- *
- * Responses are keyed by the (patient, hour) they were fetched for; an answer that arrives after the slider has moved
- * on is ignored, and while a new one is loading the previous moment stays on screen instead of flashing empty.
- * Nothing is set synchronously inside an effect: every state change happens in an event handler, a timer or a promise.
- */
-
-import { useCallback, useEffect, useRef, useState } from "react";
-import { getPredictions, getSnapshot } from "@/lib/api";
+import { useEffect, useMemo, useState } from "react";
+import { getSimulation } from "@/lib/api";
 import { BASELINE_MODEL } from "@/lib/baseline";
 import type { ModelPrediction, RiskAssessment, Snapshot } from "@/lib/types";
 
-const PLAY_INTERVAL_MS = 450;
-const FETCH_DELAY_MS = 60; // lets a fast drag settle before asking the server
+const NO_FRAMES: Snapshot[] = [];
 
 export interface TimeScrub {
-  /** False until the patient is known to have a time-resolved record; render nothing until true. */
   available: boolean;
-  /** Slider position, in hours after presentation. */
   hours: number;
-  /** Slider stops (the scored cutoffs), ascending. */
   cutoffs: number[];
-  /** The patient at `hours`, or the previous moment while the next one loads. Null only before the first load. */
   snapshot: Snapshot | null;
-  /** The patient at the end of the window: where scrubbing starts, and where every event has happened. */
   latest: Snapshot | null;
-  /** Every stored prediction (both models, all cutoffs), for the trend chart. */
+  frames: Snapshot[];
   trajectory: ModelPrediction[];
-  isLatest: boolean;
   loading: boolean;
   failed: boolean;
-  playing: boolean;
-  setHours: (hours: number) => void;
-  goLatest: () => void;
-  togglePlay: () => void;
+  /** The clock is earlier than the patient's first scored moment: not triaged yet, so nothing may be shown. */
+  beforeTriage: boolean;
+  /** The clock is past the patient's last scored cutoff: the shown moment is the last one there is. */
+  pastLastCutoff: boolean;
 }
 
-interface Base {
+interface LoadedSimulation {
   caseId: string;
-  latest: Snapshot | null;
-  trajectory: ModelPrediction[];
-}
-
-interface Outcome {
   key: string;
-  snapshot: Snapshot | null;
+  frames: Snapshot[];
   failed: boolean;
 }
 
-export function useTimeScrub(caseId: string | null): TimeScrub {
-  const [base, setBase] = useState<Base | null>(null);
-  const [picked, setPicked] = useState<{ caseId: string; hours: number } | null>(null);
-  const [outcome, setOutcome] = useState<Outcome>({ key: "", snapshot: null, failed: false });
-  const [playing, setPlaying] = useState(false);
+export function useTimeScrub(caseId: string | null, revision: string | null, asOf: number | null): TimeScrub {
+  const key = JSON.stringify([caseId, revision]);
+  const [loaded, setLoaded] = useState<LoadedSimulation | null>(null);
 
-  // The end-of-window snapshot and the whole prediction trajectory, once per patient.
   useEffect(() => {
     if (!caseId) return;
-    let stale = false;
-    Promise.all([getSnapshot(caseId), getPredictions(caseId)])
-      .then(([latest, trajectory]) => {
-        if (!stale) setBase({ caseId, latest, trajectory });
+    const controller = new AbortController();
+    getSimulation(caseId, controller.signal)
+      .then((frames) => {
+        if (!controller.signal.aborted) setLoaded({ caseId, key, frames, failed: false });
       })
       .catch(() => {
-        if (!stale) setBase({ caseId, latest: null, trajectory: [] });
+        if (!controller.signal.aborted) setLoaded((previous) => ({
+          caseId, key, frames: previous?.caseId === caseId ? previous.frames : [], failed: true,
+        }));
       });
-    return () => {
-      stale = true;
-    };
-  }, [caseId]);
+    return () => controller.abort();
+  }, [caseId, key]);
 
-  const ready = base && base.caseId === caseId ? base : null;
-  const latest = ready?.latest ?? null;
-  const cutoffs = latest?.cutoffs ?? [];
-  const end = cutoffs.length ? cutoffs[cutoffs.length - 1] : 0;
-  const step = cutoffs.length > 1 ? cutoffs[1] - cutoffs[0] : 0.25;
-  const hours = picked && picked.caseId === caseId ? picked.hours : null;
-  const key = `${caseId}|${hours}`;
-
-  // The snapshot for a picked hour (nothing to fetch while on "latest").
-  useEffect(() => {
-    if (!caseId || hours === null || !latest) return;
-    let stale = false;
-    const timer = setTimeout(() => {
-      getSnapshot(caseId, hours)
-        .then((snapshot) => {
-          if (!stale) setOutcome({ key: `${caseId}|${hours}`, snapshot, failed: snapshot === null });
-        })
-        .catch(() => {
-          if (!stale) setOutcome((previous) => ({ key: `${caseId}|${hours}`, snapshot: previous.snapshot, failed: true }));
-        });
-    }, FETCH_DELAY_MS);
-    return () => {
-      stale = true;
-      clearTimeout(timer);
-    };
-  }, [caseId, hours, latest]);
-
-  const shown =
-    hours === null
-      ? latest
-      : outcome.snapshot && outcome.snapshot.case_id === caseId
-        ? outcome.snapshot
-        : latest;
-  const current = hours ?? end;
-
-  // Play: advance one stop at a time and stop at the end. The timer reads the live position through a ref.
-  const position = useRef(current);
-  useEffect(() => {
-    position.current = current;
-  });
-  useEffect(() => {
-    if (!playing || !caseId) return;
-    const timer = setInterval(() => {
-      const next = position.current + step;
-      if (next >= end - 1e-9) {
-        setPicked({ caseId, hours: end });
-        setPlaying(false);
-      } else {
-        setPicked({ caseId, hours: next });
-      }
-    }, PLAY_INTERVAL_MS);
-    return () => clearInterval(timer);
-  }, [playing, caseId, step, end]);
-
-  const setHours = useCallback(
-    (value: number) => {
-      if (!caseId) return;
-      setPlaying(false);
-      setPicked({ caseId, hours: value });
-    },
-    [caseId],
-  );
-  const goLatest = useCallback(() => {
-    setPlaying(false);
-    setPicked(null);
-  }, []);
-  const togglePlay = useCallback(() => {
-    if (!caseId) return;
-    setPlaying((on) => {
-      if (on) return false;
-      // pressing play at the end starts over
-      if (position.current >= end - 1e-9) setPicked({ caseId, hours: 0 });
-      return true;
-    });
-  }, [caseId, end]);
+  const ready = loaded?.caseId === caseId ? loaded : null;
+  const frames = ready?.frames ?? NO_FRAMES;
+  const trajectory = useMemo(() => frames.flatMap((frame) =>
+    frame.predictions.filter((prediction) => Math.abs(prediction.cutoff_hours - frame.hours) < 1e-9)
+  ), [frames]);
+  const latest = frames.at(-1) ?? null;
+  const snapshot = asOf === null ? latest : frames.findLast((frame) => Date.parse(frame.as_of_time) <= asOf) ?? null;
+  const firstAt = frames.length > 0 ? Date.parse(frames[0].as_of_time) : null;
+  const lastAt = latest ? Date.parse(latest.presentation_time) + (latest.cutoffs.at(-1) ?? 0) * 3_600_000 : null;
 
   return {
-    available: latest !== null,
-    hours: current,
-    cutoffs,
-    snapshot: shown,
+    available: snapshot !== null,
+    hours: snapshot ? Math.min(snapshot.hours, snapshot.cutoffs.at(-1) ?? snapshot.hours) : 0,
+    cutoffs: latest?.cutoffs ?? [],
+    snapshot,
     latest,
-    trajectory: ready?.trajectory ?? [],
-    isLatest: hours === null || hours >= end - 1e-9,
-    loading: hours !== null && outcome.key !== key && !outcome.failed,
-    failed: hours !== null && outcome.key === key && outcome.failed,
-    playing,
-    setHours,
-    goLatest,
-    togglePlay,
+    frames,
+    trajectory,
+    loading: caseId !== null && ready?.key !== key,
+    failed: ready?.key === key && ready.failed,
+    beforeTriage: asOf !== null && firstAt !== null && asOf < firstAt,
+    pastLastCutoff: asOf !== null && lastAt !== null && asOf > lastAt,
   };
 }
 
@@ -188,6 +93,6 @@ export function risksAt(snapshot: Snapshot): RiskAssessment[] {
     driver_unit: "probability_points",
     imputed_fields: [],
     model: prediction.model,
-    assessed_at: snapshot.as_of_time,
+    assessed_at: new Date(Date.parse(snapshot.presentation_time) + prediction.cutoff_hours * 3_600_000).toISOString(),
   }));
 }

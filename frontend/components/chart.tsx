@@ -44,26 +44,31 @@ export function SectionLabel({ children }: { children: ReactNode }) {
 export function ChartSection({
   label,
   note,
+  noteClassName = "",
   action,
   children,
   className = "",
 }: {
   label: string;
   note?: string;
+  /** Extra classes for the note, e.g. responsive hiding on narrow boards. */
+  noteClassName?: string;
   action?: ReactNode;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <section className={`rounded-md border border-stone-200 bg-white ${className}`}>
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3">
+    <section className={`flex flex-col rounded-md border border-stone-200 bg-white ${className}`}>
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3">
         <div className="flex items-baseline gap-3">
           <SectionLabel>{label}</SectionLabel>
-          {note && <p className="text-xs text-stone-400">{note}</p>}
+          {note && <p className={`text-xs text-stone-400 ${noteClassName}`}>{note}</p>}
         </div>
         {action}
       </header>
-      <div className="px-5 py-4">{children}</div>
+      {/* flex-1 with internal scroll: when the section is height-bounded
+          (h-full), the header stays pinned and only the content scrolls. */}
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
     </section>
   );
 }

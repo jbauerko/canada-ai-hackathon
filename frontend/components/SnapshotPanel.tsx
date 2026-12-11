@@ -1,21 +1,11 @@
 "use client";
 
-/**
- * The patient reconstructed at the moment the time slider is on: the data known by then, each model's prediction, and
- * the predicted probability over the whole window with this moment marked. Driven by `useTimeScrub`; the data and
- * predictions come from one server snapshot, so they always describe the same instant. A lab collected but not yet
- * resulted shows as pending with no value.
- *
- * Printed-chart system (components/chart.tsx): a ChartSection document, stone
- * neutrals, and ECG red reserved for the risk marks on the trend — the model
- * lines are ink (embedding) and stone (narrow, dashed); scores are set in
- * mono, because they are data.
- */
+/** The recorded observations and model predictions available at the selected cutoff. */
 
-import { BASELINE_MODEL } from "@/lib/baseline";
 import type { ModelPrediction, Snapshot, SnapshotLab } from "@/lib/types";
 import type { TimeScrub } from "@/lib/useTimeScrub";
 import { useI18n } from "@/lib/i18n";
+import { formatElapsedTime } from "@/lib/elapsedTime";
 import { ChartSection } from "./chart";
 import { formatPercent } from "./ui";
 
@@ -33,10 +23,6 @@ const VITAL_LABEL: Record<string, string> = {
 };
 const VITAL_ORDER = ["hr", "sbp", "dbp", "respiratory_rate", "temperature"];
 const TROPONIN = "High-sensitivity troponin I";
-
-export function formatHour(hours: number): string {
-  return String(Number(hours.toFixed(2)));
-}
 
 const words = (key: string) => key.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
 
@@ -63,7 +49,7 @@ function Chips({ items, empty }: { items: string[]; empty: string }) {
 }
 
 function Labs({ labs }: { labs: SnapshotLab[] }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   if (labs.length === 0) return <p className="text-sm text-stone-400">{t("scrubNone")}</p>;
   const ordered = [...labs].sort(
     (a, b) => Number(b.test_name === TROPONIN) - Number(a.test_name === TROPONIN) || a.collected_hours - b.collected_hours,
@@ -76,7 +62,7 @@ function Labs({ labs }: { labs: SnapshotLab[] }) {
             {lab.test_name}
           </span>
           {lab.status === "resulted" ? (
-            <span className="font-mono text-stone-900">
+            <span className="font-mono text-stone-900 motion-safe:animate-timeline-in">
               {lab.value} <span className="text-xs text-stone-500">{lab.unit}</span>
             </span>
           ) : (
@@ -85,7 +71,7 @@ function Labs({ labs }: { labs: SnapshotLab[] }) {
             </span>
           )}
           <span className="ml-auto text-xs text-stone-400">
-            {t("scrubHour")(formatHour(lab.status === "resulted" ? lab.resulted_hours : lab.collected_hours))}
+            {formatElapsedTime(lab.status === "resulted" ? lab.resulted_hours : lab.collected_hours, locale)}
           </span>
         </li>
       ))}
@@ -94,7 +80,7 @@ function Labs({ labs }: { labs: SnapshotLab[] }) {
 }
 
 function Vitals({ snapshot }: { snapshot: Snapshot }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   if (snapshot.vitals.length === 0) return <p className="text-sm text-stone-400">{t("scrubNone")}</p>;
   return (
     <table className="w-full text-left text-xs">
@@ -110,8 +96,8 @@ function Vitals({ snapshot }: { snapshot: Snapshot }) {
       </thead>
       <tbody className="font-mono text-stone-800">
         {snapshot.vitals.map((row) => (
-          <tr key={row.hours}>
-            <td className="py-0.5 pr-2 font-sans text-stone-400">{t("scrubHour")(formatHour(row.hours))}</td>
+          <tr key={row.hours} className="motion-safe:animate-timeline-in">
+            <td className="py-0.5 pr-2 font-sans text-stone-400">{formatElapsedTime(row.hours, locale)}</td>
             {VITAL_ORDER.map((k) => (
               <td key={k} className="py-0.5 pr-2 text-right">
                 {row.values[k] ?? "–"}
@@ -124,212 +110,154 @@ function Vitals({ snapshot }: { snapshot: Snapshot }) {
   );
 }
 
-function Predictions({ snapshot }: { snapshot: Snapshot }) {
+function PredictionCard({
+  model,
+  prediction,
+  flagged,
+  large,
+}: {
+  model: (typeof MODELS)[number];
+  prediction: ModelPrediction;
+  flagged: boolean;
+  large: boolean;
+}) {
   const { t } = useI18n();
+  const top = Object.entries(prediction.group_drivers)
+    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
+    .slice(0, 3);
+  const groups = top.map(([group, points]) => `${group} ${points >= 0 ? "+" : ""}${points.toFixed(1)}`).join(" · ");
   return (
-    <ul className="space-y-3">
-      {MODELS.map((model) => {
-        const p: ModelPrediction | undefined = snapshot.predictions.find((x) => x.model === model.id);
-        if (!p) return null;
-        const top = Object.entries(p.group_drivers)
-          .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
-          .slice(0, 3);
-        return (
-          <li key={model.id} className="rounded-md border border-stone-200 p-3">
-            <div className="flex items-baseline gap-3">
-              <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: model.color }} />
-              <span className="text-sm font-medium text-stone-700">{t(model.label)}</span>
-              <span className="ml-auto font-mono text-2xl font-semibold tracking-tight" style={{ color: model.color }}>
-                {formatPercent(p.probability)}
-              </span>
-            </div>
-            <p className="mt-0.5 text-xs text-stone-400">{t("scrubBaseline")(formatPercent(p.baseline))}</p>
-            {top.length > 0 && (
-              <p className="mt-1.5 text-xs text-stone-600">
-                {top.map(([group, points]) => `${group} ${points >= 0 ? "+" : ""}${points.toFixed(1)}`).join(" · ")}
-              </p>
-            )}
-          </li>
-        );
-      })}
+    <li className={`rounded-md border ${large ? "border-stone-300 p-3" : "border-stone-200 p-2.5"}`}>
+      {/* Fixed rows, so the card's height never depends on the verdict text or the groups line. */}
+      <div className="flex items-center gap-2.5">
+        <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: model.color }} />
+        <span className="text-sm font-medium text-stone-700">{t(model.label)}</span>
+      </div>
+      <p
+        className={`mt-1 font-semibold tracking-tight ${large ? "text-xl" : "text-base"} ${
+          flagged ? "text-red-700" : "text-stone-800"
+        }`}
+      >
+        {flagged ? t("verdictInvestigate") : t("verdictNotFlagged")}
+      </p>
+      <p className="font-mono text-xs text-stone-500">
+        {t("confidenceLabel")} {formatPercent(prediction.probability)}
+      </p>
+      {top.length > 0 && (
+        <p className="mt-1 truncate text-xs text-stone-600" title={groups}>
+          {groups}
+        </p>
+      )}
+    </li>
+  );
+}
+
+/** The embedding model's call, large; the narrow model always beside it (the
+ *  panel keeps a stable footprint — agreement shows as a matching card, not a popup). */
+function Predictions({ snapshot }: { snapshot: Snapshot }) {
+  const find = (id: string): ModelPrediction | undefined => snapshot.predictions.find((x) => x.model === id);
+  const embedding = find("embedding");
+  const narrow = find("embedding-narrow");
+  const disagreement = snapshot.disagreement;
+  const decision = snapshot.decision;
+  const [fullModel, narrowModel] = MODELS;
+  // When both models scored the moment, the narrow card is always shown; its
+  // call comes from the disagreement record (which exists whenever both scored).
+  const narrowFlagged = disagreement ? disagreement.narrow_flagged : (decision?.flagged ?? false);
+  return (
+    <ul className="space-y-2">
+      {embedding && decision && (
+        <PredictionCard model={fullModel} prediction={embedding} flagged={decision.flagged} large />
+      )}
+      {narrow && (
+        <PredictionCard
+          model={narrowModel}
+          prediction={narrow}
+          flagged={narrowFlagged}
+          large={false}
+        />
+      )}
     </ul>
   );
 }
 
-const W = 520;
-const H = 150;
-const PAD = { left: 34, right: 10, top: 10, bottom: 34 };
-
-/**
- * Both models' probability, drawn only up to the slider's moment: nothing after it is shown, so the chart fills in as
- * time advances (lines, bars and the ECG/troponin markers alike). The unmasked baseline is a muted bar at each scored
- * hour behind the lines, labelled as a comparison only: it is there to show what masking buys, not as a patient score.
- * The vertical scale uses only what is visible, so its range cannot hint at what is still to come.
- */
-function Trend({ scrub, snapshot }: { scrub: TimeScrub; snapshot: Snapshot }) {
-  const { t } = useI18n();
-  const end = scrub.cutoffs[scrub.cutoffs.length - 1] || 6;
-  const here = snapshot.hours;
-  const seen = (hours: number) => hours <= here + 1e-9;
-  const sorted = (model: string) =>
-    scrub.trajectory.filter((p) => p.model === model && seen(p.cutoff_hours)).sort((a, b) => a.cutoff_hours - b.cutoff_hours);
-  const series = MODELS.map((m) => ({ ...m, points: sorted(m.id) })).filter((s) => s.points.length > 0);
-  if (series.length === 0) return null;
-  const baseline = sorted(BASELINE_MODEL);
-  // Scale on the trained models only: the baseline can saturate at 100% and would squash the lines it is compared with.
-  const top = Math.max(0.05, ...series.flatMap((s) => s.points.map((p) => p.probability))) * 1.1;
-  const x = (h: number) => PAD.left + (h / end) * (W - PAD.left - PAD.right);
-  const y = (p: number) => PAD.top + (1 - p / top) * (H - PAD.top - PAD.bottom);
-  const events = scrub.latest;
-  const ecgHours = (events?.ecgs.map((e) => e.hours) ?? []).filter(seen);
-  const tropHours = (events?.labs.filter((l) => l.test_name === TROPONIN && l.status === "resulted").map((l) => l.resulted_hours) ?? []).filter(seen);
-  const base = H - PAD.bottom;
-  return (
-    <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={t("scrubTrend")}>
-        {[0, top / 2, top].map((v) => (
-          <g key={v}>
-            <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} stroke="#e7e5e4" strokeWidth="1" />
-            <text x={PAD.left - 4} y={y(v) + 3} textAnchor="end" fontSize="9" fill="#a8a29e">
-              {formatPercent(v)}
-            </text>
-          </g>
-        ))}
-        {Array.from({ length: Math.floor(end) + 1 }, (_, h) => (
-          <text key={h} x={x(h)} y={H - 4} textAnchor="middle" fontSize="9" fill="#a8a29e">
-            {h}h
-          </text>
-        ))}
-        {baseline.map((p) => {
-          const shown = Math.min(p.probability, top); // clipped at the top of the chart; the hover text has the value
-          return (
-            <rect key={p.cutoff_hours} x={x(p.cutoff_hours) - 5} y={y(shown)} width="10" height={base - y(shown)} fill="#d6d3d1" opacity="0.8">
-              <title>{`${t("scrubLegendBaseline")}: ${formatPercent(p.probability)}`}</title>
-            </rect>
-          );
-        })}
-        {series.map((s) => (
-          <polyline
-            key={s.id}
-            fill="none"
-            stroke={s.color}
-            strokeWidth="2"
-            strokeDasharray={s.dash}
-            strokeLinejoin="round"
-            points={s.points.map((p) => `${x(p.cutoff_hours)},${y(p.probability)}`).join(" ")}
-          />
-        ))}
-        {/* ECG and troponin results are risk marks: ECG red, distinct shapes. */}
-        {ecgHours.map((h, i) => (
-          <circle key={`e${i}`} cx={x(h)} cy={base + 9} r="3" fill="#b91c1c" />
-        ))}
-        {tropHours.map((h, i) => (
-          <rect key={`t${i}`} x={x(h) - 3} y={base + 14} width="6" height="6" fill="#b91c1c" />
-        ))}
-        <line x1={x(here)} x2={x(here)} y1={PAD.top} y2={base} stroke="#1c1917" strokeWidth="1.5" />
-        {series.map((s) => {
-          const p = s.points.find((q) => Math.abs(q.cutoff_hours - here) < 1e-6);
-          return p ? <circle key={s.id} cx={x(here)} cy={y(p.probability)} r="4" fill={s.color} stroke="white" strokeWidth="1.5" /> : null;
-        })}
-      </svg>
-      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-500">
-        <span>{t("scrubTrend")}</span>
-        {baseline.length > 0 && (
-          <span className="inline-flex items-center gap-1">
-            <svg width="8" height="8" aria-hidden="true">
-              <rect x="0" y="0" width="8" height="8" fill="#d6d3d1" />
-            </svg>
-            {t("scrubLegendBaseline")}
-          </span>
-        )}
-        <span className="inline-flex items-center gap-1">
-          <svg width="8" height="8" aria-hidden="true">
-            <circle cx="4" cy="4" r="3" fill="#b91c1c" />
-          </svg>
-          {t("scrubLegendEcg")}
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <svg width="8" height="8" aria-hidden="true">
-            <rect x="1" y="1" width="6" height="6" fill="#b91c1c" />
-          </svg>
-          {t("scrubLegendTroponin")}
-        </span>
-      </div>
-    </div>
-  );
-}
-
-export function SnapshotPanel({ scrub }: { scrub: TimeScrub }) {
-  const { t } = useI18n();
+/** The patient at the clock's moment: everything known by then. */
+export function SnapshotData({ scrub }: { scrub: TimeScrub }) {
+  const { t, locale } = useI18n();
   const snapshot = scrub.snapshot;
   if (!scrub.available || !snapshot) return null;
   return (
     <ChartSection
-      label={t("scrubTitle")(formatHour(snapshot.hours))}
-      note={t("scrubSubtitle")}
-      action={scrub.loading ? <span className="text-xs text-stone-400">{t("scrubLoading")}</span> : undefined}
+      label={t("scrubTitle")(formatElapsedTime(snapshot.hours, locale))}
+      // Past the patient's last scored cutoff the moment cannot follow the
+      // clock further; the note says so instead of implying it could.
+      note={scrub.pastLastCutoff ? t("scrubLastScored") : t("scrubSubtitle")}
+      className="lg:min-h-full"
     >
-      {scrub.failed && <p className="mb-3 rounded-[4px] bg-red-50 px-3 py-2 text-sm text-red-700">{t("scrubError")}</p>}
-      <div className={`grid gap-6 lg:grid-cols-2 ${scrub.loading ? "opacity-70" : ""}`}>
-        <div className="space-y-4">
-          <Block title={t("scrubComplaint")}>
-            <p className="text-sm italic text-stone-700">{snapshot.complaint ?? t("scrubNone")}</p>
+      <div className="space-y-4">
+        <Block title={t("scrubComplaint")}>
+          <p className="text-sm italic text-stone-700">{snapshot.complaint ?? t("scrubNone")}</p>
+        </Block>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Block title={t("scrubReasons")}>
+            <Chips items={snapshot.admission_reasons} empty={t("scrubNoneOnRecord")} />
           </Block>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Block title={t("scrubReasons")}>
-              <Chips items={snapshot.admission_reasons} empty={t("scrubNoneOnRecord")} />
-            </Block>
-            <Block title={t("scrubComorbidities")}>
-              <Chips items={snapshot.comorbidities} empty={t("scrubNoneOnRecord")} />
-            </Block>
-          </div>
-          <Block title={t("scrubVitals")}>
-            <Vitals snapshot={snapshot} />
+          <Block title={t("scrubComorbidities")}>
+            <Chips items={snapshot.comorbidities} empty={t("scrubNoneOnRecord")} />
           </Block>
-          <Block title={t("scrubLabs")}>
-            <Labs labs={snapshot.labs} />
-          </Block>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Block title={t("scrubEcg")}>
-              {snapshot.ecgs.length === 0 ? (
-                <p className="text-sm text-stone-400">{t("scrubNone")}</p>
-              ) : (
-                <ul className="space-y-1 text-sm text-stone-700">
-                  {snapshot.ecgs.map((ecg) => (
-                    <li key={ecg.hours}>
-                      <span className="text-xs text-stone-400">{t("scrubHour")(formatHour(ecg.hours))} · </span>
-                      {Object.entries(ecg.findings)
-                        .filter(([, v]) => v !== "Normal" && v !== "None")
-                        .map(([k, v]) => `${words(k)}: ${v}`)
-                        .join(", ") || "Normal"}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Block>
-            <Block title={t("scrubImaging")}>
-              {snapshot.imaging.length === 0 ? (
-                <p className="text-sm text-stone-400">{t("scrubNone")}</p>
-              ) : (
-                <ul className="space-y-1 text-sm text-stone-700">
-                  {snapshot.imaging.map((order) => (
-                    <li key={order.order_id}>
-                      {order.modality}
-                      <span className="text-xs text-stone-400"> · {t("scrubHour")(formatHour(order.hours))}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Block>
-          </div>
         </div>
-        <div className="space-y-4">
-          <Block title={t("scrubPredictions")}>
-            <Predictions snapshot={snapshot} />
+        <Block title={t("scrubVitals")}>
+          <Vitals snapshot={snapshot} />
+        </Block>
+        <Block title={t("scrubLabs")}>
+          <Labs labs={snapshot.labs} />
+        </Block>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Block title={t("scrubEcg")}>
+            {snapshot.ecgs.length === 0 ? (
+              <p className="text-sm text-stone-400">{t("scrubNone")}</p>
+            ) : (
+              <ul className="space-y-1 text-sm text-stone-700">
+                {snapshot.ecgs.map((ecg) => (
+                  <li key={ecg.hours}>
+                    <span className="text-xs text-stone-400">{formatElapsedTime(ecg.hours, locale)} · </span>
+                    {Object.entries(ecg.findings)
+                      .filter(([, v]) => v !== "Normal" && v !== "None")
+                      .map(([k, v]) => `${words(k)}: ${v}`)
+                      .join(", ") || "Normal"}
+                  </li>
+                ))}
+              </ul>
+            )}
           </Block>
-          <Trend scrub={scrub} snapshot={snapshot} />
+          <Block title={t("scrubImaging")}>
+            {snapshot.imaging.length === 0 ? (
+              <p className="text-sm text-stone-400">{t("scrubNone")}</p>
+            ) : (
+              <ul className="space-y-1 text-sm text-stone-700">
+                {snapshot.imaging.map((order) => (
+                  <li key={order.order_id}>
+                    {order.modality}
+                    <span className="text-xs text-stone-400"> · {formatElapsedTime(order.hours, locale)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Block>
         </div>
       </div>
+    </ChartSection>
+  );
+}
+
+/** Each model's call at the slider's moment. */
+export function SnapshotPredictions({ scrub }: { scrub: TimeScrub }) {
+  const { t } = useI18n();
+  const snapshot = scrub.snapshot;
+  if (!scrub.available || !snapshot) return null;
+  return (
+    <ChartSection label={t("scrubPredictions")}>
+      <Predictions snapshot={snapshot} />
     </ChartSection>
   );
 }
