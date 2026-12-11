@@ -269,15 +269,15 @@ export function PatientSidebar({
     patient.name ?? t("unnamedPatient");
 
   /** The queue row's reason: why this patient ranks where they do (the backend's
-   * priority band). Scored patients show their number instead — no chip. */
+   * priority band). Scored patients show their number instead — no chip: the
+   * score's size and colour say who is flagged, a "Flagged" chip would only
+   * repeat it. */
   const priorityLabel = (reason: ReviewRow["priority_reason"]): string | null => {
     switch (reason) {
       case "escalated":
         return t("queuePriorityEscalated");
       case "ctas_immediate":
         return t("queuePriorityCtas");
-      case "flagged":
-        return t("queuePriorityFlagged");
       case "estimate_pending":
         return t("queuePriorityPending");
       default:
@@ -296,7 +296,10 @@ export function PatientSidebar({
   const renderItem = (patient: PatientSummary) => {
     const active = patient.case_id === activeCaseId;
     const review = "review_state" in patient ? patient as ReviewRow : null;
-    const score = patient.risks.find(({ model }) => model === "embedding");
+    const narrowOnly = patient.narrow_flagged === true && patient.embedding_flagged !== true;
+    const score = patient.risks.find(({ model }) => model === (narrowOnly ? "embedding-narrow" : "embedding"))
+      ?? patient.risks.find(({ model }) => model === "embedding-narrow");
+    const priority = priorityLabel(review?.priority_reason ?? null);
     const waiting = patient.waiting === true;
     // Demographics live on the profile; the row keeps them as a hover tooltip.
     const demographics = [
@@ -338,9 +341,9 @@ export function PatientSidebar({
               <span className="truncate text-sm font-medium text-stone-900">
                 {review?.queue_rank ? `#${review.queue_rank} · ` : ""}{displayName(patient)}
               </span>
-              {review && priorityLabel(review.priority_reason) && (
-                <Stamp tone={review.priority_reason === "estimate_pending" ? "amber" : "blue"}>
-                  {priorityLabel(review.priority_reason)}
+              {priority && (
+                <Stamp tone={review?.priority_reason === "estimate_pending" ? "amber" : "blue"}>
+                  {priority}
                 </Stamp>
               )}
             </span>
