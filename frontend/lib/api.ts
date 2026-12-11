@@ -66,7 +66,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function fetchResponse(path: string, init?: RequestInit): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(`${API_BASE}${path}`, init?.body == null
@@ -78,26 +78,31 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     // the callers below translate into a mock-adapter fallback.
     throw new ApiError(-1, "Backend unreachable");
   }
-  return unwrapResponse<T>(response);
+  return checkResponse(response);
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  return (await (await fetchResponse(path, init)).json()) as T;
 }
 
 /**
  * Multipart POST. Unlike `request`, no Content-Type header is set: the
  * browser must generate the multipart boundary itself.
  */
-async function requestForm<T>(path: string, form: FormData): Promise<T> {
+async function requestForm<T>(path: string, form: FormData, signal?: AbortSignal): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_BASE}${path}`, { method: "POST", body: form });
-  } catch {
+    response = await fetch(`${API_BASE}${path}`, { method: "POST", body: form, signal });
+  } catch (error) {
+    if (signal?.aborted) throw error;
     // Network-level failure — same sentinel as `request`.
     throw new ApiError(-1, "Backend unreachable");
   }
-  return unwrapResponse<T>(response);
+  return (await (await checkResponse(response)).json()) as T;
 }
 
 /** Shared success/error handling: non-2xx → ApiError with the detail. */
-async function unwrapResponse<T>(response: Response): Promise<T> {
+async function checkResponse(response: Response): Promise<Response> {
   if (!response.ok) {
     let detail = `${response.status} ${response.statusText}`;
     try {
@@ -108,7 +113,29 @@ async function unwrapResponse<T>(response: Response): Promise<T> {
     }
     throw new ApiError(response.status, detail);
   }
-  return (await response.json()) as T;
+  return response;
+}
+
+export interface ClinicalReport {
+  title: string;
+  subject: string;
+  intro: string[];
+  sections: { heading: string; lines: string[] }[];
+}
+
+export async function downloadClinicalReport(caseId: string, report: ClinicalReport): Promise<Blob> {
+  const response = await fetchResponse(`/cases/${caseId}/exports/pdf`, {
+    method: "POST",
+    body: JSON.stringify(report),
+  });
+  return response.blob();
+}
+
+export function textClinicalExport(caseId: string, phone: string, text: string) {
+  return request<{ queued: number; total: number }>(`/cases/${caseId}/exports/text`, {
+    method: "POST",
+    body: JSON.stringify({ phone, text }),
+  });
 }
 
 /** True when `err` is the "backend unreachable" sentinel (fetch-level failure). */
@@ -278,13 +305,14 @@ export async function transcribeAudio(
   file: Blob,
   language: string,
   filename: string,
+  signal?: AbortSignal,
 ): Promise<TranscribeResponse> {
   const form = new FormData();
   // The filename matters: Cohere detects the container from its extension.
   form.append("file", file, filename);
   form.append("language", language);
   try {
-    return await requestForm<TranscribeResponse>("/transcribe", form);
+    return await requestForm<TranscribeResponse>("/transcribe", form, signal);
   } catch (err) {
     if (isUnreachable(err)) return mockTranscribe();
     throw err;
@@ -331,11 +359,12 @@ export function getFactorOverview(caseId: string): Promise<FactorOverview> {
  * written by the fast chat model and machine-checked against the factor taxonomy (contract: POST
  * /cases/{id}/brief). The offline mock builds the same shape deterministically from the documented factors.
  */
-export async function getPatientBrief(caseId: string, signal?: AbortSignal): Promise<PatientBrief> {
+export async function getPatientBrief(caseId: string, signal?: AbortSignal, asOf?: string): Promise<PatientBrief> {
+  const query = asOf ? `?as_of=${encodeURIComponent(asOf)}` : "";
   try {
-    return await request<PatientBrief>(`/cases/${encodeURIComponent(caseId)}/brief`, { method: "POST", signal });
+    return await request<PatientBrief>(`/cases/${encodeURIComponent(caseId)}/brief${query}`, { method: "POST", signal });
   } catch (err) {
-    if (isUnreachable(err)) return mockBrief(caseId);
+    if (isUnreachable(err) && !asOf) return mockBrief(caseId);
     throw err;
   }
 }
@@ -409,14 +438,15 @@ export async function parseIntakeNote(text: string): Promise<IntakeParseResult> 
  * sections plus vital signs, lab results and ECG findings from a pasted or
  * dictated note. Unreachable backend → text passes through as remaining_text.
  */
-export async function parseEntryNote(text: string): Promise<EntryParseResult> {
+export async function parseEntryNote(text: string, signal?: AbortSignal): Promise<EntryParseResult> {
   try {
     return await request<EntryParseResult>("/entry-parse", {
       method: "POST",
       body: JSON.stringify({ text }),
+      signal,
     });
   } catch (err) {
-    if (isUnreachable(err)) {
+    if (!signal?.aborted && isUnreachable(err)) {
       mockActive = true;
       return {
         reason: null,

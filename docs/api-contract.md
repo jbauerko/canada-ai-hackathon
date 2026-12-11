@@ -105,6 +105,7 @@ interface PatientCase {
   entries: Entry[];             // oldest first (timeline grows)
   risk: RiskAssessment | null;  // null until first assessment; the embedding model's when it has scored the patient
   decision: Decision | null;        // the primary risk as a binary call with a confidence
+  narrow_decision: Decision | null; // the independent narrow model call
   disagreement: Disagreement | null;// narrow vs embedding at the full window; null unless both have scored
   model_risks: RiskAssessment[];// every trained model's full-window prediction, embedding first, for side-by-side
                             // display; [] for a patient the models have not scored
@@ -133,7 +134,9 @@ interface PatientSummary {
   risks: { model: string; score: number }[];  // one per model with a stored prediction, embedding first; the
                             // mock assessment's score for a patient the models cannot score yet; [] until any
   alerted_at: string | null;// created_at of the patient's latest SMS alert; null when they have never alerted
-  flagged?: boolean | null;  // worth investigating, on the primary model's full-window score
+  flagged?: boolean | null;  // either trained model crossed the review threshold
+  embedding_flagged?: boolean | null;
+  narrow_flagged?: boolean | null;
   flag?: FlagKind | null;    // narrow-vs-embedding disagreement at the full window
   waiting?: boolean | null;  // with as_of: true while the shared clock is inside the patient's 6-hour scored
                              // window (the waiting queue); false once it closes (a recorded patient); null without as_of
@@ -248,7 +251,7 @@ interface DriverNoteResponse {
 | GET | `/cases/{case_id}/risk` | — | `RiskAssessment` |
 | GET | `/cases/{case_id}/factor-overview` | — | `{ text: string \| null, factor_keys: string[] }` — short overview and ordered keys drawn from the case's present factors. The frontend adds the recorded age when the age factor is present. Text is null when there are no other factors. |
 | POST | `/cases/{case_id}/evidence-draft` | `{ text: string }` (up to 20,000 characters) | `EvidenceDraft` — `{ labs: [{ kind: "lab", test_name, value, unit, note_value, quote, collected_at \| null }], ecgs: [{ kind: "ecg", findings, quote, performed_at \| null }], rejected: [{ quote, reason }], model }`. Cohere reads lab results and ECG findings from a note into the reviewed-evidence vocabulary to prefill `POST /cases/{case_id}/reviewed-evidence`; nothing is saved. Every draft's quote is verbatim in the note, lab values appear in their quote and are converted to the model's unit (e.g. troponin ng/mL → ng/L, creatinine mg/dL → µmol/L), ECG fields the note does not state stay unknown ("no ST elevation" never becomes Normal), and times are filled only from hours-after-presentation or a clock time. Failed drafts are listed in `rejected` with a reason. 404 unknown case; 502/503 as other Cohere routes |
-| POST | `/cases/{case_id}/brief` | — | `BriefResponse` — the one-line patient brief for the summary ticker: age, sex and the documented findings in natural prose, written by the fast chat model. Closed-world, machine-checked against the factor taxonomy and the record's numbers: a reply naming anything undocumented is never served (502); 503 when rate-limited |
+| POST | `/cases/{case_id}/brief?as_of=` | — | `BriefResponse` — a one-line patient brief for the summary ticker and exports. The fast chat model summarizes age, sex and documented findings. The optional offset-aware `as_of` limits the documented factors to those recorded by that time. The reply is checked against the factor taxonomy and record numbers. |
 | GET | `/cases/{case_id}/guidance` | — | `Guidance` — guideline-context card: retrieves corpus passages for the present factors, Command+ writes the narrative, every citation machine-validated verbatim |
 | GET | `/cases/{case_id}/alerts` | — | `Alert[]` — the case's SMS alert log, newest first |
 | POST | `/cases/{case_id}/driver-notes` | `DriverNoteRequest` | `DriverNoteResponse` — compatibility endpoint returning recorded evidence at the requested score cutoff. The chart reads values directly from `Snapshot.driver_values`; no generated explanation is involved |

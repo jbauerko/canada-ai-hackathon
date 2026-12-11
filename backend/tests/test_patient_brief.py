@@ -5,6 +5,7 @@ Run from backend/:  python -m unittest tests.test_patient_brief -v   (no network
 import sys
 import tempfile
 import unittest
+from datetime import timedelta
 from pathlib import Path
 from unittest import mock
 from uuid import uuid4
@@ -117,10 +118,14 @@ class EndpointTest(unittest.TestCase):
         created = store.create_case(PatientProfile(name="A"), entry("chest pain"), extraction(), ml_tool.assess)
         with mock.patch.object(main, "store", store):
             client = TestClient(main.app)
-            with mock.patch.object(main.patient_brief, "give", return_value="68-year-old man with hypertension."):
+            with mock.patch.object(main.patient_brief, "give", return_value="68-year-old man with hypertension.") as give:
                 response = client.post(f"/cases/{created.case_id}/brief")
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.json(), {"text": "68-year-old man with hypertension."})
+                as_of = min(factor.updated_at for factor in created.risk_factors) - timedelta(seconds=1)
+                response = client.post(f"/cases/{created.case_id}/brief", params={"as_of": as_of.isoformat()})
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(give.call_args.args[0].risk_factors, [])
             with mock.patch.object(main.patient_brief, "give", side_effect=ValueError("hallucinated")):
                 self.assertEqual(client.post(f"/cases/{created.case_id}/brief").status_code, 502)
             self.assertEqual(client.post("/cases/" + "0" * 32 + "/brief").status_code, 404)

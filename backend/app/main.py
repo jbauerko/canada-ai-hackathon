@@ -19,12 +19,12 @@ from cohere.core import ApiError, ParsingError
 from cohere.errors import BadRequestError, TooManyRequestsError
 from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import AwareDatetime
 
 from . import agent, alerting, benchmarks, config, driver_notes, factor_overview, flags, guidance, outcomes, intake_parse, ml_tool, patient_brief, snapshot, translate, transcribe, vision, vocabulary
 from .case_store import CaseNotFound, CaseStore
-from . import evidence_draft, live_scoring, review_queue
+from . import evidence_draft, live_scoring, patient_export, review_queue
 from .hdn_schema import ECG_VALUES, LAB_UNITS
 from .optional_context import ContextBusy
 from . import triage
@@ -594,11 +594,15 @@ def draft_evidence(case_id: str, body: IntakeParseRequest) -> evidence_draft.Evi
 
 
 @app.post("/cases/{case_id}/brief", response_model=BriefResponse)
-def get_patient_brief(case_id: str) -> BriefResponse:
+def get_patient_brief(case_id: str, as_of: AwareDatetime | None = None) -> BriefResponse:
     """The one-line patient brief for the summary ticker: age, sex and the documented findings as natural
     prose, machine-checked against the factor taxonomy so nothing undocumented is ever served. Decorates the
     deterministic summary; never replaces it."""
     case = _case_or_404(case_id)
+    if as_of is not None:
+        case = case.model_copy(update={"risk_factors": [
+            factor for factor in case.risk_factors if factor.updated_at <= as_of
+        ]})
     try:
         return BriefResponse(text=patient_brief.give(case))
     except TooManyRequestsError:
@@ -610,6 +614,22 @@ def get_patient_brief(case_id: str) -> BriefResponse:
         # ValueError covers pydantic ValidationError and the anti-hallucination checks
         logger.exception("Patient brief failed")
         raise HTTPException(status_code=502, detail=f"Patient brief failed: {e}")
+
+
+@app.post("/cases/{case_id}/exports/pdf")
+def download_clinical_report(case_id: str, body: patient_export.ClinicalReport) -> Response:
+    _case_or_404(case_id)
+    return Response(
+        patient_export.pdf(body),
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="ClinicalHandoff.pdf"'},
+    )
+
+
+@app.post("/cases/{case_id}/exports/text", response_model=patient_export.TextReceipt)
+def text_clinical_export(case_id: str, body: patient_export.TextExport) -> patient_export.TextReceipt:
+    _case_or_404(case_id)
+    return patient_export.text_export(body)
 
 
 def _case_or_404(case_id: str) -> PatientCase:

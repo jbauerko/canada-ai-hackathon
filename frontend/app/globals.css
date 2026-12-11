@@ -105,3 +105,52 @@ body {
   color: var(--foreground);
   font-family: var(--plex-sans), system-ui, sans-serif;
 }
+
+#patient-print-report {
+  display: none;
+}
+
+@page patient-summary {
+  margin: 15mm;
+}
+
+@media print {
+  body:has(> #patient-print-report) {
+    height: auto !important;
+    overflow: visible !important;
+    background: white;
+  }
+
+  body:has(> #patient-print-report) > :not(#patient-print-report) {
+    display: none !important;
+  }
+
+  #patient-print-report {
+    display: block;
+    page: patient-summary;
+    color: #1c1917;
+    font: 10pt/1.45 var(--plex-sans), system-ui, sans-serif;
+    overflow-wrap: anywhere;
+  }
+
+  #patient-print-report header { border-bottom: 1.5pt solid #1c1917; padding-bottom: 10pt; }
+  #patient-print-report h1 { font-size: 24pt; font-weight: 650; line-height: 1.15; margin-bottom: 6pt; }
+  #patient-print-report .report-kicker { font-size: 9pt; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; }
+  #patient-print-report section { margin-top: 14pt; }
+  #patient-print-report h2 { font-size: 13pt; font-weight: 650; border-bottom: .5pt solid #a8a29e; margin-bottom: 5pt; padding-bottom: 3pt; }
+  #patient-print-report h3 { font-size: 10pt; font-weight: 650; }
+  #patient-print-report h2, #patient-print-report h3 { break-after: avoid; }
+  #patient-print-report p { margin-bottom: 3pt; orphans: 3; widows: 3; }
+  #patient-print-report .report-metadata { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2pt 8pt; margin-top: 8pt; font-size: 9pt; }
+  #patient-print-report dt { font-weight: 650; }
+  #patient-print-report table { width: 100%; border-collapse: collapse; margin-top: 5pt; }
+  #patient-print-report thead { display: table-header-group; }
+  #patient-print-report tr { break-inside: avoid; }
+  #patient-print-report th, #patient-print-report td { border-bottom: .5pt solid #d6d3d1; padding: 4pt; text-align: start; vertical-align: top; }
+  #patient-print-report th { font-weight: 650; }
+  #patient-print-report .report-text { white-space: pre-wrap; }
+  #patient-print-report .report-note { margin-top: 6pt; }
+  #patient-print-report ol { padding-inline-start: 14pt; list-style: decimal; }
+  #patient-print-report li { margin-top: 6pt; }
+  #patient-print-report .report-url { font-size: 8pt; }
+}
