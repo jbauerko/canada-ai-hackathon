@@ -126,3 +126,36 @@ export function useTranslations(
   }
   return translated;
 }
+
+/**
+ * Translates ONE canonical English text for display (e.g. the guidance
+ * narrative). English — or a null text — returns unchanged ("" for null).
+ * Non-English locales reuse the shared cache: a miss fetches via one
+ * /translate call (deduped against in-flight batches), while the canonical
+ * text renders until the swap lands (no spinners, no layout shift).
+ * Citation markers like [1] ride along inside the translated text.
+ */
+export function useTranslatedText(text: string | null, locale: Locale): string {
+  useSyncExternalStore(subscribeCache, getCacheVersion, getServerCacheVersion);
+
+  useEffect(() => {
+    if (text === null || locale === "en") return;
+    const key = cacheKey(locale, text);
+    if (cache.has(key) || pending.has(key)) return;
+    pending.add(key);
+    void (async () => {
+      try {
+        const result = await translateTexts([text], locale);
+        storeTranslations(locale, [text], result.translations);
+      } catch (err) {
+        // Presentation-only: keep canonical text, log quietly.
+        console.warn("Translation failed; showing canonical text", err);
+      } finally {
+        pending.delete(key);
+      }
+    })();
+  }, [text, locale]);
+
+  if (text === null || locale === "en") return text ?? "";
+  return cache.get(cacheKey(locale, text)) ?? text;
+}

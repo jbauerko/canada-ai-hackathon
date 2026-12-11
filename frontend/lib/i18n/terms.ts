@@ -201,11 +201,59 @@ const paDriverTerms: Record<DriverKey, string> = {
   physical_activity: "ਸਰੀਰਕ ਸਰਗਰਮੀ",
 };
 
+// Evidence-group names: the trained models explain a prediction by these groups (backend DRIVER_LABEL).
+const groupTerms: Record<Locale, Record<string, string>> = {
+  en: {
+    "Demographics": "Demographics",
+    "Presenting complaint": "Presenting complaint",
+    "Medical history": "Medical history",
+    "Admission reason": "Admission reason",
+    "ECG": "ECG",
+    "Laboratory results": "Laboratory results",
+    "Troponin": "Troponin",
+    "Vitals": "Vitals",
+    "Imaging orders": "Imaging orders",
+  },
+  fr: {
+    "Demographics": "Données démographiques",
+    "Presenting complaint": "Plainte principale",
+    "Medical history": "Antécédents médicaux",
+    "Admission reason": "Motif d'admission",
+    "ECG": "ECG",
+    "Laboratory results": "Résultats de laboratoire",
+    "Troponin": "Troponine",
+    "Vitals": "Signes vitaux",
+    "Imaging orders": "Examens d'imagerie",
+  },
+  hi: {
+    "Demographics": "जनसांख्यिकी",
+    "Presenting complaint": "प्रस्तुत शिकायत",
+    "Medical history": "चिकित्सा इतिहास",
+    "Admission reason": "भर्ती का कारण",
+    "ECG": "ईसीजी",
+    "Laboratory results": "प्रयोगशाला परिणाम",
+    "Troponin": "ट्रोपोनिन",
+    "Vitals": "महत्वपूर्ण संकेत",
+    "Imaging orders": "इमेजिंग आदेश",
+  },
+  pa: {
+    "Demographics": "ਜਨ-ਅੰਕੜੇ",
+    "Presenting complaint": "ਮੌਜੂਦਾ ਸ਼ਿਕਾਇਤ",
+    "Medical history": "ਮੈਡੀਕਲ ਇਤਿਹਾਸ",
+    "Admission reason": "ਦਾਖ਼ਲੇ ਦਾ ਕਾਰਨ",
+    "ECG": "ਈ.ਸੀ.ਜੀ.",
+    "Laboratory results": "ਪ੍ਰਯੋਗਸ਼ਾਲਾ ਨਤੀਜੇ",
+    "Troponin": "ਟ੍ਰੋਪੋਨਿਨ",
+    "Vitals": "ਜ਼ਰੂਰੀ ਸੰਕੇਤ",
+    "Imaging orders": "ਇਮੇਜਿੰਗ ਆਰਡਰ",
+  },
+};
+
 export const driverTerms: Record<Locale, Record<string, string | undefined>> = {
-  en: enDriverTerms,
-  fr: frDriverTerms,
-  hi: hiDriverTerms,
-  pa: paDriverTerms,
+  en: { ...enDriverTerms, ...groupTerms.en },
+  fr: { ...frDriverTerms, ...groupTerms.fr },
+  hi: { ...hiDriverTerms, ...groupTerms.hi },
+  pa: { ...paDriverTerms, ...groupTerms.pa },
 };
 
 // --- Entry types ---------------------------------------------------------------

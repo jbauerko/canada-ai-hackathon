@@ -31,6 +31,26 @@ export const en = {
   error503: "The service is rate-limited. Please try again shortly.",
   errorUnreachable: "Could not reach the backend.",
 
+  // --- Patient selection ---
+  selectTab: "Select existing patient",
+  newTab: "Add new patient",
+  switchPatient: "Switch patient",
+  selectIntro: "Open a saved patient to review their profile and add new information.",
+  searchLabel: "Search patients",
+  searchPlaceholder: "Search by name, ID, complaint or reason…",
+  patientCount: (total: number) => `${total} ${total === 1 ? "patient" : "patients"}`,
+  patientRange: (from: number, to: number, total: number) => `${from}–${to} of ${total}`,
+  previousPage: "Previous",
+  nextPage: "Next",
+  noPatientsFound: "No patients match your search.",
+  noPatientsYet: "No saved patients yet. Add a new patient to begin.",
+  loadingPatients: "Loading patients…",
+  patientListError: "Couldn't load the patient list.",
+  openingPatient: "Opening…",
+  hospitalLabel: (n: number) => `Hospital ${n}`,
+  riskShort: (percent: string) => `Risk ${percent}`,
+  syntheticBadge: "Synthetic",
+
   // --- Intake form ---
   intakeHeading: "New patient",
   intakeIntro:
@@ -64,6 +84,13 @@ export const en = {
   transcribe: "Transcribe",
   transcribing: "Transcribing…",
   dictationReset: "Reset",
+  photoReset: "Reset",
+  attachPhoto: "Attach photo",
+  photoHint:
+    "Attach or capture a photo of an ECG printout or lab report — the transcription fills the field below for review.",
+  readImage: "Read image",
+  readingImage: "Reading image…",
+  photoAlt: "Preview of the attached photo",
   contentLabel: "Content",
   contentPlaceholder: "The note text — findings, results, observations…",
   addToProfile: "Add to profile",
@@ -78,6 +105,10 @@ export const en = {
   errorMicUnavailable: "Couldn't access the microphone — upload a file instead.",
   errorEmptyTranscript: "The transcription came back empty — try re-recording.",
   errorTranscribeFailed: "Transcription failed. Please try again.",
+
+  // --- Photo intake errors ---
+  errorImageProcess: "Couldn't process this image — try a PNG, JPEG, WebP or GIF file.",
+  errorVisionFailed: "Reading the image failed. Please try again.",
 
   // --- Patient header ---
   unnamedPatient: "Unnamed patient",
@@ -106,8 +137,21 @@ export const en = {
   yesValue: "yes",
   noValue: "no",
   driversCaption: "Signed log-odds contributions · positive raises risk",
+  driversCaptionPoints: "Signed contributions in percentage points · positive raises risk",
+  noIntervalCaption: "This model gives a point estimate only (no confidence interval).",
   imputedNote: (count: number) =>
     `Based on ${count} unknown ${count === 1 ? "input" : "inputs"} (widens the interval):`,
+
+  // --- Guidance panel (guideline context card) ---
+  guidanceTitle: "Guideline context",
+  guidanceSubtitle:
+    "What the retrieved guideline passages say about the documented factors — not a risk estimate",
+  guidanceLoading: "Retrieving guideline context…",
+  guidanceError: "Guideline context is unavailable right now.",
+  guidanceEmpty: "No guideline passages matched the documented factors.",
+  guidanceCitations: "Supporting guideline excerpts",
+  guidanceCitationNote: "Verbatim from the guideline corpus · machine-validated",
+  guidanceModelTitle: (model: string) => `Context model: ${model}`,
 
   // --- Timeline ---
   timelineTitle: "Timeline",

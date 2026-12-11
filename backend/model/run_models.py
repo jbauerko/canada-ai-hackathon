@@ -37,14 +37,16 @@ BGE_FILES = ("model.onnx", "tokenizer.json")
 
 
 def download_bge(bge_dir=BGE_DIR):
-    """Fetch BGE-large-en-v1.5 (ONNX weights and tokenizer, about 1.3 GB) into bge_dir. Files are staged first,
-    so an interrupted download never leaves a half-populated folder."""
+    """Fetch BGE-large-en-v1.5 (ONNX weights and tokenizer, about 1.3 GB) into bge_dir. Each run downloads into its
+    own staging folder and moves finished files into place, so an interrupted download never leaves a
+    half-populated folder and two runs at once cannot delete each other's partial files."""
+    import tempfile
+
     from huggingface_hub import HfApi, hf_hub_download
 
     bge_dir = Path(bge_dir)
-    staging = bge_dir.parent / f".{bge_dir.name}.download"
-    shutil.rmtree(staging, ignore_errors=True)
-    staging.mkdir(parents=True)
+    bge_dir.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=f".{bge_dir.name}.", suffix=".download", dir=bge_dir.parent))
     try:
         listed = HfApi().list_repo_files(HF_REPO)
         # the ONNX graph may keep its weights in external model.onnx_data* files that must sit beside it
@@ -54,7 +56,7 @@ def download_bge(bge_dir=BGE_DIR):
             hf_hub_download(HF_REPO, name, local_dir=str(staging))
         bge_dir.mkdir(parents=True, exist_ok=True)
         for name in wanted:
-            shutil.move(str(staging / name), str(bge_dir / Path(name).name))
+            os.replace(staging / name, bge_dir / Path(name).name)
     finally:
         shutil.rmtree(staging, ignore_errors=True)
     print(f"BGE-large saved to {bge_dir}")

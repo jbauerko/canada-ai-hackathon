@@ -1,0 +1,165 @@
+"use client";
+
+/**
+ * DESIGN MOCK (/preview): design primitives for the "printed chart"
+ * direction (see frontend/DESIGN.md). Scoped to the preview page — the
+ * live app's components/ui.tsx stays untouched until the production
+ * migration, which adopts these as the shared system.
+ *
+ * Verbs: warm paper, white documents with hairline rules (no shadows),
+ * ink chrome, chart-stamp section labels, and ECG red reserved for risk
+ * marks (score, trace, high-priority, abnormal flags) — never chrome.
+ */
+
+import type { CSSProperties, ReactNode } from "react";
+
+// --- Tokens (DESIGN.md) ------------------------------------------------------
+
+export const PAPER = "#FBFAF7";
+export const INK = "#1C1917";
+export const ECG_RED = "#B91C1C";
+
+/** IBM Plex Sans, set on the /preview page container. */
+export const sansFont: CSSProperties = { fontFamily: "var(--plex-sans), system-ui, sans-serif" };
+
+// --- Section label (chart-stamp language) -------------------------------------
+
+/** Small-caps tracked label used for section and group headings. */
+export function SectionLabel({ children }: { children: ReactNode }) {
+  return (
+    <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">
+      {children}
+    </h3>
+  );
+}
+
+// --- Document section ----------------------------------------------------------
+
+/**
+ * A "document": white surface, hairline border, no shadow, with a
+ * stamp-style label row on a bottom rule. The preview counterpart of the
+ * live app's SectionCard.
+ */
+export function ChartSection({
+  label,
+  note,
+  action,
+  children,
+  className = "",
+}: {
+  label: string;
+  note?: string;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={`rounded-md border border-stone-200 bg-white ${className}`}>
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-stone-200 px-5 py-3">
+        <div className="flex items-baseline gap-3">
+          <SectionLabel>{label}</SectionLabel>
+          {note && <p className="text-xs text-stone-400">{note}</p>}
+        </div>
+        {action}
+      </header>
+      <div className="px-5 py-4">{children}</div>
+    </section>
+  );
+}
+
+// --- Stamp (badge) --------------------------------------------------------------
+
+export type StampTone = "ink" | "amber" | "red";
+
+const STAMP_TONES: Record<StampTone, string> = {
+  ink: "border-stone-300 bg-white text-stone-600",
+  amber: "border-amber-600/40 bg-amber-50 text-amber-800",
+  red: "border-red-800/30 bg-red-50 text-red-800",
+};
+
+/** Squared small-caps mono tag for types, statuses and badges. */
+export function Stamp({
+  tone = "ink",
+  children,
+  title,
+}: {
+  tone?: StampTone;
+  children: ReactNode;
+  title?: string;
+}) {
+  return (
+    <span
+      title={title}
+      className={`inline-flex items-center rounded-[3px] border px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em] ${STAMP_TONES[tone]}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+// --- ECG rhythm strip (the signature detail) ------------------------------------
+
+/** One cardiac complex (P-QRS-T) drawn across a 120px unit at y-baseline 36. */
+const BEAT_WIDTH = 120;
+const COMPLEX = [
+  [28, 36],
+  [34, 30],
+  [40, 36],
+  [50, 36],
+  [54, 50], // Q dip
+  [58, 8], // R spike
+  [62, 54], // S dip
+  [66, 36],
+  [84, 26], // T wave
+  [96, 36],
+];
+
+function tracePoints(beats: number): string {
+  const points: string[] = [];
+  const width = BEAT_WIDTH * beats;
+  points.push(`0,36`);
+  for (let beat = 0; beat < beats; beat += 1) {
+    for (const [dx, y] of COMPLEX) {
+      points.push(`${beat * BEAT_WIDTH + dx},${y}`);
+    }
+    points.push(`${beat * BEAT_WIDTH + BEAT_WIDTH},36`);
+  }
+  points.push(`${width},36`);
+  return points.join(" ");
+}
+
+/**
+ * ECG rhythm strip: red trace over a faint red grid, like the paper strip
+ * from a chart. Decorative (aria-hidden); flat, no animation.
+ */
+export function EcgStrip({ beats = 4, className = "" }: { beats?: number; className?: string }) {
+  const width = BEAT_WIDTH * beats;
+  return (
+    <svg
+      viewBox={`0 0 ${width} 64`}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      className={`block h-16 w-full rounded-[4px] border border-stone-200 bg-white ${className}`}
+    >
+      <defs>
+        {/* ECG-paper grid: 6px minor, 30px major, both faint red */}
+        <pattern id="ecg-minor" width="6" height="6" patternUnits="userSpaceOnUse">
+          <path d="M6 0H0V6" fill="none" stroke={ECG_RED} strokeWidth="0.5" opacity="0.08" />
+        </pattern>
+        <pattern id="ecg-major" width="30" height="30" patternUnits="userSpaceOnUse">
+          <path d="M30 0H0V30" fill="none" stroke={ECG_RED} strokeWidth="0.75" opacity="0.12" />
+        </pattern>
+      </defs>
+      <rect width={width} height="64" fill="url(#ecg-minor)" />
+      <rect width={width} height="64" fill="url(#ecg-major)" />
+      <polyline
+        points={tracePoints(beats)}
+        fill="none"
+        stroke={ECG_RED}
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

@@ -28,6 +28,26 @@ export const pa: Dictionary = {
   error503: "ਸੇਵਾ ਦਰ-ਸੀਮਿਤ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   errorUnreachable: "ਬੈਕਐਂਡ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
 
+  // --- Patient selection ---
+  selectTab: "ਮੌਜੂਦਾ ਮਰੀਜ਼ ਚੁਣੋ",
+  newTab: "ਨਵਾਂ ਮਰੀਜ਼ ਸ਼ਾਮਲ ਕਰੋ",
+  switchPatient: "ਮਰੀਜ਼ ਬਦਲੋ",
+  selectIntro: "ਕਿਸੇ ਸੰਭਾਲੇ ਹੋਏ ਮਰੀਜ਼ ਨੂੰ ਖੋਲ੍ਹੋ, ਉਸਦੀ ਪ੍ਰੋਫਾਈਲ ਵੇਖੋ ਅਤੇ ਨਵੀਂ ਜਾਣਕਾਰੀ ਜੋੜੋ।",
+  searchLabel: "ਮਰੀਜ਼ ਲੱਭੋ",
+  searchPlaceholder: "ਨਾਮ, ਆਈਡੀ, ਸ਼ਿਕਾਇਤ ਜਾਂ ਕਾਰਨ ਨਾਲ ਲੱਭੋ…",
+  patientCount: (total: number) => `${total} ਮਰੀਜ਼`,
+  patientRange: (from: number, to: number, total: number) => `${total} ਵਿੱਚੋਂ ${from}–${to}`,
+  previousPage: "ਪਿਛਲਾ",
+  nextPage: "ਅਗਲਾ",
+  noPatientsFound: "ਤੁਹਾਡੀ ਖੋਜ ਨਾਲ ਕੋਈ ਮਰੀਜ਼ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ।",
+  noPatientsYet: "ਹਾਲੇ ਕੋਈ ਸੰਭਾਲਿਆ ਮਰੀਜ਼ ਨਹੀਂ ਹੈ। ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਨਵਾਂ ਮਰੀਜ਼ ਸ਼ਾਮਲ ਕਰੋ।",
+  loadingPatients: "ਮਰੀਜ਼ ਲੋਡ ਹੋ ਰਹੇ ਹਨ…",
+  patientListError: "ਮਰੀਜ਼ਾਂ ਦੀ ਸੂਚੀ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ।",
+  openingPatient: "ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…",
+  hospitalLabel: (n: number) => `ਹਸਪਤਾਲ ${n}`,
+  riskShort: (percent: string) => `ਜੋਖਮ ${percent}`,
+  syntheticBadge: "ਸਿੰਥੈਟਿਕ",
+
   // --- Intake form ---
   intakeHeading: "ਨਵਾਂ ਮਰੀਜ਼",
   intakeIntro:
@@ -63,6 +83,13 @@ export const pa: Dictionary = {
   transcribe: "ਟਰਾਂਸਕ੍ਰਾਈਬ ਕਰੋ",
   transcribing: "ਟਰਾਂਸਕ੍ਰਾਈਬ ਹੋ ਰਿਹਾ ਹੈ…",
   dictationReset: "ਰੀਸੈੱਟ",
+  photoReset: "ਰੀਸੈੱਟ",
+  attachPhoto: "ਫ਼ੋਟੋ ਜੋੜੋ",
+  photoHint:
+    "ਈ.ਸੀ.ਜੀ. ਪ੍ਰਿੰਟ ਜਾਂ ਲੈਬ ਰਿਪੋਰਟ ਦੀ ਫ਼ੋਟੋ ਜੋੜੋ ਜਾਂ ਲੈ ਲੋ — ਟਰਾਂਸਕ੍ਰਿਪਟ ਸਮੀਖਿਆ ਲਈ ਹੇਠਾਂ ਖੇਤਰ ਵਿੱਚ ਭਰ ਜਾਵੇਗਾ।",
+  readImage: "ਤਸਵੀਰ ਪੜ੍ਹੋ",
+  readingImage: "ਤਸਵੀਰ ਪੜ੍ਹੀ ਜਾ ਰਹੀ ਹੈ…",
+  photoAlt: "ਜੋੜੀ ਗਈ ਫ਼ੋਟੋ ਦੀ ਝਲਕ",
   contentLabel: "ਸਮੱਗਰੀ",
   contentPlaceholder: "ਨੋਟ ਦਾ ਪਾਠ — ਨਤੀਜੇ, ਨਿਰੀਖਣ, ਤਸੱਲੀਆਂ…",
   addToProfile: "ਪ੍ਰੋਫਾਈਲ ਵਿੱਚ ਜੋੜੋ",
@@ -80,6 +107,11 @@ export const pa: Dictionary = {
   errorMicUnavailable: "ਮਾਈਕ੍ਰੋਫੋਨ ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ ਹੋ ਸਕੀ — ਇਸ ਦੀ ਬਜਾਏ ਫ਼ਾਈਲ ਅੱਪਲੋਡ ਕਰੋ।",
   errorEmptyTranscript: "ਟਰਾਂਸਕ੍ਰਿਪਸ਼ਨ ਖਾਲੀ ਆਇਆ — ਦੁਬਾਰਾ ਰਿਕਾਰਡ ਕਰੋ।",
   errorTranscribeFailed: "ਟਰਾਂਸਕ੍ਰਿਪਸ਼ਨ ਅਸਫ਼ਲ ਰਿਹਾ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+
+  // --- Photo intake errors ---
+  errorImageProcess:
+    "ਇਹ ਤਸਵੀਰ ਪ੍ਰੋਸੈੱਸ ਨਹੀਂ ਹੋ ਸਕੀ — PNG, JPEG, WebP ਜਾਂ GIF ਫ਼ਾਈਲ ਵਰਤੋ।",
+  errorVisionFailed: "ਤਸਵੀਰ ਪੜ੍ਹਨਾ ਅਸਫ਼ਲ ਰਿਹਾ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
 
   // --- Patient header ---
   unnamedPatient: "ਬੇਨਾਮ ਮਰੀਜ਼",
@@ -108,10 +140,23 @@ export const pa: Dictionary = {
   yesValue: "ਹਾਂ",
   noValue: "ਨਹੀਂ",
   driversCaption: "ਚਿੰਨ੍ਹਿਤ ਲੌਗ-ਔਡਸ ਯੋਗਦਾਨ · ਧਨਾਤਮਕ ਮੁੱਲ ਜੋਖਮ ਵਧਾਉਂਦਾ ਹੈ",
+  driversCaptionPoints: "ਪ੍ਰਤੀਸ਼ਤ ਅੰਕਾਂ ਵਿੱਚ ਚਿੰਨ੍ਹਿਤ ਯੋਗਦਾਨ · ਧਨਾਤਮਕ ਮੁੱਲ ਜੋਖਮ ਵਧਾਉਂਦਾ ਹੈ",
+  noIntervalCaption: "ਇਹ ਮਾਡਲ ਸਿਰਫ਼ ਇੱਕ ਬਿੰਦੂ ਅੰਦਾਜ਼ਾ ਦਿੰਦਾ ਹੈ (ਕੋਈ ਭਰੋਸਾ ਅੰਤਰਾਲ ਨਹੀਂ)।",
   imputedNote: (count: number) =>
     `${count} ਅਗਿਆਤ ${
       count === 1 ? "ਇਨਪੁੱਟ" : "ਇਨਪੁੱਟ"
     } ਉੱਤੇ ਅਧਾਰਿਤ (ਅੰਤਰਾਲ ਚੌੜਾ ਕਰਦਾ ਹੈ):`,
+
+  // --- Guidance panel (guideline context card) ---
+  guidanceTitle: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ",
+  guidanceSubtitle:
+    "ਪ੍ਰਾਪਤ ਗਾਈਡਲਾਈਨ ਅੰਸ਼ ਦਰਜ ਕਾਰਕਾਂ ਬਾਰੇ ਕੀ ਕਹਿੰਦੇ ਹਨ — ਇਹ ਜੋਖਮ ਅਨੁਮਾਨ ਨਹੀਂ ਹੈ",
+  guidanceLoading: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ ਪ੍ਰਾਪਤ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ…",
+  guidanceError: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ ਇਸ ਸਮੇਂ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
+  guidanceEmpty: "ਦਰਜ ਕਾਰਕਾਂ ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਕੋਈ ਗਾਈਡਲਾਈਨ ਅੰਸ਼ ਨਹੀਂ ਮਿਲਿਆ।",
+  guidanceCitations: "ਸਹਾਇਕ ਗਾਈਡਲਾਈਨ ਅੰਸ਼",
+  guidanceCitationNote: "ਗਾਈਡਲਾਈਨ ਕੋਰਪਸ ਤੋਂ ਅਸਲ ਸ਼ਬਦਾਂ ਵਿੱਚ · ਮਸ਼ੀਨ-ਪ੍ਰਮਾਣਿਤ",
+  guidanceModelTitle: (model: string) => `ਪ੍ਰਸੰਗ ਮਾਡਲ: ${model}`,
 
   // --- Timeline ---
   timelineTitle: "ਸਮਾਂ-ਰੇਖਾ",

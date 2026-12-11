@@ -1,0 +1,63 @@
+# Design contract — MI Risk Assessment
+
+Direction: **the printed chart.** The product is a clinical decision-support
+tool; clinicians trust documents — lab reports, ECG strips, chart face
+sheets. The UI borrows that vernacular: ink on warm paper, ruled forms,
+stamped labels, mono numerals, and red used only to flag risk.
+
+This contract governs the production rebuild (all routes). The `/preview`
+mock implements it first; the live pages migrate onto it at sign-off.
+Until then the live pages keep the legacy teal/slate system — do not mix
+tokens between the two.
+
+## Palette (roles, not decoration)
+
+| Token | Hex | Role |
+|---|---|---|
+| Paper | `#FBFAF7` | App background (warm near-white, never cream) |
+| Document | `#FFFFFF` | Card/document surfaces |
+| Ink | `#1C1917` | Text and chrome: headings, buttons, tabs, stamps |
+| Ink-soft | stone-500/400 | Secondary text, labels |
+| Rule | stone-200 | Hairline borders and dividers |
+| ECG red | `#B91C1C` | Risk marks ONLY: score, trace, CI marker, high priority, abnormal flags |
+| Status amber | amber-700/800 | Mock/attention stamps, moderate priority |
+
+Rules: red never colors chrome (no red buttons/links) — it flags data.
+Green is reserved for future "in-range" lab flags. No gradients, no
+glassmorphism, no accent color on decorative elements.
+
+## Type
+
+- **IBM Plex Sans** — UI text (loaded via next/font/google).
+- **IBM Plex Mono** — data: scores, timestamps, IDs, measurements, slugs.
+- Section labels: 11px semibold, uppercase, +0.14em tracking (chart-stamp
+  language). Never set whole paragraphs in caps or mono.
+- Scale: 24–36px page/hero titles, 14px body, 13–11px data/labels.
+
+## Surfaces and structure
+
+- Documents: white, `rounded-md`, 1px stone-200 border, **no shadows**.
+- Section headers: stamp-style label row on a bottom hairline rule.
+- Page: paper background, content column max-w-6xl.
+- Density over decoration: tighter rows, tabular data, real hierarchy.
+
+## Components
+
+- **Stamp**: small-caps mono tag, squared (3px), outlined ink — for types,
+  statuses, badges. Tones: ink, amber, red — outlined, not filled pastels.
+- **Tabs/buttons**: squared 4px; active = ink fill, white text; primary
+  button = ink fill; secondary = ink outline. No pills, no `＋` glyphs.
+- **Section accordion**: label + disclosure chevron on a hairline rule.
+- **ECG strip**: inline SVG rhythm strip (red trace on faint red grid) —
+  the signature detail, used once per page at most, in the risk panel.
+
+## Accessibility
+
+- AA contrast on all text; `focus-visible` rings in ink on all
+  interactives; motion respects `prefers-reduced-motion`.
+
+## Do not
+
+- Add new hues without a role. Color = semantics (risk, status, in-range).
+- Use Tailwind's slate family (cool) — the neutrals are warm (stone).
+- Decorate with the accent color; red flags, it never frames.

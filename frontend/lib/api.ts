@@ -19,15 +19,21 @@
 
 import type {
   AddEntryRequest,
+  Citation,
   Driver,
   Entry,
+  ModelPrediction,
+  Guidance,
   PatientCase,
+  PatientList,
   PatientProfile,
+  PatientSummary,
   RiskAssessment,
   RiskFactor,
   CreateCaseRequest,
   TranscribeResponse,
   TranslateResponse,
+  VisionResponse,
 } from "./types";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8000").replace(/\/+$/, "");
@@ -133,6 +139,32 @@ export async function addEntry(caseId: string, body: AddEntryRequest): Promise<P
   }
 }
 
+/** One page of saved patients, most recently active first (contract: GET /patients). */
+export async function listPatients(
+  params: { q?: string; limit?: number; offset?: number } = {},
+): Promise<PatientList> {
+  const query = new URLSearchParams();
+  if (params.q?.trim()) query.set("q", params.q.trim());
+  query.set("limit", String(params.limit ?? 20));
+  query.set("offset", String(params.offset ?? 0));
+  try {
+    return await request<PatientList>(`/patients?${query.toString()}`);
+  } catch (err) {
+    if (isUnreachable(err)) return mockListPatients(params);
+    throw err;
+  }
+}
+
+/** Every stored model prediction for a patient, all models and cutoff hours (contract: GET /cases/{id}/predictions). */
+export async function getPredictions(caseId: string): Promise<ModelPrediction[]> {
+  try {
+    return await request<ModelPrediction[]>(`/cases/${encodeURIComponent(caseId)}/predictions`);
+  } catch (err) {
+    if (isUnreachable(err)) return [];
+    throw err;
+  }
+}
+
 export async function transcribeAudio(
   file: Blob,
   language: string,
@@ -150,11 +182,32 @@ export async function transcribeAudio(
   }
 }
 
+export async function readImage(file: Blob, filename: string): Promise<VisionResponse> {
+  const form = new FormData();
+  // The filename matters: the server sniffs the container by magic bytes.
+  form.append("file", file, filename);
+  try {
+    return await requestForm<VisionResponse>("/vision", form);
+  } catch (err) {
+    if (isUnreachable(err)) return mockVision();
+    throw err;
+  }
+}
+
 export async function getRisk(caseId: string): Promise<RiskAssessment> {
   try {
     return await request<RiskAssessment>(`/cases/${encodeURIComponent(caseId)}/risk`);
   } catch (err) {
     if (isUnreachable(err)) return mockGetRisk(caseId);
+    throw err;
+  }
+}
+
+export async function getGuidance(caseId: string): Promise<Guidance> {
+  try {
+    return await request<Guidance>(`/cases/${encodeURIComponent(caseId)}/guidance`);
+  } catch (err) {
+    if (isUnreachable(err)) return mockGuidance();
     throw err;
   }
 }
@@ -223,6 +276,19 @@ const MOCK_TRANSCRIPT =
 function mockTranscribe(): TranscribeResponse {
   mockActive = true;
   return { text: MOCK_TRANSCRIPT };
+}
+
+/** Canned vision transcription of a photographed lab report: verbatim
+ *  lab values (high-sensitivity troponin, lipid panel) the way the vision
+ *  model would read them off the printout, ready for clinician review. */
+const MOCK_VISION_TRANSCRIPT =
+  "HIGH-SENSITIVITY TROPONIN I, serial: 12 ng/L at 09:40, 14 ng/L at 12:40 (reference < 20 ng/L; no significant delta). " +
+  "FASTING LIPID PANEL: total cholesterol 6.7 mmol/L, LDL-C 4.9 mmol/L, HDL-C 0.9 mmol/L, triglycerides 2.1 mmol/L. " +
+  "CREATININE 98 µmol/L, HbA1c 5.9%. Reported by Dr. L. Tremblay, Biochemistry, 2026-12-09.";
+
+function mockVision(): VisionResponse {
+  mockActive = true;
+  return { text: MOCK_VISION_TRANSCRIPT };
 }
 
 function mockTranslate(texts: string[]): TranslateResponse {
@@ -373,10 +439,72 @@ function mockAddEntry(caseId: string, body: AddEntryRequest): PatientCase {
   return clone(mockCase);
 }
 
+function mockListPatients(params: { q?: string; limit?: number; offset?: number }): PatientList {
+  mockActive = true;
+  // Only the patient created in this session exists in mock mode.
+  const summaries: PatientSummary[] = mockCase
+    ? [
+        {
+          case_id: mockCase.case_id,
+          name: mockCase.profile.name,
+          age: mockCase.profile.age,
+          sex: mockCase.profile.sex,
+          source: "app",
+          source_ref: null,
+          hospital_num: null,
+          summary: mockCase.entries[0]?.content.slice(0, 140) ?? null,
+          risk_score: mockCase.risk?.score ?? null,
+          risk_model: mockCase.risk?.model ?? null,
+          created_at: mockCase.entries[0]?.created_at ?? new Date().toISOString(),
+          updated_at: mockCase.risk?.assessed_at ?? new Date().toISOString(),
+        },
+      ]
+    : [];
+  const needle = params.q?.trim().toLowerCase() ?? "";
+  const matches = summaries.filter((p) =>
+    needle === "" ? true : `${p.name ?? ""} ${p.summary ?? ""}`.toLowerCase().includes(needle),
+  );
+  const offset = params.offset ?? 0;
+  const limit = params.limit ?? 20;
+  return { items: matches.slice(offset, offset + limit), total: matches.length, limit, offset };
+}
+
 function mockGetRisk(caseId: string): RiskAssessment {
   const patientCase = mockGetCase(caseId);
   if (!patientCase.risk) {
     throw new ApiError(404, `No risk assessment yet for case ${caseId}`);
   }
   return patientCase.risk;
+}
+
+/** Canned guideline context for the mock case's present factors: smoking
+ *  cessation and lipid targets, with the [1]/[2] markers the narrative
+ *  contract requires. Quotes are plausible verbatim-looking excerpts. */
+function mockGuidance(): Guidance {
+  mockActive = true;
+  const citations: Citation[] = [
+    {
+      factor_key: "smoking",
+      quote:
+        "All patients who smoke should be advised to quit and offered a comprehensive cessation intervention combining pharmacotherapy and behavioural support at every opportunity.",
+      source: "mock-guidelines.md",
+      section: "Secondary prevention",
+      url: null,
+    },
+    {
+      factor_key: "hyperlipidemia",
+      quote:
+        "Lipid-lowering therapy should be initiated and titrated to achieve guideline-recommended LDL cholesterol targets, with statin therapy as first-line treatment.",
+      source: "mock-guidelines.md",
+      section: "Secondary prevention",
+      url: null,
+    },
+  ];
+  return {
+    narrative:
+      "For a patient with a documented smoking history, guideline-based care advises complete tobacco cessation, with pharmacotherapy and behavioural support offered at every encounter [1]. " +
+      "For the patient's hyperlipidemia, lipid-lowering therapy should be titrated to reach guideline-recommended LDL cholesterol targets, with statin therapy as first-line treatment [2].",
+    citations,
+    model: "mock",
+  };
 }

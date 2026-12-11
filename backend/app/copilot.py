@@ -162,7 +162,7 @@ def _risk_summary(risk) -> dict:
         "trajectory": [{"hours": p.hours, "probability": p.score} for p in risk.trajectory],
         "evidence_groups_probability_points": risk.driver_groups,
         "top_drivers": [{"input": labels.get(d.feature, d.feature), "value": d.value,
-                         "log_odds": d.contribution} for d in risk.drivers[:10]],
+                         risk.driver_unit: d.contribution} for d in risk.drivers[:10]],
         "missing_evidence": [labels.get(k, k) for k in risk.imputed_fields],
         "caveats": risk.notes,
     }
@@ -182,14 +182,13 @@ def _run_tool(name: str, args: dict, case: PatientCase) -> tuple[list[dict], str
         body = WhatIfRequest(observations=[o for o in args.get("observations") or []
                                            if o.get("key") in OBS_BY_KEY],
                              ecg=args.get("ecg"), as_of_hours=args.get("as_of_hours"))
-        base = case.risk.score if case.risk else None
+        # compare like with like: the live model on the unchanged case at the same cutoff
+        base = ml_tool.what_if(case, WhatIfRequest(as_of_hours=body.as_of_hours)).score
         risk = ml_tool.what_if(case, body)
         out = _risk_summary(risk)
         out["scenario"] = args
         out["current_probability"] = base
-        return ([_doc("scenario", out)],
-                f"Simulated scenario: {base:.0%} -> {risk.score:.0%}" if base is not None
-                else f"Simulated scenario: {risk.score:.0%}")
+        return [_doc("scenario", out)], f"Simulated scenario: {base:.0%} -> {risk.score:.0%}"
     if name == "rank_missing_tests":
         ranked = ml_tool.missing_inputs(case)
         rows = [{"test": m.label, "probability_if_normal_or_low": m.score_low,
