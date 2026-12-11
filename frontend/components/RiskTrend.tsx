@@ -15,7 +15,13 @@ const PLOT_HEIGHT = "h-[clamp(150px,26dvh,270px)]";
 const PERCENT_TICKS = [100, 75, 50, 25, 0];
 
 function formatPoints(value: number): string {
-  return `${value >= 0 ? "+" : "−"}${Math.abs(value).toFixed(1)} pp`;
+  const magnitude = Math.abs(value);
+  // One decimal, widened only while the value would still round to zero: quiet drift bends move the
+  // estimate by a few hundredths of a point, and "0.0" would hide exactly the move their marker
+  // explains. An exact zero stays "0.0".
+  let digits = 1;
+  while (magnitude > 0 && digits < 3 && Number(magnitude.toFixed(digits)) === 0) digits++;
+  return `${value >= 0 ? "+" : "−"}${magnitude.toFixed(digits)} pp`;
 }
 
 const TOLERANCE_HOURS = 0.01; // 36 seconds
