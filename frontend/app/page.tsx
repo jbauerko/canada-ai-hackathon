@@ -377,6 +377,10 @@ export default function Home() {
           <PatientSummaryBar
             profile={caseData.profile}
             description={summaryDescription.text}
+            factors={visibleFactors}
+            risk={primaryRisk}
+            decision={decision}
+            snapshot={snapshot}
             action={
               <div className="flex flex-wrap items-center gap-2">
                 <PatientExport
