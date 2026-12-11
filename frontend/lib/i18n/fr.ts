@@ -7,8 +7,7 @@ import type { Dictionary } from "./en";
 
 export const fr: Dictionary = {
   // --- App chrome (page header, error banner, mock badge) ---
-  eyebrow: "Risque cardiovasculaire",
-  appTitle: "Profil du patient et explorateur de risque",
+  appTitle: "Analyseur de risque cardiovasculaire",
   languageLabel: "Langue",
   mockBadge: "Serveur injoignable — données simulées affichées",
   mockBadgeTitle:
@@ -31,21 +30,16 @@ export const fr: Dictionary = {
 
   // --- Patient sidebar (search, navigation) ---
   menuLabel: "Menu",
+  sidebarCollapse: "Réduire la barre latérale",
+  sidebarResize: "Redimensionner la barre latérale",
   patientsTitle: "Patients",
   searchLabel: "Rechercher des patients",
   searchPlaceholder: "Rechercher par nom, identifiant, plainte ou motif…",
-  patientCount: (total: number) => `${total} ${total === 1 ? "patient" : "patients"}`,
-  patientRange: (from: number, to: number, total: number) => `${from}–${to} sur ${total}`,
   previousPage: "Précédent",
   nextPage: "Suivant",
   noPatientsFound: "Aucun patient ne correspond à votre recherche.",
   noPatientsYet: "Aucun patient enregistré. Ajoutez un nouveau patient pour commencer.",
-  loadingPatients: "Chargement des patients…",
   patientListError: "Impossible de charger la liste des patients.",
-  deletePatient: "Supprimer le patient",
-  deletePatientConfirm: (name: string) =>
-    `Supprimer ${name} ? Le profil, les entrées et l'historique de risque seront définitivement supprimés.`,
-  deletePatientFailed: "Impossible de supprimer le patient — réessayez.",
   openingPatient: "Ouverture…",
   hospitalLabel: (n: number) => `Hôpital ${n}`,
   riskShort: (percent: string) => `Risque ${percent}`,

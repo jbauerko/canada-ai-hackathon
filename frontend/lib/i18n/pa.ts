@@ -7,8 +7,7 @@ import type { Dictionary } from "./en";
 
 export const pa: Dictionary = {
   // --- App chrome (page header, error banner, mock badge) ---
-  eyebrow: "ਦਿਲ ਸਬੰਧੀ ਜੋਖਮ",
-  appTitle: "ਮਰੀਜ਼ ਪ੍ਰੋਫਾਈਲ ਅਤੇ ਜੋਖਮ ਐਕਸਪਲੋਰਰ",
+  appTitle: "ਦਿਲ ਸਬੰਧੀ ਜੋਖਮ ਵਿਸ਼ਲੇਸ਼ਕ",
   languageLabel: "ਭਾਸ਼ਾ",
   mockBadge: "ਬੈਕਐਂਡ ਪਹੁੰਚਯੋਗ ਨਹੀਂ — ਨਕਲੀ ਡਾਟਾ ਵਿਖਾਇਆ ਜਾ ਰਿਹਾ ਹੈ",
   mockBadgeTitle:
@@ -31,21 +30,16 @@ export const pa: Dictionary = {
 
   // --- Patient sidebar (search, navigation) ---
   menuLabel: "ਮੀਨੂ",
+  sidebarCollapse: "ਸਾਈਡਬਾਰ ਲੁਕਾਓ",
+  sidebarResize: "ਸਾਈਡਬਾਰ ਦਾ ਆਕਾਰ ਬਦਲੋ",
   patientsTitle: "ਮਰੀਜ਼",
   searchLabel: "ਮਰੀਜ਼ ਲੱਭੋ",
   searchPlaceholder: "ਨਾਮ, ਆਈਡੀ, ਸ਼ਿਕਾਇਤ ਜਾਂ ਕਾਰਨ ਨਾਲ ਲੱਭੋ…",
-  patientCount: (total: number) => `${total} ਮਰੀਜ਼`,
-  patientRange: (from: number, to: number, total: number) => `${total} ਵਿੱਚੋਂ ${from}–${to}`,
   previousPage: "ਪਿਛਲਾ",
   nextPage: "ਅਗਲਾ",
   noPatientsFound: "ਤੁਹਾਡੀ ਖੋਜ ਨਾਲ ਕੋਈ ਮਰੀਜ਼ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ।",
   noPatientsYet: "ਹਾਲੇ ਕੋਈ ਸੰਭਾਲਿਆ ਮਰੀਜ਼ ਨਹੀਂ ਹੈ। ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਨਵਾਂ ਮਰੀਜ਼ ਸ਼ਾਮਲ ਕਰੋ।",
-  loadingPatients: "ਮਰੀਜ਼ ਲੋਡ ਹੋ ਰਹੇ ਹਨ…",
   patientListError: "ਮਰੀਜ਼ਾਂ ਦੀ ਸੂਚੀ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ।",
-  deletePatient: "ਮਰੀਜ਼ ਹਟਾਓ",
-  deletePatientConfirm: (name: string) =>
-    `${name} ਨੂੰ ਹਟਾਉਣਾ ਹੈ? ਉਹਨਾਂ ਦੀ ਪ੍ਰੋਫਾਈਲ, ਐਂਟਰੀਆਂ ਅਤੇ ਜੋਖਮ ਇਤਿਹਾਸ ਪੱਕੀ ਤਰ੍ਹਾਂ ਹਟ ਜਾਵੇਗਾ।`,
-  deletePatientFailed: "ਮਰੀਜ਼ ਹਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ — ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   openingPatient: "ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…",
   hospitalLabel: (n: number) => `ਹਸਪਤਾਲ ${n}`,
   riskShort: (percent: string) => `ਜੋਖਮ ${percent}`,

@@ -10,8 +10,7 @@
 
 export const en = {
   // --- App chrome (page header, error banner, mock badge) ---
-  eyebrow: "Cardiovascular Risk",
-  appTitle: "Patient Profile & Risk Explorer",
+  appTitle: "Cardiovascular Risk Analyzer",
   languageLabel: "Language",
   mockBadge: "Backend unreachable — showing mock data",
   mockBadgeTitle:
@@ -34,21 +33,16 @@ export const en = {
 
   // --- Patient sidebar (search, navigation) ---
   menuLabel: "Menu",
+  sidebarCollapse: "Hide sidebar",
+  sidebarResize: "Resize sidebar",
   patientsTitle: "Patients",
   searchLabel: "Search patients",
   searchPlaceholder: "Search by name, ID, complaint or reason…",
-  patientCount: (total: number) => `${total} ${total === 1 ? "patient" : "patients"}`,
-  patientRange: (from: number, to: number, total: number) => `${from}–${to} of ${total}`,
   previousPage: "Previous",
   nextPage: "Next",
   noPatientsFound: "No patients match your search.",
   noPatientsYet: "No saved patients yet. Add a new patient to begin.",
-  loadingPatients: "Loading patients…",
   patientListError: "Couldn't load the patient list.",
-  deletePatient: "Delete patient",
-  deletePatientConfirm: (name: string) =>
-    `Delete ${name}? Their profile, entries and risk history will be permanently removed.`,
-  deletePatientFailed: "Couldn't delete the patient — try again.",
   openingPatient: "Opening…",
   hospitalLabel: (n: number) => `Hospital ${n}`,
   riskShort: (percent: string) => `Risk ${percent}`,
