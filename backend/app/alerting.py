@@ -53,7 +53,7 @@ def _evaluate(
             case_id, risk.score, score_before, threshold,
         )
         return
-    message = build_message(case_id, name, trigger_title, risk.score, score_before, threshold)
+    message = build_message(case_id, name, trigger_title, risk.score, score_before)
     status, error = _send(message)
     store.insert_alert(case_id, Alert(
         alert_id=uuid.uuid4().hex,
@@ -86,17 +86,16 @@ def _previous_score(store: CaseStore, case_id: str, risk: RiskAssessment) -> flo
 
 def build_message(
     case_id: str, name: str | None, trigger_title: str, score_after: float,
-    score_before: float | None, threshold: float,
+    score_before: float | None,
 ) -> str:
     """The exact SMS text per the contract: a header line, then the risk
-    details, then the action line. ASCII only, so the message stays GSM-7
-    and one 160-char segment. Null name reads "patient"; a null
-    score_before (the first assessment) drops the "up from" clause."""
+    detail line. ASCII only, so the message stays GSM-7 and one 160-char
+    segment. Null name reads "patient"; a null score_before (the first
+    assessment) drops the "up from" clause."""
     movement = f", up from {score_before}" if score_before is not None else ""
     return (
         f'MI RISK ALERT - {name or "patient"} (case {case_id[:4]})\n'
-        f'Risk {score_after}{movement} after "{trigger_title}". Threshold {threshold}.\n'
-        f'Open the case in MI Risk.'
+        f'Risk {score_after}{movement} after "{trigger_title}".'
     )
 
 

@@ -90,7 +90,7 @@ class RuleTests(AlertingCase):
                          (None, 0.8, 0.7, "skipped"))
         self.assertEqual(alert.trigger_title, "Initial intake")
         self.assertEqual(alert.message, alerting.build_message(case.case_id, "Grace", "Initial intake",
-                                                                0.8, None, 0.7))
+                                                                0.8, None))
 
     def test_below_threshold_never_alerts(self):
         case = self.make(0.3)
@@ -118,21 +118,19 @@ class RuleTests(AlertingCase):
 class MessageTests(AlertingCase):
     def test_message_text(self):
         self.assertEqual(
-            alerting.build_message("f" * 32, "Grace", "Cardiology follow-up", 0.85, 0.55, 0.7),
+            alerting.build_message("f" * 32, "Grace", "Cardiology follow-up", 0.85, 0.55),
             'MI RISK ALERT - Grace (case ffff)\n'
-            'Risk 0.85, up from 0.55 after "Cardiology follow-up". Threshold 0.7.\n'
-            "Open the case in MI Risk.",
+            'Risk 0.85, up from 0.55 after "Cardiology follow-up".',
         )
         self.assertEqual(
-            alerting.build_message("f" * 32, None, "Initial intake", 0.8, None, 0.7),
+            alerting.build_message("f" * 32, None, "Initial intake", 0.8, None),
             'MI RISK ALERT - patient (case ffff)\n'
-            'Risk 0.8 after "Initial intake". Threshold 0.7.\n'
-            "Open the case in MI Risk.",
+            'Risk 0.8 after "Initial intake".',
         )
 
     def test_message_text_is_ascii(self):
         for name in ("Grace", None):
-            message = alerting.build_message("f" * 32, name, "Cardiology follow-up", 0.85, 0.55, 0.7)
+            message = alerting.build_message("f" * 32, name, "Cardiology follow-up", 0.85, 0.55)
             self.assertTrue(message.isascii())
             self.assertLessEqual(len(message), 160)  # GSM-7 keeps one segment
 
