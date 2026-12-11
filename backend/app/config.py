@@ -1,5 +1,7 @@
 """Environment configuration. Secrets only via env vars — never hardcode keys."""
 import os
+from pathlib import Path
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -14,3 +16,8 @@ TRANSLATE_MODEL = os.getenv("COHERE_TRANSLATE_MODEL", "north-small-translate-1.0
 TRANSCRIBE_MODEL = os.getenv("COHERE_TRANSCRIBE_MODEL", "cohere-transcribe-03-2026")
 
 EXPORTED_MODEL_PATH = os.getenv("EXPORTED_MODEL_PATH", "./models/mock_model.json")
+
+# SQLite file holding patients, notes, risk assessments and the structured clinical record
+DATABASE_PATH = os.getenv(
+    "DATABASE_PATH", str(Path(__file__).resolve().parent.parent / "data" / "patients.sqlite3")
+)

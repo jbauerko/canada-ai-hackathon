@@ -21,8 +21,11 @@ import type {
   AddEntryRequest,
   Driver,
   Entry,
+  ModelPrediction,
   PatientCase,
+  PatientList,
   PatientProfile,
+  PatientSummary,
   RiskAssessment,
   RiskFactor,
   CreateCaseRequest,
@@ -129,6 +132,32 @@ export async function addEntry(caseId: string, body: AddEntryRequest): Promise<P
     });
   } catch (err) {
     if (isUnreachable(err)) return mockAddEntry(caseId, body);
+    throw err;
+  }
+}
+
+/** One page of saved patients, most recently active first (contract: GET /patients). */
+export async function listPatients(
+  params: { q?: string; limit?: number; offset?: number } = {},
+): Promise<PatientList> {
+  const query = new URLSearchParams();
+  if (params.q?.trim()) query.set("q", params.q.trim());
+  query.set("limit", String(params.limit ?? 20));
+  query.set("offset", String(params.offset ?? 0));
+  try {
+    return await request<PatientList>(`/patients?${query.toString()}`);
+  } catch (err) {
+    if (isUnreachable(err)) return mockListPatients(params);
+    throw err;
+  }
+}
+
+/** Every stored model prediction for a patient, all models and cutoff hours (contract: GET /cases/{id}/predictions). */
+export async function getPredictions(caseId: string): Promise<ModelPrediction[]> {
+  try {
+    return await request<ModelPrediction[]>(`/cases/${encodeURIComponent(caseId)}/predictions`);
+  } catch (err) {
+    if (isUnreachable(err)) return [];
     throw err;
   }
 }
@@ -371,6 +400,36 @@ function mockAddEntry(caseId: string, body: AddEntryRequest): PatientCase {
   // timestamp moves so the refresh is visible in the risk panel.
   mockCase.risk = { ...mockRisk(now) };
   return clone(mockCase);
+}
+
+function mockListPatients(params: { q?: string; limit?: number; offset?: number }): PatientList {
+  mockActive = true;
+  // Only the patient created in this session exists in mock mode.
+  const summaries: PatientSummary[] = mockCase
+    ? [
+        {
+          case_id: mockCase.case_id,
+          name: mockCase.profile.name,
+          age: mockCase.profile.age,
+          sex: mockCase.profile.sex,
+          source: "app",
+          source_ref: null,
+          hospital_num: null,
+          summary: mockCase.entries[0]?.content.slice(0, 140) ?? null,
+          risk_score: mockCase.risk?.score ?? null,
+          risk_model: mockCase.risk?.model ?? null,
+          created_at: mockCase.entries[0]?.created_at ?? new Date().toISOString(),
+          updated_at: mockCase.risk?.assessed_at ?? new Date().toISOString(),
+        },
+      ]
+    : [];
+  const needle = params.q?.trim().toLowerCase() ?? "";
+  const matches = summaries.filter((p) =>
+    needle === "" ? true : `${p.name ?? ""} ${p.summary ?? ""}`.toLowerCase().includes(needle),
+  );
+  const offset = params.offset ?? 0;
+  const limit = params.limit ?? 20;
+  return { items: matches.slice(offset, offset + limit), total: matches.length, limit, offset };
 }
 
 function mockGetRisk(caseId: string): RiskAssessment {

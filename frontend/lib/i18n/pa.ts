@@ -28,6 +28,26 @@ export const pa: Dictionary = {
   error503: "ਸੇਵਾ ਦਰ-ਸੀਮਿਤ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   errorUnreachable: "ਬੈਕਐਂਡ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
 
+  // --- Patient selection ---
+  selectTab: "ਮੌਜੂਦਾ ਮਰੀਜ਼ ਚੁਣੋ",
+  newTab: "ਨਵਾਂ ਮਰੀਜ਼ ਸ਼ਾਮਲ ਕਰੋ",
+  switchPatient: "ਮਰੀਜ਼ ਬਦਲੋ",
+  selectIntro: "ਕਿਸੇ ਸੰਭਾਲੇ ਹੋਏ ਮਰੀਜ਼ ਨੂੰ ਖੋਲ੍ਹੋ, ਉਸਦੀ ਪ੍ਰੋਫਾਈਲ ਵੇਖੋ ਅਤੇ ਨਵੀਂ ਜਾਣਕਾਰੀ ਜੋੜੋ।",
+  searchLabel: "ਮਰੀਜ਼ ਲੱਭੋ",
+  searchPlaceholder: "ਨਾਮ, ਆਈਡੀ, ਸ਼ਿਕਾਇਤ ਜਾਂ ਕਾਰਨ ਨਾਲ ਲੱਭੋ…",
+  patientCount: (total: number) => `${total} ਮਰੀਜ਼`,
+  patientRange: (from: number, to: number, total: number) => `${total} ਵਿੱਚੋਂ ${from}–${to}`,
+  previousPage: "ਪਿਛਲਾ",
+  nextPage: "ਅਗਲਾ",
+  noPatientsFound: "ਤੁਹਾਡੀ ਖੋਜ ਨਾਲ ਕੋਈ ਮਰੀਜ਼ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ।",
+  noPatientsYet: "ਹਾਲੇ ਕੋਈ ਸੰਭਾਲਿਆ ਮਰੀਜ਼ ਨਹੀਂ ਹੈ। ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਨਵਾਂ ਮਰੀਜ਼ ਸ਼ਾਮਲ ਕਰੋ।",
+  loadingPatients: "ਮਰੀਜ਼ ਲੋਡ ਹੋ ਰਹੇ ਹਨ…",
+  patientListError: "ਮਰੀਜ਼ਾਂ ਦੀ ਸੂਚੀ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ।",
+  openingPatient: "ਖੁੱਲ੍ਹ ਰਿਹਾ ਹੈ…",
+  hospitalLabel: (n: number) => `ਹਸਪਤਾਲ ${n}`,
+  riskShort: (percent: string) => `ਜੋਖਮ ${percent}`,
+  syntheticBadge: "ਸਿੰਥੈਟਿਕ",
+
   // --- Intake form ---
   intakeHeading: "ਨਵਾਂ ਮਰੀਜ਼",
   intakeIntro:
@@ -108,6 +128,8 @@ export const pa: Dictionary = {
   yesValue: "ਹਾਂ",
   noValue: "ਨਹੀਂ",
   driversCaption: "ਚਿੰਨ੍ਹਿਤ ਲੌਗ-ਔਡਸ ਯੋਗਦਾਨ · ਧਨਾਤਮਕ ਮੁੱਲ ਜੋਖਮ ਵਧਾਉਂਦਾ ਹੈ",
+  driversCaptionPoints: "ਪ੍ਰਤੀਸ਼ਤ ਅੰਕਾਂ ਵਿੱਚ ਚਿੰਨ੍ਹਿਤ ਯੋਗਦਾਨ · ਧਨਾਤਮਕ ਮੁੱਲ ਜੋਖਮ ਵਧਾਉਂਦਾ ਹੈ",
+  noIntervalCaption: "ਇਹ ਮਾਡਲ ਸਿਰਫ਼ ਇੱਕ ਬਿੰਦੂ ਅੰਦਾਜ਼ਾ ਦਿੰਦਾ ਹੈ (ਕੋਈ ਭਰੋਸਾ ਅੰਤਰਾਲ ਨਹੀਂ)।",
   imputedNote: (count: number) =>
     `${count} ਅਗਿਆਤ ${
       count === 1 ? "ਇਨਪੁੱਟ" : "ਇਨਪੁੱਟ"

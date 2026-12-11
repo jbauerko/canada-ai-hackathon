@@ -41,18 +41,30 @@ interface Entry {
 
 interface Driver {
   feature: string;         // e.g. "age", "smoking"
-  contribution: number;    // signed log-odds contribution
+  contribution: number;    // signed; log-odds, or percentage points when driver_unit is "probability_points"
   value: number | boolean | null;
 }
 
 interface RiskAssessment {
   score: number;           // 0..1 predicted acute-MI probability
-  ci_lower: number;        // 0..1
-  ci_upper: number;        // 0..1
+  ci_lower: number | null; // 0..1; null when the model gives a point estimate only
+  ci_upper: number | null; // 0..1
   drivers: Driver[];       // sorted by |contribution| desc
+  driver_unit: "log_odds" | "probability_points"; // unit of Driver.contribution
   imputed_fields: string[];// unknown inputs that widened the CI
   model: string;           // "mock" until real artifact lands
   assessed_at: string;     // ISO timestamp
+}
+
+interface ModelPrediction {
+  model: string;           // "embedding" (primary) or "embedding-narrow"
+  cutoff_hours: number;    // 0, 0.5, 1, 2, 3, 4 or 6: only evidence up to this hour is used
+  probability: number;     // calibrated, 0..1
+  baseline: number;        // the model's score with no evidence at that cutoff
+  group_drivers: Record<string, number>;  // evidence group -> signed percentage points; sums to (probability - baseline) x 100
+  top_features: [string, number][];       // the largest single features, same unit
+  artifact_sha256: string; // fingerprint of the model files that produced it
+  computed_at: string;     // ISO timestamp
 }
 
 interface PatientCase {
@@ -61,6 +73,28 @@ interface PatientCase {
   risk_factors: RiskFactor[];   // all tracked factors; highlighted = present
   entries: Entry[];             // oldest first (timeline grows)
   risk: RiskAssessment | null;  // null until first assessment
+}
+
+interface PatientSummary {
+  case_id: string;          // open it with GET /cases/{case_id}
+  name: string | null;
+  age: number | null;
+  sex: Sex;
+  source: string;           // "app" for patients created in the UI; otherwise the imported dataset's name
+  source_ref: string | null;// the dataset's own id for an imported patient
+  hospital_num: number | null;
+  summary: string | null;   // admission reason, or the first 140 chars of the intake note
+  risk_score: number | null;// latest assessment; null until one exists
+  risk_model: string | null;
+  created_at: string;       // ISO timestamp
+  updated_at: string;       // last note or assessment; the list is sorted by this, newest first
+}
+
+interface PatientList {
+  items: PatientSummary[];
+  total: number;            // matches for the query across all pages
+  limit: number;
+  offset: number;
 }
 
 interface TranscribeResponse {
@@ -99,15 +133,49 @@ interface Guidance {
 | POST | `/cases` | `{ name?, age?, sex?, intake_note: string }` | `PatientCase` — creates profile, adds intake entry, extracts risk factors (Cohere), first risk assessment |
 | GET | `/cases/{case_id}` | — | `PatientCase` |
 | POST | `/cases/{case_id}/entries` | `{ type: "visit"\|"lab"\|"diagnostic", title, content }` | `PatientCase` — appends entry, re-extracts/merges factors, re-assesses risk |
+| GET | `/patients?q=&limit=50&offset=0` | — | `PatientList` — the patient picker. `q` (max 100 chars) matches name, case id prefix, source id, admission reason or intake note, case-insensitively; `limit` 1..200; `offset` >= 0 |
 | POST | `/transcribe` | multipart/form-data: `file` (audio recording), `language` (ISO-639-1 code, default `"en"`) | `TranscribeResponse` — dictation: speech-to-text via Cohere Transcribe; the transcript fills the Add-entry form's content for clinician review |
 | POST | `/translate` | `TranslateRequest` | `TranslateResponse` — batched translation for UI display via the Cohere translate model; canonical data stays English |
+| GET | `/cases/{case_id}/predictions` | — | `ModelPrediction[]` — every stored prediction (all models, all cutoff hours); empty for a patient with no structured record |
 | GET | `/cases/{case_id}/risk` | — | `RiskAssessment` |
 | GET | `/cases/{case_id}/guidance` | — | `Guidance` — guideline-context card: retrieves corpus passages for the present factors, Command+ writes the narrative, every citation machine-validated verbatim |
-| GET | `/health` | — | `{ ok: true }` |
+| GET | `/health` | — | `{ ok: true }`; 503 when the patient database is unavailable |
 
-Errors: unknown case → 404; invalid body → 422; upstream Cohere failure → 502; still rate-limited after retries → 503.
+Errors: unknown case → 404; database busy or unavailable → 503; invalid body → 422; upstream Cohere failure → 502; still rate-limited after retries → 503.
 
 ## Behavioral rules
+
+- **Persistence**: cases live in a SQLite database (`DATABASE_PATH`, default
+  `backend/data/patients.sqlite3`), so they survive restarts. The schema is
+  versioned (`app/db.py`); the server refuses to start on a corrupt file, a
+  foreign-key violation, an edited migration, or a database from a newer
+  version. Constraints are enforced by the database itself (age 0..130, sex,
+  one intake note per patient, a factor is only `present` with a quote, score
+  and interval within 0..1).
+- **Writes are atomic**: creating a case or adding an entry stores the note,
+  the merged risk factors and the new assessment in ONE transaction. Cohere
+  extraction runs before any write, so an upstream failure leaves no
+  half-created patient. Every assessment is kept (history); the latest one is
+  returned as `risk`.
+- **Imported patients** (`source` other than `"app"`, from
+  `scripts/import_synthetic.py`) are built from a structured record. Their
+  intake note is rebuilt from it (age/sex, complaint, admission reason,
+  comorbidities on record) and their risk factors are derived from the
+  comorbidity list: a present factor quotes the condition, an absent one quotes
+  the list that omits it, and factors the record does not cover (family
+  history, prior MI, obesity, alcohol use) stay unknown. The structured tables
+  (vitals, labs, ECG, imaging) are stored but not yet exposed by the API.
+- **Precomputed model predictions**: for imported patients, `scripts/score_patients.py` reshapes the structured
+  record into the tables the Second Look models were trained on (`app/model_input.py`: only values with a real
+  counterpart in the model's vocabulary are kept, everything else is dropped and counted, nothing is guessed),
+  runs both models at every cutoff hour, and stores the result in `model_predictions` (one row per patient, model
+  and cutoff; recomputing replaces it). `embedding` is the primary model: its full-window (6 h) prediction is the
+  patient's displayed `risk` (also in the picker's `risk_score`), with `ci_lower`/`ci_upper` null and drivers in
+  percentage points per evidence group. `embedding-narrow` is stored and available at
+  `/cases/{id}/predictions` but not shown. New notes on such a patient do not change the displayed risk yet,
+  because notes cannot be fed to these models until extraction produces their table schema.
+- **No outcome is stored.** Whether a patient actually had an MI is never written to the database. The scoring
+  script reads it from the dataset's label files only to compute the aggregate accuracy report.
 
 - **Extraction** uses Cohere (fast model `north-internal-experimental`,
   structured JSON output) and returns one `RiskFactor` per tracked factor

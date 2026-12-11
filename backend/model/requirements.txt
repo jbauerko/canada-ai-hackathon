@@ -1,7 +1,7 @@
 numpy>=1.26,<3
 pandas>=2.0,<4
-xgboost>=2.1,<4
-scikit-learn>=1.5,<2
+xgboost==3.2.0  # the version the models were trained with
+scikit-learn==1.7.2  # ditto: text_models.joblib is a pickle
 onnxruntime>=1.18,<2
 tokenizers>=0.20,<1
 matplotlib>=3.8,<4

@@ -34,18 +34,31 @@ export interface Entry {
 
 export interface Driver {
   feature: string; // e.g. "age", "smoking"
-  contribution: number; // signed log-odds contribution
+  contribution: number; // signed contribution, in RiskAssessment.driver_unit
   value: number | boolean | null;
 }
 
 export interface RiskAssessment {
   score: number; // 0..1 predicted acute-MI probability
-  ci_lower: number; // 0..1
-  ci_upper: number; // 0..1
+  ci_lower: number | null; // 0..1; null when the model gives a point estimate only
+  ci_upper: number | null; // 0..1
   drivers: Driver[]; // sorted by |contribution| desc
+  driver_unit?: "log_odds" | "probability_points"; // contribution unit; omitted means log_odds
   imputed_fields: string[]; // unknown inputs that widened the CI
   model: string; // "mock" until real artifact lands
   assessed_at: string; // ISO timestamp
+}
+
+/** One model's precomputed risk at one cutoff hour (contract: GET /cases/{id}/predictions). */
+export interface ModelPrediction {
+  model: string;
+  cutoff_hours: number;
+  probability: number;
+  baseline: number; // the model's score with no evidence at that cutoff
+  group_drivers: Record<string, number>; // evidence group -> signed percentage points
+  top_features: [string, number][];
+  artifact_sha256: string;
+  computed_at: string;
 }
 
 export interface PatientCase {
@@ -54,6 +67,30 @@ export interface PatientCase {
   risk_factors: RiskFactor[]; // all tracked factors; highlighted = present
   entries: Entry[]; // oldest first (timeline grows)
   risk: RiskAssessment | null; // null until first assessment
+}
+
+// ---- Patient picker (contract: GET /patients) ----
+
+export interface PatientSummary {
+  case_id: string; // open it with GET /cases/{case_id}
+  name: string | null;
+  age: number | null;
+  sex: Sex;
+  source: string; // "app" for patients created in the UI; otherwise the imported dataset's name
+  source_ref: string | null; // the dataset's own id for an imported patient
+  hospital_num: number | null;
+  summary: string | null; // admission reason, or the start of the intake note
+  risk_score: number | null; // latest assessment, null until one exists
+  risk_model: string | null;
+  created_at: string; // ISO timestamp
+  updated_at: string; // ISO timestamp
+}
+
+export interface PatientList {
+  items: PatientSummary[];
+  total: number; // matches for the query, across all pages
+  limit: number;
+  offset: number;
 }
 
 // ---- Endpoint-specific responses (contract: POST /transcribe) ----

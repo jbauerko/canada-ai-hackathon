@@ -28,6 +28,26 @@ export const fr: Dictionary = {
   error503: "Le service est limité en débit. Veuillez réessayer dans un instant.",
   errorUnreachable: "Impossible de joindre le serveur.",
 
+  // --- Patient selection ---
+  selectTab: "Choisir un patient existant",
+  newTab: "Ajouter un nouveau patient",
+  switchPatient: "Changer de patient",
+  selectIntro: "Ouvrez un patient enregistré pour consulter son profil et ajouter de nouvelles informations.",
+  searchLabel: "Rechercher des patients",
+  searchPlaceholder: "Rechercher par nom, identifiant, plainte ou motif…",
+  patientCount: (total: number) => `${total} ${total === 1 ? "patient" : "patients"}`,
+  patientRange: (from: number, to: number, total: number) => `${from}–${to} sur ${total}`,
+  previousPage: "Précédent",
+  nextPage: "Suivant",
+  noPatientsFound: "Aucun patient ne correspond à votre recherche.",
+  noPatientsYet: "Aucun patient enregistré. Ajoutez un nouveau patient pour commencer.",
+  loadingPatients: "Chargement des patients…",
+  patientListError: "Impossible de charger la liste des patients.",
+  openingPatient: "Ouverture…",
+  hospitalLabel: (n: number) => `Hôpital ${n}`,
+  riskShort: (percent: string) => `Risque ${percent}`,
+  syntheticBadge: "Synthétique",
+
   // --- Intake form ---
   intakeHeading: "Nouveau patient",
   intakeIntro:
@@ -110,6 +130,8 @@ export const fr: Dictionary = {
   yesValue: "oui",
   noValue: "non",
   driversCaption: "Contributions log-odds signées · une valeur positive augmente le risque",
+  driversCaptionPoints: "Contributions signées en points de pourcentage · une valeur positive augmente le risque",
+  noIntervalCaption: "Ce modèle fournit seulement une estimation ponctuelle (pas d'intervalle de confiance).",
   imputedNote: (count: number) =>
     `Basé sur ${count} ${
       count === 1 ? "entrée inconnue" : "entrées inconnues"

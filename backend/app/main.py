@@ -1,27 +1,31 @@
 """FastAPI app: patient cases that grow as information arrives.
 
-Run: .venv/Scripts/uvicorn app.main:app --reload --port 8000
+Run (from backend/): uvicorn app.main:app --reload --port 8000
 """
 from __future__ import annotations
 
 import logging
 import re
+import sqlite3
 import uuid
+from contextlib import asynccontextmanager
 
 from cohere.core import ApiError, ParsingError
 from cohere.errors import BadRequestError, TooManyRequestsError
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from . import agent, config, ml_tool, translate, transcribe
-from .case_store import CaseStore
+from .case_store import CaseNotFound, CaseStore
 from .schemas import (
     CaseCreate,
     Entry,
     EntryCreate,
     EntryType,
-    Extraction,
+    ModelPrediction,
     PatientCase,
+    PatientList,
     PatientProfile,
     RiskAssessment,
     TranscribeResponse,
@@ -30,8 +34,18 @@ from .schemas import (
     utcnow,
 )
 
-app = FastAPI(title="MI Risk Assessment API")
+store = CaseStore(config.DATABASE_PATH)
 logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    version = store.init()  # migrate and verify the patient database before serving requests
+    logger.info("Patient database ready (schema v%d) at %s", version, config.DATABASE_PATH)
+    yield
+
+
+app = FastAPI(title="MI Risk Assessment API", lifespan=lifespan)
 
 MAX_AUDIO_BYTES = 25 * 1024 * 1024  # contract cap: 25 MB
 ISO_639_1 = re.compile(r"^[a-z]{2}$")
@@ -43,16 +57,33 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-store = CaseStore()
+
+@app.exception_handler(sqlite3.OperationalError)
+async def database_unavailable(_: Request, exc: sqlite3.OperationalError) -> JSONResponse:
+    logger.exception("Database error")
+    return JSONResponse(status_code=503, content={"detail": "Patient database unavailable; try again shortly"})
 
 
 @app.get("/health")
 def health() -> dict:
+    store.ping()  # a broken database fails the health check instead of passing it
     return {"ok": True}
+
+
+@app.get("/patients", response_model=PatientList)
+def list_patients(
+    q: str | None = Query(None, max_length=100, description="matches name, id, admission reason, intake note"),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+) -> PatientList:
+    items, total = store.list_patients(q, limit, offset)
+    return PatientList(items=items, total=total, limit=limit, offset=offset)
 
 
 @app.post("/cases", response_model=PatientCase)
 def create_case(body: CaseCreate) -> PatientCase:
+    # Extract first: if Cohere fails nothing has been written, so no half-created patient is left behind.
+    extraction = agent.extract(body.intake_note)
     intake = Entry(
         entry_id=uuid.uuid4().hex,
         type=EntryType.intake,
@@ -60,14 +91,9 @@ def create_case(body: CaseCreate) -> PatientCase:
         content=body.intake_note,
         created_at=utcnow(),
     )
-    case = store.create(
-        profile=PatientProfile(name=body.name, age=body.age, sex=body.sex),
-        intake=intake,
+    return store.create_case(
+        PatientProfile(name=body.name, age=body.age, sex=body.sex), intake, extraction, ml_tool.assess
     )
-    extraction = _extract_and_assess(case.case_id, body.intake_note)
-    if extraction.language is not None:
-        store.set_entry_language(case.case_id, intake.entry_id, extraction.language)
-    return _case_or_404(case.case_id)
 
 
 @app.get("/cases/{case_id}", response_model=PatientCase)
@@ -78,6 +104,7 @@ def get_case(case_id: str) -> PatientCase:
 @app.post("/cases/{case_id}/entries", response_model=PatientCase)
 def add_entry(case_id: str, body: EntryCreate) -> PatientCase:
     _case_or_404(case_id)
+    extraction = agent.extract(body.content)
     entry = Entry(
         entry_id=uuid.uuid4().hex,
         type=EntryType(body.type),
@@ -85,11 +112,10 @@ def add_entry(case_id: str, body: EntryCreate) -> PatientCase:
         content=body.content,
         created_at=utcnow(),
     )
-    store.append_entry(case_id, entry)
-    extraction = _extract_and_assess(case_id, body.content)
-    if extraction.language is not None:
-        store.set_entry_language(case_id, entry.entry_id, extraction.language)
-    return _case_or_404(case_id)
+    try:
+        return store.add_entry(case_id, entry, extraction, ml_tool.assess)
+    except CaseNotFound:
+        raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
 
 
 @app.post("/transcribe", response_model=TranscribeResponse)
@@ -148,22 +174,22 @@ def translate_texts(body: TranslateRequest) -> TranslateResponse:
     return TranslateResponse(translations=translations, model=model)
 
 
+@app.get("/cases/{case_id}/predictions", response_model=list[ModelPrediction])
+def get_predictions(case_id: str) -> list[ModelPrediction]:
+    """Every precomputed model prediction for the patient (all models, all cutoff hours). Empty for a patient who
+    has no structured record to score. The case's own `risk` shows only the primary model's full-window prediction."""
+    predictions = store.get_predictions(case_id)
+    if predictions is None:
+        raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+    return predictions
+
+
 @app.get("/cases/{case_id}/risk", response_model=RiskAssessment)
 def get_risk(case_id: str) -> RiskAssessment:
     case = _case_or_404(case_id)
     if case.risk is None:
         raise HTTPException(status_code=404, detail="No risk assessment yet")
     return case.risk
-
-
-def _extract_and_assess(case_id: str, note: str) -> Extraction:
-    """One extraction call over the new note, merge, re-assess."""
-    extraction = agent.extract(note)
-    store.merge_extraction(case_id, extraction)
-    case = store.get(case_id)
-    assert case is not None
-    store.set_risk(case_id, ml_tool.assess(case))
-    return extraction
 
 
 def _case_or_404(case_id: str) -> PatientCase:

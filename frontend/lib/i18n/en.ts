@@ -31,6 +31,26 @@ export const en = {
   error503: "The service is rate-limited. Please try again shortly.",
   errorUnreachable: "Could not reach the backend.",
 
+  // --- Patient selection ---
+  selectTab: "Select existing patient",
+  newTab: "Add new patient",
+  switchPatient: "Switch patient",
+  selectIntro: "Open a saved patient to review their profile and add new information.",
+  searchLabel: "Search patients",
+  searchPlaceholder: "Search by name, ID, complaint or reason…",
+  patientCount: (total: number) => `${total} ${total === 1 ? "patient" : "patients"}`,
+  patientRange: (from: number, to: number, total: number) => `${from}–${to} of ${total}`,
+  previousPage: "Previous",
+  nextPage: "Next",
+  noPatientsFound: "No patients match your search.",
+  noPatientsYet: "No saved patients yet. Add a new patient to begin.",
+  loadingPatients: "Loading patients…",
+  patientListError: "Couldn't load the patient list.",
+  openingPatient: "Opening…",
+  hospitalLabel: (n: number) => `Hospital ${n}`,
+  riskShort: (percent: string) => `Risk ${percent}`,
+  syntheticBadge: "Synthetic",
+
   // --- Intake form ---
   intakeHeading: "New patient",
   intakeIntro:
@@ -106,6 +126,8 @@ export const en = {
   yesValue: "yes",
   noValue: "no",
   driversCaption: "Signed log-odds contributions · positive raises risk",
+  driversCaptionPoints: "Signed contributions in percentage points · positive raises risk",
+  noIntervalCaption: "This model gives a point estimate only (no confidence interval).",
   imputedNote: (count: number) =>
     `Based on ${count} unknown ${count === 1 ? "input" : "inputs"} (widens the interval):`,
 

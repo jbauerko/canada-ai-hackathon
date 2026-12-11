@@ -28,6 +28,26 @@ export const hi: Dictionary = {
   error503: "सेवा दर-सीमित है। कृपया थोड़ी देर में पुनः प्रयास करें।",
   errorUnreachable: "बैकएंड से संपर्क नहीं हो सका।",
 
+  // --- Patient selection ---
+  selectTab: "मौजूदा मरीज़ चुनें",
+  newTab: "नया मरीज़ जोड़ें",
+  switchPatient: "मरीज़ बदलें",
+  selectIntro: "किसी सहेजे गए मरीज़ को खोलें, उसकी प्रोफ़ाइल देखें और नई जानकारी जोड़ें।",
+  searchLabel: "मरीज़ खोजें",
+  searchPlaceholder: "नाम, आईडी, शिकायत या कारण से खोजें…",
+  patientCount: (total: number) => `${total} मरीज़`,
+  patientRange: (from: number, to: number, total: number) => `${total} में से ${from}–${to}`,
+  previousPage: "पिछला",
+  nextPage: "अगला",
+  noPatientsFound: "आपकी खोज से कोई मरीज़ मेल नहीं खाता।",
+  noPatientsYet: "अभी कोई सहेजा गया मरीज़ नहीं है। शुरू करने के लिए नया मरीज़ जोड़ें।",
+  loadingPatients: "मरीज़ लोड हो रहे हैं…",
+  patientListError: "मरीज़ों की सूची लोड नहीं हो सकी।",
+  openingPatient: "खुल रहा है…",
+  hospitalLabel: (n: number) => `अस्पताल ${n}`,
+  riskShort: (percent: string) => `जोखिम ${percent}`,
+  syntheticBadge: "सिंथेटिक",
+
   // --- Intake form ---
   intakeHeading: "नया रोगी",
   intakeIntro:
@@ -108,6 +128,8 @@ export const hi: Dictionary = {
   yesValue: "हाँ",
   noValue: "नहीं",
   driversCaption: "चिह्नित लॉग-ऑड्स योगदान · धनात्मक मान जोखिम बढ़ाता है",
+  driversCaptionPoints: "प्रतिशत अंकों में चिह्नित योगदान · धनात्मक मान जोखिम बढ़ाता है",
+  noIntervalCaption: "यह मॉडल केवल एक बिंदु अनुमान देता है (कोई विश्वास अंतराल नहीं)।",
   imputedNote: (count: number) =>
     `${count} अज्ञात ${count === 1 ? "इनपुट" : "इनपुट"} पर आधारित (अंतराल चौड़ा करता है):`,
 
