@@ -259,6 +259,6 @@ class QueueTests(unittest.TestCase):
             return [(patient, "embedding", 0, .9, .05, {}, [], "b" * 64, utcnow())]
 
         with mock.patch.object(live_scoring, "_run", side_effect=concurrent_update):
-            live_scoring.run_pending(self.store)
+            live_scoring.run_pending(self.store, settle_seconds=0)
         self.assertEqual(live_scoring.status(self.store, patient), {"status": "pending", "revision": 2})
         self.assertAlmostEqual(self.store.get_predictions(patient)[0].probability, .2)

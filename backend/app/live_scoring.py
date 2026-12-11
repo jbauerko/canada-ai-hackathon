@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import logging
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -16,6 +16,11 @@ from .hdn_schema import ECG_COLUMNS, ECG_VALUES, LAB_UNITS
 from .schemas import utcnow
 
 logger = logging.getLogger(__name__)
+
+# A burst of saves (a multi-document upload is a dozen writes) must become ONE scoring run. A job is only picked up once
+# it has been quiet this long: a run that started mid-burst would have its result discarded when the next save bumped the
+# revision, and the whole run would be paid for twice.
+SETTLE_SECONDS = 4.0
 
 
 class LabEvidence(BaseModel):
@@ -167,11 +172,13 @@ def _run(store: CaseStore, case_id: str, source: str, presentation: str) -> list
         return rows
 
 
-def run_pending(store: CaseStore) -> None:
+def run_pending(store: CaseStore, settle_seconds: float = SETTLE_SECONDS) -> None:
+    quiet_before = (utcnow() - timedelta(seconds=settle_seconds)).isoformat()
     with store._conn() as conn:
         job = conn.execute(
             """SELECT j.patient_id,j.revision,p.source,p.presentation_time FROM score_jobs j
-               JOIN patients p ON p.id=j.patient_id WHERE j.status='pending' ORDER BY j.updated_at LIMIT 1"""
+               JOIN patients p ON p.id=j.patient_id WHERE j.status='pending' AND j.updated_at <= ?
+               ORDER BY j.updated_at LIMIT 1""", (quiet_before,),
         ).fetchone()
     if job is None:
         return
