@@ -371,6 +371,7 @@ export const pa: Dictionary = {
   scrubChangeDetails: "ਚੁਣੇ ਸਮੇਂ ਦੇ ਵੇਰਵੇ",
   scrubFollowChanges: "ਸਭ ਤੋਂ ਨਵਾਂ ਬਦਲਾਅ ਵੇਖੋ",
   scrubTitle: (elapsed: string) => `ਟ੍ਰਾਇਏਜ ਤੋਂ ${elapsed} ਬਾਅਦ ਮਰੀਜ਼ ਦੀ ਹਾਲਤ`,
+  scrubTitleLastUpdate: "ਆਖਰੀ ਜਾਣਕਾਰੀ ਅਪਡੇਟ ਉੱਤੇ ਮਰੀਜ਼ ਦੀ ਹਾਲਤ",
   scrubSubtitle: "ਸਿਰਫ਼ ਉਹੀ ਜੋ ਇਸ ਪਲ ਤੱਕ ਪਤਾ ਸੀ — ਨਤੀਜਾ ਉਪਲਬਧ ਹੋਣ ਤੇ ਹੀ ਦਿਸਦਾ ਹੈ",
   scrubComplaint: "ਪੇਸ਼ ਕੀਤੀ ਸ਼ਿਕਾਇਤ",
   scrubReasons: "ਦਾਖਲੇ ਦਾ ਕਾਰਨ",
@@ -416,7 +417,6 @@ export const pa: Dictionary = {
   scrubNow: "ਅੰਤ",
   cohortClock: "ਕੋਹੋਰਟ ਘੜੀ",
   scrubBeforeTriage: "ਇਸ ਸਮੇਂ ਇਸ ਮਰੀਜ਼ ਦੀ ਟ੍ਰਾਇਏਜ਼ ਅਜੇ ਤੱਕ ਨਹੀਂ ਹੋਈ।",
-  scrubLastScored: "ਆਖਰੀ ਅੰਕਿਤ ਪਲ — ਘੜੀ ਇਸ ਤੋਂ ਅੱਗੇ ਨਿਕਲ ਚੁੱਕੀ ਹੈ।",
   scrubError: "ਇਸ ਪਲ ਦਾ ਮਰੀਜ਼ ਡੇਟਾ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
   scrubLoading: "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…",
 };

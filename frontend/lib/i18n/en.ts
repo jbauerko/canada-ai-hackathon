@@ -369,6 +369,7 @@ export const en = {
   scrubChangeDetails: "Details at the selected cutoff",
   scrubFollowChanges: "Follow latest change",
   scrubTitle: (elapsed: string) => `Patient at ${elapsed}`,
+  scrubTitleLastUpdate: "Patient at last information update",
   scrubSubtitle: "Only what was known at this moment — a result appears once it is available",
   scrubComplaint: "Presenting complaint",
   scrubReasons: "Admission reason",
@@ -414,7 +415,6 @@ export const en = {
   scrubNow: "End",
   cohortClock: "Cohort clock",
   scrubBeforeTriage: "This patient has not been triaged yet at this time.",
-  scrubLastScored: "Last scored moment — the clock is past it",
   scrubError: "Could not load the patient at this moment.",
   scrubLoading: "Loading…",
 };

@@ -373,6 +373,7 @@ export const fr: Dictionary = {
   scrubChangeDetails: "Détails à l’heure sélectionnée",
   scrubFollowChanges: "Suivre le dernier changement",
   scrubTitle: (elapsed: string) => `Patient à ${elapsed} du triage`,
+  scrubTitleLastUpdate: "Patient à la dernière mise à jour de l'information",
   scrubSubtitle: "Seulement ce qui était connu à ce moment — un résultat apparaît dès qu'il est disponible",
   scrubComplaint: "Motif de consultation",
   scrubReasons: "Motif d'admission",
@@ -418,7 +419,6 @@ export const fr: Dictionary = {
   scrubNow: "Fin",
   cohortClock: "Horloge de la cohorte",
   scrubBeforeTriage: "Ce patient n'a pas encore été trié à ce moment.",
-  scrubLastScored: "Dernier moment évalué — l'horloge l'a dépassé.",
   scrubError: "Impossible de charger le patient à ce moment.",
   scrubLoading: "Chargement…",
 };

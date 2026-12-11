@@ -35,6 +35,7 @@ import { PatientSidebar } from "@/components/PatientSidebar";
 import { PatientExport } from "@/components/PatientExport";
 import { PatientSummaryBar } from "@/components/PatientSummaryBar";
 import { usePatientBrief } from "@/lib/usePatientBrief";
+import { usePatientDescription } from "@/lib/usePatientDescription";
 import { RiskPanel } from "@/components/RiskPanel";
 import { ReviewControls } from "@/components/ReviewControls";
 import { ReviewedEvidence } from "@/components/ReviewedEvidence";
@@ -183,6 +184,12 @@ export default function Home() {
   const visibleFactors = caseData?.risk_factors.filter(({ updated_at }) => clock.asOf === null ||
     Date.parse(updated_at) <= clock.asOf) ?? [];
   const brief = usePatientBrief(caseData?.case_id ?? null, caseData?.profile ?? null, visibleFactors ?? [], clock.asOf !== null);
+  // The summary bar's sentence: age, sex, admission reasons and the complaint through Cohere, cached.
+  const summaryDescription = usePatientDescription(
+    caseData?.case_id ?? null,
+    caseData?.profile ?? null,
+    `${caseData?.entries.length ?? 0}:${caseData?.presenting_complaint ?? ""}`,
+  );
 
   /** Source-text → translated-text for clinical content in the active locale. */
   const translations = useTranslations(caseData, locale);
@@ -370,10 +377,7 @@ export default function Home() {
         <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
           <PatientSummaryBar
             profile={caseData.profile}
-            factors={visibleFactors}
-            risk={primaryRisk}
-            decision={decision}
-            snapshot={snapshot}
+            description={summaryDescription.text}
             onCopy={() => setCopyRequest((value) => value + 1)}
             action={
               <div className="flex flex-wrap items-center gap-2">

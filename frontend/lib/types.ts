@@ -267,6 +267,11 @@ export interface PatientBrief {
   text: string; // canonical English — age, sex and the documented findings in natural prose; translated for display
 }
 
+/** The one-sentence patient description for the summary bar (contract: GET /cases/{id}/description). */
+export interface PatientDescription {
+  text: string; // canonical English — age, sex, admission reasons and presenting complaint in one sentence; translated for display
+}
+
 export interface Guidance {
   narrative: string; // guideline context for the clinician; claims carry markers [1]..[n]
   citations: Citation[]; // citations[i] backs marker [i+1]; quotes verbatim, machine-validated

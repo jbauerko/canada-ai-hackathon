@@ -17,6 +17,10 @@ import { formatPercent, formatTimestamp } from "./ui";
 /** Drivers that show directly; the rest stay one disclosure away. */
 const VISIBLE_DRIVERS = 10;
 
+/** Contributions above this many points are the big movers: bold label, elaboration beneath. The
+ *  smaller drivers carry no elaboration row — their recorded values ride the hover tooltip. */
+const MAJOR_CONTRIBUTION = 6;
+
 function DriverRow({
   driver,
   maxAbs,
@@ -35,6 +39,7 @@ function DriverRow({
   const { locale, t } = useI18n();
   const width = maxAbs > 0 ? (Math.abs(driver.contribution) / maxAbs) * 100 : 0;
   const increases = driver.contribution >= 0;
+  const major = Math.abs(driver.contribution) > MAJOR_CONTRIBUTION;
   const values = evidence.length > 0
     ? evidence
     : [driver.value == null
@@ -43,17 +48,23 @@ function DriverRow({
         ? (driver.value ? t("yesValue") : t("noValue"))
         : String(driver.value)];
   const label = driverTerms[locale][driver.feature] ?? driver.feature;
+  // Below the threshold the elaboration moves into the tooltip; the row keeps its height.
+  const hover = major
+    ? source
+    : [values.join(" · "), source].filter(Boolean).join(" — ") || undefined;
   return (
-    <li className="text-xs" title={source}>
+    <li className="text-xs" title={hover}>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="min-w-0 break-words font-medium text-stone-800">{label}</span>
-        <span className={`shrink-0 font-mono ${increases ? "text-stone-800" : "text-stone-600"}`}>
+        <span className={`min-w-0 break-words ${major ? "font-semibold text-stone-900" : "font-medium text-stone-800"}`}>
+          {label}
+        </span>
+        <span className={`shrink-0 font-mono ${major ? "font-semibold " : ""}${increases ? "text-stone-800" : "text-stone-600"}`}>
           {increases ? "+" : ""}{driver.contribution.toFixed(2)}{inPoints ? " pp" : ""}
         </span>
       </div>
-      {/* The recorded value reads under the label — one line of text, or
-          bullets when the driver carries more than one recorded value. */}
-      {values.length === 1 ? (
+      {/* The recorded value reads under the label — but only for the big movers; one line of text,
+          or bullets when the driver carries more than one recorded value. */}
+      {major && (values.length === 1 ? (
         <p className="mt-0.5 text-stone-600">{values[0]}</p>
       ) : (
         <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-stone-600">
@@ -61,10 +72,14 @@ function DriverRow({
             <li key={value}>{value}</li>
           ))}
         </ul>
-      )}
+      ))}
       <div className="mt-1 h-[3px] border-t border-dotted border-stone-300" aria-hidden="true">
         <div
-          className={`-mt-[2px] h-[3px] transition-[width] ${increases ? "bg-stone-800" : "bg-stone-400"}`}
+          className={`-mt-[2px] h-[3px] transition-[width] ${
+            major
+              ? increases ? "bg-stone-900" : "bg-stone-600"
+              : increases ? "bg-stone-800" : "bg-stone-400"
+          }`}
           style={{ width: `${width}%` }}
         />
       </div>

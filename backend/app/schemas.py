@@ -332,6 +332,12 @@ class BriefResponse(BaseModel):
     text: str
 
 
+class DescriptionResponse(BaseModel):
+    """The one-sentence patient description for the summary bar: age, sex, admission reasons and the
+    presenting complaint as natural prose. Canonical English; the client translates for display."""
+    text: str
+
+
 class Citation(BaseModel):
     factor_key: str | None = None  # tracked factor key this passage speaks to, or null for general context
     quote: str  # verbatim excerpt of a retrieved guideline chunk (machine-validated)

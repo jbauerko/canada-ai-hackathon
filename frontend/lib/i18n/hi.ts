@@ -371,6 +371,7 @@ export const hi: Dictionary = {
   scrubChangeDetails: "चुने हुए समय का विवरण",
   scrubFollowChanges: "सबसे नया बदलाव देखें",
   scrubTitle: (elapsed: string) => `ट्रायेज के ${elapsed} बाद मरीज़ की स्थिति`,
+  scrubTitleLastUpdate: "अंतिम जानकारी अपडेट पर मरीज़ की स्थिति",
   scrubSubtitle: "केवल वही जो इस क्षण तक ज्ञात था — परिणाम उपलब्ध होने पर ही दिखता है",
   scrubComplaint: "प्रस्तुत शिकायत",
   scrubReasons: "भर्ती का कारण",
@@ -416,7 +417,6 @@ export const hi: Dictionary = {
   scrubNow: "अंत",
   cohortClock: "कोहॉर्ट घड़ी",
   scrubBeforeTriage: "इस समय पर इस मरीज़ का ट्रायेज अभी तक नहीं हुआ है।",
-  scrubLastScored: "अंतिम अंकांकित क्षण — घड़ी इससे आगे निकल चुकी है।",
   scrubError: "इस क्षण का रोगी डेटा लोड नहीं हो सका।",
   scrubLoading: "लोड हो रहा है…",
 };
