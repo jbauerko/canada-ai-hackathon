@@ -315,7 +315,11 @@ export default function Home() {
       )}
 
       {showIntake ? (
-        <IntakeForm onSubmit={handleCreate} onAttach={handleAttachTriage} busy={intakeBusy} />
+        // The shell locks to one screen at lg (main is overflow-hidden), so the
+        // tall intake form scrolls in its own column, like the profile columns.
+        <div className="w-full lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
+          <IntakeForm onSubmit={handleCreate} onAttach={handleAttachTriage} busy={intakeBusy} />
+        </div>
       ) : !caseData || beforeTriage ? (
         <BlankPatientBoard status={
           (!caseData && selectBusy) ? t("loadingProfile")
