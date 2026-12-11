@@ -354,7 +354,7 @@ export const pa: Dictionary = {
   clockOccupancyLegend: "ਦਾਖ਼ਲ ਮਰੀਜ਼ਾਂ ਦੀ ਸਿਮੂਲੇਟ ਕੀਤੀ ਗਿਣਤੀ",
   clockOccupancyPeak: (count: number) => `ਵੱਧ ਤੋਂ ਵੱਧ ${count}`,
   scrubBeforeTriage: "ਇਸ ਸਮੇਂ ਇਸ ਮਰੀਜ਼ ਦੀ ਟ੍ਰਾਇਏਜ਼ ਅਜੇ ਤੱਕ ਨਹੀਂ ਹੋਈ।",
-  scrubLastScored: "ਇਹ ਇਸ ਮਰੀਜ਼ ਦਾ ਆਖਰੀ ਅੰਕਿਤ ਪਲ ਹੈ — ਘੜੀ ਇਸ ਤੋਂ ਅੱਗੇ ਨਿਕਲ ਚੁੱਕੀ ਹੈ।",
+  scrubLastScored: "ਆਖਰੀ ਅੰਕਿਤ ਪਲ — ਘੜੀ ਇਸ ਤੋਂ ਅੱਗੇ ਨਿਕਲ ਚੁੱਕੀ ਹੈ।",
   scrubError: "ਇਸ ਪਲ ਦਾ ਮਰੀਜ਼ ਡੇਟਾ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
   scrubLoading: "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…",
 };

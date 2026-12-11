@@ -352,7 +352,7 @@ export const en = {
   clockOccupancyLegend: "Simulated occupancy by patient count",
   clockOccupancyPeak: (count: number) => `${count} peak`,
   scrubBeforeTriage: "This patient has not been triaged yet at this time.",
-  scrubLastScored: "This is the patient's last scored moment — the clock is past it",
+  scrubLastScored: "Last scored moment — the clock is past it",
   scrubError: "Could not load the patient at this moment.",
   scrubLoading: "Loading…",
 };
