@@ -62,17 +62,9 @@ function DriverRow({
           {increases ? "+" : ""}{driver.contribution.toFixed(2)}{inPoints ? " pp" : ""}
         </span>
       </div>
-      {/* The recorded value reads under the label — but only for the big movers; one line of text,
-          or bullets when the driver carries more than one recorded value. */}
-      {major && (values.length === 1 ? (
-        <p className="mt-0.5 text-stone-600">{values[0]}</p>
-      ) : (
-        <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-stone-600">
-          {values.map((value) => (
-            <li key={value}>{value}</li>
-          ))}
-        </ul>
-      ))}
+      {/* The recorded value reads under the label — but only for the big movers — inline,
+          values joined by middots even when the driver carries more than one. */}
+      {major && <p className="mt-0.5 text-stone-600">{values.join(" · ")}</p>}
       <div className="mt-1 h-[3px] border-t border-dotted border-stone-300" aria-hidden="true">
         <div
           className={`-mt-[2px] h-[3px] transition-[width] ${
@@ -248,10 +240,11 @@ export function RiskPanel({
       </div>
 
       {/* The explanation is on the board, not behind a click: the big movers
-          show directly in full cells, the smaller drivers pack into the
-          half-spaces they leave — one column when an odd count of majors
-          frees a single cell, both columns when the majors end evenly — and
-          everything past the top ten stays one disclosure away. */}
+          show directly in full cells, the smaller drivers flow horizontally
+          through the space they leave — wrapped inside the one free cell when
+          an odd count of majors frees a single half-space, across the full
+          width when the majors end evenly — and everything past the top ten
+          stays one disclosure away. */}
       <div className="mt-4">
         <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">{t("topDrivers")}</h3>
         <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
@@ -260,7 +253,7 @@ export function RiskPanel({
           ))}
           {minorDrivers.length > 0 && (
             <li className={`min-w-0 ${majorDrivers.length % 2 === 0 ? "sm:col-span-2" : ""}`}>
-              <ul className={`grid gap-x-6 gap-y-1 ${majorDrivers.length % 2 === 0 ? "sm:grid-cols-2" : "grid-cols-1"}`}>
+              <ul className="flex flex-wrap gap-x-6 gap-y-1.5">
                 {minorDrivers.map((driver) => (
                   <DriverRow key={driver.feature} {...rowProps(driver)} />
                 ))}
