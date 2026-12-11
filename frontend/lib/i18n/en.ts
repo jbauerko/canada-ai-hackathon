@@ -32,11 +32,9 @@ export const en = {
   error503: "The service is rate-limited. Please try again shortly.",
   errorUnreachable: "Could not reach the backend.",
 
-  // --- Patient selection ---
-  selectTab: "Select existing patient",
-  newTab: "Add new patient",
-  switchPatient: "Switch patient",
-  selectIntro: "Open a saved patient to review their profile and add new information.",
+  // --- Patient sidebar (search, navigation) ---
+  menuLabel: "Menu",
+  patientsTitle: "Patients",
   searchLabel: "Search patients",
   searchPlaceholder: "Search by name, ID, complaint or reason…",
   patientCount: (total: number) => `${total} ${total === 1 ? "patient" : "patients"}`,
@@ -51,6 +49,8 @@ export const en = {
   hospitalLabel: (n: number) => `Hospital ${n}`,
   riskShort: (percent: string) => `Risk ${percent}`,
   syntheticBadge: "Synthetic",
+  switchMockConfirm:
+    "Switch patients? The open profile exists only in this browser and will be lost.",
 
   // --- Intake form ---
   intakeHeading: "New patient",

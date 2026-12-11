@@ -29,11 +29,9 @@ export const pa: Dictionary = {
   error503: "ਸੇਵਾ ਦਰ-ਸੀਮਿਤ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   errorUnreachable: "ਬੈਕਐਂਡ ਨਾਲ ਸੰਪਰਕ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
 
-  // --- Patient selection ---
-  selectTab: "ਮੌਜੂਦਾ ਮਰੀਜ਼ ਚੁਣੋ",
-  newTab: "ਨਵਾਂ ਮਰੀਜ਼ ਸ਼ਾਮਲ ਕਰੋ",
-  switchPatient: "ਮਰੀਜ਼ ਬਦਲੋ",
-  selectIntro: "ਕਿਸੇ ਸੰਭਾਲੇ ਹੋਏ ਮਰੀਜ਼ ਨੂੰ ਖੋਲ੍ਹੋ, ਉਸਦੀ ਪ੍ਰੋਫਾਈਲ ਵੇਖੋ ਅਤੇ ਨਵੀਂ ਜਾਣਕਾਰੀ ਜੋੜੋ।",
+  // --- Patient sidebar (search, navigation) ---
+  menuLabel: "ਮੀਨੂ",
+  patientsTitle: "ਮਰੀਜ਼",
   searchLabel: "ਮਰੀਜ਼ ਲੱਭੋ",
   searchPlaceholder: "ਨਾਮ, ਆਈਡੀ, ਸ਼ਿਕਾਇਤ ਜਾਂ ਕਾਰਨ ਨਾਲ ਲੱਭੋ…",
   patientCount: (total: number) => `${total} ਮਰੀਜ਼`,
@@ -48,6 +46,8 @@ export const pa: Dictionary = {
   hospitalLabel: (n: number) => `ਹਸਪਤਾਲ ${n}`,
   riskShort: (percent: string) => `ਜੋਖਮ ${percent}`,
   syntheticBadge: "ਸਿੰਥੈਟਿਕ",
+  switchMockConfirm:
+    "ਮਰੀਜ਼ ਬਦਲੋ? ਖੁੱਲ੍ਹੀ ਪ੍ਰੋਫਾਈਲ ਸਿਰਫ਼ ਇਸ ਬਰਾਊਜ਼ਰ ਵਿੱਚ ਮੌਜੂਦ ਹੈ ਅਤੇ ਖੁੱਸ ਜਾਵੇਗੀ।",
 
   // --- Intake form ---
   intakeHeading: "ਨਵਾਂ ਮਰੀਜ਼",

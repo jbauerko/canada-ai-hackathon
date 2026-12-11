@@ -29,11 +29,9 @@ export const fr: Dictionary = {
   error503: "Le service est limité en débit. Veuillez réessayer dans un instant.",
   errorUnreachable: "Impossible de joindre le serveur.",
 
-  // --- Patient selection ---
-  selectTab: "Choisir un patient existant",
-  newTab: "Ajouter un nouveau patient",
-  switchPatient: "Changer de patient",
-  selectIntro: "Ouvrez un patient enregistré pour consulter son profil et ajouter de nouvelles informations.",
+  // --- Patient sidebar (search, navigation) ---
+  menuLabel: "Menu",
+  patientsTitle: "Patients",
   searchLabel: "Rechercher des patients",
   searchPlaceholder: "Rechercher par nom, identifiant, plainte ou motif…",
   patientCount: (total: number) => `${total} ${total === 1 ? "patient" : "patients"}`,
@@ -48,6 +46,8 @@ export const fr: Dictionary = {
   hospitalLabel: (n: number) => `Hôpital ${n}`,
   riskShort: (percent: string) => `Risque ${percent}`,
   syntheticBadge: "Synthétique",
+  switchMockConfirm:
+    "Changer de patient ? Le profil ouvert n'existe que dans ce navigateur et sera perdu.",
 
   // --- Intake form ---
   intakeHeading: "Nouveau patient",

@@ -29,11 +29,9 @@ export const hi: Dictionary = {
   error503: "सेवा दर-सीमित है। कृपया थोड़ी देर में पुनः प्रयास करें।",
   errorUnreachable: "बैकएंड से संपर्क नहीं हो सका।",
 
-  // --- Patient selection ---
-  selectTab: "मौजूदा मरीज़ चुनें",
-  newTab: "नया मरीज़ जोड़ें",
-  switchPatient: "मरीज़ बदलें",
-  selectIntro: "किसी सहेजे गए मरीज़ को खोलें, उसकी प्रोफ़ाइल देखें और नई जानकारी जोड़ें।",
+  // --- Patient sidebar (search, navigation) ---
+  menuLabel: "मेनू",
+  patientsTitle: "मरीज़",
   searchLabel: "मरीज़ खोजें",
   searchPlaceholder: "नाम, आईडी, शिकायत या कारण से खोजें…",
   patientCount: (total: number) => `${total} मरीज़`,
@@ -48,6 +46,8 @@ export const hi: Dictionary = {
   hospitalLabel: (n: number) => `अस्पताल ${n}`,
   riskShort: (percent: string) => `जोखिम ${percent}`,
   syntheticBadge: "सिंथेटिक",
+  switchMockConfirm:
+    "मरीज़ बदलें? खुला प्रोफ़ाइल केवल इस ब्राउज़र में मौजूद है और खो जाएगा।",
 
   // --- Intake form ---
   intakeHeading: "नया रोगी",
