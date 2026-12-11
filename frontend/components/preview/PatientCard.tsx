@@ -10,7 +10,7 @@
  */
 
 import type { PatientProfile, RiskFactor } from "@/lib/types";
-import { ChartSection } from "./chart";
+import { ChartSection } from "../chart";
 
 // TODO(i18n): "Unnamed patient", "years", "Male"/"Female", the factor-count
 // summary and the "Not documented" line all need i18n keys in production.
@@ -42,27 +42,46 @@ export function PatientCard({
         </p>
       </div>
 
-      <div className="mt-5 border-t border-stone-100 pt-4">
+      <div className="mt-6">
         <p className="text-xs text-stone-500">
           <span className="font-semibold text-stone-700">
             {present.length} of {factors.length}
           </span>{" "}
-          tracked factors identified
+          factors
         </p>
-        <ul className="mt-3 space-y-1.5">
+        {/* Each factor row discloses its verbatim provenance on click —
+            evidence is discoverable, not thrown at the reader. */}
+        <ul className="mt-2">
           {present.map((factor) => (
-            <li key={factor.key} className="flex items-baseline gap-2.5">
-              {/* A risk mark, not decoration: red flags this factor. */}
-              <span
-                className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-red-700"
-                aria-hidden="true"
-              />
-              <p className="min-w-0 text-sm text-stone-800">
-                {factor.label}
-                {factor.value !== null && (
-                  <span className="ml-1.5 text-xs text-stone-500">{factor.value}</span>
+            <li key={factor.key}>
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-baseline gap-2.5 py-2 [&::-webkit-details-marker]:hidden">
+                  {/* A risk mark, not decoration: red flags this factor. */}
+                  <span
+                    className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-red-700"
+                    aria-hidden="true"
+                  />
+                  <p className="min-w-0 flex-1 text-sm text-stone-800">
+                    {factor.label}
+                    {factor.value !== null && (
+                      <span className="ml-1.5 text-xs text-stone-500">{factor.value}</span>
+                    )}
+                  </p>
+                  {factor.quote !== null && (
+                    <span
+                      className="shrink-0 text-[10px] text-stone-300 transition-transform group-open:rotate-90"
+                      aria-hidden="true"
+                    >
+                      ▸
+                    </span>
+                  )}
+                </summary>
+                {factor.quote !== null && (
+                  <blockquote className="mb-2 border-l-2 border-red-800 pl-3 text-sm italic text-stone-600">
+                    &ldquo;{factor.quote}&rdquo;
+                  </blockquote>
                 )}
-              </p>
+              </details>
             </li>
           ))}
         </ul>

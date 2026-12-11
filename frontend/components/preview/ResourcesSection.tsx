@@ -12,7 +12,7 @@
 import { useState, type FormEvent } from "react";
 import type { AddEntryRequest, AddEntryType, Entry, EntryType, PatientProfile } from "@/lib/types";
 import { RESOURCE_TEMPLATES } from "@/lib/preview-data";
-import { ChartSection, Stamp } from "./chart";
+import { ChartSection, Stamp } from "../chart";
 
 // TODO(i18n): English-only strings for the design mock. The production
 // rebuild wires every user-facing string in this file (filters, buttons,
@@ -138,11 +138,11 @@ export function ResourcesSection({
       {visible.length === 0 ? (
         <p className="mt-5 text-sm text-stone-400">No resources of this type yet.</p>
       ) : (
-        <ol className="mt-5 divide-y divide-stone-100">
+        <ol className="mt-5 space-y-4">
           {visible.map((entry) => {
             const isExpanded = expanded[entry.entry_id] === true;
             return (
-              <li key={entry.entry_id} className="py-3 first:pt-0 last:pb-0">
+              <li key={entry.entry_id}>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                   <Stamp>{TYPE_STAMPS[entry.type]}</Stamp>
                   <h3 className="text-sm font-semibold text-stone-900">{entry.title}</h3>
@@ -171,7 +171,7 @@ export function ResourcesSection({
       )}
 
       {/* Add-resource block */}
-      <div className="mt-5 border-t border-stone-200 pt-4">
+      <div className="mt-5">
         <button
           type="button"
           onClick={() => setFormOpen((open) => !open)}

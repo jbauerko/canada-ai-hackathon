@@ -1,17 +1,25 @@
 "use client";
 
 /**
- * Single-page patient profile: an explainable heart-attack risk system.
- * The AppShell keeps the patient sidebar (searchable saved-patient list,
- * GET /patients) permanently beside the content: selecting a patient loads
- * their profile, "New patient" returns to the intake form. On intake the
- * profile highlights risk factors; adding new information (visit / lab /
- * diagnostic) grows the timeline and refreshes the risk assessment. Falls
- * back to the in-file mock adapter when the backend is unreachable (see
- * lib/api.ts). The UI locale is driven by the LocaleProvider (lib/i18n);
- * when a non-English locale is active, clinical content (entry contents,
- * factor values) is translated via POST /translate — canonical English
- * renders until the swap.
+ * Single-page patient profile, printed-chart edition (DESIGN.md,
+ * components/chart.tsx). The risk document leads — the score is the story —
+ * with each trained model's panel side by side when several have scored the
+ * patient, then the add-information action, the snapshot of the moment the
+ * time slider is on, the patient face sheet beside the timeline that
+ * produced the score, and guideline context last. The AppShell keeps the
+ * patient sidebar (searchable saved-patient list, GET /patients, with a
+ * delete action) permanently beside the content: selecting a patient loads
+ * their profile, "New patient" returns to the intake form.
+ *
+ * Patients with a time-resolved record can be scrubbed through their first
+ * hours (useTimeScrub + the pinned TimeSlider): away from the latest moment
+ * the risk panels follow the slider instead of the full-window score.
+ *
+ * Falls back to the in-file mock adapter when the backend is unreachable
+ * (see lib/api.ts). The UI locale is driven by the LocaleProvider
+ * (lib/i18n); when a non-English locale is active, clinical content is
+ * translated via POST /translate — canonical English renders until the
+ * swap.
  *
  * The open case is persisted to localStorage — no GET on reload: the
  * sidebar picks a patient with GET /cases/{id}, and create/add refresh the
@@ -26,9 +34,8 @@ import { AddEntrySection } from "@/components/AddEntrySection";
 import { AppShell } from "@/components/AppShell";
 import { GuidancePanel } from "@/components/GuidancePanel";
 import { IntakeForm } from "@/components/IntakeForm";
-import { PatientHeader } from "@/components/PatientHeader";
+import { PatientFaceCard } from "@/components/PatientFaceCard";
 import { PatientSidebar } from "@/components/PatientSidebar";
-import { RiskFactorPanel } from "@/components/RiskFactorPanel";
 import { RiskPanel } from "@/components/RiskPanel";
 import { SnapshotPanel } from "@/components/SnapshotPanel";
 import { TimeSlider } from "@/components/TimeSlider";
@@ -251,7 +258,7 @@ export default function Home() {
   return (
     <AppShell sidebar={sidebar}>
       {error && (
-        <div className="mb-6 flex items-start justify-between gap-4 rounded-xl border border-red-200 bg-red-50 p-4">
+        <div className="mb-6 flex items-start justify-between gap-4 rounded-md border border-red-200 bg-red-50 p-4">
           <p className="text-sm text-red-700">{error}</p>
           <button
             type="button"
@@ -264,16 +271,29 @@ export default function Home() {
       )}
 
       {!hydrated ? (
-        <p className="py-24 text-center text-sm text-slate-400">{t("loadingProfile")}</p>
+        <p className="py-24 text-center text-sm text-stone-400">{t("loadingProfile")}</p>
       ) : !caseData ? (
         <IntakeForm onSubmit={handleCreate} busy={intakeBusy} />
       ) : (
-        <div className="space-y-6">
-          <PatientHeader profile={caseData.profile} caseId={caseData.case_id} />
+        <div className="space-y-4">
+          {/* The risk assessment leads — the score is the story. Trained models with stored
+              predictions each get a panel, side by side; while scrubbing, the panels follow
+              the slider's moment instead of the full window. */}
+          {modelRisks && modelRisks.length > 1 ? (
+            <div className="grid gap-4 md:grid-cols-2">
+              {modelRisks.map((risk) => (
+                <RiskPanel key={risk.model} risk={risk} />
+              ))}
+            </div>
+          ) : singleRisk ? (
+            <RiskPanel risk={singleRisk} />
+          ) : (
+            <div className="rounded-md border border-stone-200 bg-white p-6 text-sm text-stone-500">
+              {t("noRiskYet")}
+            </div>
+          )}
 
-          {/* Add information sits on top: the action opens a modal dialog and
-            the new entry refreshes the panels below. The form pre-fills the
-            history sections from the intake note. */}
+          {/* Add information grows the timeline and refreshes the score. */}
           <AddEntrySection
             onAdd={handleAdd}
             busy={addBusy}
@@ -285,32 +305,18 @@ export default function Home() {
           {/* The patient as of the moment the slider (pinned at the bottom of the screen) is on. */}
           <SnapshotPanel scrub={scrub} />
 
-          {(modelRisks?.length ?? 0) > 1 ? (
-            // Several trained models: factors on top, then each model's risk side by side with the same layout.
-            <>
-              <RiskFactorPanel factors={caseData.risk_factors} translations={translations} />
-              <div className="grid gap-6 md:grid-cols-2">
-                {modelRisks!.map((risk) => (
-                  <RiskPanel key={risk.model} risk={risk} />
-                ))}
-              </div>
-            </>
-          ) : (
-            <div className="grid gap-6 lg:grid-cols-5">
-              <div className="lg:col-span-2">
-                <RiskFactorPanel factors={caseData.risk_factors} translations={translations} />
-              </div>
-              <div className="lg:col-span-3">
-                {singleRisk ? (
-                  <RiskPanel risk={singleRisk} />
-                ) : (
-                  <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500 shadow-sm">
-                    {t("noRiskYet")}
-                  </div>
-                )}
-              </div>
+          {/* Face sheet beside the timeline that produced the score. */}
+          <div className="grid gap-4 lg:grid-cols-3">
+            <PatientFaceCard
+              profile={caseData.profile}
+              caseId={caseData.case_id}
+              factors={caseData.risk_factors}
+              translations={translations}
+            />
+            <div className="lg:col-span-2">
+              <Timeline entries={caseData.entries} translations={translations} />
             </div>
-          )}
+          </div>
 
           {/* Guideline context refetches after each new entry re-assessment:
               entries count and assessment timestamp both key the refresh. */}
@@ -318,8 +324,6 @@ export default function Home() {
             caseId={caseData.case_id}
             refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
           />
-
-          <Timeline entries={caseData.entries} translations={translations} />
 
           {/* Last child, so the sticky bar rests at the end of the page and floats above it while scrolling. */}
           <TimeSlider scrub={scrub} />

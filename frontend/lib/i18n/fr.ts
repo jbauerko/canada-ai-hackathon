@@ -140,21 +140,19 @@ export const fr: Dictionary = {
   ageYears: (age: number) => `${age} ans`,
   ageSexUnknown: "Âge et sexe inconnus",
 
-  // --- Risk factor panel ---
-  riskFactorsTitle: "Facteurs de risque",
-  riskFactorCount: (present: number, absent: number) =>
-    `${present} présents · ${absent} non trouvés`,
+  // --- Patient face sheet ---
+  patientLabel: "Patient",
+  factorsSummary: (present: number, total: number) => `${present} sur ${total} facteurs`,
   absentFactorTitle:
     "Aucun indice de ce facteur n'a été trouvé dans les informations du patient",
   verbatimEvidence: "Preuve textuelle exacte extraite des notes du patient",
+  notDocumented: "Non documentés :",
 
   // --- Risk panel ---
   riskTitle: "Évaluation du risque",
   assessedAt: (time: string) => `Évalué le ${time}`,
   predictedProbability: "probabilité prédite d'infarctus du myocarde aigu",
   pointEstimate: (percent: string) => `Estimation ponctuelle ${percent}`,
-  ciCaption: (lower: string, upper: string) =>
-    `Intervalle de confiance à 95 % ${lower}–${upper} · estimation ponctuelle marquée`,
   mockModelBadge: "MODÈLE SIMULÉ",
   mockModelTitle:
     "Le risque provient du simulateur provisoire; le vrai modèle arrivera plus tard",
@@ -163,29 +161,21 @@ export const fr: Dictionary = {
   unknownValue: "inconnu",
   yesValue: "oui",
   noValue: "non",
-  driversCaption: "Contributions log-odds signées · une valeur positive augmente le risque",
-  driversCaptionPoints: "Contributions signées en points de pourcentage · une valeur positive augmente le risque",
   noIntervalCaption: "Ce modèle fournit seulement une estimation ponctuelle (pas d'intervalle de confiance).",
-  imputedNote: (count: number) =>
-    `Basé sur ${count} ${
-      count === 1 ? "entrée inconnue" : "entrées inconnues"
-    } (élargit l'intervalle) :`,
+  unknownInputs: (count: number) => `Entrées inconnues · ${count}`,
 
   // --- Guidance panel (guideline context card) ---
   guidanceTitle: "Contexte des lignes directrices",
-  guidanceSubtitle:
-    "Ce que les passages récupérés des lignes directrices indiquent au sujet des facteurs documentés — et non une estimation du risque",
+  guidanceSubtitle: "N'est pas une estimation du risque",
   guidanceLoading: "Récupération du contexte des lignes directrices…",
   guidanceError: "Le contexte des lignes directrices est indisponible pour le moment.",
   guidanceEmpty: "Aucun passage des lignes directrices ne correspond aux facteurs documentés.",
   guidanceCitations: "Extraits des lignes directrices à l'appui",
-  guidanceCitationNote:
-    "Texte exact tiré du corpus de lignes directrices · validation automatisée",
   guidanceModelTitle: (model: string) => `Modèle de contexte : ${model}`,
 
   // --- Timeline ---
   timelineTitle: "Chronologie",
-  timelineSubtitle: "De la plus ancienne à la plus récente — le profil évolue à mesure que de nouvelles informations arrivent",
+  timelineSubtitle: "Le plus ancien d'abord",
   entryLanguage: (name: string) => `Langue de la note : ${name}`,
 
   // --- Time scrubber (patient as of a moment after presentation) ---

@@ -183,13 +183,13 @@ export function DictationBlock({
   }, [audio, language, recording, transcribing, onTranscribed, t]);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+    <div className="rounded-md border border-stone-200 bg-stone-50 p-4">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="text-sm font-medium text-slate-700">{t("dictateLabel")}</span>
+        <span className="text-sm font-medium text-stone-700">{t("dictateLabel")}</span>
         <select
           value={language}
           onChange={(e) => setLanguage(e.target.value)}
-          className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+          className="rounded-[4px] border border-stone-300 bg-white px-2.5 py-1.5 text-sm text-stone-900 focus:border-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/20"
           title={t("dictationLanguageTitle")}
         >
           {LOCALES.map((option) => (
@@ -200,7 +200,7 @@ export function DictationBlock({
         </select>
         {recording ? (
           <>
-            <span className="flex items-center gap-2 text-sm font-medium text-slate-700">
+            <span className="flex items-center gap-2 text-sm font-medium text-stone-700">
               <span className="relative flex h-3 w-3">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
                 <span className="relative inline-flex h-3 w-3 rounded-full bg-red-500" />
@@ -210,7 +210,7 @@ export function DictationBlock({
             <button
               type="button"
               onClick={stopRecording}
-              className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-red-700"
+              className="rounded-[4px] bg-red-600 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-red-700"
             >
               {t("stop")}
             </button>
@@ -220,13 +220,13 @@ export function DictationBlock({
             type="button"
             onClick={() => void startRecording()}
             disabled={disabled}
-            className="rounded-lg border border-teal-600 px-3 py-1.5 text-sm font-semibold text-teal-700 transition hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-[4px] border border-stone-900 px-3 py-1.5 text-sm font-semibold text-stone-900 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span className="text-red-600">●</span> {t("record")}
           </button>
         )}
         <label
-          className={`cursor-pointer rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 ${
+          className={`cursor-pointer rounded-[4px] border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-600 transition hover:bg-stone-100 ${
             recording || disabled ? "pointer-events-none opacity-50" : ""
           }`}
         >
@@ -234,7 +234,7 @@ export function DictationBlock({
           <input type="file" accept="audio/*" className="sr-only" onChange={handleUpload} />
         </label>
       </div>
-      <p className="mt-2 text-sm text-slate-500">{t("dictationHint")}</p>
+      <p className="mt-2 text-sm text-stone-500">{t("dictationHint")}</p>
       {dictationError && <p className="mt-2 text-sm text-red-600">{dictationError}</p>}
       {audioUrl && (
         <div className="mt-3 space-y-3">
@@ -244,7 +244,7 @@ export function DictationBlock({
               type="button"
               onClick={() => void handleTranscribe()}
               disabled={transcribing || recording || disabled}
-              className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+              className="rounded-[4px] bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:bg-stone-300"
             >
               {transcribing ? t("transcribing") : t("transcribe")}
             </button>
@@ -252,7 +252,7 @@ export function DictationBlock({
               type="button"
               onClick={handleReset}
               disabled={transcribing || disabled}
-              className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-[4px] px-4 py-2 text-sm font-medium text-stone-600 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {t("dictationReset")}
             </button>

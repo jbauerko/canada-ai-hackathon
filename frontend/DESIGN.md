@@ -5,10 +5,9 @@ tool; clinicians trust documents — lab reports, ECG strips, chart face
 sheets. The UI borrows that vernacular: ink on warm paper, ruled forms,
 stamped labels, mono numerals, and red used only to flag risk.
 
-This contract governs the production rebuild (all routes). The `/preview`
-mock implements it first; the live pages migrate onto it at sign-off.
-Until then the live pages keep the legacy teal/slate system — do not mix
-tokens between the two.
+This contract governs the app (all routes). The `/preview` mocks
+prototyped it first; the live pages adopted it at sign-off — the shared
+primitives live in `components/chart.tsx`.
 
 ## Palette (roles, not decoration)
 
@@ -37,7 +36,10 @@ glassmorphism, no accent color on decorative elements.
 ## Surfaces and structure
 
 - Documents: white, `rounded-md`, 1px stone-200 border, **no shadows**.
-- Section headers: stamp-style label row on a bottom hairline rule.
+- Section headers: stamp-style label row, floating — no rule beneath.
+- Rules are rare and structural: document frames, the sidebar edge, the
+  face-sheet band. No dividers between rows, disclosures or blocks —
+  spacing carries the grouping.
 - Page: paper background, content column max-w-6xl.
 - Density over decoration: tighter rows, tabular data, real hierarchy.
 

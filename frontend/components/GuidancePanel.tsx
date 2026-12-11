@@ -23,7 +23,7 @@ import type { Guidance } from "@/lib/types";
 import { riskFactorTerms } from "@/lib/i18n/terms";
 import { useI18n } from "@/lib/i18n";
 import { useTranslatedText } from "@/lib/i18n/translations";
-import { SectionCard } from "./ui";
+import { ChartSection, Stamp } from "./chart";
 
 /**
  * Narrative with [n] citation markers rendered as superscript references.
@@ -34,10 +34,10 @@ import { SectionCard } from "./ui";
 function Narrative({ text }: { text: string }) {
   const parts = text.split(/\[(\d+)\]/);
   return (
-    <p className="text-sm leading-relaxed text-slate-700">
+    <p className="text-sm leading-relaxed text-stone-700">
       {parts.map((part, index) =>
         index % 2 === 1 ? (
-          <sup key={index} className="ml-0.5 font-semibold text-teal-700">
+          <sup key={index} className="ml-0.5 font-semibold text-stone-800">
             {part}
           </sup>
         ) : (
@@ -100,16 +100,12 @@ export function GuidancePanel({
 
   const isMockModel = guidance?.model === "mock";
   const modelBadge = guidance ? (
-    <span
-      className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${
-        isMockModel
-          ? "border-amber-300 bg-amber-100 text-amber-800"
-          : "border-slate-300 bg-slate-100 text-slate-600"
-      }`}
+    <Stamp
+      tone={isMockModel ? "amber" : "ink"}
       title={t("guidanceModelTitle")(guidance.model)}
     >
       {isMockModel ? t("mockModelBadge") : guidance.model}
-    </span>
+    </Stamp>
   ) : undefined;
 
   const empty =
@@ -119,19 +115,22 @@ export function GuidancePanel({
   const terms = riskFactorTerms[locale];
 
   return (
-    <SectionCard title={t("guidanceTitle")} subtitle={t("guidanceSubtitle")} action={modelBadge}>
+    <ChartSection
+      label={t("guidanceTitle")}
+      note={t("guidanceSubtitle")}
+      action={modelBadge}
+    >
       {busy ? (
-        <p className="text-sm text-slate-400">{t("guidanceLoading")}</p>
+        <p className="text-sm text-stone-400">{t("guidanceLoading")}</p>
       ) : failed ? (
-        <p className="text-sm text-slate-400">{t("guidanceError")}</p>
+        <p className="text-sm text-stone-400">{t("guidanceError")}</p>
       ) : empty ? (
-        <p className="text-sm text-slate-400">{t("guidanceEmpty")}</p>
+        <p className="text-sm text-stone-400">{t("guidanceEmpty")}</p>
       ) : guidance ? (
         <>
           <Narrative text={narrative} />
           <div className="mt-6">
-            <h3 className="text-sm font-semibold text-slate-900">{t("guidanceCitations")}</h3>
-            <p className="mt-0.5 text-xs text-slate-400">{t("guidanceCitationNote")}</p>
+            <h3 className="text-sm font-semibold text-stone-900">{t("guidanceCitations")}</h3>
             <ul className="mt-3 space-y-4">
               {guidance.citations.map((citation, index) => {
                 // citations[i] backs marker [i+1]; show the number for reference.
@@ -142,17 +141,17 @@ export function GuidancePanel({
                 return (
                   <li key={`${index}-${citation.source}`}>
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs">
-                      <span className="font-semibold text-teal-700">[{index + 1}]</span>
+                      <span className="font-semibold text-stone-800">[{index + 1}]</span>
                       {factorLabel && (
-                        <span className="font-medium text-slate-700">{factorLabel}</span>
+                        <span className="font-medium text-stone-700">{factorLabel}</span>
                       )}
-                      <span className="text-slate-400">
+                      <span className="font-mono text-[11px] text-stone-400">
                         {citation.url ? (
                           <a
                             href={citation.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="underline decoration-slate-300 underline-offset-2 hover:text-teal-700"
+                            className="underline decoration-stone-300 underline-offset-2 hover:text-stone-900"
                           >
                             {citation.source}
                           </a>
@@ -162,7 +161,7 @@ export function GuidancePanel({
                         · {citation.section}
                       </span>
                     </div>
-                    <blockquote className="mt-1.5 border-l-2 border-teal-300 pl-3 text-sm italic text-slate-600">
+                    <blockquote className="mt-1.5 border-l-2 border-red-800 pl-3 text-sm italic text-stone-600">
                       &ldquo;{citation.quote}&rdquo;
                     </blockquote>
                   </li>
@@ -172,8 +171,8 @@ export function GuidancePanel({
           </div>
         </>
       ) : (
-        <p className="text-sm text-slate-400">{t("guidanceLoading")}</p>
+        <p className="text-sm text-stone-400">{t("guidanceLoading")}</p>
       )}
-    </SectionCard>
+    </ChartSection>
   );
 }

@@ -104,10 +104,10 @@ export function PhotoBlock({
   }, [photo, readingImage, onTranscribed, t]);
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+    <div className="rounded-md border border-stone-200 bg-stone-50 p-4">
       <div className="flex flex-wrap items-center gap-3">
         <label
-          className={`cursor-pointer rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 ${
+          className={`cursor-pointer rounded-[4px] border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-600 transition hover:bg-stone-100 ${
             readingImage || disabled ? "pointer-events-none opacity-50" : ""
           }`}
         >
@@ -123,7 +123,7 @@ export function PhotoBlock({
           />
         </label>
       </div>
-      <p className="mt-2 text-sm text-slate-500">{t("photoHint")}</p>
+      <p className="mt-2 text-sm text-stone-500">{t("photoHint")}</p>
       {photoError && <p className="mt-2 text-sm text-red-600">{photoError}</p>}
       {photoUrl && (
         <div className="mt-3 space-y-3">
@@ -132,14 +132,14 @@ export function PhotoBlock({
           <img
             src={photoUrl}
             alt={t("photoAlt")}
-            className="max-h-64 w-auto rounded-lg border border-slate-200 bg-white object-contain"
+            className="max-h-64 w-auto rounded-[4px] border border-stone-200 bg-white object-contain"
           />
           <div className="flex gap-3">
             <button
               type="button"
               onClick={() => void handleReadImage()}
               disabled={readingImage || disabled}
-              className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+              className="rounded-[4px] bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:bg-stone-300"
             >
               {readingImage ? t("readingImage") : t("readImage")}
             </button>
@@ -147,7 +147,7 @@ export function PhotoBlock({
               type="button"
               onClick={handleReset}
               disabled={readingImage || disabled}
-              className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-[4px] px-4 py-2 text-sm font-medium text-stone-600 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {t("photoReset")}
             </button>

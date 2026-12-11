@@ -26,7 +26,7 @@ import Link from "next/link";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import type { AddEntryRequest, Entry } from "@/lib/types";
 import { PREVIEW_CASE, PREVIEW_NEXT_STEPS, PREVIEW_RISK } from "@/lib/preview-data";
-import { PAPER, sansFont, Stamp } from "@/components/preview/chart";
+import { PAPER, sansFont, Stamp } from "@/components/chart";
 import { NextStepsSection } from "@/components/preview/NextStepsSection";
 import { PatientCard } from "@/components/preview/PatientCard";
 import { ResourcesSection } from "@/components/preview/ResourcesSection";

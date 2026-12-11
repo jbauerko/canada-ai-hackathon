@@ -314,21 +314,21 @@ export function AddEntrySection({
   }
 
   const inputClass =
-    "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20";
-  const fieldLabel = "mb-1 block text-sm font-medium text-slate-700";
+    "w-full rounded-[4px] border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/20";
+  const fieldLabel = "mb-1 block text-sm font-medium text-stone-700";
 
   if (!open) {
     return (
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-md border border-stone-200 bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">{t("addInfoTitle")}</h2>
-            <p className="mt-0.5 text-sm text-slate-500">{t("addInfoIntro")}</p>
+            <h2 className="text-base font-semibold text-stone-900">{t("addInfoTitle")}</h2>
+            <p className="mt-0.5 text-sm text-stone-500">{t("addInfoIntro")}</p>
           </div>
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="rounded-lg border border-teal-600 px-4 py-2 text-sm font-semibold text-teal-700 transition hover:bg-teal-50"
+            className="rounded-[4px] border border-stone-900 px-4 py-2 text-sm font-semibold text-stone-900 transition hover:bg-stone-100"
           >
             {t("addInfoButton")}
           </button>
@@ -341,7 +341,7 @@ export function AddEntrySection({
     <>
       {/* Backdrop: click to close */}
       <div
-        className="fixed inset-0 z-40 bg-slate-900/40"
+        className="fixed inset-0 z-40 bg-stone-900/40"
         onClick={closeDialog}
         aria-hidden="true"
       />
@@ -351,9 +351,9 @@ export function AddEntrySection({
           role="dialog"
           aria-modal="true"
           aria-label={t("addInfoTitle")}
-          className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl"
+          className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-md border border-stone-200 bg-white p-6 shadow-xl"
         >
-          <h2 className="text-base font-semibold text-slate-900">{t("addInfoTitle")}</h2>
+          <h2 className="text-base font-semibold text-stone-900">{t("addInfoTitle")}</h2>
           <form onSubmit={handleSubmit} className="mt-4 space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
@@ -535,8 +535,8 @@ export function AddEntrySection({
                 className={inputClass}
               />
               {extracting && (
-                <span className="mt-1 flex items-center gap-1.5 text-xs text-teal-700">
-                  <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-teal-600 border-t-transparent" />
+                <span className="mt-1 flex items-center gap-1.5 text-xs text-stone-700">
+                  <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-stone-900 border-t-transparent" />
                   {t("extractBusy")}
                 </span>
               )}
@@ -557,7 +557,7 @@ export function AddEntrySection({
               <button
                 type="submit"
                 disabled={busy || submitting}
-                className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                className="rounded-[4px] bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:bg-stone-300"
               >
                 {busy || submitting ? t("adding") : t("addToProfile")}
               </button>
@@ -565,7 +565,7 @@ export function AddEntrySection({
                 type="button"
                 onClick={closeDialog}
                 disabled={busy || submitting}
-                className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-[4px] px-4 py-2 text-sm font-medium text-stone-600 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {t("cancel")}
               </button>
@@ -573,7 +573,7 @@ export function AddEntrySection({
                 type="button"
                 onClick={handleReset}
                 disabled={busy || submitting}
-                className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-[4px] px-4 py-2 text-sm font-medium text-stone-600 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {t("resetForm")}
               </button>

@@ -17,7 +17,7 @@
 import { useState } from "react";
 import type { RiskFactor } from "@/lib/types";
 import type { NextStep, NextStepCategory, NextStepPriority } from "@/lib/preview-data";
-import { ChartSection, SectionLabel, Stamp } from "./chart";
+import { ChartSection, SectionLabel, Stamp } from "../chart";
 
 // TODO(i18n): user-facing strings in this file are intentionally English-only
 // for design review; the production rebuild wires them into lib/i18n (en/fr/hi/pa).
@@ -100,9 +100,8 @@ function StepCard({
           </div>
           <h4 className="mt-2.5 text-sm font-semibold text-stone-900">{step.action}</h4>
           {step.detail !== null && <p className="mt-1 text-sm text-stone-700">{step.detail}</p>}
-          <p className="mt-1 text-sm text-stone-500">{step.rationale}</p>
 
-          {citation !== null && (
+          {citation !== null ? (
             <div className="mt-3">
               <button
                 type="button"
@@ -111,21 +110,22 @@ function StepCard({
                 className="text-xs font-medium text-stone-600 underline decoration-stone-300 underline-offset-2 transition hover:text-stone-900"
               >
                 {/* TODO(i18n): English-only toggle label for the design mock. */}
-                Guideline citation {citationOpen ? "▾" : "▸"}
+                Rationale &amp; citation {citationOpen ? "▾" : "▸"}
               </button>
               {citationOpen && (
                 <div className="mt-2">
-                  <p className="font-mono text-[11px] text-stone-400">
+                  <p className="text-sm text-stone-500">{step.rationale}</p>
+                  <p className="mt-2 font-mono text-[11px] text-stone-400">
                     {citation.source} · {citation.section}
                   </p>
                   <blockquote className="mt-1.5 border-l-2 border-red-800 pl-3 text-sm italic text-stone-600">
                     {citation.quote}
                   </blockquote>
-                  {/* TODO(i18n): English-only caption for the design mock. */}
-                  <p className="mt-1.5 text-xs text-stone-400">Verbatim guideline text</p>
                 </div>
               )}
             </div>
+          ) : (
+            <p className="mt-1 text-sm text-stone-500">{step.rationale}</p>
           )}
         </div>
 
@@ -153,7 +153,6 @@ export function NextStepsSection({ steps, factors }: { steps: NextStep[]; factor
   return (
     <ChartSection
       label="Guideline-based next steps"
-      note="Suggested actions for clinician review, grounded in Canadian Cardiovascular Society guidelines."
       action={
         <Stamp tone="amber" title="No backend endpoint returns structured next steps yet; these are canned fixture data">
           Mock data — endpoint to be built
@@ -188,9 +187,8 @@ export function NextStepsSection({ steps, factors }: { steps: NextStep[]; factor
           );
         })}
       </div>
-      <p className="mt-4 border-t border-stone-100 pt-3 text-xs text-stone-400">
-        Suggestions are AI-generated from guideline passages and require clinician judgement. This is
-        decision support, not a prescription.
+      <p className="mt-4 text-xs text-stone-400">
+        AI-generated suggestions — clinician judgement required.
       </p>
     </ChartSection>
   );

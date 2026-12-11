@@ -140,20 +140,18 @@ export const pa: Dictionary = {
   ageYears: (age: number) => `${age} ਸਾਲ`,
   ageSexUnknown: "ਉਮਰ ਅਤੇ ਲਿੰਗ ਅਗਿਆਤ",
 
-  // --- Risk factor panel ---
-  riskFactorsTitle: "ਜੋਖਮ ਕਾਰਕ",
-  riskFactorCount: (present: number, absent: number) =>
-    `${present} ਮੌਜੂਦ · ${absent} ਨਹੀਂ ਮਿਲੇ`,
+  // --- Patient face sheet ---
+  patientLabel: "ਮਰੀਜ਼",
+  factorsSummary: (present: number, total: number) => `ਕੁੱਲ ${total} ਵਿੱਚੋਂ ${present} ਕਾਰਕ`,
   absentFactorTitle: "ਮਰੀਜ਼ ਦੀ ਜਾਣਕਾਰੀ ਵਿੱਚ ਇਸ ਕਾਰਕ ਦਾ ਕੋਈ ਸਬੂਤ ਨਹੀਂ ਮਿਲਿਆ",
   verbatimEvidence: "ਮਰੀਜ਼ ਦੇ ਨੋਟਾਂ ਤੋਂ ਕੱਢਿਆ ਗਿਆ ਅਸਲ ਸ਼ਬਦਾਂ ਵਿੱਚ ਸਬੂਤ",
+  notDocumented: "ਦਰਜ ਨਹੀਂ:",
 
   // --- Risk panel ---
   riskTitle: "ਜੋਖਮ ਮੁਲਾਂਕਣ",
   assessedAt: (time: string) => `ਮੁਲਾਂਕਣ: ${time}`,
   predictedProbability: "ਅਨੁਮਾਨਿਤ ਤੀਵਰ ਮਾਇਓਕਾਰਡੀਅਲ ਇਨਫਾਰਕਟ ਸੰਭਾਵਨਾ",
   pointEstimate: (percent: string) => `ਬਿੰਦੂ ਅਨੁਮਾਨ ${percent}`,
-  ciCaption: (lower: string, upper: string) =>
-    `95% ਭਰੋਸਾ ਅੰਤਰਾਲ ${lower}–${upper} · ਬਿੰਦੂ ਅਨੁਮਾਨ ਚਿੰਨ੍ਹਿਤ`,
   mockModelBadge: "ਨਕਲੀ ਮਾਡਲ",
   mockModelTitle: "ਜੋਖਮ ਆਰਜ਼ੀ ਨਕਲੀ ਸਕੋਰਰ ਤੋਂ ਆ ਰਿਹਾ ਹੈ; ਅਸਲੀ ਮਾਡਲ ਬਾਅਦ ਵਿੱਚ ਆਵੇਗਾ",
   modelTitle: (model: string) => `ਮਾਡਲ: ${model}`,
@@ -161,28 +159,21 @@ export const pa: Dictionary = {
   unknownValue: "ਅਗਿਆਤ",
   yesValue: "ਹਾਂ",
   noValue: "ਨਹੀਂ",
-  driversCaption: "ਚਿੰਨ੍ਹਿਤ ਲੌਗ-ਔਡਸ ਯੋਗਦਾਨ · ਧਨਾਤਮਕ ਮੁੱਲ ਜੋਖਮ ਵਧਾਉਂਦਾ ਹੈ",
-  driversCaptionPoints: "ਪ੍ਰਤੀਸ਼ਤ ਅੰਕਾਂ ਵਿੱਚ ਚਿੰਨ੍ਹਿਤ ਯੋਗਦਾਨ · ਧਨਾਤਮਕ ਮੁੱਲ ਜੋਖਮ ਵਧਾਉਂਦਾ ਹੈ",
   noIntervalCaption: "ਇਹ ਮਾਡਲ ਸਿਰਫ਼ ਇੱਕ ਬਿੰਦੂ ਅੰਦਾਜ਼ਾ ਦਿੰਦਾ ਹੈ (ਕੋਈ ਭਰੋਸਾ ਅੰਤਰਾਲ ਨਹੀਂ)।",
-  imputedNote: (count: number) =>
-    `${count} ਅਗਿਆਤ ${
-      count === 1 ? "ਇਨਪੁੱਟ" : "ਇਨਪੁੱਟ"
-    } ਉੱਤੇ ਅਧਾਰਿਤ (ਅੰਤਰਾਲ ਚੌੜਾ ਕਰਦਾ ਹੈ):`,
+  unknownInputs: (count: number) => `ਅਗਿਆਤ ਇਨਪੁੱਟ · ${count}`,
 
   // --- Guidance panel (guideline context card) ---
   guidanceTitle: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ",
-  guidanceSubtitle:
-    "ਪ੍ਰਾਪਤ ਗਾਈਡਲਾਈਨ ਅੰਸ਼ ਦਰਜ ਕਾਰਕਾਂ ਬਾਰੇ ਕੀ ਕਹਿੰਦੇ ਹਨ — ਇਹ ਜੋਖਮ ਅਨੁਮਾਨ ਨਹੀਂ ਹੈ",
+  guidanceSubtitle: "ਇਹ ਜੋਖਮ ਅਨੁਮਾਨ ਨਹੀਂ ਹੈ",
   guidanceLoading: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ ਪ੍ਰਾਪਤ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ…",
   guidanceError: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ ਇਸ ਸਮੇਂ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
   guidanceEmpty: "ਦਰਜ ਕਾਰਕਾਂ ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਕੋਈ ਗਾਈਡਲਾਈਨ ਅੰਸ਼ ਨਹੀਂ ਮਿਲਿਆ।",
   guidanceCitations: "ਸਹਾਇਕ ਗਾਈਡਲਾਈਨ ਅੰਸ਼",
-  guidanceCitationNote: "ਗਾਈਡਲਾਈਨ ਕੋਰਪਸ ਤੋਂ ਅਸਲ ਸ਼ਬਦਾਂ ਵਿੱਚ · ਮਸ਼ੀਨ-ਪ੍ਰਮਾਣਿਤ",
   guidanceModelTitle: (model: string) => `ਪ੍ਰਸੰਗ ਮਾਡਲ: ${model}`,
 
   // --- Timeline ---
   timelineTitle: "ਸਮਾਂ-ਰੇਖਾ",
-  timelineSubtitle: "ਸਭ ਤੋਂ ਪੁਰਾਣੀ ਪਹਿਲਾਂ — ਨਵੀਂ ਜਾਣਕਾਰੀ ਆਉਣ ਉੱਤੇ ਪ੍ਰੋਫਾਈਲ ਵਧਦੀ ਹੈ",
+  timelineSubtitle: "ਸਭ ਤੋਂ ਪੁਰਾਣੀ ਪਹਿਲਾਂ",
   entryLanguage: (name: string) => `ਨੋਟ ਦੀ ਭਾਸ਼ਾ: ${name}`,
 
   // --- Time scrubber (patient as of a moment after presentation) ---

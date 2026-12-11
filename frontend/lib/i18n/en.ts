@@ -137,20 +137,18 @@ export const en = {
   ageYears: (age: number) => `${age} years`,
   ageSexUnknown: "Age and sex unknown",
 
-  // --- Risk factor panel ---
-  riskFactorsTitle: "Risk factors",
-  riskFactorCount: (present: number, absent: number) =>
-    `${present} present · ${absent} not found`,
+  // --- Patient face sheet ---
+  patientLabel: "Patient",
+  factorsSummary: (present: number, total: number) => `${present} of ${total} factors`,
   absentFactorTitle: "No evidence of this factor was found in the patient's information",
   verbatimEvidence: "Verbatim evidence extracted from the patient's notes",
+  notDocumented: "Not documented:",
 
   // --- Risk panel ---
   riskTitle: "Risk assessment",
   assessedAt: (time: string) => `Assessed ${time}`,
   predictedProbability: "predicted acute-MI probability",
   pointEstimate: (percent: string) => `Point estimate ${percent}`,
-  ciCaption: (lower: string, upper: string) =>
-    `95% confidence interval ${lower}–${upper} · point estimate marked`,
   mockModelBadge: "MOCK MODEL",
   mockModelTitle: "Risk comes from the placeholder mock scorer; the real model lands later",
   modelTitle: (model: string) => `Model: ${model}`,
@@ -158,26 +156,21 @@ export const en = {
   unknownValue: "unknown",
   yesValue: "yes",
   noValue: "no",
-  driversCaption: "Signed log-odds contributions · positive raises risk",
-  driversCaptionPoints: "Signed contributions in percentage points · positive raises risk",
   noIntervalCaption: "This model gives a point estimate only (no confidence interval).",
-  imputedNote: (count: number) =>
-    `Based on ${count} unknown ${count === 1 ? "input" : "inputs"} (widens the interval):`,
+  unknownInputs: (count: number) => `Unknown inputs · ${count}`,
 
   // --- Guidance panel (guideline context card) ---
   guidanceTitle: "Guideline context",
-  guidanceSubtitle:
-    "What the retrieved guideline passages say about the documented factors — not a risk estimate",
+  guidanceSubtitle: "Not a risk estimate",
   guidanceLoading: "Retrieving guideline context…",
   guidanceError: "Guideline context is unavailable right now.",
   guidanceEmpty: "No guideline passages matched the documented factors.",
   guidanceCitations: "Supporting guideline excerpts",
-  guidanceCitationNote: "Verbatim from the guideline corpus · machine-validated",
   guidanceModelTitle: (model: string) => `Context model: ${model}`,
 
   // --- Timeline ---
   timelineTitle: "Timeline",
-  timelineSubtitle: "Oldest first — the profile grows as new information arrives",
+  timelineSubtitle: "Oldest first",
   entryLanguage: (name: string) => `Note language: ${name}`,
 
   // --- Time scrubber (patient as of a moment after presentation) ---

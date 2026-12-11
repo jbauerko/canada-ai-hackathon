@@ -140,20 +140,18 @@ export const hi: Dictionary = {
   ageYears: (age: number) => `${age} वर्ष`,
   ageSexUnknown: "आयु और लिंग अज्ञात",
 
-  // --- Risk factor panel ---
-  riskFactorsTitle: "जोखिम कारक",
-  riskFactorCount: (present: number, absent: number) =>
-    `${present} मौजूद · ${absent} नहीं मिले`,
+  // --- Patient face sheet ---
+  patientLabel: "मरीज़",
+  factorsSummary: (present: number, total: number) => `कुल ${total} में से ${present} कारक`,
   absentFactorTitle: "रोगी की जानकारी में इस कारक का कोई प्रमाण नहीं मिला",
   verbatimEvidence: "रोगी के नोट्स से निकाला गया मूल शब्दों में प्रमाण",
+  notDocumented: "दर्ज नहीं:",
 
   // --- Risk panel ---
   riskTitle: "जोखिम आकलन",
   assessedAt: (time: string) => `आकलन: ${time}`,
   predictedProbability: "अनुमानित तीव्र मायोकार्डियल इन्फार्क्शन संभावना",
   pointEstimate: (percent: string) => `बिंदु अनुमान ${percent}`,
-  ciCaption: (lower: string, upper: string) =>
-    `95% विश्वास अंतराल ${lower}–${upper} · बिंदु अनुमान चिह्नित`,
   mockModelBadge: "नकली मॉडल",
   mockModelTitle: "जोखिम अस्थायी नकली स्कोरर से आ रहा है; असली मॉडल बाद में आएगा",
   modelTitle: (model: string) => `मॉडल: ${model}`,
@@ -161,26 +159,21 @@ export const hi: Dictionary = {
   unknownValue: "अज्ञात",
   yesValue: "हाँ",
   noValue: "नहीं",
-  driversCaption: "चिह्नित लॉग-ऑड्स योगदान · धनात्मक मान जोखिम बढ़ाता है",
-  driversCaptionPoints: "प्रतिशत अंकों में चिह्नित योगदान · धनात्मक मान जोखिम बढ़ाता है",
   noIntervalCaption: "यह मॉडल केवल एक बिंदु अनुमान देता है (कोई विश्वास अंतराल नहीं)।",
-  imputedNote: (count: number) =>
-    `${count} अज्ञात ${count === 1 ? "इनपुट" : "इनपुट"} पर आधारित (अंतराल चौड़ा करता है):`,
+  unknownInputs: (count: number) => `अज्ञात इनपुट · ${count}`,
 
   // --- Guidance panel (guideline context card) ---
   guidanceTitle: "दिशा-निर्देश संदर्भ",
-  guidanceSubtitle:
-    "प्राप्त दिशा-निर्देश अंश दर्ज कारकों के बारे में क्या कहते हैं — यह जोखिम अनुमान नहीं है",
+  guidanceSubtitle: "यह जोखिम अनुमान नहीं है",
   guidanceLoading: "दिशा-निर्देश संदर्भ प्राप्त किया जा रहा है…",
   guidanceError: "दिशा-निर्देश संदर्भ इस समय उपलब्ध नहीं है।",
   guidanceEmpty: "दर्ज कारकों से मेल खाता कोई दिशा-निर्देश अंश नहीं मिला।",
   guidanceCitations: "सहायक दिशा-निर्देश अंश",
-  guidanceCitationNote: "दिशा-निर्देश कोष से मूल शब्दों में · मशीन-सत्यापित",
   guidanceModelTitle: (model: string) => `संदर्भ मॉडल: ${model}`,
 
   // --- Timeline ---
   timelineTitle: "समयरेखा",
-  timelineSubtitle: "सबसे पुरानी पहले — नई जानकारी आने पर प्रोफ़ाइल बढ़ती है",
+  timelineSubtitle: "सबसे पुरानी पहले",
   entryLanguage: (name: string) => `नोट की भाषा: ${name}`,
 
   // --- Time scrubber (patient as of a moment after presentation) ---
