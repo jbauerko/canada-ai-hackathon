@@ -9,7 +9,7 @@
  * free-text box. The reviewed assessment is saved with the assembled note.
  */
 
-import { useEffect, useState, type ClipboardEvent, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type ClipboardEvent, type FormEvent } from "react";
 import type { CreateCaseRequest, IntakeParseResult, Sex, TriageAssessmentInput, TriageDraft, TriageFinding, TriageVital } from "@/lib/types";
 import { mapTriageSheet, parseIntakeNote, parseTriageSheet } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -35,8 +35,13 @@ function currentLocalTime() {
 
 /** The database column behind a field: a developer aid, shown only with ?schema in the address. */
 function SqlField({ name }: { name: string }) {
-  const [shown, setShown] = useState(false);
-  useEffect(() => { setShown(new URLSearchParams(window.location.search).has("schema")); }, []);
+  // The URL is browser-only external state: the server renders false and the
+  // client snapshot takes over after hydration (the app's established pattern).
+  const shown = useSyncExternalStore(
+    () => () => {},
+    () => new URLSearchParams(window.location.search).has("schema"),
+    () => false,
+  );
   if (!shown) return null;
   return <code className="mt-0.5 block break-words text-[10px] leading-snug text-stone-500">{name}</code>;
 }
