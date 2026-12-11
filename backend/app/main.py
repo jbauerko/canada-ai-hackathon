@@ -20,6 +20,7 @@ from . import agent, config, guidance, intake_parse, ml_tool, translate, transcr
 from .case_store import CaseNotFound, CaseStore
 from .schemas import (
     CaseCreate,
+    DeleteResult,
     Entry,
     EntryCreate,
     EntryParse,
@@ -127,6 +128,14 @@ def add_entry(case_id: str, body: EntryCreate) -> PatientCase:
         return store.add_entry(case_id, entry, extraction, ml_tool.assess)
     except CaseNotFound:
         raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+
+
+@app.delete("/cases/{case_id}", response_model=DeleteResult)
+def delete_case(case_id: str) -> DeleteResult:
+    """Remove the patient and every stored row about them (entries, factors, assessments, predictions)."""
+    if not store.delete_case(case_id):
+        raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+    return DeleteResult(ok=True)
 
 
 @app.post("/transcribe", response_model=TranscribeResponse)

@@ -42,6 +42,10 @@ export const fr: Dictionary = {
   noPatientsYet: "Aucun patient enregistré. Ajoutez un nouveau patient pour commencer.",
   loadingPatients: "Chargement des patients…",
   patientListError: "Impossible de charger la liste des patients.",
+  deletePatient: "Supprimer le patient",
+  deletePatientConfirm: (name: string) =>
+    `Supprimer ${name} ? Le profil, les entrées et l'historique de risque seront définitivement supprimés.`,
+  deletePatientFailed: "Impossible de supprimer le patient — réessayez.",
   openingPatient: "Ouverture…",
   hospitalLabel: (n: number) => `Hôpital ${n}`,
   riskShort: (percent: string) => `Risque ${percent}`,
