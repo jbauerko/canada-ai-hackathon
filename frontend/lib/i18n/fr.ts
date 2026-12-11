@@ -83,6 +83,13 @@ export const fr: Dictionary = {
   transcribe: "Transcrire",
   transcribing: "Transcription…",
   dictationReset: "Réinitialiser",
+  photoReset: "Réinitialiser",
+  attachPhoto: "Joindre une photo",
+  photoHint:
+    "Joignez ou prenez en photo un tracé d'ECG ou un rapport de laboratoire — la transcription remplit le champ ci-dessous pour révision.",
+  readImage: "Lire l'image",
+  readingImage: "Lecture de l'image…",
+  photoAlt: "Aperçu de la photo jointe",
   contentLabel: "Contenu",
   contentPlaceholder: "Le texte de la note — constatations, résultats, observations…",
   addToProfile: "Ajouter au profil",
@@ -100,6 +107,11 @@ export const fr: Dictionary = {
   errorMicUnavailable: "Impossible d'accéder au microphone — téléversez plutôt un fichier.",
   errorEmptyTranscript: "La transcription est revenue vide — réessayez l'enregistrement.",
   errorTranscribeFailed: "La transcription a échoué. Veuillez réessayer.",
+
+  // --- Photo intake errors ---
+  errorImageProcess:
+    "Impossible de traiter cette image — essayez un fichier PNG, JPEG, WebP ou GIF.",
+  errorVisionFailed: "La lecture de l'image a échoué. Veuillez réessayer.",
 
   // --- Patient header ---
   unnamedPatient: "Patient sans nom",
@@ -136,6 +148,18 @@ export const fr: Dictionary = {
     `Basé sur ${count} ${
       count === 1 ? "entrée inconnue" : "entrées inconnues"
     } (élargit l'intervalle) :`,
+
+  // --- Guidance panel (guideline context card) ---
+  guidanceTitle: "Contexte des lignes directrices",
+  guidanceSubtitle:
+    "Ce que les passages récupérés des lignes directrices indiquent au sujet des facteurs documentés — et non une estimation du risque",
+  guidanceLoading: "Récupération du contexte des lignes directrices…",
+  guidanceError: "Le contexte des lignes directrices est indisponible pour le moment.",
+  guidanceEmpty: "Aucun passage des lignes directrices ne correspond aux facteurs documentés.",
+  guidanceCitations: "Extraits des lignes directrices à l'appui",
+  guidanceCitationNote:
+    "Texte exact tiré du corpus de lignes directrices · validation automatisée",
+  guidanceModelTitle: (model: string) => `Modèle de contexte : ${model}`,
 
   // --- Timeline ---
   timelineTitle: "Chronologie",

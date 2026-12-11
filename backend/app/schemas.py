@@ -129,9 +129,27 @@ class TranscribeResponse(BaseModel):
     text: str  # transcript of the submitted audio
 
 
+class VisionResponse(BaseModel):
+    text: str  # faithful transcription of the clinically relevant text visible in the image
+
+
 class TranslateResponse(BaseModel):
     translations: list[str]  # translations[i] corresponds to texts[i]
     model: str  # translate model id, or "identity" when target is "en"
+
+
+class Citation(BaseModel):
+    factor_key: str | None = None  # tracked factor key this passage speaks to, or null for general context
+    quote: str  # verbatim excerpt of a retrieved guideline chunk (machine-validated)
+    source: str  # corpus file name, e.g. "ccs-secondary-prevention-pathway.md"
+    section: str  # guideline section heading, or "page N"
+    url: str | None = None  # corpus source URL when the document declares one
+
+
+class Guidance(BaseModel):
+    narrative: str  # guideline context for the clinician; claims carry markers [1]..[n]
+    citations: list[Citation]  # citations[i] backs marker [i+1]; quotes verbatim, machine-validated
+    model: str  # Command+ chat model id, or "mock" from the frontend mock adapter
 
 
 # ---------- request bodies ----------

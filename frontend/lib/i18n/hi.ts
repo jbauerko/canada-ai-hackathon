@@ -83,6 +83,13 @@ export const hi: Dictionary = {
   transcribe: "ट्रांसक्राइब करें",
   transcribing: "ट्रांसक्राइब हो रहा है…",
   dictationReset: "रीसेट",
+  photoReset: "रीसेट",
+  attachPhoto: "फ़ोटो जोड़ें",
+  photoHint:
+    "ईसीजी प्रिंट या लैब रिपोर्ट की फ़ोटो जोड़ें या लें — ट्रांसक्रिप्ट समीक्षा के लिए नीचे फ़ील्ड में भर जाएगा।",
+  readImage: "छवि पढ़ें",
+  readingImage: "छवि पढ़ी जा रही है…",
+  photoAlt: "जोड़ी गई फ़ोटो का पूर्वावलोकन",
   contentLabel: "सामग्री",
   contentPlaceholder: "नोट का पाठ — निष्कर्ष, परिणाम, अवलोकन…",
   addToProfile: "प्रोफ़ाइल में जोड़ें",
@@ -100,6 +107,11 @@ export const hi: Dictionary = {
   errorMicUnavailable: "माइक्रोफ़ोन तक नहीं पहुँचा जा सका — इसके बजाय फ़ाइल अपलोड करें।",
   errorEmptyTranscript: "ट्रांसक्रिप्शन खाली आया — पुनः रिकॉर्ड करें।",
   errorTranscribeFailed: "ट्रांसक्रिप्शन विफल रहा। कृपया पुनः प्रयास करें।",
+
+  // --- Photo intake errors ---
+  errorImageProcess:
+    "यह छवि प्रोसेस नहीं हो सकी — PNG, JPEG, WebP या GIF फ़ाइल आज़माएँ।",
+  errorVisionFailed: "छवि पढ़ना विफल रहा। कृपया पुनः प्रयास करें।",
 
   // --- Patient header ---
   unnamedPatient: "बेनाम रोगी",
@@ -132,6 +144,17 @@ export const hi: Dictionary = {
   noIntervalCaption: "यह मॉडल केवल एक बिंदु अनुमान देता है (कोई विश्वास अंतराल नहीं)।",
   imputedNote: (count: number) =>
     `${count} अज्ञात ${count === 1 ? "इनपुट" : "इनपुट"} पर आधारित (अंतराल चौड़ा करता है):`,
+
+  // --- Guidance panel (guideline context card) ---
+  guidanceTitle: "दिशा-निर्देश संदर्भ",
+  guidanceSubtitle:
+    "प्राप्त दिशा-निर्देश अंश दर्ज कारकों के बारे में क्या कहते हैं — यह जोखिम अनुमान नहीं है",
+  guidanceLoading: "दिशा-निर्देश संदर्भ प्राप्त किया जा रहा है…",
+  guidanceError: "दिशा-निर्देश संदर्भ इस समय उपलब्ध नहीं है।",
+  guidanceEmpty: "दर्ज कारकों से मेल खाता कोई दिशा-निर्देश अंश नहीं मिला।",
+  guidanceCitations: "सहायक दिशा-निर्देश अंश",
+  guidanceCitationNote: "दिशा-निर्देश कोष से मूल शब्दों में · मशीन-सत्यापित",
+  guidanceModelTitle: (model: string) => `संदर्भ मॉडल: ${model}`,
 
   // --- Timeline ---
   timelineTitle: "समयरेखा",

@@ -1,6 +1,7 @@
 """Handbook §5.2 smoke test + stream check. Run from backend/ with CO_API_KEY
 set:  .venv/Scripts/python.exe scripts/smoke_test.py
 Exits non-zero on failure."""
+import base64
 import io
 import math
 import os
@@ -83,6 +84,42 @@ def main() -> int:
     print(f"[transcribe:{tr_model}] -> text={tr.text!r}")
     if not isinstance(tr.text, str):
         print("FAIL: transcript is not a string")
+        return 1
+
+    # Known-valid 1x1 PNG (base64 of a verified 69-byte image). It carries no
+    # text, so this check only proves the image content-block call path: any
+    # non-empty response passes.
+    png_b64 = (
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/"
+        "AAX+Av4N70a4AAAAAElFTkSuQmCC"
+    )
+    if base64.b64decode(png_b64)[:8] != b"\x89PNG\r\n\x1a\n":
+        print("FAIL: embedded PNG constant is corrupt")
+        return 1
+    vis_model = os.environ.get("COHERE_VISION_MODEL", "command-a-plus-05-2026")
+    res_v = co.chat(
+        model=vis_model,
+        messages=[
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": "Reply with OK if you can read this."},
+                    {
+                        "type": "image_url",
+                        "image_url": {
+                            "url": f"data:image/png;base64,{png_b64}",
+                            "detail": "high",
+                        },
+                    },
+                ],
+            }
+        ],
+        temperature=0.0,
+    )
+    vis_text = "".join(c.text for c in res_v.message.content if c.type == "text")
+    print(f"[vision:{vis_model}] -> {vis_text!r}")
+    if not vis_text:
+        print("FAIL: empty vision response")
         return 1
 
     translate_model = os.environ.get("COHERE_TRANSLATE_MODEL", "north-small-translate-1.0")

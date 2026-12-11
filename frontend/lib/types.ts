@@ -99,11 +99,33 @@ export interface TranscribeResponse {
   text: string; // transcript of the submitted audio
 }
 
+// ---- Endpoint-specific responses (contract: POST /vision) ----
+
+export interface VisionResponse {
+  text: string; // faithful transcription of the text visible in the submitted image
+}
+
 // ---- Endpoint-specific responses (contract: POST /translate) ----
 
 export interface TranslateResponse {
   translations: string[]; // translations[i] corresponds to texts[i]
   model: string; // Cohere translate model id; "identity" for target "en"
+}
+
+// ---- Endpoint-specific responses (contract: GET /cases/{id}/guidance) ----
+
+export interface Citation {
+  factor_key: string | null; // tracked factor key this passage speaks to, or null for general context
+  quote: string; // verbatim excerpt of a retrieved guideline chunk (machine-validated)
+  source: string; // corpus file name, e.g. "ccs-secondary-prevention-pathway.md"
+  section: string; // guideline section heading, or "page N"
+  url: string | null; // corpus source URL when the document declares one
+}
+
+export interface Guidance {
+  narrative: string; // guideline context for the clinician; claims carry markers [1]..[n]
+  citations: Citation[]; // citations[i] backs marker [i+1]; quotes verbatim, machine-validated
+  model: string; // Cohere chat model id, or "mock" from the frontend mock adapter
 }
 
 // ---- Request bodies (contract: POST /cases, POST /cases/{id}/entries) ----

@@ -84,6 +84,13 @@ export const en = {
   transcribe: "Transcribe",
   transcribing: "Transcribing…",
   dictationReset: "Reset",
+  photoReset: "Reset",
+  attachPhoto: "Attach photo",
+  photoHint:
+    "Attach or capture a photo of an ECG printout or lab report — the transcription fills the field below for review.",
+  readImage: "Read image",
+  readingImage: "Reading image…",
+  photoAlt: "Preview of the attached photo",
   contentLabel: "Content",
   contentPlaceholder: "The note text — findings, results, observations…",
   addToProfile: "Add to profile",
@@ -98,6 +105,10 @@ export const en = {
   errorMicUnavailable: "Couldn't access the microphone — upload a file instead.",
   errorEmptyTranscript: "The transcription came back empty — try re-recording.",
   errorTranscribeFailed: "Transcription failed. Please try again.",
+
+  // --- Photo intake errors ---
+  errorImageProcess: "Couldn't process this image — try a PNG, JPEG, WebP or GIF file.",
+  errorVisionFailed: "Reading the image failed. Please try again.",
 
   // --- Patient header ---
   unnamedPatient: "Unnamed patient",
@@ -130,6 +141,17 @@ export const en = {
   noIntervalCaption: "This model gives a point estimate only (no confidence interval).",
   imputedNote: (count: number) =>
     `Based on ${count} unknown ${count === 1 ? "input" : "inputs"} (widens the interval):`,
+
+  // --- Guidance panel (guideline context card) ---
+  guidanceTitle: "Guideline context",
+  guidanceSubtitle:
+    "What the retrieved guideline passages say about the documented factors — not a risk estimate",
+  guidanceLoading: "Retrieving guideline context…",
+  guidanceError: "Guideline context is unavailable right now.",
+  guidanceEmpty: "No guideline passages matched the documented factors.",
+  guidanceCitations: "Supporting guideline excerpts",
+  guidanceCitationNote: "Verbatim from the guideline corpus · machine-validated",
+  guidanceModelTitle: (model: string) => `Context model: ${model}`,
 
   // --- Timeline ---
   timelineTitle: "Timeline",
