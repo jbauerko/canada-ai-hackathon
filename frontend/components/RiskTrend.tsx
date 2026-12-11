@@ -20,6 +20,9 @@ function formatPoints(value: number): string {
 
 const TOLERANCE_HOURS = 0.01; // 36 seconds
 
+/** One dot on the trace. A quiet marker is pure time drift: no event, no significant change. */
+type Marker = RiskMoment & { quiet: boolean };
+
 function MomentDetails({ moment, translations, triage }: {
   moment: RiskMoment;
   translations: Record<string, string>;
@@ -33,7 +36,14 @@ function MomentDetails({ moment, translations, triage }: {
   const ranked = [...groups].filter(({ change }) => change !== null)
     .sort((a, b) => Math.abs(b.change ?? 0) - Math.abs(a.change ?? 0));
   const moved = ranked.filter(({ change }) => Math.abs(change ?? 0) >= 1).slice(0, 3);
-  const shown = ranked.length === 0 ? groups.slice(0, 3) : moved.length > 0 ? moved : ranked.slice(0, 1);
+  let shown = ranked.length === 0 ? groups.slice(0, 3) : moved.length > 0 ? moved : ranked.slice(0, 1);
+  // A moment with no observations anywhere is pure model drift — time passing, not medicine — and the
+  // "Model baseline" group is that move's explanation, so it always shows, even when a time-driven
+  // feature group moved more.
+  const baseline = ranked.find(({ group }) => group === "Model baseline");
+  if (baseline && !shown.includes(baseline) && !groups.some(({ observations }) => observations.length > 0)) {
+    shown = [...shown.slice(0, 2), baseline];
+  }
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
@@ -128,10 +138,18 @@ export function RiskTrend({
     ? Math.max(first, Math.min(PATIENT_RECORD_HOURS, recordEnd, (asOf - Date.parse(latest.presentation_time)) / 3_600_000))
     : Math.max(first, Math.min(here, recordEnd));
   const visible = moments.filter(({ prediction }) => prediction.cutoff_hours <= windowEnd + TOLERANCE_HOURS);
-  // The first and the newest moment are always clickable, whatever happened at them.
-  const markers = visible.filter(({ groups, significant }, index) =>
-    index === 0 || index === visible.length - 1 || significant || groups.some((group) => group.observations.length > 0),
-  );
+  // Every bend in the trace gets a dot. The first and the newest moment are always clickable, whatever
+  // happened at them; significant changes and moments with attached observations stay primary markers;
+  // every other moment whose probability moved at all gets a quiet one. Between scored cutoffs the
+  // estimate still drifts with time (the calibration is interpolated per grid hour and features encode
+  // elapsed time), so without quiet markers those kinks had nothing clickable to explain them.
+  const markers = visible.flatMap((moment, index): Marker[] => {
+    if (index === 0 || index === visible.length - 1 || moment.significant
+      || moment.groups.some((group) => group.observations.length > 0)) {
+      return [{ ...moment, quiet: false }];
+    }
+    return moment.change ? [{ ...moment, quiet: true }] : [];
+  });
   const preview = markers.find(({ prediction }) => prediction.cutoff_hours === (hovered ?? focused));
   const pinned = markers.find(({ prediction }) => prediction.cutoff_hours === selected);
   const highlighted = preview ?? pinned ?? markers.findLast(({ significant }) => significant);
@@ -221,7 +239,7 @@ export function RiskTrend({
               className="pointer-events-none absolute z-10 size-3 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-white bg-stone-900 ring-1 ring-stone-600"
               style={{ left: `${traceLeft}%`, bottom: `${bottom(probability)}%` }}
             />
-            {markers.map(({ prediction, significant }) => {
+            {markers.map(({ prediction, significant, quiet }) => {
               const hour = prediction.cutoff_hours;
               const showingDetails = details.prediction.cutoff_hours === hour;
               return (
@@ -240,7 +258,12 @@ export function RiskTrend({
                   className="group absolute z-20 grid size-6 -translate-x-1/2 translate-y-1/2 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stone-900"
                   style={{ left: `${x(hour)}%`, bottom: `${bottom(prediction.probability)}%` }}
                 >
-                  <span className={`rounded-full border border-white shadow-sm transition-[transform,box-shadow] group-hover:scale-125 motion-reduce:transition-none ${significant ? "size-3 bg-blue-700" : "size-2 bg-stone-700"} ${showingDetails ? "ring-2 ring-stone-600 ring-offset-2 ring-offset-white" : ""}`} />
+                  {/* Filled ink dots for events and the window's anchors; significant changes in blue;
+                      quiet drift bends as hollow dots, so real events still stand out. */}
+                  <span className={`rounded-full border shadow-sm transition-[transform,box-shadow] group-hover:scale-125 motion-reduce:transition-none ${
+                    significant ? "size-3 border-white bg-blue-700"
+                      : quiet ? "size-2 border-stone-600 bg-white"
+                        : "size-2 border-white bg-stone-700"} ${showingDetails ? "ring-2 ring-stone-600 ring-offset-2 ring-offset-white" : ""}`} />
                   {/* The probability rides only the blue marked-change dots — always
                       visible, not hover-only — lifting slightly on hover. */}
                   {significant && (
