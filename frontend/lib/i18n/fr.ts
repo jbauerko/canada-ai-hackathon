@@ -262,7 +262,6 @@ export const fr: Dictionary = {
   // --- Guideline card (context over the checklist); guidanceTitle heads the export's guideline section ---
   guidanceTitle: "Contexte des lignes directrices",
   nextStepsTitle: "Prochaines étapes fondées sur les lignes directrices",
-  nextStepsSubtitle: "Des suggestions, pas une prescription",
   nextStepsError: "Les prochaines étapes sont indisponibles pour le moment.",
   nextStepsEmpty: "Aucune étape des lignes directrices ne correspond aux facteurs documentés.",
   nextStepsCategoryMedication: "Médicaments",
@@ -274,8 +273,6 @@ export const fr: Dictionary = {
   guidelinesSources: (count: number, open: boolean) => `${open ? "Masquer" : "Afficher"} ${count} source${count === 1 ? "" : "s"} ${open ? "▾" : "▸"}`,
   nextStepsRationaleToggle: (open: boolean) => `Justification et citation ${open ? "▾" : "▸"}`,
   nextStepsReviewed: "Révisée",
-  nextStepsDisclaimer: "Suggestions générées par IA — jugement clinique requis.",
-  nextStepsModelTitle: (model: string) => `Modèle des suggestions : ${model}`,
 
   // --- Timeline ---
   timelineTitle: "Chronologie",

@@ -258,7 +258,6 @@ export const en = {
   // --- Guideline card (context over the checklist); guidanceTitle heads the export's guideline section ---
   guidanceTitle: "Guideline context",
   nextStepsTitle: "Guideline-based next steps",
-  nextStepsSubtitle: "Suggestions, not a prescription",
   nextStepsError: "Next steps are unavailable right now.",
   nextStepsEmpty: "No guideline next steps matched the documented factors.",
   nextStepsCategoryMedication: "Medications",
@@ -270,8 +269,6 @@ export const en = {
   guidelinesSources: (count: number, open: boolean) => `${open ? "Hide" : "Show"} ${count} source${count === 1 ? "" : "s"} ${open ? "▾" : "▸"}`,
   nextStepsRationaleToggle: (open: boolean) => `Rationale & citation ${open ? "▾" : "▸"}`,
   nextStepsReviewed: "Reviewed",
-  nextStepsDisclaimer: "AI-generated suggestions — clinician judgement required.",
-  nextStepsModelTitle: (model: string) => `Suggestions model: ${model}`,
 
   // --- Timeline ---
   timelineTitle: "Timeline",

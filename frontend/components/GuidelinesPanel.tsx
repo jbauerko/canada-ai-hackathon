@@ -13,7 +13,7 @@ import { riskFactorTerms } from "@/lib/i18n/terms";
 import { useI18n } from "@/lib/i18n";
 import { useTranslatedText, useTranslatedTexts } from "@/lib/i18n/translations";
 import { useRequestedContext } from "@/lib/useRequestedContext";
-import { ChartSection, SectionLabel, Stamp } from "./chart";
+import { ChartSection, SectionLabel } from "./chart";
 import { SkeletonText } from "./Skeleton";
 
 const CATEGORY_ORDER: ReadonlyArray<{
@@ -240,14 +240,6 @@ export function GuidelinesPanel({
     locale,
   );
 
-  const model = nextSteps?.model ?? guidance?.model;
-  const isMockModel = model === "mock";
-  const modelBadge = model ? (
-    <Stamp tone={isMockModel ? "amber" : "ink"} title={t("nextStepsModelTitle")(model)}>
-      {isMockModel ? t("mockModelBadge") : model}
-    </Stamp>
-  ) : undefined;
-
   const terms = riskFactorTerms[locale];
   const loading = context.outcome?.status === "loading" || checklist.outcome?.status === "loading";
   const failed = context.outcome?.status === "failed" || checklist.outcome?.status === "failed";
@@ -257,8 +249,6 @@ export function GuidelinesPanel({
     // Fills its column; the header stays pinned and the content scrolls inside.
     <ChartSection
       label={t("nextStepsTitle")}
-      note={t("nextStepsSubtitle")}
-      action={modelBadge}
       className="min-h-[20rem] flex-1"
     >
       {hasNarrative && (
@@ -310,7 +300,6 @@ export function GuidelinesPanel({
               </div>
             );
           })}
-          <p className="text-xs text-stone-400">{t("nextStepsDisclaimer")}</p>
         </div>
       ) : nextSteps ? (
         <p className="text-sm text-stone-400">{t("nextStepsEmpty")}</p>

@@ -260,7 +260,6 @@ export const pa: Dictionary = {
   // --- Guideline card (context over the checklist); guidanceTitle heads the export's guideline section ---
   guidanceTitle: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ",
   nextStepsTitle: "ਦਿਸ਼ਾ-ਨਿਰਦੇਸ਼-ਅਧਾਰਿਤ ਅਗਲੇ ਕਦਮ",
-  nextStepsSubtitle: "ਸੁਝਾਅ, ਪਰਚੇ ਨਹੀਂ",
   nextStepsError: "ਅਗਲੇ ਕਦਮ ਇਸ ਸਮੇਂ ਉਪਲਬਧ ਨਹੀਂ ਹਨ।",
   nextStepsEmpty: "ਦਰਜ ਕਾਰਕਾਂ ਨਾਲ ਮੇਲ ਖਾਂਦੇ ਕੋਈ ਦਿਸ਼ਾ-ਨਿਰਦੇਸ਼ ਕਦਮ ਨਹੀਂ ਮਿਲੇ।",
   nextStepsCategoryMedication: "ਦਵਾਈਆਂ",
@@ -272,8 +271,6 @@ export const pa: Dictionary = {
   guidelinesSources: (count: number, open: boolean) => `${count} ਸਰੋਤ ${open ? "ਲੁਕਾਓ ▾" : "ਵੇਖੋ ▸"}`,
   nextStepsRationaleToggle: (open: boolean) => `ਤਰਕ ਅਤੇ ਹਵਾਲਾ ${open ? "▾" : "▸"}`,
   nextStepsReviewed: "ਸਮੀਖਿਆ ਕੀਤੀ",
-  nextStepsDisclaimer: "AI-ਨਿਰਮਿਤ ਸੁਝਾਵ — ਕਲੀਨਿਕਲ ਫੈਸਲਾ ਲੋੜੀਂਦਾ ਹੈ।",
-  nextStepsModelTitle: (model: string) => `ਸੁਝਾਵ ਮਾਡਲ: ${model}`,
 
   // --- Timeline ---
   timelineTitle: "ਸਮਾਂ-ਰੇਖਾ",
