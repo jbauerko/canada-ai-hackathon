@@ -676,6 +676,28 @@ def text_clinical_export(case_id: str, body: patient_export.TextExport) -> patie
     return patient_export.text_export(body)
 
 
+@app.post("/cases/{case_id}/exports/pages", response_model=patient_export.TextReceipt)
+def text_clinical_pages(case_id: str, body: patient_export.PageExport) -> patient_export.TextReceipt:
+    """The full report as picture messages: its PDF rendered one page per MMS."""
+    _case_or_404(case_id)
+    return patient_export.page_export(body)
+
+
+@app.get("/exports/pages/{token}/{name}")
+def export_page(token: str, name: str) -> Response:
+    # Twilio fetches each page here while queueing the picture messages; the
+    # token is the only credential and it expires with the export.
+    if not name.endswith(".png"):
+        raise HTTPException(status_code=404, detail="This report page has expired")
+    index = name.removesuffix(".png")
+    if not index.isdigit():
+        raise HTTPException(status_code=404, detail="This report page has expired")
+    png = patient_export.serve_page(token, int(index))
+    if png is None:
+        raise HTTPException(status_code=404, detail="This report page has expired")
+    return Response(png, media_type="image/png")
+
+
 def _case_or_404(case_id: str) -> PatientCase:
     case = store.get(case_id)
     if case is None:

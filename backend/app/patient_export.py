@@ -3,6 +3,8 @@
 from io import BytesIO
 from pathlib import Path
 import re
+import time
+import uuid
 from threading import Lock
 from typing import Annotated
 from xml.sax.saxutils import escape
@@ -40,6 +42,12 @@ class ClinicalReport(BaseModel):
 class TextExport(BaseModel):
     phone: str = Field(pattern=r"^\+[1-9][0-9]{7,14}$")
     text: str = Field(min_length=1, max_length=65_000)
+
+
+class PageExport(BaseModel):
+    """The full report as picture messages: its own PDF, rendered page by page."""
+    phone: str = Field(pattern=r"^\+[1-9][0-9]{7,14}$")
+    report: ClinicalReport
 
 
 class TextReceipt(BaseModel):
@@ -122,3 +130,90 @@ def text_export(body: TextExport) -> TextReceipt:
             break
         queued += 1
     return TextReceipt(queued=queued, total=len(parts))
+
+
+# --- Picture-message pages (MMS) ----------------------------------------------
+# SMS carries text only, and MMS carries images only — never a PDF — so the
+# closest the phone channel gets to "send the PDF" is the report's own PDF
+# rendered one page per picture message. Twilio fetches MMS media from a public
+# URL, so the pages are served from this server and EXPORTS_BASE_URL must name
+# an address Twilio can reach (a deployment or a tunnel; localhost will not do).
+
+MAX_MMS_PAGES = 20
+_PAGE_TTL_SECONDS = 15 * 60
+_PAGE_CACHE: dict[str, tuple[float, list[bytes]]] = {}  # token -> (expires, pages)
+
+
+def page_images(report: ClinicalReport) -> list[bytes]:
+    """The report as one PNG per PDF page, for MMS. PDFium renders one document at
+    a time; the triage sheet renderer's lock guards the same library."""
+    from contextlib import closing
+
+    from pypdfium2 import PdfDocument
+
+    from .triage import _PDF_LOCK
+
+    pages: list[bytes] = []
+    with _PDF_LOCK:
+        with PdfDocument(pdf(report)) as document:
+            for index in range(len(document)):
+                with closing(document[index]) as page:
+                    with closing(page.render(scale=2)) as bitmap:
+                        buffer = BytesIO()
+                        bitmap.to_pil().save(buffer, format="PNG")
+                        pages.append(buffer.getvalue())
+    return pages
+
+
+def serve_page(token: str, index: int) -> bytes | None:
+    """The cached page for Twilio's fetch, or None when the token expired or the page never existed."""
+    entry = _PAGE_CACHE.get(token)
+    if entry is None or entry[0] < time.monotonic() or not 0 <= index < len(entry[1]):
+        return None
+    return entry[1][index]
+
+
+def page_export(body: PageExport) -> TextReceipt:
+    if not all((config.TWILIO_ACCOUNT_SID, config.TWILIO_AUTH_TOKEN, config.TWILIO_PHONE_NUMBER)):
+        raise HTTPException(503, "Text exports are unavailable until Twilio is configured.")
+    base = (config.EXPORTS_BASE_URL or "").strip().rstrip("/")
+    if not base:
+        raise HTTPException(
+            503,
+            "Picture messages need EXPORTS_BASE_URL — this server's public URL — "
+            "so Twilio can fetch the pages. Set it to the address Twilio can reach.",
+        )
+    pages = page_images(body.report)
+    if not pages:
+        raise HTTPException(422, "The export has no pages.")
+    if len(pages) > MAX_MMS_PAGES:
+        raise HTTPException(422, "This report has too many pages for picture messages. Download or print it instead.")
+
+    from requests import RequestException
+    from twilio.base.exceptions import TwilioException
+    from twilio.http.http_client import TwilioHttpClient
+    from twilio.rest import Client
+
+    now = time.monotonic()
+    for stale in [token for token, (expires, _) in _PAGE_CACHE.items() if expires < now]:
+        del _PAGE_CACHE[stale]
+    token = uuid.uuid4().hex
+    _PAGE_CACHE[token] = (now + _PAGE_TTL_SECONDS, pages)
+    media = [f"{base}/exports/pages/{token}/{index}.png" for index in range(len(pages))]
+
+    client = Client(config.TWILIO_ACCOUNT_SID, config.TWILIO_AUTH_TOKEN, http_client=TwilioHttpClient(timeout=10))
+    queued = 0
+    for index, url in enumerate(media):
+        try:
+            message = client.messages.create(
+                to=body.phone,
+                from_=config.TWILIO_PHONE_NUMBER,
+                body=f"Report page {index + 1} of {len(pages)}",
+                media_url=[url],
+            )
+        except (TwilioException, RequestException):
+            break
+        if message.status in {"failed", "undelivered", "canceled"}:
+            break
+        queued += 1
+    return TextReceipt(queued=queued, total=len(pages))

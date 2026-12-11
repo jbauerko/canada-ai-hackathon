@@ -140,6 +140,14 @@ export function textClinicalExport(caseId: string, phone: string, text: string) 
   });
 }
 
+/** The full report as picture messages: its PDF rendered one page per MMS. */
+export function textClinicalPages(caseId: string, phone: string, report: ClinicalReport) {
+  return request<{ queued: number; total: number }>(`/cases/${caseId}/exports/pages`, {
+    method: "POST",
+    body: JSON.stringify({ phone, report }),
+  });
+}
+
 /** True when `err` is the "backend unreachable" sentinel (fetch-level failure). */
 function isUnreachable(err: unknown): boolean {
   return err instanceof ApiError && err.status === -1;

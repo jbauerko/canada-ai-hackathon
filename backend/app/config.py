@@ -34,6 +34,9 @@ BATCH_DATABASE_PATH = os.getenv("DATABASE_PATH", str(DATA_DIR / "patients.sqlite
 TWILIO_ACCOUNT_SID = os.getenv("TWILIO_ACCOUNT_SID", "")
 TWILIO_AUTH_TOKEN = os.getenv("TWILIO_AUTH_TOKEN", "")
 TWILIO_PHONE_NUMBER = os.getenv("TWILIO_PHONE_NUMBER", "")  # the sending number
+# This server's public address, for exports that hand media to Twilio: the carrier
+# fetches MMS pages from here, so it must be reachable from outside (empty = feature off).
+EXPORTS_BASE_URL = os.getenv("EXPORTS_BASE_URL", "")
 ALERT_PHONE_NUMBERS = os.getenv("ALERT_PHONE_NUMBERS", "")  # comma-separated on-call recipients
 ALERT_THRESHOLD = float(os.getenv("ALERT_THRESHOLD", "0.7"))  # fire an SMS when the score crosses this
 

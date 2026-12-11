@@ -361,6 +361,7 @@ export default function Home() {
             action={(brief) => (
               <div className="flex flex-wrap items-center gap-2">
                 <PatientExport
+                  key={caseData.case_id}
                   patient={{ ...caseData, risk_factors: visibleFactors }}
                   brief={brief}
                   asOf={asOfIso}
