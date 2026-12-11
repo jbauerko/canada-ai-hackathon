@@ -16,8 +16,14 @@ out/
 
 # Local stores
 .chroma_db/
-*.sqlite3
 backend/data/chunks.jsonl
+
+# The synthetic-cohort DB is 300+ MB (over GitHub's file limit) — rebuild it with
+# scripts/import_synthetic.py + scripts/score_patients.py instead of committing it.
+backend/data/patients.sqlite3
+
+# backend/data/demo.sqlite3 (the demo patients and their model predictions) IS committed
+# so teammates get a ready-to-run demo database.
 
 # OS
 .DS_Store
