@@ -26,6 +26,12 @@ function MomentDetails({ moment, translations, triage }: {
   const { t, locale } = useI18n();
   const { prediction, previous, change, groups, significant } = moment;
   const score = formatPercent(prediction.probability);
+  // Only what moved the estimate: groups that changed by a point or more (at most three, largest first), or the single
+  // biggest one when nothing moved that much. Smaller shifts add noise, not meaning.
+  const ranked = [...groups].filter(({ change }) => change !== null)
+    .sort((a, b) => Math.abs(b.change ?? 0) - Math.abs(a.change ?? 0));
+  const moved = ranked.filter(({ change }) => Math.abs(change ?? 0) >= 1).slice(0, 3);
+  const shown = ranked.length === 0 ? groups.slice(0, 3) : moved.length > 0 ? moved : ranked.slice(0, 1);
   return (
     <div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
@@ -33,17 +39,14 @@ function MomentDetails({ moment, translations, triage }: {
         <p className="font-mono text-sm text-stone-700">
           {previous && `${formatPercent(previous.probability)} → `}{score}
         </p>
+        {change !== null && (
+          <p className={`w-full text-xs font-medium ${significant ? "text-blue-800" : "text-stone-600"}`}>
+            {t("scrubRiskChange")(formatPoints(change * 100))}
+          </p>
+        )}
       </div>
-      {change !== null && (
-        <p className={`mt-1 text-xs font-medium ${significant ? "text-blue-800" : "text-stone-600"}`}>
-          {t("scrubRiskChange")(formatPoints(change * 100))}
-        </p>
-      )}
-      {groups.some(({ change }) => change !== null) && (
-        <p className="mt-2 text-xs text-stone-600">{previous ? t("scrubContributionChanges") : t("scrubInitialContributions")}</p>
-      )}
-      <ul className="mt-2 space-y-2">
-        {groups.map(({ group, change, observations }) => (
+      <ul className="mt-2 space-y-1">
+        {shown.map(({ group, change, observations }) => (
           <li key={group ?? "context"}>
             <div className="flex items-baseline justify-between gap-3 text-xs">
               <span className="font-semibold text-stone-800">
@@ -52,8 +55,8 @@ function MomentDetails({ moment, translations, triage }: {
               </span>
               {change !== null && <span className={`shrink-0 font-mono ${pointsTone(change)}`}>{formatPoints(change)}</span>}
             </div>
-            <ul className="text-xs leading-relaxed text-stone-600">
-              {observations.filter((event) => !triage || event.note?.entry_id !== triage.entry_id).map((event, index) => (
+            <ul className="text-xs leading-snug text-stone-600">
+              {observations.filter((event) => !triage || event.note?.entry_id !== triage.entry_id).slice(0, 1).map((event, index) => (
                 <li key={event.note?.entry_id ?? index}>
                   {event.note ? (
                     <details>
@@ -72,7 +75,7 @@ function MomentDetails({ moment, translations, triage }: {
         ))}
       </ul>
       {triage && (
-        <details key={triage.entry_id} open className="mt-3 border-t border-stone-200 pt-2 text-xs text-stone-600">
+        <details key={triage.entry_id} className="mt-2 border-t border-stone-200 pt-2 text-xs text-stone-600">
           <summary className="cursor-pointer font-semibold text-stone-800">{triage.title}</summary>
           <p className="mt-1 whitespace-pre-wrap">
             {translations[triage.content] ?? triage.content}
