@@ -15,6 +15,9 @@ export const fr: Dictionary = {
     "Le serveur configuré comme base d'API est injoignable; des données simulées intégrées sont donc utilisées",
   dismiss: "Fermer",
   noRiskYet: "Aucune évaluation du risque pour le moment.",
+  newPatient: "Nouveau patient",
+  newPatientConfirm: "Commencer un nouveau patient ? Le profil actuel sera effacé.",
+  loadingProfile: "Chargement…",
 
   // --- Error messages ---
   errorGeneric: "Une erreur s'est produite. Veuillez réessayer.",

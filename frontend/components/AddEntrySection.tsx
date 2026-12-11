@@ -29,7 +29,8 @@ export function AddEntrySection({
   onAdd,
   busy,
 }: {
-  onAdd: (request: AddEntryRequest) => void;
+  /** Resolves true when the entry was added; false (or a throw) keeps the form open. */
+  onAdd: (request: AddEntryRequest) => Promise<boolean>;
   busy: boolean;
 }) {
   const { locale, t } = useI18n();
@@ -37,6 +38,7 @@ export function AddEntrySection({
   const [type, setType] = useState<AddEntryType>("visit");
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   // --- Dictation state -------------------------------------------------------
 
@@ -183,12 +185,30 @@ export function AddEntrySection({
     }
   }, [audio, language, recording, transcribing, t]);
 
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const trimmedTitle = title.trim();
     const trimmedContent = content.trim();
-    if (!trimmedTitle || !trimmedContent || busy) return;
-    onAdd({ type, title: trimmedTitle, content: trimmedContent });
+    if (!trimmedTitle || !trimmedContent || busy || submitting) return;
+    setSubmitting(true);
+    let added = false;
+    try {
+      added = await onAdd({ type, title: trimmedTitle, content: trimmedContent });
+    } finally {
+      setSubmitting(false);
+    }
+    if (!added) return; // error shown by the page; keep the form as-is for a retry
+    // Success: reset every field, drop any dictation take, and collapse the
+    // form back to the "+ Add information" button.
+    stopRecording();
+    clearAudio();
+    setDictationError(null);
+    setElapsedSeconds(0);
+    setLanguage("en");
+    setType("visit");
+    setTitle("");
+    setContent("");
+    setOpen(false);
   }
 
   function handleCancel() {
@@ -338,15 +358,15 @@ export function AddEntrySection({
         <div className="flex gap-3">
           <button
             type="submit"
-            disabled={busy}
+            disabled={busy || submitting}
             className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:bg-slate-300"
           >
-            {busy ? t("adding") : t("addToProfile")}
+            {busy || submitting ? t("adding") : t("addToProfile")}
           </button>
           <button
             type="button"
             onClick={handleCancel}
-            disabled={busy}
+            disabled={busy || submitting}
             className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t("cancel")}

@@ -18,6 +18,9 @@ export const en = {
     "The backend at the configured API base was unreachable, so in-file mock data is being served",
   dismiss: "Dismiss",
   noRiskYet: "No risk assessment yet.",
+  newPatient: "New patient",
+  newPatientConfirm: "Start a new patient? The current profile will be cleared.",
+  loadingProfile: "Loading…",
 
   // --- Error messages (messageFrom maps ApiError.status to these) ---
   errorGeneric: "Something went wrong. Please try again.",

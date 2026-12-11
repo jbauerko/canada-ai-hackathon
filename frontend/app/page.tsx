@@ -9,9 +9,14 @@
  * LocaleProvider (lib/i18n); when a non-English locale is active,
  * clinical content (entry contents, factor values) is translated via
  * POST /translate — canonical English renders until the swap.
+ *
+ * The active case is persisted to localStorage — no DB, no GET on reload:
+ * create/add refresh the stored copy, a page refresh restores it, and
+ * "New patient" clears it to start over. The store follows the same
+ * useSyncExternalStore pattern as the locale store in lib/i18n.
  */
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { addEntry, createCase, isMockAdapter, ApiError } from "@/lib/api";
 import type { AddEntryRequest, CreateCaseRequest, PatientCase } from "@/lib/types";
 import { AddEntrySection } from "@/components/AddEntrySection";
@@ -22,6 +27,44 @@ import { RiskPanel } from "@/components/RiskPanel";
 import { Timeline } from "@/components/Timeline";
 import { LOCALES, languageNames, useI18n, type Translator } from "@/lib/i18n";
 import { useTranslations } from "@/lib/i18n/translations";
+
+// --- Patient-case store (module-level external store) -------------------------
+// localStorage is client-only external state, read through
+// useSyncExternalStore: the server renders a neutral snapshot, and the real
+// client value takes over right after hydration — no setState-in-effect, no
+// hydration mismatch.
+
+const CASE_STORAGE_KEY = "patient-case-v1";
+
+/** Notifies the store when another tab changes the key. */
+function subscribeToStorage(callback: () => void): () => void {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
+}
+
+function parseStoredCase(raw: string | null): PatientCase | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as PatientCase;
+    if (parsed && typeof parsed.case_id === "string" && Array.isArray(parsed.entries)) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+let storedCaseCache: { raw: string | null; value: PatientCase | null } | null = null;
+
+/** Client snapshot, cached per raw string so the object reference stays stable. */
+function getStoredCase(): PatientCase | null {
+  const raw = window.localStorage.getItem(CASE_STORAGE_KEY);
+  if (!storedCaseCache || storedCaseCache.raw !== raw) {
+    storedCaseCache = { raw, value: parseStoredCase(raw) };
+  }
+  return storedCaseCache.value;
+}
 
 /** Map an ApiError status to a localized message; other Errors keep
  *  their own message; unmapped statuses fall back to the server detail. */
@@ -49,7 +92,22 @@ function messageFrom(err: unknown, t: Translator): string {
 
 export default function Home() {
   const { locale, setLocale, t } = useI18n();
-  const [caseData, setCaseData] = useState<PatientCase | null>(null);
+  // True after hydration (server renders false); gates the loading placeholder.
+  const hydrated = useSyncExternalStore(
+    subscribeToStorage,
+    () => true,
+    () => false,
+  );
+  // The case persisted in localStorage, or null.
+  const storedCase = useSyncExternalStore(
+    subscribeToStorage,
+    getStoredCase,
+    () => null,
+  );
+  // In-memory override set by create/add/clear; null = fall back to storage.
+  const [override, setOverride] = useState<{ value: PatientCase | null } | null>(null);
+
+  const caseData = override ? override.value : storedCase;
   const [intakeBusy, setIntakeBusy] = useState(false);
   const [addBusy, setAddBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,16 +116,32 @@ export default function Home() {
   /** Source-text → translated-text for clinical content in the active locale. */
   const translations = useTranslations(caseData, locale);
 
+  // Persist the effective case on every change (and clear it on "New patient").
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      if (caseData) {
+        window.localStorage.setItem(CASE_STORAGE_KEY, JSON.stringify(caseData));
+      } else {
+        window.localStorage.removeItem(CASE_STORAGE_KEY);
+      }
+    } catch {
+      // Storage full or blocked: the demo keeps working without persistence.
+    }
+  }, [caseData, hydrated]);
+
   const handleCreate = useCallback(
-    async (request: CreateCaseRequest) => {
+    async (request: CreateCaseRequest): Promise<boolean> => {
       setIntakeBusy(true);
       setError(null);
       try {
         const result = await createCase(request);
-        setCaseData(result);
+        setOverride({ value: result });
         setMockMode(isMockAdapter());
+        return true;
       } catch (err) {
         setError(messageFrom(err, t));
+        return false;
       } finally {
         setIntakeBusy(false);
       }
@@ -76,22 +150,31 @@ export default function Home() {
   );
 
   const handleAdd = useCallback(
-    async (request: AddEntryRequest) => {
-      if (!caseData) return;
+    async (request: AddEntryRequest): Promise<boolean> => {
+      if (!caseData) return false;
       setAddBusy(true);
       setError(null);
       try {
         const result = await addEntry(caseData.case_id, request);
-        setCaseData(result);
+        setOverride({ value: result });
         setMockMode(isMockAdapter());
+        return true;
       } catch (err) {
         setError(messageFrom(err, t));
+        return false;
       } finally {
         setAddBusy(false);
       }
     },
     [caseData, t],
   );
+
+  const handleNewPatient = useCallback(() => {
+    if (!window.confirm(t("newPatientConfirm"))) return;
+    setOverride({ value: null });
+    setError(null);
+    setMockMode(false);
+  }, [t]);
 
   return (
     <main className="mx-auto min-h-dvh w-full max-w-5xl px-4 py-8 sm:px-6">
@@ -123,6 +206,15 @@ export default function Home() {
               </option>
             ))}
           </select>
+          {hydrated && caseData && (
+            <button
+              type="button"
+              onClick={handleNewPatient}
+              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+            >
+              {t("newPatient")}
+            </button>
+          )}
         </div>
       </div>
 
@@ -139,7 +231,9 @@ export default function Home() {
         </div>
       )}
 
-      {!caseData ? (
+      {!hydrated ? (
+        <p className="py-24 text-center text-sm text-slate-400">{t("loadingProfile")}</p>
+      ) : !caseData ? (
         <IntakeForm onSubmit={handleCreate} busy={intakeBusy} />
       ) : (
         <div className="space-y-6">
