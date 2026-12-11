@@ -13,7 +13,7 @@ from cohere.errors import BadRequestError, TooManyRequestsError
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import agent, config, ml_tool, translate, transcribe
+from . import agent, config, guidance, ml_tool, translate, transcribe, vision
 from .case_store import CaseStore
 from .schemas import (
     CaseCreate,
@@ -21,12 +21,14 @@ from .schemas import (
     EntryCreate,
     EntryType,
     Extraction,
+    Guidance,
     PatientCase,
     PatientProfile,
     RiskAssessment,
     TranscribeResponse,
     TranslateRequest,
     TranslateResponse,
+    VisionResponse,
     utcnow,
 )
 
@@ -34,6 +36,7 @@ app = FastAPI(title="MI Risk Assessment API")
 logger = logging.getLogger(__name__)
 
 MAX_AUDIO_BYTES = 25 * 1024 * 1024  # contract cap: 25 MB
+MAX_IMAGE_BYTES = 10 * 1024 * 1024  # contract cap: 10 MB (Cohere caps a request at 20 MB total images)
 ISO_639_1 = re.compile(r"^[a-z]{2}$")
 
 app.add_middleware(
@@ -127,6 +130,43 @@ async def transcribe_note(
     return TranscribeResponse(text=text)
 
 
+@app.post("/vision", response_model=VisionResponse)
+async def transcribe_photo(file: UploadFile = File(...)) -> VisionResponse:
+    image = await file.read()
+    if not image:
+        raise HTTPException(status_code=422, detail="Image file is empty")
+    if len(image) > MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="Image file too large (max 10 MB)")
+    try:
+        filename = vision.resolve_image_name(image, file.filename)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    try:
+        text = vision.read_image(image, filename)
+    except TooManyRequestsError:
+        raise HTTPException(
+            status_code=503,
+            detail="Vision service rate-limited; try again shortly",
+        )
+    except BadRequestError as e:
+        # Cohere rejected the payload itself (e.g. corrupt image) — a client
+        # error, not an upstream outage.
+        raise HTTPException(status_code=422, detail=f"Vision request rejected: {e}")
+    except (ApiError, ParsingError) as e:
+        logger.exception("Vision transcription failed")
+        raise HTTPException(status_code=502, detail=f"Vision transcription failed: {e}")
+    if text.strip() == "NO READABLE TEXT":
+        # The system prompt makes the model emit this exact sentinel when the
+        # photo carries no readable text (without it, a textless image makes
+        # Cohere return NO_VALID_RESPONSE_GENERATED, which maps to an opaque
+        # 502). A bad photo is a client problem -> 422 so the UI can prompt
+        # for a retake.
+        raise HTTPException(
+            status_code=422, detail="No readable text found in the image — retake the photo"
+        )
+    return VisionResponse(text=text)
+
+
 @app.post("/translate", response_model=TranslateResponse)
 def translate_texts(body: TranslateRequest) -> TranslateResponse:
     lang = body.target_language.strip().lower()
@@ -154,6 +194,27 @@ def get_risk(case_id: str) -> RiskAssessment:
     if case.risk is None:
         raise HTTPException(status_code=404, detail="No risk assessment yet")
     return case.risk
+
+
+@app.get("/cases/{case_id}/guidance", response_model=Guidance)
+def get_guidance(case_id: str) -> Guidance:
+    case = _case_or_404(case_id)
+    try:
+        return guidance.give(case)
+    except guidance.GuidanceRetrievalEmpty as e:
+        raise HTTPException(
+            status_code=502, detail=f"Guideline context unavailable: {e}"
+        )
+    except TooManyRequestsError:
+        raise HTTPException(
+            status_code=503,
+            detail="Guideline service rate-limited; try again shortly",
+        )
+    except (ApiError, ParsingError, ValueError) as e:
+        # ValueError covers pydantic ValidationError (its subclass) if the
+        # model emits malformed JSON despite the forced schema -> 502.
+        logger.exception("Guidance failed")
+        raise HTTPException(status_code=502, detail=f"Guideline context failed: {e}")
 
 
 def _extract_and_assess(case_id: str, note: str) -> Extraction:

@@ -5,10 +5,11 @@
  * opens the entry form in a modal dialog. Appends a new entry (visit / lab /
  * diagnostic) to the case; the whole profile refreshes after the backend
  * re-extracts factors and re-assesses risk. A shared DictationBlock records
- * or uploads audio and transcribes it into the content field — the clinician
- * reviews and edits before the entry is committed (human-in-the-loop, never
- * auto-submitted). Closing the dialog stops any live recording and drops
- * the take (see DictationBlock's cleanup).
+ * or uploads audio and a shared PhotoBlock attaches or captures a photo of
+ * an ECG printout / lab report; both transcribe into the content field —
+ * the clinician reviews and edits before the entry is committed
+ * (human-in-the-loop, never auto-submitted). Closing the dialog stops any
+ * live recording and drops the take (see the blocks' cleanup).
  */
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
@@ -16,6 +17,7 @@ import type { AddEntryRequest, AddEntryType } from "@/lib/types";
 import { entryTypeTerms } from "@/lib/i18n/terms";
 import { useI18n } from "@/lib/i18n";
 import { DictationBlock } from "@/components/DictationBlock";
+import { PhotoBlock } from "@/components/PhotoBlock";
 
 const TYPE_OPTIONS: AddEntryType[] = ["visit", "lab", "diagnostic"];
 
@@ -153,6 +155,15 @@ export function AddEntrySection({
 
             {/* Dictation: record or upload audio → transcript fills the content field. */}
             <DictationBlock
+              onTranscribed={(text) =>
+                setContent((prev) => (prev.trim() ? `${prev}\n\n${text}` : text))
+              }
+              disabled={busy || submitting}
+            />
+
+            {/* Photo intake: attach or capture an ECG/lab photo → transcription
+                fills the content field the same way. */}
+            <PhotoBlock
               onTranscribed={(text) =>
                 setContent((prev) => (prev.trim() ? `${prev}\n\n${text}` : text))
               }
