@@ -465,9 +465,6 @@ export default function Home() {
 
             {/* Column B: everything known at the slider's moment. */}
             <div className="flex min-w-0 flex-col lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
-              <div className="mb-2 flex justify-end">
-                <OutcomeReveal key={`outcome:${caseData.case_id}`} caseId={caseData.case_id} />
-              </div>
               <SnapshotData scrub={scrub} />
             </div>
 
@@ -492,6 +489,11 @@ export default function Home() {
               entries={caseData.entries}
               translations={translations}
             />
+          </div>
+
+          {/* The answer key stays out of the way: a quiet line at the very bottom of the chart. */}
+          <div className="flex justify-end">
+            <OutcomeReveal key={`outcome:${caseData.case_id}`} caseId={caseData.case_id} />
           </div>
         </div>
       )}
