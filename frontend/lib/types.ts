@@ -382,6 +382,7 @@ export interface ReviewRow extends PatientSummary {
 
 export interface ReviewPage extends PatientList {
   items: ReviewRow[];
+  waiting_total: number;
   ranking: "local" | "cohere";
   reranked_count: number;
 }

@@ -89,6 +89,7 @@ class ReviewRow(PatientSummary):
 class ReviewPage(BaseModel):
     items: list[ReviewRow]
     total: int
+    waiting_total: int
     limit: int
     offset: int
     ranking: Literal["local", "cohere"]
@@ -135,6 +136,9 @@ def _order(rows: list[ReviewRow]) -> list[ReviewRow]:
 _BASE = """
     SELECT p.id, p.name, p.age, p.sex, p.source, p.source_ref, p.hospital_num, p.admission_reason,
            p.created_at, p.updated_at, p.presentation_time,
+           (SELECT a.created_at FROM alerts a
+            WHERE a.patient_id=p.id AND unixepoch(a.created_at,'subsec')<=:clock
+            ORDER BY a.id DESC LIMIT 1) AS alerted_at,
            unixepoch(COALESCE(p.presentation_time, p.created_at), 'subsec') AS entered,
            e.action, (SELECT v.clinician_confirmed_mi FROM review_events v
                       WHERE v.patient_id=p.id AND v.effective_at<=:stamp AND v.clinician_confirmed_mi IS NOT NULL
@@ -190,6 +194,7 @@ def _as_row(raw, at: datetime) -> ReviewRow:
         case_id=raw["id"], name=raw["name"], age=raw["age"], sex=raw["sex"], source=raw["source"],
         source_ref=raw["source_ref"], hospital_num=raw["hospital_num"], created_at=raw["entered"],
         summary=raw["admission_reason"],
+        alerted_at=raw["alerted_at"],
         updated_at=raw["updated_at"], review_state=state, escalated=raw["priority_action"] == "escalate",
         triage_acuity=raw["triage_acuity"],
         estimate_status=estimate, score_as_of=score_time, waiting=waiting,
@@ -328,7 +333,7 @@ def page(store: CaseStore, at: datetime, query: str | None, limit: int, offset: 
     for row in items:
         if row.had_mi is None and row.source in SYNTHETIC_SOURCES and at >= row.created_at + timedelta(hours=PRIMARY_CUTOFF_HOURS):
             row.had_mi = outcomes.had_mi(row.source_ref, source=row.source)
-    return ReviewPage(items=items, total=len(rows), limit=limit, offset=offset,
+    return ReviewPage(items=items, total=len(rows), waiting_total=sum(row.waiting is True for row in rows), limit=limit, offset=offset,
                       ranking="cohere" if reranked_count else "local", reranked_count=reranked_count)
 
 

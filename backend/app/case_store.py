@@ -423,6 +423,7 @@ class CaseStore:
             params.extend([contains, prefix, prefix, contains, contains])
         conditions = "WHERE " + " AND ".join(where) if where else ""
         risk_time = " AND unixepoch(assessed_at, 'subsec') <= ?" if clock is not None else ""
+        alert_time = " AND unixepoch(created_at, 'subsec') <= ?" if clock is not None else ""
         # With the clock, entry time is the story; the sorts belong to the
         # time-agnostic list.
         order, sort_params = "p.updated_at DESC, p.rowid ASC", []
@@ -449,13 +450,14 @@ class CaseStore:
               LEFT JOIN risk_assessments r
                      ON r.id = (SELECT MAX(id) FROM risk_assessments WHERE patient_id = p.id{risk_time})
               LEFT JOIN alerts a
-                     ON a.id = (SELECT MAX(id) FROM alerts WHERE patient_id = p.id)
+                     ON a.id = (SELECT MAX(id) FROM alerts WHERE patient_id = p.id{alert_time})
               {conditions}
              ORDER BY {order}
              LIMIT ? OFFSET ?"""
         with self._conn() as conn, db.transaction(conn, write=False):
             total = conn.execute(f"SELECT COUNT(*) FROM patients p {conditions}", params).fetchone()[0]
-            rows = conn.execute(sql, [*([clock] if clock is not None else []), *params, *sort_params, limit, offset]).fetchall()
+            time_params = [clock, clock] if clock is not None else []
+            rows = conn.execute(sql, [*time_params, *params, *sort_params, limit, offset]).fetchall()
             scores: dict[str, list[tuple[str, float]]] = {}
             if rows:
                 marks = ", ".join("?" * len(rows))

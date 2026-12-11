@@ -9,7 +9,7 @@ from uuid import uuid4
 
 from app import live_scoring, ml_tool, review_queue, snapshot
 from app.case_store import CaseStore
-from app.schemas import Entry, EntryType, Extraction, PatientProfile, utcnow
+from app.schemas import Alert, Entry, EntryType, Extraction, PatientProfile, utcnow
 
 TRIAGE = datetime(2026, 1, 1, 8, tzinfo=timezone.utc)
 
@@ -36,6 +36,20 @@ class QueueTests(unittest.TestCase):
                     (patient, "embedding", 6, probability + .01, 0.05, {"ECG": 1.0}, [], "a" * 64, utcnow()),
                 ])
         return patient
+
+    def test_alert_visible_in_queue_and_patient_list_after_its_timestamp(self):
+        patient = self.patient("Demo", .41)
+        alerted_at = TRIAGE + timedelta(minutes=15)
+        self.store.insert_alert(patient, Alert(
+            alert_id=uuid4().hex, score_before=None, score_after=.8, score_threshold=.7,
+            trigger_title="Test", message="Synthetic alert", status="skipped", created_at=alerted_at,
+        ))
+        for at, expected in ((TRIAGE, None), (alerted_at, alerted_at.isoformat())):
+            with self.subTest(at=at):
+                queue = review_queue.page(self.store, at, None, 20, 0, False)
+                patients, _ = self.store.list_patients(as_of=at)
+                self.assertEqual(queue.items[0].alerted_at, expected)
+                self.assertEqual(patients[0].alerted_at, expected)
 
     def test_rerank_orders_before_paging_keeps_escalation_and_sends_no_identity(self):
         first = self.patient("Confidential one", .41)
@@ -115,7 +129,9 @@ class QueueTests(unittest.TestCase):
         self.assertTrue(waiting.waiting)
         self.assertEqual(waiting.queue_rank, 1)
         later_patient = self.patient("Arrived later", .1, TRIAGE + timedelta(hours=1))
-        current, expired = review_queue.page(self.store, cutoff, None, 20, 0, False).items
+        page = review_queue.page(self.store, cutoff, None, 20, 0, False)
+        self.assertEqual((page.waiting_total, page.total), (1, 2))
+        current, expired = page.items
         self.assertEqual(current.case_id, later_patient)
         self.assertEqual(current.queue_rank, 1)
         self.assertEqual(expired.case_id, patient)
