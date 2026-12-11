@@ -99,6 +99,10 @@ export const pa: Dictionary = {
   smsAlertBadge: (time: string) => `SMS ਚੇਤਾਵਨੀ ${time}`,
   switchMockConfirm:
     "ਮਰੀਜ਼ ਬਦਲੋ? ਖੁੱਲ੍ਹੀ ਪ੍ਰੋਫਾਈਲ ਸਿਰਫ਼ ਇਸ ਬਰਾਊਜ਼ਰ ਵਿੱਚ ਮੌਜੂਦ ਹੈ ਅਤੇ ਖੁੱਸ ਜਾਵੇਗੀ।",
+  deletePatientAria: (name: string) => `${name} ਨੂੰ ਮਿਟਾਓ`,
+  deletePatientConfirm: (name: string) =>
+    `${name} ਨੂੰ ਮਿਟਾਓ? ਉਨ੍ਹਾਂ ਦਾ ਚਾਰਟ ਅਤੇ ਉਨ੍ਹਾਂ ਬਾਰੇ ਸਾਰੇ ਰਿਕਾਰਡ ਹਟਾ ਦਿੱਤੇ ਜਾਣਗੇ।`,
+  deletePatientFailed: "ਮਰੀਜ਼ ਨੂੰ ਮਿਟਾਇਆ ਨਹੀਂ ਜਾ ਸਕਿਆ।",
 
   // --- Intake form ---
   triageMappingFailed: "ਲਿਖਤ ਉਪਲਬਧ ਹੈ। ਖੇਤਰ ਭਰਨ ਵਿੱਚ ਸਮੱਸਿਆ ਆਈ।",

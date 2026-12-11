@@ -99,6 +99,10 @@ export const fr: Dictionary = {
   smsAlertBadge: (time: string) => `Alerte SMS ${time}`,
   switchMockConfirm:
     "Changer de patient ? Le profil ouvert n'existe que dans ce navigateur et sera perdu.",
+  deletePatientAria: (name: string) => `Supprimer ${name}`,
+  deletePatientConfirm: (name: string) =>
+    `Supprimer ${name} ? Leur dossier et toutes les données s'y rapportant seront supprimés.`,
+  deletePatientFailed: "Impossible de supprimer le patient.",
 
   // --- Intake form ---
   triageMappingFailed: "La transcription est disponible. Le remplissage des champs a échoué.",

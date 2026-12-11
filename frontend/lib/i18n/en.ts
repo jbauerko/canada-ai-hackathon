@@ -102,6 +102,10 @@ export const en = {
   smsAlertBadge: (time: string) => `SMS alert ${time}`,
   switchMockConfirm:
     "Switch patients? The open profile exists only in this browser and will be lost.",
+  deletePatientAria: (name: string) => `Delete ${name}`,
+  deletePatientConfirm: (name: string) =>
+    `Delete ${name}? Their chart and every stored row about them will be removed.`,
+  deletePatientFailed: "Could not delete the patient.",
 
   // --- Intake form ---
   triageMappingFailed: "The transcription is available. Field mapping failed.",
