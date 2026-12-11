@@ -285,7 +285,6 @@ const enEntryTypeTerms: Record<EntryType, string> = {
   visit: "Visit",
   lab: "Lab test",
   diagnostic: "Diagnostic",
-  other: "Other",
 };
 
 const frEntryTypeTerms: Record<EntryType, string> = {
@@ -293,7 +292,6 @@ const frEntryTypeTerms: Record<EntryType, string> = {
   visit: "Visite",
   lab: "Test de laboratoire",
   diagnostic: "Diagnostic",
-  other: "Autre",
 };
 
 const hiEntryTypeTerms: Record<EntryType, string> = {
@@ -301,7 +299,6 @@ const hiEntryTypeTerms: Record<EntryType, string> = {
   visit: "विज़िट",
   lab: "प्रयोगशाला जाँच",
   diagnostic: "निदानात्मक जाँच",
-  other: "अन्य",
 };
 
 const paEntryTypeTerms: Record<EntryType, string> = {
@@ -309,7 +306,6 @@ const paEntryTypeTerms: Record<EntryType, string> = {
   visit: "ਮੁਲਾਕਾਤ",
   lab: "ਲੈਬ ਜਾਂਚ",
   diagnostic: "ਨਿਦਾਨਕ ਜਾਂਚ",
-  other: "ਹੋਰ",
 };
 
 export const entryTypeTerms: Record<Locale, Record<string, string | undefined>> = {

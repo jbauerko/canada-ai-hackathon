@@ -226,6 +226,8 @@ export const fr: Dictionary = {
   unnamedPatient: "Patient sans nom",
   ageYears: (age: number) => `${age} ans`,
   ageSexUnknown: "Âge et sexe inconnus",
+  copySummary: "Copier",
+  summaryCopied: "Copié",
 
   // --- Patient face sheet ---
   patientLabel: "Patient",
@@ -324,8 +326,6 @@ export const fr: Dictionary = {
   docAlreadyRecorded: "déjà enregistré",
   docNoTime: "heure introuvable",
   docOtherMethods: "Dicter ou photographier plutôt",
-  otherNoteLabel: "Note",
-  otherNotePlaceholder: "Tout ce qui mérite d’être consigné et n’est ni une visite, ni un test de laboratoire, ni un examen diagnostique.",
   docManyTitleText: "documents",
   docEvidenceFailedText: "La note a été ajoutée, mais ces résultats n’ont pas été enregistrés",
   glanceTitle: "En un coup d’œil",

@@ -21,7 +21,7 @@ export interface RiskFactor {
   updated_at: string; // ISO timestamp
 }
 
-export type EntryType = "intake" | "visit" | "lab" | "diagnostic" | "other";
+export type EntryType = "intake" | "visit" | "lab" | "diagnostic";
 
 export interface Entry {
   entry_id: string;

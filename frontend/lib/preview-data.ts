@@ -477,10 +477,4 @@ export const RESOURCE_TEMPLATES: Record<AddEntryType, ResourceTemplate> = {
       "Findings: \n" +
       "Impression: ",
   },
-  other: {
-    type: "other",
-    label: "Note",
-    title: "Note",
-    buildContent: (profile) => `${patientLine(profile)}\n`,
-  },
 };

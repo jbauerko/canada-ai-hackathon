@@ -24,7 +24,7 @@
  * The selected chart stays in memory for this page session.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { addEntry, createCase, getCase, isMockAdapter, retryScore, ApiError } from "@/lib/api";
 import { recordSpan } from "@/lib/elapsedTime";
 import type { AddEntryRequest, CreateCaseRequest, Guidance, PatientCase, TriageAssessmentInput } from "@/lib/types";
@@ -259,23 +259,6 @@ export default function Home() {
     refreshQueue();
   }, [caseData?.case_id, refreshQueue, refreshClock]);
 
-  // New information is scored in the background. When that finishes, reload the chart so the risk, guidance, next steps and
-  // the trend all reflect the new evidence without the user doing anything.
-  const lastScore = useRef<{ caseId: string | null; status: string | null | undefined; revision: number | null | undefined }>(
-    { caseId: null, status: undefined, revision: undefined });
-  useEffect(() => {
-    const id = caseData?.case_id ?? null;
-    const previous = lastScore.current;
-    lastScore.current = { caseId: id, status: scoreStatus?.status, revision: scoreStatus?.revision };
-    if (!id || mockMode || previous.caseId !== id || scoreStatus?.status !== "ready") return;
-    const finished = previous.status === "pending"
-      || (previous.revision != null && scoreStatus.revision != null && scoreStatus.revision !== previous.revision);
-    if (!finished) return;
-    getCase(id).then((fresh) => setCaseData((current) => (current?.case_id === id ? fresh : current))).catch(() => {});
-    refreshQueue();
-    refreshClock();
-  }, [caseData?.case_id, scoreStatus?.status, scoreStatus?.revision, mockMode, refreshQueue, refreshClock]);
-
   const handleSelect = useCallback(
     async (caseId: string) => {
       // The open profile exists only in this browser (backend was
@@ -331,19 +314,6 @@ export default function Home() {
     [caseData, handleSelect, selectBusy, asOfIso, queueRevision, scoreStatus, clock, handleNewPatient, handleListed, handlePatientChanged, mockMode],
   );
 
-  // When more information extends the patient's record, a slider parked at the old end moves on to the new end.
-  const lastSpan = useRef<{ caseId: string | null; end: number }>({ caseId: null, end: 0 });
-  useEffect(() => {
-    const id = caseData?.case_id ?? null;
-    const previous = lastSpan.current;
-    lastSpan.current = { caseId: id, end: span.end };
-    if (!id || previous.caseId !== id || patientStart === null || clock.asOf === null) return;
-    if (span.end <= previous.end + 1e-9) return;
-    const wasAtEnd = clock.asOf >= patientStart + previous.end * 3_600_000 - 60_000;
-    if (wasAtEnd) clock.seek(patientStart + span.end * 3_600_000);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [span.end, caseData?.case_id]);
-
   const renderPatientScrubber = () => !showIntake && caseData && patientStart !== null &&
     Number.isFinite(patientStart) && clock.asOf !== null ? (
       <PatientTimeSlider
@@ -387,16 +357,17 @@ export default function Home() {
       ) : (
         <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
           <PatientSummaryBar
-            caseId={caseData.case_id}
             profile={caseData.profile}
             factors={visibleFactors}
-            limitBriefToKnownFactors={clock.asOf !== null}
-            action={(brief) => (
+            risk={primaryRisk}
+            decision={decision}
+            snapshot={snapshot}
+            action={
               <div className="flex flex-wrap items-center gap-2">
                 <PatientExport
                   key={caseData.case_id}
                   patient={{ ...caseData, risk_factors: visibleFactors }}
-                  brief={brief}
+                  brief={null}
                   asOf={asOfIso}
                   snapshot={snapshot}
                   risks={shownRisks}
@@ -410,13 +381,13 @@ export default function Home() {
                   key={caseData.case_id}
                   caseId={caseData.case_id}
                   slim
-                  onEvidenceSaved={() => { refreshQueue(); refreshClock(); getCase(caseData.case_id).then(setCaseData).catch(() => {}); }}
+                  onEvidenceSaved={() => { refreshQueue(); getCase(caseData.case_id).then(setCaseData).catch(() => {}); }}
                   onAdd={handleAdd}
                   busy={addBusy}
                   intakeContent={caseData.entries.find((entry) => entry.type === "intake")?.content ?? ""}
                 />
               </div>
-            )}
+            }
           />
 
           {/* One scroll for the whole page: the columns render at their natural

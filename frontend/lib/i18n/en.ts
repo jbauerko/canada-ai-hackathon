@@ -224,6 +224,8 @@ export const en = {
   unnamedPatient: "Unnamed patient",
   ageYears: (age: number) => `${age} years`,
   ageSexUnknown: "Age and sex unknown",
+  copySummary: "Copy",
+  summaryCopied: "Copied",
 
   // --- Patient face sheet ---
   patientLabel: "Patient",
@@ -320,8 +322,6 @@ export const en = {
   docAlreadyRecorded: "already recorded",
   docNoTime: "no time found",
   docOtherMethods: "Dictate or photograph instead",
-  otherNoteLabel: "Note",
-  otherNotePlaceholder: "Anything worth recording that is not a visit, lab test or diagnostic.",
   docManyTitleText: "documents",
   docEvidenceFailedText: "The note was added, but these results were not saved",
   glanceTitle: "At a glance",
