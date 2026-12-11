@@ -94,7 +94,6 @@ export function RiskPanel({
   profile: PatientProfile;
 }) {
   const { locale, t } = useI18n();
-  const [showNarrow, setShowNarrow] = useState(false);
   const call = decision ?? fallbackDecision(risk.score);
   // A 50%+ probability is the alarm tier: red over the ordinary blue accent.
   const high = call.probability >= HIGH_RISK_DISPLAY;
@@ -102,6 +101,12 @@ export function RiskPanel({
   const narrowThreshold = narrowDisagreement?.threshold ?? call.threshold;
   const narrowFlagged = narrowRisk ? narrowRisk.score >= narrowThreshold : call.flagged;
   const narrowHigh = narrowRisk ? narrowRisk.score >= HIGH_RISK_DISPLAY : false;
+  // The narrow model's figures open by themselves when it flags the patient. A clinician's own choice holds until the
+  // narrow call itself changes (a new result, or the clock moving), then the default applies again.
+  const [narrowChoice, setNarrowChoice] = useState<{ flagged: boolean; show: boolean } | null>(null);
+  const autoShow = Boolean(narrowRisk) && narrowFlagged;
+  const showNarrow = narrowChoice && narrowChoice.flagged === autoShow ? narrowChoice.show : autoShow;
+  const setShowNarrow = (show: boolean) => setNarrowChoice({ flagged: autoShow, show });
   const drivers = [...risk.drivers].sort(
     (a, b) => Math.abs(b.contribution) - Math.abs(a.contribution),
   );

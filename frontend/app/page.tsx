@@ -237,6 +237,13 @@ export default function Home() {
         setMockMode(isMockAdapter());
         refreshClock();
         refreshQueue();
+        // Jump the shared clock to the new information's own clinical time, so the chart shows the moment it arrived.
+        const known = new Set(caseData.entries.map((entry) => entry.entry_id));
+        const added = result.entries
+          .filter((entry) => !known.has(entry.entry_id))
+          .map((entry) => Date.parse(entry.created_at))
+          .filter((time) => !Number.isNaN(time));
+        if (added.length > 0) clock.seek(Math.max(...added));
         return true;
       } catch (err) {
         setError(messageFrom(err, t));
@@ -245,7 +252,7 @@ export default function Home() {
         setAddBusy(false);
       }
     },
-    [caseData, t, refreshClock, refreshQueue],
+    [caseData, t, refreshClock, refreshQueue, clock],
   );
 
   // The right-click menu changed a chart: drop it if deleted, otherwise reload it if it is the open one.
@@ -448,6 +455,7 @@ export default function Home() {
           )}
           {displayRisk ? (
             <RiskPanel
+              key={`risk:${caseData.case_id}`}
               risk={displayRisk}
               decision={primaryRisk ? decision : narrowDecision}
               narrowRisk={primaryRisk ? narrowRisk : undefined}
