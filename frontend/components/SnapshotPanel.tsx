@@ -4,6 +4,7 @@
 
 import type { ModelPrediction, Snapshot, SnapshotLab } from "@/lib/types";
 import type { TimeScrub } from "@/lib/useTimeScrub";
+import { HIGH_RISK_DISPLAY } from "@/lib/flags";
 import { useI18n } from "@/lib/i18n";
 import { formatElapsedTime } from "@/lib/elapsedTime";
 import { ChartSection } from "./chart";
@@ -122,6 +123,8 @@ function PredictionCard({
   large: boolean;
 }) {
   const { t } = useI18n();
+  // A 50%+ probability is the alarm tier: red over the ordinary blue accent.
+  const high = prediction.probability >= HIGH_RISK_DISPLAY;
   const top = Object.entries(prediction.group_drivers)
     .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
     .slice(0, 3);
@@ -135,12 +138,12 @@ function PredictionCard({
       </div>
       <p
         className={`mt-1 font-semibold tracking-tight ${large ? "text-xl" : "text-base"} ${
-          flagged ? "text-blue-700" : "text-stone-800"
+          high ? "text-red-700" : flagged ? "text-blue-700" : "text-stone-800"
         }`}
       >
         {flagged ? t("verdictInvestigate") : t("verdictNotFlagged")}
       </p>
-      <p className="font-mono text-xs text-stone-500">
+      <p className={`font-mono text-xs ${high ? "text-red-700" : "text-stone-500"}`}>
         {t("confidenceLabel")} {formatPercent(prediction.probability)}
       </p>
       {top.length > 0 && (

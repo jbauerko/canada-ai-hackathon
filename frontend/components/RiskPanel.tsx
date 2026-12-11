@@ -6,7 +6,7 @@
  * Each driver pairs its signed model contribution with the recorded values available at the scoring cutoff.
  */
 
-import { fallbackDecision } from "@/lib/flags";
+import { fallbackDecision, HIGH_RISK_DISPLAY } from "@/lib/flags";
 import type { Decision, Disagreement, Driver, PatientProfile, RiskAssessment } from "@/lib/types";
 import { driverTerms } from "@/lib/i18n/terms";
 import { useI18n } from "@/lib/i18n";
@@ -74,6 +74,8 @@ export function RiskPanel({
 }) {
   const { locale, t } = useI18n();
   const call = decision ?? fallbackDecision(risk.score);
+  // A 50%+ probability is the alarm tier: red over the ordinary blue accent.
+  const high = call.probability >= HIGH_RISK_DISPLAY;
   // The narrow comparison line's state: identical height in every state so the document never resizes.
   const mismatch = !!narrowDisagreement && narrowDisagreement.kind !== "none";
   const narrowFlagged = narrowDisagreement ? narrowDisagreement.narrow_flagged : call.flagged;
@@ -114,7 +116,7 @@ export function RiskPanel({
       <div>
         <p
           className={`text-2xl font-semibold leading-tight tracking-tight transition-colors 2xl:text-3xl ${
-            call.flagged ? "text-blue-700" : "text-stone-900"
+            high ? "text-red-700" : call.flagged ? "text-blue-700" : "text-stone-900"
           }`}
         >
           {call.flagged ? t("verdictInvestigate") : t("verdictNotFlagged")}
@@ -122,14 +124,14 @@ export function RiskPanel({
         <div className="mt-1.5 flex items-baseline gap-3">
           <span className="text-xs text-stone-500">{t("confidenceLabel")}</span>
           <span
-            className={`font-mono text-2xl font-semibold tracking-tighter transition-colors ${call.flagged ? "text-blue-700" : "text-stone-800"}`}
+            className={`font-mono text-2xl font-semibold tracking-tighter transition-colors ${high ? "text-red-700" : call.flagged ? "text-blue-700" : "text-stone-800"}`}
           >
             {formatPercent(call.probability)}
           </span>
         </div>
         <div className="mt-2 h-1.5 w-full rounded-[2px] bg-stone-100" role="presentation">
           <div
-            className={`h-full rounded-[2px] transition-[width,background-color] ${call.flagged ? "bg-blue-700" : "bg-stone-700"}`}
+            className={`h-full rounded-[2px] transition-[width,background-color] ${high ? "bg-red-700" : call.flagged ? "bg-blue-700" : "bg-stone-700"}`}
             style={{ width: `${Math.max(2, Math.min(100, call.probability * 100))}%` }}
           />
         </div>
