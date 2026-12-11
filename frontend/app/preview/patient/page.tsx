@@ -20,7 +20,8 @@
  * root layout the live pages share.
  */
 
-import type { Driver, Entry, EntryType, RiskAssessment, RiskFactor } from "@/lib/types";
+import type { ReactNode } from "react";
+import type { Driver, Entry, EntryType, RiskAssessment } from "@/lib/types";
 import { PREVIEW_CASE, PREVIEW_NEXT_STEPS, PREVIEW_RISK, PREVIEW_RISK_HISTORY } from "@/lib/preview-data";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import Link from "next/link";
@@ -93,6 +94,25 @@ function CiBand({ risk }: { risk: RiskAssessment }) {
   );
 }
 
+/** A collapsed explanation row: ruled, with a chevron that turns on open.
+ *  Native <details> — discoverable on click, no JS state. */
+function Disclosure({ summary, children }: { summary: string; children: ReactNode }) {
+  return (
+    <details className="group border-t border-stone-100">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-2.5 text-left text-sm font-semibold text-stone-800 [&::-webkit-details-marker]:hidden">
+        {summary}
+        <span
+          className="shrink-0 text-xs text-stone-400 transition-transform group-open:rotate-90"
+          aria-hidden="true"
+        >
+          ▸
+        </span>
+      </summary>
+      <div className="pb-3">{children}</div>
+    </details>
+  );
+}
+
 /** One driver: label, ruled track with an ink bar, signed mono contribution. */
 function DriverRow({ driver, maxAbs }: { driver: Driver; maxAbs: number }) {
   const width = maxAbs > 0 ? (Math.abs(driver.contribution) / maxAbs) * 100 : 0;
@@ -149,8 +169,6 @@ function entryDate(iso: string): string {
 }
 
 export default function PatientPagePreview() {
-  const present: RiskFactor[] = PREVIEW_CASE.risk_factors.filter((factor) => factor.present);
-  const absent: RiskFactor[] = PREVIEW_CASE.risk_factors.filter((factor) => !factor.present);
   const drivers = [...PREVIEW_RISK.drivers].sort(
     (a, b) => Math.abs(b.contribution) - Math.abs(a.contribution),
   );
@@ -181,7 +199,7 @@ export default function PatientPagePreview() {
               MI Risk Assessment · Design preview
             </p>
             <h1 className="mt-1 text-2xl font-semibold tracking-tight text-stone-900">
-              Patient page — risk-first overhaul
+              Patient page
             </h1>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -206,10 +224,11 @@ export default function PatientPagePreview() {
           </div>
         </div>
 
-        {/* THE HERO: the risk assessment document, full width, first */}
+        {/* THE HERO: the risk assessment document, full width, first.
+            The estimate stands alone; every explanation is one click away. */}
         <ChartSection
           label="Heart-attack risk"
-          note={`Assessed ${assessedText} · Robert Marchand`}
+          note={`Assessed ${assessedText}`}
           action={
             <Stamp
               tone={isMockModel ? "amber" : "ink"}
@@ -219,61 +238,46 @@ export default function PatientPagePreview() {
             </Stamp>
           }
         >
-          <div className="grid gap-8 lg:grid-cols-[minmax(220px,1fr)_2.1fr]">
-            {/* Left: the number and its interval — the one red figure on the page */}
-            <div>
-              <span className="font-mono text-7xl font-semibold tracking-tighter text-red-700">
-                {Math.round(PREVIEW_RISK.score * 100)}%
-              </span>
-              <p className="mt-1 max-w-[20ch] text-sm leading-snug text-stone-500">
-                predicted acute-MI probability
-              </p>
-              {/* Signature detail: the chart's rhythm strip under the score. */}
-              <div className="mt-4">
-                <EcgStrip beats={3} />
-              </div>
-              <CiBand risk={PREVIEW_RISK} />
-            </div>
-
-            {/* Right: how the estimate got here, and what drives it */}
-            <div>
-              <p className="text-xs text-stone-500">
-                Estimate as information arrived — the profile grows, the interval narrows.
-              </p>
-              <div className="mt-2">
-                <ScoreHistory history={PREVIEW_RISK_HISTORY} />
-              </div>
-              <div className="mt-3 border-t border-stone-100 pt-3">
-                <p className="text-sm font-semibold text-stone-800">What&rsquo;s driving this score</p>
-                <ul className="mt-2 space-y-2">
-                  {drivers.map((driver) => (
-                    <DriverRow key={driver.feature} driver={driver} maxAbs={maxAbs} />
-                  ))}
-                </ul>
-                <p className="mt-2 text-xs text-stone-400">
-                  Signed log-odds contributions — the model&rsquo;s deterministic explanation.
-                </p>
-              </div>
-            </div>
+          {/* The estimate — the one red figure on the page. */}
+          <div className="flex flex-wrap items-baseline gap-3">
+            <span className="font-mono text-7xl font-semibold tracking-tighter text-red-700">
+              {Math.round(PREVIEW_RISK.score * 100)}%
+            </span>
+            <span className="text-sm text-stone-500">predicted acute-MI probability</span>
           </div>
 
-          {/* Unknowns: surfaced, never hidden */}
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-4">
-            <p className="text-xs text-stone-500">
-              {PREVIEW_RISK.imputed_fields.length} unknown inputs widen the interval:
-            </p>
-            {PREVIEW_RISK.imputed_fields.map((field) => (
-              <span
-                key={field}
-                className="rounded-[3px] border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[11px] text-stone-500"
-              >
-                {field}
-              </span>
-            ))}
+          {/* Signature detail: the chart's rhythm strip. */}
+          <div className="mt-4">
+            <EcgStrip beats={6} />
           </div>
+          <CiBand risk={PREVIEW_RISK} />
+
+          {/* Explainability: discoverable, not thrown at you. */}
+          <Disclosure summary="Estimate history">
+            <ScoreHistory history={PREVIEW_RISK_HISTORY} />
+          </Disclosure>
+          <Disclosure summary="Drivers">
+            <ul className="space-y-2">
+              {drivers.map((driver) => (
+                <DriverRow key={driver.feature} driver={driver} maxAbs={maxAbs} />
+              ))}
+            </ul>
+          </Disclosure>
+          <Disclosure summary={`Unknown inputs · ${PREVIEW_RISK.imputed_fields.length}`}>
+            <div className="flex flex-wrap gap-2">
+              {PREVIEW_RISK.imputed_fields.map((field) => (
+                <span
+                  key={field}
+                  className="rounded-[3px] border border-stone-200 bg-stone-50 px-1.5 py-0.5 font-mono text-[11px] text-stone-500"
+                >
+                  {field}
+                </span>
+              ))}
+            </div>
+          </Disclosure>
         </ChartSection>
 
-        {/* Row: face sheet (left) + factors and their verbatim evidence (right) */}
+        {/* Row: face sheet (left) + the timeline that produced the score (right) */}
         <div className="mt-4 grid gap-4 lg:grid-cols-3">
           <PatientCard
             profile={PREVIEW_CASE.profile}
@@ -282,73 +286,41 @@ export default function PatientPagePreview() {
           />
           <div className="lg:col-span-2">
             <ChartSection
-              label="Factors & evidence"
-              note="Present factors carry verbatim provenance from the notes"
-              className="h-full"
+              label="Timeline"
+              note="Oldest first"
+              action={
+                <div className="flex gap-2" title="Design mock — the production page wires the existing add-entry dialog">
+                  <Stamp>Add visit</Stamp>
+                  <Stamp>Add lab</Stamp>
+                  <Stamp>Add diagnostic</Stamp>
+                </div>
+              }
             >
               <ul className="divide-y divide-stone-100">
-                {present.map((factor) => (
-                  <li key={factor.key} className="py-3 first:pt-0 last:pb-0">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                      <span className="text-sm font-medium text-stone-900">{factor.label}</span>
-                      {factor.value !== null && (
-                        <span className="font-mono text-xs text-stone-500">{factor.value}</span>
-                      )}
-                    </div>
-                    {factor.quote !== null && (
-                      <blockquote className="mt-1.5 border-l-2 border-red-800 pl-3 text-sm italic text-stone-600">
-                        &ldquo;{factor.quote}&rdquo;
-                      </blockquote>
-                    )}
+                {PREVIEW_CASE.entries.map((entry: Entry) => (
+                  <li key={entry.entry_id} className="flex items-baseline gap-4 py-2.5 first:pt-0 last:pb-0">
+                    <span className="w-24 shrink-0 font-mono text-[11px] text-stone-400">
+                      {entryDate(entry.created_at)}
+                    </span>
+                    <span className="w-20 shrink-0">
+                      <Stamp tone="ink">{TYPE_STAMP_LABELS[entry.type]}</Stamp>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-baseline gap-2">
+                        <span className="text-sm font-medium text-stone-800">{entry.title}</span>
+                        {ABNORMAL_ENTRIES.has(entry.entry_id) && (
+                          <Stamp tone="red">Abnormal</Stamp>
+                        )}
+                      </span>
+                      <span className="mt-0.5 block truncate text-xs text-stone-400">
+                        {entry.content}
+                      </span>
+                    </span>
                   </li>
                 ))}
               </ul>
-              {absent.length > 0 && (
-                <p className="mt-4 border-t border-stone-100 pt-3 text-xs text-stone-400">
-                  Not documented: {absent.map((factor) => factor.label).join(", ")}
-                </p>
-              )}
             </ChartSection>
           </div>
-        </div>
-
-        {/* Timeline: compact ruled rows, the profile that produced the score */}
-        <div className="mt-4">
-          <ChartSection
-            label="Timeline"
-            note="Oldest first — the profile grows as information arrives"
-            action={
-              <div className="flex gap-2" title="Design mock — the production page wires the existing add-entry dialog">
-                <Stamp>Add visit</Stamp>
-                <Stamp>Add lab</Stamp>
-                <Stamp>Add diagnostic</Stamp>
-              </div>
-            }
-          >
-            <ul className="divide-y divide-stone-100">
-              {PREVIEW_CASE.entries.map((entry: Entry) => (
-                <li key={entry.entry_id} className="flex items-baseline gap-4 py-2.5 first:pt-0 last:pb-0">
-                  <span className="w-24 shrink-0 font-mono text-[11px] text-stone-400">
-                    {entryDate(entry.created_at)}
-                  </span>
-                  <span className="w-20 shrink-0">
-                    <Stamp tone="ink">{TYPE_STAMP_LABELS[entry.type]}</Stamp>
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-baseline gap-2">
-                      <span className="text-sm font-medium text-stone-800">{entry.title}</span>
-                      {ABNORMAL_ENTRIES.has(entry.entry_id) && (
-                        <Stamp tone="red">Abnormal</Stamp>
-                      )}
-                    </span>
-                    <span className="mt-0.5 block truncate text-xs text-stone-400">
-                      {entry.content}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </ChartSection>
         </div>
 
         {/* Guideline-based next steps */}
@@ -357,9 +329,8 @@ export default function PatientPagePreview() {
         </div>
 
         <p className="mt-6 border-t border-stone-200 pt-3 text-xs text-stone-400">
-          Design mock — static fixture (lib/preview-data.ts); the production page wires
-          lib/api.ts and lib/i18n. The score-history chart is a proposed extension: every
-          assessment is already stored (risk_assessments), only the endpoint is missing.
+          Design mock — canned fixture; the production page wires lib/api.ts. The history
+          chart awaits a risk-history endpoint.
         </p>
       </div>
     </main>
