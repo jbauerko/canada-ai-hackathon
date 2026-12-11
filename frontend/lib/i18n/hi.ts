@@ -7,8 +7,7 @@ import type { Dictionary } from "./en";
 
 export const hi: Dictionary = {
   // --- App chrome (page header, error banner, mock badge) ---
-  eyebrow: "हृदय-संबंधी जोखिम",
-  appTitle: "रोगी प्रोफ़ाइल और जोखिम एक्सप्लोरर",
+  appTitle: "हृदय-संबंधी जोखिम विश्लेषक",
   languageLabel: "भाषा",
   mockBadge: "बैकएंड उपलब्ध नहीं — नकली डेटा दिखाया जा रहा है",
   mockBadgeTitle:
@@ -31,24 +30,22 @@ export const hi: Dictionary = {
 
   // --- Patient sidebar (search, navigation) ---
   menuLabel: "मेनू",
+  sidebarCollapse: "साइडबार छिपाएँ",
+  sidebarResize: "साइडबार का आकार बदलें",
+  patientsSort: "मरीज़ क्रमबद्ध करें",
+  sortRecent: "हालिया",
+  sortRisk: "जोखिम",
+  sortName: "नाम",
   patientsTitle: "मरीज़",
   searchLabel: "मरीज़ खोजें",
   searchPlaceholder: "नाम, आईडी, शिकायत या कारण से खोजें…",
-  patientCount: (total: number) => `${total} मरीज़`,
-  patientRange: (from: number, to: number, total: number) => `${total} में से ${from}–${to}`,
   previousPage: "पिछला",
   nextPage: "अगला",
   noPatientsFound: "आपकी खोज से कोई मरीज़ मेल नहीं खाता।",
   noPatientsYet: "अभी कोई सहेजा गया मरीज़ नहीं है। शुरू करने के लिए नया मरीज़ जोड़ें।",
-  loadingPatients: "मरीज़ लोड हो रहे हैं…",
   patientListError: "मरीज़ों की सूची लोड नहीं हो सकी।",
-  deletePatient: "मरीज़ हटाएँ",
-  deletePatientConfirm: (name: string) =>
-    `${name} को हटाएँ? उनकी प्रोफ़ाइल, प्रविष्टियाँ और जोखिम इतिहास स्थायी रूप से हट जाएँगे।`,
-  deletePatientFailed: "मरीज़ हटाया नहीं जा सका — फिर कोशिश करें।",
   openingPatient: "खुल रहा है…",
   hospitalLabel: (n: number) => `अस्पताल ${n}`,
-  riskShort: (percent: string) => `जोखिम ${percent}`,
   syntheticBadge: "सिंथेटिक",
   switchMockConfirm:
     "मरीज़ बदलें? खुला प्रोफ़ाइल केवल इस ब्राउज़र में मौजूद है और खो जाएगा।",

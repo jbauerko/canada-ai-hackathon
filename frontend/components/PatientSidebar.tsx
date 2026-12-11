@@ -4,10 +4,9 @@
  * Patient sidebar: the site's navigation. Brand, "New patient" action, a
  * debounced search over GET /patients, and a compact paged list of saved
  * patients — the open patient is highlighted, every other patient is one
- * click away, and every row carries a delete action (DELETE /cases/{id}).
- * The list is fetched in an effect and stored together with the query it
- * answers, so "loading" is derived and the previous page stays visible,
- * dimmed, while the next one loads.
+ * click away. The list is fetched in an effect and stored together with
+ * the query it answers, so "loading" is derived and the previous page
+ * stays visible, dimmed, while the next one loads.
  *
  * Printed-chart system (components/chart.tsx): ink chrome, stone
  * neutrals, squared corners, stamps for badges — the sidebar is chrome,
@@ -16,15 +15,23 @@
  */
 
 import { useEffect, useState } from "react";
-import { deletePatient, listPatients } from "@/lib/api";
-import type { PatientList, PatientSummary } from "@/lib/types";
+import { listPatients } from "@/lib/api";
+import type { PatientList, PatientSort, PatientSummary } from "@/lib/types";
 import { LOCALES, languageNames, useI18n } from "@/lib/i18n";
-import { modelTerms } from "@/lib/i18n/terms";
 import { Stamp } from "./chart";
 import { formatPercent } from "./ui";
 
 const PAGE_SIZE = 20;
 const SEARCH_DELAY_MS = 300;
+/** Display-only triage tint: a score at/above this renders in ECG red — a
+ * scanning aid for the list, not a clinical cutoff (the number is unchanged). */
+const HIGH_RISK_THRESHOLD = 0.5;
+/** The picker's sort orders, in display order (contract: GET /patients?sort=). */
+const SORTS: { value: PatientSort; key: "sortRecent" | "sortRisk" | "sortName" }[] = [
+  { value: "recent", key: "sortRecent" },
+  { value: "risk", key: "sortRisk" },
+  { value: "name", key: "sortName" },
+];
 
 type Loaded = { key: string; data: PatientList } | { key: string; error: true };
 
@@ -34,7 +41,6 @@ export function PatientSidebar({
   selectBusy,
   onNewPatient,
   onListed,
-  onDeleted,
   onNavigated,
   mockMode,
 }: {
@@ -49,8 +55,6 @@ export function PatientSidebar({
   /** Called after each list response, so the parent can reflect mock-adapter use. Must be referentially stable
    *  (useCallback): it is an effect dependency, so a new function each render would refetch in a loop. */
   onListed?: () => void;
-  /** Called with the case id of a deleted patient, so the parent can clear an open profile. */
-  onDeleted?: (caseId: string) => void;
   /** Closes the mobile drawer after a navigation. */
   onNavigated: () => void;
   /** Shows the mock-data stamp in the footer when the backend is unreachable. */
@@ -60,14 +64,11 @@ export function PatientSidebar({
   const [input, setInput] = useState("");
   const [query, setQuery] = useState("");
   const [offset, setOffset] = useState(0);
+  const [sort, setSort] = useState<PatientSort>("recent");
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
-  const [deleteBusyId, setDeleteBusyId] = useState<string | null>(null);
-  const [deleteFailed, setDeleteFailed] = useState(false);
-  /** Bumped after a delete so the list refetches without leaving the page. */
-  const [tick, setTick] = useState(0);
 
-  const key = `${query}|${offset}|${tick}`;
+  const key = `${query}|${offset}|${sort}`;
 
   // Debounce the search box into the applied query.
   useEffect(() => {
@@ -81,7 +82,7 @@ export function PatientSidebar({
 
   useEffect(() => {
     let cancelled = false;
-    listPatients({ q: query, limit: PAGE_SIZE, offset })
+    listPatients({ q: query, limit: PAGE_SIZE, offset, sort })
       .then((data) => {
         if (cancelled) return;
         setLoaded({ key, data });
@@ -93,15 +94,13 @@ export function PatientSidebar({
     return () => {
       cancelled = true;
     };
-  }, [key, query, offset, onListed]);
+  }, [key, query, offset, sort, onListed]);
 
   const current = loaded && loaded.key === key ? loaded : null;
   const loading = current === null;
   const data = loaded && "data" in loaded ? loaded.data : null;
   const failed = current !== null && "error" in current;
   const total = data?.total ?? 0;
-  const from = total === 0 ? 0 : offset + 1;
-  const to = Math.min(offset + PAGE_SIZE, total);
 
   const pick = (caseId: string) => {
     setChosen(caseId);
@@ -114,20 +113,11 @@ export function PatientSidebar({
     onNavigated();
   };
 
-  const confirmDelete = (patient: PatientSummary) => {
-    if (!window.confirm(t("deletePatientConfirm")(displayName(patient)))) return;
-    setDeleteBusyId(patient.case_id);
-    setDeleteFailed(false);
-    deletePatient(patient.case_id)
-      .then(() => {
-        setTick((value) => value + 1); // refetch the list
-        if (patient.case_id === activeCaseId) {
-          onDeleted?.(patient.case_id);
-          onNavigated(); // close the mobile drawer over the now-empty profile
-        }
-      })
-      .catch(() => setDeleteFailed(true))
-      .finally(() => setDeleteBusyId(null));
+  /** Sorting is the server's job; switching it refetches from the first page. */
+  const changeSort = (next: PatientSort) => {
+    if (next === sort) return;
+    setSort(next);
+    setOffset(0);
   };
 
   const displayName = (patient: PatientSummary): string =>
@@ -137,10 +127,7 @@ export function PatientSidebar({
     <div className="flex h-full min-h-0 flex-col">
       {/* Brand */}
       <div className="px-5 pt-5 pb-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">
-          {t("eyebrow")}
-        </p>
-        <h1 className="mt-0.5 text-lg font-bold tracking-tight text-stone-900">
+        <h1 className="text-lg font-bold leading-tight tracking-tight text-stone-900">
           {t("appTitle")}
         </h1>
       </div>
@@ -171,22 +158,28 @@ export function PatientSidebar({
         </label>
       </div>
 
+      {/* Sort order (server-side; the dropdown names the order it applies). */}
+      <div className="mt-2 px-4">
+        <select
+          value={sort}
+          onChange={(e) => changeSort(e.target.value as PatientSort)}
+          aria-label={t("patientsSort")}
+          className="w-full rounded-[4px] border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-700 focus:border-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/20"
+        >
+          {SORTS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {t(option.key)}
+            </option>
+          ))}
+        </select>
+      </div>
+
       {/* List */}
       <nav
         aria-label={t("patientsTitle")}
         aria-busy={loading}
         className={`mt-2 flex min-h-0 flex-1 flex-col transition-opacity ${loading ? "opacity-60" : ""}`}
       >
-        <div className="flex items-center justify-between px-5 pb-1 text-xs text-stone-500">
-          <span>{data ? t("patientCount")(total) : loading ? t("loadingPatients") : ""}</span>
-          {data && total > 0 && <span>{t("patientRange")(from, to, total)}</span>}
-        </div>
-
-        {deleteFailed && (
-          <p className="mx-4 mt-2 rounded-[4px] bg-red-50 px-3 py-2 text-xs text-red-700">
-            {t("deletePatientFailed")}
-          </p>
-        )}
         {failed ? (
           <p className="mx-4 mt-2 rounded-[4px] bg-red-50 px-3 py-2 text-xs text-red-700">
             {t("patientListError")}
@@ -199,22 +192,31 @@ export function PatientSidebar({
           <ul className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
             {(data?.items ?? []).map((patient) => {
               const active = patient.case_id === activeCaseId;
+              // Demographics live on the profile; the row keeps them as a hover tooltip.
+              const demographics = [
+                patient.age !== null ? t("ageYears")(patient.age) : null,
+                patient.sex === "male"
+                  ? t("male")
+                  : patient.sex === "female"
+                    ? t("female")
+                    : null,
+              ]
+                .filter(Boolean)
+                .join(" · ");
               return (
                 <li key={patient.case_id}>
-                  <div
-                    className={`flex items-center gap-1 rounded-[4px] border py-0.5 pl-2 pr-1.5 transition ${
+                  <button
+                    type="button"
+                    disabled={selectBusy}
+                    onClick={() => pick(patient.case_id)}
+                    aria-current={active ? "true" : undefined}
+                    title={demographics || undefined}
+                    className={`flex w-full items-center gap-3 rounded-[4px] border px-3 py-2.5 text-left transition focus:outline-none focus:ring-2 focus:ring-stone-900/20 disabled:cursor-wait ${
                       active
                         ? "border-stone-300 bg-stone-100"
                         : "border-transparent hover:bg-stone-50"
                     }`}
                   >
-                    <button
-                      type="button"
-                      disabled={selectBusy}
-                      onClick={() => pick(patient.case_id)}
-                      aria-current={active ? "true" : undefined}
-                      className="flex min-w-0 flex-1 items-center gap-3 py-2 text-left focus:outline-none focus:ring-2 focus:ring-stone-900/20 disabled:cursor-wait disabled:opacity-60"
-                    >
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px] bg-stone-100 font-mono text-sm font-semibold text-stone-600">
                         {displayName(patient).charAt(0).toUpperCase()}
                       </span>
@@ -229,18 +231,6 @@ export function PatientSidebar({
                             </span>
                           )}
                         </span>
-                        <span className="mt-0.5 block truncate text-xs text-stone-500">
-                          {[
-                            patient.age !== null ? t("ageYears")(patient.age) : null,
-                            patient.sex === "male"
-                              ? t("male")
-                              : patient.sex === "female"
-                                ? t("female")
-                                : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </span>
                       </span>
                       <span className="shrink-0 text-right text-xs">
                         {chosen === patient.case_id && selectBusy ? (
@@ -252,61 +242,23 @@ export function PatientSidebar({
                                 {t("hospitalLabel")(patient.hospital_num)}
                               </span>
                             )}
-                            {/* One line per scored model, embedding first; the placeholder scorer keeps the old wording. */}
-                            {patient.risks.map((risk) => {
-                              const named = modelTerms[locale][risk.model];
-                              return (
-                                <span
-                                  key={risk.model}
-                                  className="block text-stone-700"
-                                  title={named?.description}
-                                >
-                                  {risk.model === "mock" || !named ? (
-                                    t("riskShort")(formatPercent(risk.score))
-                                  ) : (
-                                    <>
-                                      <span className="text-stone-400">{named.label}</span>{" "}
-                                      <span className="font-mono font-medium">
-                                        {formatPercent(risk.score)}
-                                      </span>
-                                    </>
-                                  )}
-                                </span>
-                              );
-                            })}
+                            {/* The primary model's score, alone — the model
+                                names and the second model live on the profile. */}
+                            {patient.risks.length > 0 && (
+                              <span
+                                className={`block font-mono text-sm font-medium ${
+                                  patient.risks[0].score >= HIGH_RISK_THRESHOLD
+                                    ? "text-red-700"
+                                    : "text-stone-900"
+                                }`}
+                              >
+                                {formatPercent(patient.risks[0].score)}
+                              </span>
+                            )}
                           </>
                         )}
                       </span>
                     </button>
-                    <button
-                      type="button"
-                      disabled={deleteBusyId !== null || selectBusy}
-                      onClick={() => confirmDelete(patient)}
-                      title={t("deletePatient")}
-                      aria-label={`${t("deletePatient")}: ${displayName(patient)}`}
-                      className="shrink-0 rounded-[4px] p-1.5 text-stone-300 transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-600/20 disabled:cursor-wait disabled:opacity-40"
-                    >
-                      {deleteBusyId === patient.case_id ? (
-                        <span className="block w-4 text-center text-xs text-stone-400">…</span>
-                      ) : (
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          strokeWidth={1.5}
-                          stroke="currentColor"
-                          aria-hidden="true"
-                          className="h-4 w-4"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.434-1.126-2.592-2.574-2.592h-2.852c-1.448 0-2.574 1.158-2.574 2.592v.916m7.5 0a48.667 48.667 0 00-7.5 0"
-                          />
-                        </svg>
-                      )}
-                    </button>
-                  </div>
                 </li>
               );
             })}

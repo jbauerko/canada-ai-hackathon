@@ -248,6 +248,33 @@ class SearchTests(DatabaseCase):
         self.store.add_entry(old.case_id, entry("again", EntryType.visit), extraction(), ml_tool.assess)
         self.assertEqual(self.store.list_patients()[0][0].name, "Old")
 
+    def test_sorting_by_name_and_risk(self):
+        high, low = self.make(name="Carol"), self.make(name="albert")
+        conn = db.connect(self.path)
+        try:
+            # A bare patient with no assessment or prediction: last in the risk order.
+            conn.execute(
+                "INSERT INTO patients (id, source, source_ref, name, age, sex, hospital_num, "
+                "created_at, updated_at) VALUES (?, 'app', NULL, NULL, 60, 'male', 1, "
+                "'2024-01-01T00:00:00', '2024-01-01T00:00:00')",
+                ("bare" * 8,),
+            )
+            for case, probability in ((high, 0.9), (low, 0.1)):
+                conn.execute(
+                    "INSERT INTO model_predictions (patient_id, model, cutoff_hours, probability, "
+                    "baseline, group_drivers, top_features, artifact_sha256, computed_at) "
+                    "VALUES (?, 'embedding', 6.0, ?, 0.2, '{}', '[]', ?, 't')",
+                    (case.case_id, probability, "x" * 64),
+                )
+            conn.commit()
+        finally:
+            conn.close()
+        names = [i.name for i in self.store.list_patients(sort="name")[0]]
+        self.assertEqual(names[:2], ["albert", "Carol"])  # alphabetical, case-insensitive
+        self.assertIsNone(names[-1])  # the unnamed patient sorts last
+        ranked = [i.name for i in self.store.list_patients(sort="risk")[0]]
+        self.assertEqual(ranked, ["Carol", "albert", None])  # the primary model's scores decide
+
 
 class ImportTests(DatabaseCase):
     def dataset(self, root: Path) -> Path:

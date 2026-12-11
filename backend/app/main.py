@@ -9,6 +9,7 @@ import re
 import sqlite3
 import uuid
 from contextlib import asynccontextmanager
+from typing import Literal
 
 from cohere.core import ApiError, ParsingError
 from cohere.errors import BadRequestError, TooManyRequestsError
@@ -99,8 +100,15 @@ def list_patients(
     q: str | None = Query(None, max_length=100, description="matches name, id, admission reason, intake note"),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
+    sort: Literal["recent", "risk", "name"] = Query(
+        "recent",
+        description=(
+            "recent: most recently active first (default); risk: the primary model's full-window prediction "
+            "first, falling back to the latest assessment, unscored last; name: alphabetical, unnamed last"
+        ),
+    ),
 ) -> PatientList:
-    items, total = store.list_patients(q, limit, offset)
+    items, total = store.list_patients(q, limit, offset, sort)
     return PatientList(items=items, total=total, limit=limit, offset=offset)
 
 

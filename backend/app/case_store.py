@@ -259,9 +259,12 @@ class CaseStore:
             return _load_case(conn, case_id)
 
     def list_patients(
-        self, query: str | None = None, limit: int = 50, offset: int = 0
+        self, query: str | None = None, limit: int = 50, offset: int = 0, sort: str = "recent"
     ) -> tuple[list[PatientSummary], int]:
-        """One page of patients, most recently active first, plus the total number of matches."""
+        """One page of patients plus the total number of matches. Sorts: "recent"
+        (default) is most-recently-active first; "risk" is the primary model's
+        full-window prediction first — falling back to the latest assessment —
+        with unscored patients last; "name" is alphabetical, unnamed last."""
         text = (query or "").strip()[:MAX_QUERY_CHARS]
         where, params = "", []
         if text:
@@ -272,6 +275,16 @@ class CaseStore:
                 "WHERE e.patient_id = p.id AND e.type = 'intake' AND e.content LIKE ? ESCAPE '\\'))"
             )
             params = [contains, prefix, prefix, contains, contains]
+        order, sort_params = "p.updated_at DESC, p.rowid ASC", []
+        if sort == "risk":
+            order = (
+                "COALESCE((SELECT mp.probability FROM model_predictions mp "
+                "          WHERE mp.patient_id = p.id AND mp.model = ? AND mp.cutoff_hours = ?), "
+                "         r.score) DESC, p.updated_at DESC, p.rowid ASC"
+            )
+            sort_params = [PRIMARY_MODEL, PRIMARY_CUTOFF_HOURS]
+        elif sort == "name":
+            order = "p.name IS NULL, p.name COLLATE NOCASE, p.updated_at DESC, p.rowid ASC"
         sql = f"""
             SELECT p.id, p.name, p.age, p.sex, p.source, p.source_ref, p.hospital_num, p.created_at, p.updated_at,
                    COALESCE(p.admission_reason,
@@ -282,11 +295,11 @@ class CaseStore:
               LEFT JOIN risk_assessments r
                      ON r.id = (SELECT MAX(id) FROM risk_assessments WHERE patient_id = p.id)
               {where}
-             ORDER BY p.updated_at DESC, p.rowid ASC
+             ORDER BY {order}
              LIMIT ? OFFSET ?"""
         with self._conn() as conn, db.transaction(conn, write=False):
             total = conn.execute(f"SELECT COUNT(*) FROM patients p {where}", params).fetchone()[0]
-            rows = conn.execute(sql, [*params, limit, offset]).fetchall()
+            rows = conn.execute(sql, [*params, *sort_params, limit, offset]).fetchall()
             scores: dict[str, list[tuple[str, float]]] = {}
             if rows:
                 marks = ", ".join("?" * len(rows))

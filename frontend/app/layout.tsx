@@ -18,7 +18,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Patient Profile & Risk Explorer",
+  title: "Cardiovascular Risk Analyzer",
   description: "Explainable heart-attack risk assessment — the printed chart.",
 };
 

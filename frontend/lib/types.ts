@@ -125,6 +125,9 @@ export interface ModelScore {
   score: number; // 0..1
 }
 
+/** Picker sort orders (contract: GET /patients?sort=). */
+export type PatientSort = "recent" | "risk" | "name";
+
 export interface PatientSummary {
   case_id: string; // open it with GET /cases/{case_id}
   name: string | null;
