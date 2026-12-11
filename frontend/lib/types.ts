@@ -150,6 +150,7 @@ export interface PatientCase {
   entered_at?: string | null; // recorded presentation or chart creation time
   presenting_complaint?: string | null;
   profile: PatientProfile;
+  measurements?: { weight_kg: number | null; height_cm: number | null }; // from the latest triage assessment
   risk_factors: RiskFactor[]; // all tracked factors; highlighted = present
   entries: Entry[]; // oldest first (timeline grows)
   risk: RiskAssessment | null; // null until first assessment; the primary (embedding) model's when scored
@@ -351,6 +352,29 @@ export interface EntryParseResult {
   lab_results: string[];
   ecg_findings: string | null;
   remaining_text: string;
+}
+
+export type DocumentKind = "triage" | "ecg" | "history_physical" | "medications" | "laboratory" | "troponin" | "imaging" | "other";
+
+/** Model-ready evidence read from a document (contract: POST /cases/{id}/document-parse). */
+export interface DocumentLab {
+  test_name: string; value: number; unit: string; note_value: string; quote: string;
+  collected_at: string | null; result_id: string; resulted_at: string | null; already_recorded: boolean;
+}
+export interface DocumentEcg {
+  findings: Record<string, string>; quote: string; performed_at: string | null; already_recorded: boolean;
+}
+export interface DocumentDraft {
+  document_type: DocumentKind;
+  title: string;
+  document_time: string | null; // when the document says it was written (UTC)
+  stamps: { label: string; at: string }[];
+  source_text: string;
+  entry: EntryParseResult | null; // null when the form mapping failed: source_text is still returned
+  labs: DocumentLab[];
+  ecgs: DocumentEcg[];
+  rejected: { quote: string; reason: string }[];
+  warnings: string[];
 }
 
 export type AddEntryType = Exclude<EntryType, "intake">;

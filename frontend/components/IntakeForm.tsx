@@ -108,7 +108,18 @@ export function IntakeForm({
     setAllergies((current) => current.trim() ? current : (parsed.allergies ?? ""));
     setSocial((current) => current.trim() ? current : (parsed.social_history ?? ""));
     setFamily((current) => current.trim() ? current : (parsed.family_history ?? ""));
-    const remaining = parsed.remaining_text.trim();
+    // Body measurements the model left in the free text move to their fields (and out of the notes).
+    let remainingText = parsed.remaining_text;
+    const measure = (name: RegExp, apply: (value: string) => void) => {
+      const match = remainingText.match(name);
+      if (!match) return;
+      apply(match[1]);
+      remainingText = remainingText.replace(match[0], "");
+    };
+    measure(/^[ \t]*Weight[ \t:]+(\d+(?:\.\d+)?)[ \t]*kg[ \t]*$/im, (value) => setWeight((current) => current || value));
+    measure(/^[ \t]*Height[ \t:]+(\d+(?:\.\d+)?)[ \t]*cm[ \t]*$/im, (value) => setHeight((current) => current || value));
+    remainingText = remainingText.replace(/^[ \t]*BMI[ \t:]+[\d.]+[ \t]*kg\/m²[ \t]*$/im, "");
+    const remaining = remainingText.replace(/\n{3,}/g, "\n\n").trim();
     if (remaining) {
       setNote((current) => current.trim() ? `${current}\n\n${remaining}` : remaining);
       setInvestigationsOpen(true);

@@ -241,6 +241,17 @@ export default function Home() {
     [caseData, t, refreshClock, refreshQueue],
   );
 
+  // The right-click menu changed a chart: drop it if deleted, otherwise reload it if it is the open one.
+  const handlePatientChanged = useCallback((caseId: string, change: "edited" | "flagged" | "deleted") => {
+    if (change === "deleted") {
+      setCaseData((current) => (current?.case_id === caseId ? null : current));
+      setAutomaticCase((current) => (current?.case_id === caseId ? null : current));
+    } else if (caseData?.case_id === caseId) {
+      getCase(caseId).then(setCaseData).catch(() => {});
+    }
+    refreshQueue();
+  }, [caseData?.case_id, refreshQueue]);
+
   const handleSelect = useCallback(
     async (caseId: string) => {
       // The open profile exists only in this browser (backend was
@@ -289,10 +300,11 @@ export default function Home() {
         onNewPatient={handleNewPatient}
         onListed={handleListed}
         onNavigated={close}
+        onPatientChanged={handlePatientChanged}
         mockMode={mockMode}
       />
     ),
-    [caseData, handleSelect, selectBusy, asOfIso, queueRevision, scoreStatus, clock, handleNewPatient, handleListed, mockMode],
+    [caseData, handleSelect, selectBusy, asOfIso, queueRevision, scoreStatus, clock, handleNewPatient, handleListed, handlePatientChanged, mockMode],
   );
 
   const renderPatientScrubber = () => !showIntake && caseData && patientStart !== null &&
@@ -357,7 +369,9 @@ export default function Home() {
                 />
                 <AddEntrySection
                   key={caseData.case_id}
+                  caseId={caseData.case_id}
                   slim
+                  onEvidenceSaved={() => { refreshQueue(); getCase(caseData.case_id).then(setCaseData).catch(() => {}); }}
                   onAdd={handleAdd}
                   busy={addBusy}
                   intakeContent={caseData.entries.find((entry) => entry.type === "intake")?.content ?? ""}

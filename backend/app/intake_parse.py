@@ -8,6 +8,8 @@ inputs); nothing is lost either way.
 """
 from __future__ import annotations
 
+import re
+
 from cohere_kit.extract import extract
 
 from . import config
@@ -63,7 +65,8 @@ label and preserve the documented value and units. Keep unstructured
 observations in remaining_text. Do not duplicate values across fields.
 Skip blank boxes and unmarked options. Never infer a diagnosis, assign
 acuity, or invent measurements."""
-    return extract(text, TriageIntakeParse, model=config.FAST_CHAT_MODEL, system=system, operation="triage field mapping")
+    parsed = extract(text, TriageIntakeParse, model=config.FAST_CHAT_MODEL, system=system, operation="triage field mapping")
+    return parsed.model_copy(update={"additional_findings": clean_findings(parsed.additional_findings)})
 
 
 ENTRY_SYSTEM_PROMPT = """You are a clinical note parser for emergency-department \
@@ -86,6 +89,14 @@ empty lists for unknown lists; never guess. Keep extracted wording close to \
 the note. Collect everything that fits no field — physical exam, imaging, \
 nursing notes — verbatim in remaining_text, preserving the original order. \
 Return only the JSON object."""
+
+
+_BOILERPLATE = re.compile(r"signature|initials|encounter no|accession no|verified by|simulated medical record|chart copy", re.I)
+
+
+def clean_findings(findings: list) -> list:
+    """Drop form furniture the model copied as findings: empty cells, signature lines and chart numbers."""
+    return [f for f in findings if f.value.strip() and not _BOILERPLATE.search(f"{f.label} {f.value}")]
 
 
 def parse_entry_note(text: str) -> EntryParse:

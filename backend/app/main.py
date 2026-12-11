@@ -24,7 +24,7 @@ from pydantic import AwareDatetime
 
 from . import agent, alerting, benchmarks, config, driver_notes, factor_overview, flags, guidance, outcomes, intake_parse, ml_tool, patient_brief, snapshot, translate, transcribe, vision, vocabulary
 from .case_store import CaseNotFound, CaseStore
-from . import evidence_draft, live_scoring, patient_export, review_queue
+from . import document_parse, evidence_draft, live_scoring, patient_export, review_queue
 from .hdn_schema import ECG_VALUES, LAB_UNITS
 from .optional_context import ContextBusy
 from . import triage
@@ -34,6 +34,7 @@ from .schemas import (
     BriefResponse,
     CaseCreate,
     DeleteResult,
+    ProfileUpdate,
     DriverNoteRequest,
     DriverNoteResponse,
     Entry,
@@ -300,12 +301,55 @@ def add_entry(case_id: str, body: EntryCreate, background: BackgroundTasks) -> P
     return case
 
 
+@app.patch("/cases/{case_id}/profile", response_model=PatientCase)
+def update_profile(case_id: str, body: ProfileUpdate) -> PatientCase:
+    """A clinician's edit of the chart's demographics, chief complaint, weight and height. Age and sex are model
+    inputs, so changing either queues a fresh score."""
+    try:
+        rescore = store.update_profile(case_id, body)
+    except CaseNotFound:
+        raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    if rescore:
+        try:
+            live_scoring.retry(store, case_id)
+        except (ValueError, CaseNotFound):
+            pass  # a chart the models cannot score has nothing to refresh
+    return _case_or_404(case_id)
+
+
 @app.delete("/cases/{case_id}", response_model=DeleteResult)
 def delete_case(case_id: str) -> DeleteResult:
     """Remove the patient and every stored row about them (entries, factors, assessments, predictions)."""
     if not store.delete_case(case_id):
         raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
     return DeleteResult(ok=True)
+
+
+@app.post("/cases/{case_id}/document-parse", response_model=document_parse.DocumentBatch)
+def parse_document(case_id: str, file: UploadFile = File(...)) -> document_parse.DocumentBatch:
+    """Read one clinical document (PDF, scan or photo) into the follow-up form's fields plus model-ready lab and
+    ECG drafts with their times. Nothing is saved."""
+    _case_or_404(case_id)
+    data = file.file.read(triage.MAX_UPLOAD_BYTES + 1)
+    if not data:
+        raise HTTPException(status_code=422, detail="The document is empty")
+    if len(data) > triage.MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="The document exceeds 10 MB")
+    try:
+        return document_parse.parse(store, case_id, data)
+    except document_parse.InvalidDocument as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except BadRequestError as exc:
+        raise HTTPException(status_code=422, detail="Cohere could not read this document") from exc
+    except TooManyRequestsError as exc:
+        raise HTTPException(status_code=503, detail="Document parsing is rate-limited. Try again shortly.") from exc
+    except httpx.TimeoutException as exc:
+        raise HTTPException(status_code=504, detail="Document OCR timed out. Try a smaller or clearer scan.") from exc
+    except (ApiError, ParsingError, httpx.RequestError, InvalidResponse) as exc:
+        logger.warning("Document parsing failed: %s", type(exc).__name__)
+        raise HTTPException(status_code=502, detail="Document parsing failed. Try again or enter details manually.") from exc
 
 
 @app.post("/transcribe", response_model=TranscribeResponse)
@@ -555,7 +599,7 @@ def get_factor_overview(case_id: str) -> FactorOverview:
 def get_guidance(case_id: str) -> Guidance:
     case = _case_or_404(case_id)
     try:
-        return guidance.give(case)
+        return guidance.give(case, review_queue.clinician_concern(store, case_id))
     except guidance.GuidanceRetrievalEmpty as e:
         raise HTTPException(
             status_code=502, detail=f"Guideline context unavailable: {e}"

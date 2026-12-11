@@ -38,6 +38,23 @@ class PatientProfile(BaseModel):
     sex: Sex | None = None
 
 
+class Measurements(BaseModel):
+    """Body measurements recorded at triage; BMI is derived on read."""
+    weight_kg: float | None = None
+    height_cm: float | None = None
+
+
+class ProfileUpdate(BaseModel):
+    """A clinician's correction to a chart. Only the fields sent change; null clears a clearable field."""
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    name: str | None = Field(default=None, max_length=200)
+    age: int | None = Field(default=None, ge=0, le=130)
+    sex: Sex | None = None
+    complaint: str | None = Field(default=None, max_length=500)
+    weight_kg: float | None = Field(default=None, ge=1, le=500)
+    height_cm: float | None = Field(default=None, ge=30, le=250)
+
+
 class RiskFactor(BaseModel):
     key: str
     label: str
@@ -147,6 +164,7 @@ class PatientCase(BaseModel):
     entered_at: datetime | None = None  # recorded presentation or, for an untimed chart, its creation time
     presenting_complaint: str | None = None
     profile: PatientProfile
+    measurements: Measurements = Field(default_factory=Measurements)
     risk_factors: list[RiskFactor]
     entries: list[Entry]
     risk: RiskAssessment | None = None  # the primary risk (the embedding model's when it has scored the patient)

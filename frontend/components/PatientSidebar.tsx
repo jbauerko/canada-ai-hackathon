@@ -15,8 +15,9 @@
  * the app-wide error red.
  */
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { getReviewQueue, listPatients } from "@/lib/api";
+import { PatientContextMenu, type PatientChange, type PatientMenuTarget } from "./PatientContextMenu";
 import { HIGH_RISK_DISPLAY } from "@/lib/flags";
 import type { PatientList, PatientSort, PatientSummary, ReviewPage, ReviewRow } from "@/lib/types";
 import { LOCALES, languageNames, useI18n } from "@/lib/i18n";
@@ -66,6 +67,7 @@ export function PatientSidebar({
   onNewPatient,
   onListed,
   onNavigated,
+  onPatientChanged,
   mockMode,
 }: {
   /** Case id of the open patient, highlighted in the list. */
@@ -87,6 +89,8 @@ export function PatientSidebar({
   onListed?: () => void;
   /** Closes the mobile drawer after a navigation. */
   onNavigated: () => void;
+  /** A patient was flagged, edited or deleted from the right-click menu. */
+  onPatientChanged?: (caseId: string, change: PatientChange) => void;
   /** Shows the mock-data stamp in the footer when the backend is unreachable. */
   mockMode: boolean;
 }) {
@@ -99,6 +103,8 @@ export function PatientSidebar({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
+  const [menu, setMenu] = useState<PatientMenuTarget | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
   const scroller = useRef<HTMLDivElement>(null);
   const sentinel = useRef<HTMLDivElement>(null);
   const observeCommittedList = useRef<(() => void) | null>(null);
@@ -318,7 +324,10 @@ export function PatientSidebar({
       ? t("smsAlertBadge")(formatRelativeTime(patient.alerted_at, locale))
       : null;
     return (
-      <li key={patient.case_id}>
+      <li key={patient.case_id} onContextMenu={(event) => {
+        event.preventDefault();
+        setMenu({ x: event.clientX, y: event.clientY, patient, flagged: review?.escalated === true });
+      }}>
         <button
           type="button"
           disabled={selectBusy}
@@ -536,6 +545,12 @@ export function PatientSidebar({
           ))}
         </select>
       </div>
+      <PatientContextMenu
+        target={menu}
+        asOf={asOf ?? null}
+        onClose={closeMenu}
+        onChanged={(caseId, change) => onPatientChanged?.(caseId, change)}
+      />
     </div>
   );
 }

@@ -18,6 +18,8 @@
  */
 
 import type {
+  DocumentDraft,
+  Sex,
   AddEntryRequest,
   Citation,
   Driver,
@@ -178,6 +180,23 @@ export async function addEntry(caseId: string, body: AddEntryRequest): Promise<P
     if (isUnreachable(err) && !body.triage) return mockAddEntry(caseId, body);
     throw err;
   }
+}
+
+/** Read a PDF, scan or photo into one DocumentDraft per document in it (contract: POST /cases/{id}/document-parse). */
+export async function parseDocuments(caseId: string, file: File, signal?: AbortSignal): Promise<DocumentDraft[]> {
+  const form = new FormData();
+  form.append("file", file, file.name);
+  const batch = await requestForm<{ documents: DocumentDraft[] }>(
+    `/cases/${encodeURIComponent(caseId)}/document-parse`, form, signal);
+  return batch.documents;
+}
+
+/** A clinician's edit of a chart's basics (contract: PATCH /cases/{id}/profile). Only the keys sent change. */
+export function updatePatient(caseId: string, body: {
+  name?: string | null; age?: number | null; sex?: Sex | null; complaint?: string | null;
+  weight_kg?: number | null; height_cm?: number | null;
+}) {
+  return request<PatientCase>(`/cases/${encodeURIComponent(caseId)}/profile`, { method: "PATCH", body: JSON.stringify(body) });
 }
 
 /** Delete a saved patient and every stored row about them (contract: DELETE /cases/{id}). */

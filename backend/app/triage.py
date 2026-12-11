@@ -45,8 +45,36 @@ def _pdf_images(data: bytes) -> list[tuple[str, bytes]]:
     return images
 
 
+MAX_TEXT_LAYER_PAGES = 30
+MIN_TEXT_LAYER_CHARS = 80
+
+
+def text_layer(data: bytes) -> str | None:
+    """The text a PDF itself carries, or None for a scan. Exact and instant, so it is tried before OCR: a record
+    exported from a chart system never needs to be rendered to pixels and read back."""
+    import re
+    from pypdf import PdfReader
+    from pypdf.errors import PyPdfError
+
+    try:
+        pages = PdfReader(BytesIO(data)).pages
+        if len(pages) > MAX_TEXT_LAYER_PAGES:
+            return None
+        text = "\n\n".join(page.extract_text() or "" for page in pages)
+    except (PyPdfError, ValueError, KeyError):
+        return None
+    if len(re.sub(r"\s", "", text)) < MIN_TEXT_LAYER_CHARS:
+        return None
+    return re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]{2,}", "  ", text.replace("\r", ""))).strip()
+
+
 def transcribe_sheet(data: bytes) -> str:
     if data.startswith(b"%PDF-"):
+        text = text_layer(data)
+        if text is not None:
+            if len(text) > MAX_TEXT_CHARS:
+                raise InvalidSheet("The extracted triage sheet exceeds 20,000 characters")
+            return text
         images = _pdf_images(data)
     else:
         try:

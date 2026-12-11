@@ -65,7 +65,7 @@ class GuidanceRetrievalEmpty(Exception):
     """Retrieval found no guideline passages for the present factors."""
 
 
-def give(case: PatientCase) -> Guidance:
+def give(case: PatientCase, concern: str | None = None) -> Guidance:
     """Build the guideline-context card for a case's present factors."""
     present = [f for f in case.risk_factors if f.present]
     try:
@@ -75,12 +75,12 @@ def give(case: PatientCase) -> Guidance:
     identity = [
         case.case_id, case.profile.age, case.profile.sex,
         [(factor.key, factor.label, factor.value) for factor in present],
-        config.CHAT_MODEL, rag.EMBED_MODEL, rag.RERANK_MODEL, index_version,
+        config.CHAT_MODEL, rag.EMBED_MODEL, rag.RERANK_MODEL, index_version, concern,
     ]
-    return cached_context("guidance", identity, lambda: _generate(case, present))
+    return cached_context("guidance", identity, lambda: _generate(case, present, concern))
 
 
-def _generate(case: PatientCase, present: list[RiskFactor]) -> Guidance:
+def _generate(case: PatientCase, present: list[RiskFactor], concern: str | None = None) -> Guidance:
     if present:
         factors_text = "; ".join(
             f"{f.label}: {f.value}" if f.value else f.label for f in present
@@ -93,13 +93,13 @@ def _generate(case: PatientCase, present: list[RiskFactor]) -> Guidance:
         raise GuidanceRetrievalEmpty(
             "no guideline passages retrieved for the patient's documented factors"
         )
-    raw = _chat(_user_message(case, present, passages))
+    raw = _chat(_user_message(case, present, passages, concern))
     citations, narrative = _validate(raw, passages)
     return Guidance(narrative=narrative, citations=citations, model=config.CHAT_MODEL)
 
 
 def _user_message(
-    case: PatientCase, present: list[RiskFactor], passages: list[dict]
+    case: PatientCase, present: list[RiskFactor], passages: list[dict], concern: str | None = None
 ) -> str:
     """Compact patient facts + numbered guideline passages. Deliberately
     excludes the risk score, CI, drivers, and imputed fields — the chat
@@ -115,6 +115,9 @@ def _user_message(
     lines.extend(
         f"{f.label}: {f.value}" if f.value else f.label for f in present
     )
+    if concern:
+        # A clinician flagged this patient by hand; the model may address it but never treats it as a finding.
+        lines.append(f"Clinician concern (flagged by hand, not a finding): {concern}")
     passage_blocks = [
         f"[P{n}] source: {p['source']}, section: {p['section']}\n{p['text']}"
         for n, p in enumerate(passages, start=1)

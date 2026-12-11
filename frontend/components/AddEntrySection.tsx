@@ -15,14 +15,51 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent, type FormEvent } from "react";
-import type { AddEntryRequest, AddEntryType } from "@/lib/types";
-import { parseEntryNote } from "@/lib/api";
+import type { AddEntryRequest, AddEntryType, DocumentDraft, DocumentKind, EntryParseResult, ReviewedEvidence, TriageAssessmentInput } from "@/lib/types";
+import { parseDocuments, parseEntryNote, saveReviewedEvidence } from "@/lib/api";
+import { formatTimestamp } from "@/components/ui";
 import { entryTypeTerms } from "@/lib/i18n/terms";
 import { useI18n } from "@/lib/i18n";
 import { DictationBlock } from "@/components/DictationBlock";
 import { PhotoBlock } from "@/components/PhotoBlock";
 
 const TYPE_OPTIONS: AddEntryType[] = ["visit", "lab", "diagnostic"];
+
+const ENTRY_TYPE: Record<DocumentKind, AddEntryType> = {
+  triage: "visit", history_physical: "visit", medications: "visit", other: "visit",
+  laboratory: "lab", troponin: "lab", ecg: "diagnostic", imaging: "diagnostic",
+};
+
+/** A lab value or ECG found in a document, offered for saving as model evidence. */
+interface EvidenceItem {
+  id: string;
+  include: boolean;
+  disabled: boolean;
+  label: string;
+  detail: string;
+  at: string | null;
+  note: string | null;
+  payload: ReviewedEvidence | null;
+}
+
+interface Reading { id: number; name: string; status: "reading" | "done" | "error"; message: string }
+
+const firstNumber = (text: string) => text.match(/\d+(?:\.\d+)?/)?.[0];
+
+/** The numbers the form's vital-sign strings hold, as a timed triage assessment (null when there are none). */
+function vitalsAssessment(at: string | null, bp: string, hr: string, rr: string, temp: string, spo2: string): TriageAssessmentInput | null {
+  const pressures = bp.match(/\d+(?:\.\d+)?/g) ?? [];
+  const number = (text: string) => (firstNumber(text) === undefined ? undefined : Number(firstNumber(text)));
+  const found = {
+    systolic_bp: pressures[0] === undefined ? undefined : Number(pressures[0]),
+    diastolic_bp: pressures[1] === undefined ? undefined : Number(pressures[1]),
+    heart_rate: number(hr), respiratory_rate: number(rr), temperature_c: number(temp), oxygen_saturation: number(spo2),
+  };
+  const known = Object.fromEntries(Object.entries(found).filter(([key, value]) => value !== undefined && value > 0 &&
+    (key !== "oxygen_saturation" || value <= 100)));
+  return at && Object.keys(known).length > 0
+    ? { assessed_at: at, medical_history: [], medications: [], additional_findings: [], ...known } : null;
+}
 
 /** The history sections the intake form assembled (keys of the prefill). */
 interface HistoryPrefill {
@@ -107,11 +144,17 @@ function appendNew(current: string, additions: string[]): string {
 }
 
 export function AddEntrySection({
+  caseId,
   onAdd,
+  onEvidenceSaved,
   busy,
   intakeContent = "",
   slim = false,
 }: {
+  /** The open patient: documents are read against their record (times, results already on file). */
+  caseId: string;
+  /** Called after lab or ECG results from documents were saved, so scores and the queue refresh. */
+  onEvidenceSaved?: () => void;
   /** Resolves true when the entry was added; false (or a throw) keeps the dialog open. */
   onAdd: (request: AddEntryRequest) => Promise<boolean>;
   busy: boolean;
@@ -144,7 +187,14 @@ export function AddEntrySection({
   const [extracting, setExtracting] = useState(false);
   const [dictating, setDictating] = useState(false);
   const [extractError, setExtractError] = useState<string | null>(null);
+  const [readings, setReadings] = useState<Reading[]>([]);
+  const [evidence, setEvidence] = useState<EvidenceItem[]>([]);
+  const [documentTime, setDocumentTime] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const documentCount = useRef(0);
+  const entryAdded = useRef(false);
   const parseRequest = useRef<AbortController | null>(null);
+  const readingNow = readings.some((reading) => reading.status === "reading");
 
   const closeDialog = useCallback(() => {
     if (busy || submitting) return; // don't abandon an in-flight add
@@ -172,6 +222,80 @@ export function AddEntrySection({
 
   useEffect(() => () => parseRequest.current?.abort(), []);
 
+  /** Fill empty scalar fields and append new list items from a parsed note or document. */
+  const fillEntry = useCallback((parsed: EntryParseResult) => {
+    const fill = (value: string | null | undefined) => (current: string) => current.trim() ? current : value ?? "";
+    setReason(fill(parsed.reason));
+    setHpi((current) => appendNew(current, parsed.presenting_illness ? [parsed.presenting_illness] : []));
+    setPmh((current) => appendNew(current, parsed.medical_history));
+    setMeds((current) => appendNew(current, parsed.medications));
+    setAllergies(fill(parsed.allergies));
+    setSocial(fill(parsed.social_history));
+    setFamily(fill(parsed.family_history));
+    setBp(fill(parsed.vitals.blood_pressure));
+    setHr(fill(parsed.vitals.heart_rate));
+    setRr(fill(parsed.vitals.respiratory_rate));
+    setTemp(fill(parsed.vitals.temperature));
+    setSpo2(fill(parsed.vitals.spo2));
+    setLabs((current) => appendNew(current, parsed.lab_results));
+    setEcg((current) => appendNew(current, parsed.ecg_findings ? [parsed.ecg_findings] : []));
+    const remaining = parsed.remaining_text.trim();
+    if (remaining) setNote((current) => current.includes(remaining) ? current : current.trim() ? `${current}\n\n${remaining}` : remaining);
+  }, []);
+
+  /** One document read by the backend: fill the form, queue its lab and ECG results for the risk model. */
+  const applyDocument = useCallback((draft: DocumentDraft) => {
+    documentCount.current += 1;
+    const count = documentCount.current;
+    setTitle(count === 1 ? draft.title : `${count} ${t("docManyTitleText")}`);
+    setType((current) => count === 1 || current === ENTRY_TYPE[draft.document_type] ? ENTRY_TYPE[draft.document_type] : "visit");
+    if (draft.document_time) setDocumentTime((current) => current && current > draft.document_time! ? current : draft.document_time);
+    if (draft.entry) fillEntry(draft.entry);
+    else setNote((current) => current.trim() ? `${current}\n\n${draft.source_text}` : draft.source_text);
+    const items: EvidenceItem[] = [
+      ...draft.labs.map((lab): EvidenceItem => {
+        const saveable = lab.collected_at !== null && lab.resulted_at !== null;
+        return {
+          id: lab.result_id, include: saveable && !lab.already_recorded, disabled: !saveable || lab.already_recorded,
+          label: lab.test_name === "High-sensitivity troponin I" ? lab.test_name : lab.test_name,
+          detail: `${lab.value} ${lab.unit}`, at: lab.collected_at,
+          note: lab.already_recorded ? t("docAlreadyRecorded") : saveable ? null : t("docNoTime"),
+          payload: saveable ? { kind: "lab", result_id: lab.result_id, test_name: lab.test_name, value: lab.value,
+            collected_at: lab.collected_at!, resulted_at: lab.resulted_at! } : null,
+        };
+      }),
+      ...draft.ecgs.map((ecg, index): EvidenceItem => {
+        const saveable = ecg.performed_at !== null;
+        return {
+          id: `ecg-${ecg.performed_at ?? index}`, include: saveable && !ecg.already_recorded, disabled: !saveable || ecg.already_recorded,
+          label: "ECG", detail: Object.values(ecg.findings).join(", "), at: ecg.performed_at,
+          note: ecg.already_recorded ? t("docAlreadyRecorded") : saveable ? null : t("docNoTime"),
+          payload: saveable ? { kind: "ecg", performed_at: ecg.performed_at!, findings: ecg.findings } : null,
+        };
+      }),
+    ];
+    setEvidence((current) => [...current, ...items.filter((item) => !current.some((known) => known.id === item.id))]);
+  }, [fillEntry, t]);
+
+  /** Read each chosen file in turn; a combined record yields one result per document inside it. */
+  async function readFiles(files: FileList | File[]) {
+    const queue = Array.from(files);
+    if (!queue.length || busy || submitting) return;
+    for (const file of queue) {
+      const id = Date.now() + Math.random();
+      setReadings((current) => [...current, { id, name: file.name, status: "reading", message: "" }]);
+      try {
+        const drafts = await parseDocuments(caseId, file);
+        drafts.forEach(applyDocument);
+        setReadings((current) => current.map((item) => item.id === id
+          ? { ...item, status: "done", message: drafts.map((draft) => draft.title).join(" · ") } : item));
+      } catch (error) {
+        setReadings((current) => current.map((item) => item.id === id
+          ? { ...item, status: "error", message: error instanceof Error ? error.message : t("docFailed") } : item));
+      }
+    }
+  }
+
   /**
    * Fill empty measurements and append new history to the existing draft.
    */
@@ -186,24 +310,8 @@ export function AddEntrySection({
       try {
         const parsed = await parseEntryNote(trimmed, controller.signal);
         if (controller.signal.aborted) return;
-        const fill = (value: string | null | undefined) => (current: string) => current.trim() ? current : value ?? "";
-        setTitle(fill(parsed.reason ?? entryTypeTerms[locale][type]));
-        setReason(fill(parsed.reason));
-        setHpi((current) => appendNew(current, parsed.presenting_illness ? [parsed.presenting_illness] : []));
-        setPmh((current) => appendNew(current, parsed.medical_history));
-        setMeds((current) => appendNew(current, parsed.medications));
-        setAllergies(fill(parsed.allergies));
-        setSocial(fill(parsed.social_history));
-        setFamily(fill(parsed.family_history));
-        setBp(fill(parsed.vitals.blood_pressure));
-        setHr(fill(parsed.vitals.heart_rate));
-        setRr(fill(parsed.vitals.respiratory_rate));
-        setTemp(fill(parsed.vitals.temperature));
-        setSpo2(fill(parsed.vitals.spo2));
-        setLabs((current) => appendNew(current, parsed.lab_results));
-        setEcg((current) => appendNew(current, parsed.ecg_findings ? [parsed.ecg_findings] : []));
-        const remaining = parsed.remaining_text.trim();
-        if (remaining) setNote((current) => current.trim() ? `${current}\n\n${remaining}` : remaining);
+        fillEntry(parsed);
+        setTitle((current) => current.trim() ? current : parsed.reason ?? entryTypeTerms[locale][type] ?? "");
       } catch {
         if (controller.signal.aborted) return;
         setExtractError(t("extractFailed"));
@@ -227,10 +335,19 @@ export function AddEntrySection({
     void applyParsed(pasted);
   }
 
+  function clearDocuments() {
+    setReadings([]);
+    setEvidence([]);
+    setDocumentTime(null);
+    setSaveError(null);
+    documentCount.current = 0;
+    entryAdded.current = false;
+  }
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const trimmedTitle = title.trim();
-    if (!trimmedTitle || busy || submitting || extracting || dictating) return;
+    if (!trimmedTitle || busy || submitting || extracting || dictating || readingNow) return;
     const sections: string[] = [];
     if (reason.trim()) sections.push(`Reason for visit: ${reason.trim()}`);
     if (hpi.trim()) sections.push(`History of presenting illness: ${hpi.trim()}`);
@@ -262,13 +379,39 @@ export function AddEntrySection({
     const content = sections.join("\n\n");
     if (!content) return;
     setSubmitting(true);
-    let added = false;
+    setSaveError(null);
+    let added = entryAdded.current; // a retry after the note went in saves only the results
     try {
-      added = await onAdd({ type, title: trimmedTitle, content });
+      if (!added) {
+        const triage = vitalsAssessment(documentTime, bp, hr, rr, temp, spo2);
+        added = await onAdd({ type, title: trimmedTitle, content, ...(triage ? { triage } : {}) });
+        entryAdded.current = added;
+      }
+      if (added) {
+        // Results the clinician left checked go to the models in time order, then everything rescores once.
+        const chosen = evidence.filter((item) => item.include && !item.disabled && item.payload)
+          .sort((a, b) => (a.at ?? "").localeCompare(b.at ?? ""));
+        const failed: string[] = [];
+        for (const item of chosen) {
+          try {
+            await saveReviewedEvidence(caseId, item.payload!);
+            setEvidence((current) => current.map((known) => known.id === item.id
+              ? { ...known, include: false, disabled: true, note: t("docAlreadyRecorded") } : known));
+          } catch (error) {
+            failed.push(`${item.label} ${item.detail}: ${error instanceof Error ? error.message : ""}`);
+          }
+        }
+        if (chosen.length > failed.length) onEvidenceSaved?.();
+        if (failed.length) {
+          setSaveError(`${t("docEvidenceFailedText")}: ${failed.join("; ")}`);
+          added = false; // keep the dialog open so the failed results can be retried
+        }
+      }
     } finally {
       setSubmitting(false);
     }
-    if (!added) return; // error shown by the page; keep the dialog as-is
+    if (!added) return; // error shown by the page or above; keep the dialog as-is
+    entryAdded.current = false;
     // Success: reset to the pre-filled baseline (history carries over) and
     // clear the per-entry fields; unmounting the dialog stops dictation.
     setType("visit");
@@ -288,6 +431,7 @@ export function AddEntrySection({
     setLabs("");
     setEcg("");
     setNote("");
+    clearDocuments();
     setOpen(false);
   }
 
@@ -312,6 +456,7 @@ export function AddEntrySection({
     setEcg("");
     setNote("");
     setExtractError(null);
+    clearDocuments();
   }
 
   const inputClass =
@@ -367,10 +512,73 @@ export function AddEntrySection({
         >
           <h2 className="text-base font-semibold text-stone-900">{t("addInfoTitle")}</h2>
           <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-            <PhotoBlock onTranscribed={(text) => void applyParsed(text)} disabled={busy || submitting || extracting || dictating} />
-            <DictationBlock onTranscribed={applyParsed} onProcessingChange={setDictating} disabled={busy || submitting || extracting} />
+            <div
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => { event.preventDefault(); void readFiles(event.dataTransfer.files); }}
+              className="rounded-lg border-2 border-dashed border-stone-300 bg-stone-50 p-4"
+            >
+              <label className="block cursor-pointer">
+                <span className="block text-sm font-semibold text-stone-900">{t("docUploadTitle")}</span>
+                <span className="mt-1 block text-xs text-stone-600">{t("docUploadHint")}</span>
+                <input
+                  type="file"
+                  multiple
+                  accept="application/pdf,image/jpeg,image/png,image/webp"
+                  disabled={busy || submitting}
+                  className="mt-3 block w-full text-sm text-stone-700 file:mr-3 file:rounded file:border file:border-stone-300 file:bg-white file:px-3 file:py-1.5 disabled:opacity-50"
+                  onChange={(event) => {
+                    const files = event.target.files ? Array.from(event.target.files) : [];
+                    event.target.value = "";
+                    void readFiles(files);
+                  }}
+                />
+              </label>
+              {readings.length > 0 && (
+                <ul className="mt-3 space-y-1 text-xs" aria-live="polite">
+                  {readings.map((reading) => (
+                    <li key={reading.id} className={reading.status === "error" ? "text-red-700" : "text-stone-700"}>
+                      <span className="font-medium">{reading.name}</span>{" "}
+                      {reading.status === "reading" ? t("docReading") : `· ${reading.message || t("docFailed")}`}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            {evidence.length > 0 && (
+              <fieldset className="rounded-lg border border-stone-200 p-3">
+                <legend className="px-1 text-sm font-semibold text-stone-900">{t("docEvidenceTitle")}</legend>
+                <p className="mb-2 text-xs text-stone-600">{t("docEvidenceHint")}</p>
+                <ul className="space-y-1">
+                  {evidence.map((item) => (
+                    <li key={item.id}>
+                      <label className={`flex items-baseline gap-2 text-sm ${item.disabled ? "text-stone-500" : "text-stone-900"}`}>
+                        <input
+                          type="checkbox"
+                          checked={item.include}
+                          disabled={item.disabled || submitting}
+                          onChange={(event) => setEvidence((current) => current.map((known) =>
+                            known.id === item.id ? { ...known, include: event.target.checked } : known))}
+                        />
+                        <span className="font-medium">{item.label}</span>
+                        <span className="tabular-nums">{item.detail}</span>
+                        {item.at && <span className="text-xs text-stone-500">{formatTimestamp(item.at, locale)}</span>}
+                        {item.note && <span className="text-xs italic text-stone-500">{item.note}</span>}
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              </fieldset>
+            )}
+            <details className="rounded-lg border border-stone-200 px-3 py-2">
+              <summary className="cursor-pointer text-sm text-stone-700">{t("docOtherMethods")}</summary>
+              <div className="mt-2 space-y-3">
+                <PhotoBlock onTranscribed={(text) => void applyParsed(text)} disabled={busy || submitting || extracting || dictating} />
+                <DictationBlock onTranscribed={applyParsed} onProcessingChange={setDictating} disabled={busy || submitting || extracting} />
+              </div>
+            </details>
             {extracting && <p role="status" className="text-xs text-stone-700">{t("extractBusy")}</p>}
             {extractError && <p role="status" className="text-xs text-red-600">{extractError}</p>}
+            {saveError && <p role="alert" className="text-xs text-red-700">{saveError}</p>}
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
                 <span className={fieldLabel}>{t("typeLabel")}</span>
@@ -554,7 +762,7 @@ export function AddEntrySection({
             <div className="flex gap-3">
               <button
                 type="submit"
-                disabled={busy || submitting || extracting || dictating}
+                disabled={busy || submitting || extracting || dictating || readingNow}
                 className="rounded-[4px] bg-stone-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-stone-700 disabled:cursor-not-allowed disabled:bg-stone-300"
               >
                 {busy || submitting ? t("adding") : t("addToProfile")}

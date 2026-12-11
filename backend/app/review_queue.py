@@ -372,6 +372,16 @@ def record(store: CaseStore, case_id: str, request: ReviewRequest) -> None:
         )
 
 
+def clinician_concern(store: CaseStore, case_id: str) -> str | None:
+    """The reason on the patient's standing escalation, or None when they are not currently flagged."""
+    with store._conn() as conn:
+        row = conn.execute(
+            """SELECT action, reason FROM review_events WHERE patient_id=? AND action!='review'
+               ORDER BY effective_at DESC, id DESC LIMIT 1""", (case_id,),
+        ).fetchone()
+    return row["reason"] if row is not None and row["action"] == "escalate" else None
+
+
 def history(store: CaseStore, case_id: str, at: datetime) -> list[dict]:
     with store._conn() as conn:
         if conn.execute("SELECT 1 FROM patients WHERE id=?", (case_id,)).fetchone() is None:

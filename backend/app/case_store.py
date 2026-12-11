@@ -35,12 +35,14 @@ from .schemas import (
     Entry,
     EntryType,
     Extraction,
+    Measurements,
     ModelFlags,
     ModelPrediction,
     ModelScore,
     PatientCase,
     PatientProfile,
     PatientSummary,
+    ProfileUpdate,
     RISK_FACTOR_LABELS,
     RiskAssessment,
     RiskFactor,
@@ -68,6 +70,34 @@ LANGUAGE = re.compile(r"^[a-z]{2}$")
 
 class CaseNotFound(KeyError):
     """No patient with that id."""
+
+
+_MEASURE_LABEL = re.compile(r"^(weight|height|bmi)\b", re.IGNORECASE)
+
+
+def _number(text: str) -> float | None:
+    match = re.search(r"\d+(?:\.\d+)?", text or "")
+    return float(match.group()) if match else None
+
+
+def _triage_rows(conn: sqlite3.Connection, case_id: str) -> list:
+    """The patient's triage assessments, newest first."""
+    return conn.execute(
+        """SELECT t.entry_id, t.additional_findings FROM triage_assessments t JOIN entries e ON e.id = t.entry_id
+           WHERE e.patient_id = ? ORDER BY t.assessed_at DESC, e.seq DESC""", (case_id,),
+    ).fetchall()
+
+
+def _measurements(conn: sqlite3.Connection, case_id: str) -> Measurements:
+    """Weight and height from the newest triage assessment that recorded each (its additional findings)."""
+    found: dict[str, float | None] = {}
+    for row in _triage_rows(conn, case_id):
+        for finding in json.loads(row["additional_findings"]):
+            label = str(finding.get("label", "")).strip().lower()
+            for prefix, key in (("weight", "weight_kg"), ("height", "height_cm")):
+                if label.startswith(prefix) and found.get(key) is None:
+                    found[key] = _number(str(finding.get("value", "")))
+    return Measurements(**found)
 
 
 def _clean_name(name: str | None) -> str | None:
@@ -292,6 +322,7 @@ def _load_case(conn: sqlite3.Connection, case_id: str) -> PatientCase | None:
         entered_at=patient["entered_at"],
         presenting_complaint=patient["presenting_complaint"],
         profile=PatientProfile(name=patient["name"], age=patient["age"], sex=patient["sex"]),
+        measurements=_measurements(conn, case_id),
         risk_factors=[factors[key] for key in RISK_FACTOR_LABELS if key in factors],
         entries=entries,
         risk=risk,
@@ -600,6 +631,52 @@ class CaseStore:
         if row is None:
             raise CaseNotFound(case_id)
         return row["source"], row["source_ref"]
+
+    def update_profile(self, case_id: str, update: ProfileUpdate) -> bool:
+        """Apply a clinician's correction; returns True when age or sex changed (the models read both).
+
+        Only fields present in the request change. Weight and height live in the latest triage assessment's
+        findings, so they need one; BMI is rewritten alongside them. Raises CaseNotFound and ValueError."""
+        sent = update.model_fields_set
+        with self._conn() as conn, db.transaction(conn):
+            row = conn.execute("SELECT name, age, sex FROM patients WHERE id = ?", (case_id,)).fetchone()
+            if row is None:
+                raise CaseNotFound(case_id)
+            changes: dict[str, object] = {}
+            if "name" in sent:
+                changes["name"] = _clean_name(update.name)
+            if "age" in sent:
+                changes["age"] = update.age
+            if "sex" in sent:
+                changes["sex"] = update.sex
+            if "complaint" in sent:
+                changes["presenting_complaint"] = (update.complaint or "").strip() or None
+            if changes:
+                assignments = ", ".join(f"{column} = ?" for column in changes)
+                conn.execute(f"UPDATE patients SET {assignments}, updated_at = ? WHERE id = ?",
+                             (*changes.values(), utcnow().isoformat(), case_id))
+            if sent & {"weight_kg", "height_cm"}:
+                rows = _triage_rows(conn, case_id)
+                holder = next((r for r in rows if any(_MEASURE_LABEL.match(str(f.get("label", "")).strip())
+                                                      for f in json.loads(r["additional_findings"]))), None)
+                triage = holder or (rows[-1] if rows else None)  # else the first assessment, the arrival record
+                if triage is None:
+                    raise ValueError("Weight and height are recorded on a triage assessment, and this chart has none")
+                current = _measurements(conn, case_id)
+                weight = update.weight_kg if "weight_kg" in sent else current.weight_kg
+                height = update.height_cm if "height_cm" in sent else current.height_cm
+                findings = [f for f in json.loads(triage["additional_findings"])
+                            if not _MEASURE_LABEL.match(str(f.get("label", "")).strip())]
+                if weight:
+                    findings.append({"label": "Weight", "value": f"{weight:g} kg"})
+                if height:
+                    findings.append({"label": "Height", "value": f"{height:g} cm"})
+                if weight and height:
+                    findings.append({"label": "BMI", "value": f"{weight / (height / 100) ** 2:.1f} kg/m²"})
+                conn.execute("UPDATE triage_assessments SET additional_findings = ? WHERE entry_id = ?",
+                             (json.dumps(findings, ensure_ascii=False), triage["entry_id"]))
+                conn.execute("UPDATE patients SET updated_at = ? WHERE id = ?", (utcnow().isoformat(), case_id))
+        return ("age" in sent and update.age != row["age"]) or ("sex" in sent and update.sex != row["sex"])
 
     def delete_case(self, case_id: str) -> bool:
         """Delete a patient and, via ON DELETE CASCADE, every stored row about them.

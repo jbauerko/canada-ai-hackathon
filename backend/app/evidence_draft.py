@@ -17,6 +17,7 @@ Drafts that fail a check are returned in `rejected` with the reason, so the clin
 from __future__ import annotations
 
 import re
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 
@@ -39,8 +40,17 @@ CONVERSIONS: dict[str, dict[str, float]] = {
     "potassium": {"mmol/l": 1.0, "meq/l": 1.0},
     "sodium": {"mmol/l": 1.0, "meq/l": 1.0},
     "urea": {"mmol/l": 1.0},
-    "wbc": {"10^9/l": 1.0, "x10^9/l": 1.0, "×10^9/l": 1.0, "10*9/l": 1.0, "k/ul": 1.0, "10^3/ul": 1.0},
+    "wbc": {"10^9/l": 1.0, "x10^9/l": 1.0, "×10^9/l": 1.0, "10*9/l": 1.0, "k/ul": 1.0, "10^3/ul": 1.0,
+            "109/l": 1.0, "x109/l": 1.0, "×109/l": 1.0},  # the last three: superscript 9 after NFKC
 }
+
+
+def _unit_key(unit: str) -> str:
+    """A unit in comparable form: NFKC folds the micro sign and Greek mu together and superscript digits to plain."""
+    return unicodedata.normalize("NFKC", unit).casefold().replace(" ", "")
+
+
+_FACTORS = {test: {_unit_key(unit): factor for unit, factor in units.items()} for test, units in CONVERSIONS.items()}
 
 SYSTEM_PROMPT = f"""You extract laboratory results and ECG findings from one clinical note, for a clinician to
 review. Respond with a JSON object matching the schema, nothing else.
@@ -150,8 +160,8 @@ def draft(note: str, presentation_time: str | None) -> EvidenceDraft:
             rejected.append(Rejected(quote=quote, reason=f"value {lab.value:g} is not in the quote"))
             continue
         unit = (lab.unit or LAB_UNITS[lab.test_name]).strip()
-        factor = CONVERSIONS.get(lab.test_name, {}).get(unit.casefold().replace(" ", ""))
-        if factor is None and unit.casefold() == LAB_UNITS[lab.test_name].casefold():
+        factor = _FACTORS.get(lab.test_name, {}).get(_unit_key(unit))
+        if factor is None and _unit_key(unit) == _unit_key(LAB_UNITS[lab.test_name]):
             factor = 1.0
         if factor is None:
             rejected.append(Rejected(quote=quote, reason=f"{lab.test_name} in {unit} has no listed conversion"))
