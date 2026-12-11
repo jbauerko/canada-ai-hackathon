@@ -530,6 +530,33 @@ class ModelInputTests(DatabaseCase):
         self.assertEqual(int(d["labs"]["value"].notna().sum()), 1)  # unit rules recognised, value kept
         self.assertEqual(int(d["vitals"]["value"].notna().sum()), 5)
 
+    def test_deleting_a_patient_removes_their_raw_record_and_predictions(self):
+        self.imported()
+        (one,), _ = self.store.list_patients("Synthetic patient 1")
+        other = self.store.list_patients("Synthetic patient 2")[0][0]
+        at = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        with self.store.bulk_write() as conn:
+            self.store.save_predictions(conn, [(p.case_id, "embedding", 6.0, .3, .05, {"ECG": 1.0}, [("x", 1.0)], "a" * 64, at)
+                                               for p in (one, other)])
+        tables = ("entries", "risk_factors", "risk_assessments", "comorbidities", "admission_reasons", "ecg", "vitals",
+                  "labs", "imaging", "model_predictions")
+        count = lambda pid: {t: self.count_where(t, pid) for t in tables}
+        before = count(one.case_id)
+        self.assertGreater(before["vitals"], 0)
+        self.assertGreater(before["labs"], 0)
+        self.assertTrue(self.store.delete_case(one.case_id))
+        self.assertEqual(count(one.case_id), {t: 0 for t in tables})  # nothing about them is left behind
+        self.assertEqual(count(other.case_id)["model_predictions"], 1)  # and nobody else is touched
+        self.assertFalse(self.store.delete_case(one.case_id))  # already gone
+        db.check_integrity(self.path)
+
+    def count_where(self, table, patient_id):
+        conn = db.connect(self.path)
+        try:
+            return conn.execute(f"SELECT COUNT(*) FROM {table} WHERE patient_id = ?", (patient_id,)).fetchone()[0]
+        finally:
+            conn.close()
+
     def test_upgrading_a_v2_database_replaces_imported_patients_and_keeps_app_patients(self):
         old = str(Path(self.tmp.name) / "old.sqlite3")
         with mock.patch.object(db, "MIGRATIONS", db.MIGRATIONS[:2]):
