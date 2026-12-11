@@ -101,8 +101,8 @@ function Narrative({ text, clamped }: { text: string; clamped: boolean }) {
 }
 
 /** One compact suggestion row (renders as an <li> — always used inside a
- *  <ul>): stamp, action and factor share the first line, the detail rides
- *  beneath it, smaller. */
+ *  <ul>): stamp, action and factor share the first line — the title carries
+ *  the step — and the citation toggle rides beneath it. */
 function StepCard({
   step,
   factorLabel,
@@ -124,7 +124,6 @@ function StepCard({
   const priority = PRIORITY_STYLES[step.priority];
   const citation = step.citation;
   const action = translations[step.action] ?? step.action;
-  const detail = step.detail === null ? null : translations[step.detail] ?? step.detail;
   const rationale = translations[step.rationale] ?? step.rationale;
   return (
     <li
@@ -149,9 +148,10 @@ function StepCard({
               </span>
             )}
           </div>
-          {detail !== null && <p className="mt-0.5 text-xs leading-snug text-stone-700">{detail}</p>}
 
-          {citation !== null ? (
+          {/* The title carries the step; the citation (and its rationale) stays
+              behind the toggle until asked for. */}
+          {citation !== null && (
             <div className="mt-0.5">
               <button
                 type="button"
@@ -168,8 +168,6 @@ function StepCard({
                 </div>
               )}
             </div>
-          ) : (
-            <p className="mt-0.5 text-[11px] leading-snug text-stone-500">{rationale}</p>
           )}
         </div>
 
@@ -231,14 +229,11 @@ export function GuidelinesPanel({
 
   const narrative = useTranslatedText(guidance?.narrative ?? null, locale);
   const steps = nextSteps?.steps ?? [];
-  // One batched translation request for all the clinical text the checklist shows.
+  // One batched translation request for the clinical text the checklist shows (the detail is not
+  // rendered, so it is not translated).
   const translations = useTranslatedTexts(
     steps.flatMap((step) =>
-      [
-        step.action,
-        step.rationale,
-        ...(step.detail !== null ? [step.detail] : []),
-      ].filter((text) => text.trim().length > 0),
+      [step.action, step.rationale].filter((text) => text.trim().length > 0),
     ),
     locale,
   );
