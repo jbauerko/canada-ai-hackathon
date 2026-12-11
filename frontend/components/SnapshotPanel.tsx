@@ -8,7 +8,7 @@ import { HIGH_RISK_DISPLAY } from "@/lib/flags";
 import { useI18n } from "@/lib/i18n";
 import { formatElapsedTime } from "@/lib/elapsedTime";
 import { ChartSection } from "./chart";
-import { formatPercent } from "./ui";
+import { formatPercent, pointsTone } from "./ui";
 
 export const MODELS = [
   { id: "embedding", label: "scrubModelFull", color: "#1c1917", dash: undefined },
@@ -148,7 +148,15 @@ function PredictionCard({
       </p>
       {top.length > 0 && (
         <p className="mt-1 truncate text-xs text-stone-600" title={groups}>
-          {groups}
+          {top.map(([group, points], index) => (
+            <span key={group}>
+              {index > 0 && " · "}
+              {group}{" "}
+              <span className={`font-mono ${pointsTone(points)}`}>
+                {`${points >= 0 ? "+" : ""}${points.toFixed(1)}`}
+              </span>
+            </span>
+          ))}
         </p>
       )}
     </li>

@@ -9,7 +9,7 @@ import { MODELS } from "./SnapshotPanel";
 import { formatElapsedTime, PATIENT_RECORD_HOURS } from "@/lib/elapsedTime";
 import { PatientRecordTicks } from "./PatientTimeSlider";
 import { ChartSection } from "./chart";
-import { formatPercent } from "./ui";
+import { formatPercent, pointsTone } from "./ui";
 
 const PLOT_HEIGHT = "h-[clamp(150px,26dvh,270px)]";
 const PERCENT_TICKS = [100, 75, 50, 25, 0];
@@ -50,7 +50,7 @@ function MomentDetails({ moment, translations, triage }: {
                 {group === null ? t("scrubOtherEvents") : Object.hasOwn(DRIVER_LABELS, group)
                   ? t(DRIVER_LABELS[group as keyof typeof DRIVER_LABELS]) : group}
               </span>
-              {change !== null && <span className="shrink-0 font-mono text-stone-600">{formatPoints(change)}</span>}
+              {change !== null && <span className={`shrink-0 font-mono ${pointsTone(change)}`}>{formatPoints(change)}</span>}
             </div>
             <ul className="text-xs leading-relaxed text-stone-600">
               {observations.filter((event) => !triage || event.note?.entry_id !== triage.entry_id).map((event, index) => (
@@ -231,6 +231,14 @@ export function RiskTrend({
                   style={{ left: `${x(hour)}%`, bottom: `${bottom(prediction.probability)}%` }}
                 >
                   <span className={`rounded-full border border-white shadow-sm transition-[transform,box-shadow] group-hover:scale-125 motion-reduce:transition-none ${significant ? "size-3 bg-blue-700" : "size-2 bg-stone-700"} ${showingDetails ? "ring-2 ring-stone-600 ring-offset-2 ring-offset-white" : ""}`} />
+                  {/* The probability pops at the dot: on hover/focus and on the
+                      moment the panel is detailing. Pops up above the dot. */}
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute bottom-full left-1/2 z-30 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded border border-stone-300 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-stone-800 shadow-sm transition-all duration-150 group-hover:-translate-y-0.5 group-hover:opacity-100 group-focus:opacity-100 motion-reduce:transition-none ${showingDetails ? "opacity-100" : "opacity-0"}`}
+                  >
+                    {formatPercent(prediction.probability)}
+                  </span>
                 </button>
               );
             })}
