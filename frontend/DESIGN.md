@@ -3,7 +3,7 @@
 Direction: **the printed chart.** The product is a clinical decision-support
 tool; clinicians trust documents — lab reports, ECG strips, chart face
 sheets. The UI borrows that vernacular: ink on warm paper, ruled forms,
-stamped labels, mono numerals, and red used only to flag risk.
+stamped labels, mono numerals, and chart blue used only to flag risk.
 
 This contract governs the app (all routes). The `/preview` mocks
 prototyped it first; the live pages adopted it at sign-off — the shared
@@ -18,12 +18,15 @@ primitives live in `components/chart.tsx`.
 | Ink | `#1C1917` | Text and chrome: headings, buttons, tabs, stamps |
 | Ink-soft | stone-500/400 | Secondary text, labels |
 | Rule | stone-200 | Hairline borders and dividers |
-| ECG red | `#B91C1C` | Risk marks ONLY: score, trace, CI marker, high priority, abnormal flags |
+| ECG blue | `#1D4ED8` | Risk marks ONLY: score, trace, CI marker, high priority, abnormal flags |
 | Status amber | amber-700/800 | Mock/attention stamps, moderate priority |
+| Signal red | red-600/700 | Conventional signals ONLY: error text, required-field asterisk, the record button |
 
-Rules: red never colors chrome (no red buttons/links) — it flags data.
-Green is reserved for future "in-range" lab flags. No gradients, no
-glassmorphism, no accent color on decorative elements.
+Rules: blue never colors chrome (no blue buttons/links) — it flags data.
+Red is not an accent: it survives only as conventional signals (errors,
+the required-field asterisk, the record button). Green is reserved for
+future "in-range" lab flags. No gradients, no glassmorphism, no accent
+color on decorative elements.
 
 ## Type
 
@@ -46,11 +49,11 @@ glassmorphism, no accent color on decorative elements.
 ## Components
 
 - **Stamp**: small-caps mono tag, squared (3px), outlined ink — for types,
-  statuses, badges. Tones: ink, amber, red — outlined, not filled pastels.
+  statuses, badges. Tones: ink, amber, blue — outlined, not filled pastels.
 - **Tabs/buttons**: squared 4px; active = ink fill, white text; primary
   button = ink fill; secondary = ink outline. No pills, no `＋` glyphs.
 - **Section accordion**: label + disclosure chevron on a hairline rule.
-- **ECG strip**: inline SVG rhythm strip (red trace on faint red grid) —
+- **ECG strip**: inline SVG rhythm strip (blue trace on faint blue grid) —
   the signature detail, used once per page at most, in the risk panel.
 
 ## Accessibility
@@ -62,4 +65,4 @@ glassmorphism, no accent color on decorative elements.
 
 - Add new hues without a role. Color = semantics (risk, status, in-range).
 - Use Tailwind's slate family (cool) — the neutrals are warm (stone).
-- Decorate with the accent color; red flags, it never frames.
+- Decorate with the accent color; blue flags, it never frames.

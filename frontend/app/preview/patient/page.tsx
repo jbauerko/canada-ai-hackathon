@@ -3,7 +3,7 @@
 /**
  * DESIGN PREVIEW (/preview/patient) — the overhauled patient page, mock data
  * only. The risk assessment is the hero: the document opens with the score
- * in ECG red, its confidence interval, the estimate's evolution across the
+ * in ECG blue, its confidence interval, the estimate's evolution across the
  * growing timeline (the product's core claim — see lib/preview-data.ts,
  * PREVIEW_RISK_HISTORY), and the deterministic driver explanation. Identity,
  * evidence, timeline and guideline next steps follow as compact ruled
@@ -71,11 +71,11 @@ function CiBand({ risk }: { risk: RiskAssessment }) {
     <div className="mt-4">
       <div className="relative h-2 w-full rounded-[2px] border border-stone-200 bg-stone-50">
         <div
-          className="absolute top-0 h-full border-x border-red-800/40 bg-red-700/10"
+          className="absolute top-0 h-full border-x border-blue-800/40 bg-blue-700/10"
           style={{ left: `${left}%`, width: `${Math.max(right - left, 1)}%` }}
         />
         <div
-          className="absolute -top-[3px] h-[calc(100%+6px)] w-[2px] -translate-x-1/2 bg-red-700"
+          className="absolute -top-[3px] h-[calc(100%+6px)] w-[2px] -translate-x-1/2 bg-blue-700"
           style={{ left: `${score}%` }}
           title={`Point estimate ${Math.round(risk.score * 100)}%`}
         />
@@ -135,7 +135,7 @@ const TYPE_STAMP_LABELS: Record<EntryType, string> = {
   diagnostic: "Diagnostic",
 };
 
-/** The mock timeline's abnormal findings — red is a risk mark (DESIGN.md). */
+/** The mock timeline's abnormal findings — blue is a risk mark (DESIGN.md). */
 const ABNORMAL_ENTRIES = new Set(["preview-entry-7"]);
 
 function entryDate(iso: string): string {
@@ -217,9 +217,9 @@ export default function PatientPagePreview() {
             </Stamp>
           }
         >
-          {/* The estimate — the one red figure on the page. */}
+          {/* The estimate — the one blue figure on the page. */}
           <div className="flex flex-wrap items-baseline gap-3">
-            <span className="font-mono text-7xl font-semibold tracking-tighter text-red-700">
+            <span className="font-mono text-7xl font-semibold tracking-tighter text-blue-700">
               {Math.round(PREVIEW_RISK.score * 100)}%
             </span>
             <span className="text-sm text-stone-500">predicted acute-MI probability</span>
@@ -288,7 +288,7 @@ export default function PatientPagePreview() {
                       <span className="flex flex-wrap items-baseline gap-2">
                         <span className="text-sm font-medium text-stone-800">{entry.title}</span>
                         {ABNORMAL_ENTRIES.has(entry.entry_id) && (
-                          <Stamp tone="red">Abnormal</Stamp>
+                          <Stamp tone="blue">Abnormal</Stamp>
                         )}
                       </span>
                       <span className="mt-0.5 block truncate text-xs text-stone-400">

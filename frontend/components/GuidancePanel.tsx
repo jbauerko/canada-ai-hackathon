@@ -100,7 +100,7 @@ export function GuidancePanel({ caseId, refreshToken }: { caseId: string; refres
                         · {citation.section}
                       </span>
                     </div>
-                    <blockquote className="mt-1.5 border-l-2 border-red-800 pl-3 text-sm italic text-stone-600">
+                    <blockquote className="mt-1.5 border-l-2 border-blue-800 pl-3 text-sm italic text-stone-600">
                       &ldquo;{citation.quote}&rdquo;
                     </blockquote>
                   </li>

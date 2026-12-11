@@ -35,7 +35,7 @@ function MomentDetails({ moment, translations, triage }: {
         </p>
       </div>
       {change !== null && (
-        <p className={`mt-1 text-xs font-medium ${significant ? "text-red-800" : "text-stone-600"}`}>
+        <p className={`mt-1 text-xs font-medium ${significant ? "text-blue-800" : "text-stone-600"}`}>
           {t("scrubRiskChange")(formatPoints(change * 100))}
         </p>
       )}
@@ -259,7 +259,7 @@ export function RiskTrend({
                   className="group absolute z-20 grid size-6 -translate-x-1/2 translate-y-1/2 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-stone-900"
                   style={{ left: `${x(hour)}%`, bottom: `${bottom(prediction.probability)}%` }}
                 >
-                  <span className={`rounded-full border border-white shadow-sm transition-[transform,box-shadow] group-hover:scale-125 motion-reduce:transition-none ${significant ? "size-3 bg-red-700" : "size-2 bg-stone-700"} ${showingDetails ? "ring-2 ring-stone-600 ring-offset-2 ring-offset-white" : ""}`} />
+                  <span className={`rounded-full border border-white shadow-sm transition-[transform,box-shadow] group-hover:scale-125 motion-reduce:transition-none ${significant ? "size-3 bg-blue-700" : "size-2 bg-stone-700"} ${showingDetails ? "ring-2 ring-stone-600 ring-offset-2 ring-offset-white" : ""}`} />
                 </button>
               );
             })}
@@ -278,7 +278,7 @@ export function RiskTrend({
               </span>
             ))}
             <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden="true" className="size-2 rounded-full bg-red-700" />
+              <span aria-hidden="true" className="size-2 rounded-full bg-blue-700" />
               {t("scrubMarkedChange")}
             </span>
           </div>

@@ -13,9 +13,9 @@
  * recorded sections. The mock adapter offers a flat patient list.
  *
  * Printed-chart system (components/chart.tsx): ink chrome, stone
- * neutrals, squared corners, stamps for badges — the sidebar is chrome,
- * so no red here (the destructive hover and the failure note are the
- * app-wide error red, not a risk mark).
+ * neutrals, squared corners, stamps for badges — the sidebar is chrome;
+ * blue appears only as risk marks on data (priority stamps, escalated
+ * reviews, flagged scores), the failure note keeps the app-wide error red.
  */
 
 import { useEffect, useState, type ReactNode } from "react";
@@ -212,7 +212,7 @@ export function PatientSidebar({
                 {review?.queue_rank ? `#${review.queue_rank} · ` : ""}{displayName(patient)}
               </span>
               {review && priorityLabel(review.priority_reason) && (
-                <Stamp tone={review.priority_reason === "estimate_pending" ? "amber" : "red"}>
+                <Stamp tone={review.priority_reason === "estimate_pending" ? "amber" : "blue"}>
                   {priorityLabel(review.priority_reason)}
                 </Stamp>
               )}
@@ -234,9 +234,9 @@ export function PatientSidebar({
             ) : (
               <>
                 {review?.triage_acuity != null && <span className="block text-stone-600">CTAS {review.triage_acuity}</span>}
-                {review?.waiting && review.escalated && <span className="block font-semibold text-red-800">{t("reviewEscalated")}</span>}
+                {review?.waiting && review.escalated && <span className="block font-semibold text-blue-800">{t("reviewEscalated")}</span>}
                 {score && (
-                  <span className={`block font-mono text-sm font-medium ${patient.flagged ? "text-red-700" : "text-stone-900"}`}>
+                  <span className={`block font-mono text-sm font-medium ${patient.flagged ? "text-blue-700" : "text-stone-900"}`}>
                     {formatPercent(score.score)}
                   </span>
                 )}

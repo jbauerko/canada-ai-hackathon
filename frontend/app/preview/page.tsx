@@ -4,7 +4,7 @@
  * DESIGN PREVIEW (/preview) — the proposed frontend rebuild, mock data only.
  *
  * Direction: "the printed chart" (frontend/DESIGN.md) — warm paper, ink
- * chrome, IBM Plex, ECG red only for risk marks. Everything renders from
+ * chrome, IBM Plex, ECG blue only for risk marks. Everything renders from
  * the canned fixture in lib/preview-data.ts; the page never calls the
  * backend, so the design is reviewable offline. English-only by design;
  * TODO(i18n) — the production rebuild wires the lib/i18n system back in.

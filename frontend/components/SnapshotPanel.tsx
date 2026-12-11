@@ -135,7 +135,7 @@ function PredictionCard({
       </div>
       <p
         className={`mt-1 font-semibold tracking-tight ${large ? "text-xl" : "text-base"} ${
-          flagged ? "text-red-700" : "text-stone-800"
+          flagged ? "text-blue-700" : "text-stone-800"
         }`}
       >
         {flagged ? t("verdictInvestigate") : t("verdictNotFlagged")}

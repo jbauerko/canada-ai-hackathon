@@ -114,7 +114,7 @@ export function RiskPanel({
       <div>
         <p
           className={`text-2xl font-semibold leading-tight tracking-tight transition-colors 2xl:text-3xl ${
-            call.flagged ? "text-red-700" : "text-stone-900"
+            call.flagged ? "text-blue-700" : "text-stone-900"
           }`}
         >
           {call.flagged ? t("verdictInvestigate") : t("verdictNotFlagged")}
@@ -122,14 +122,14 @@ export function RiskPanel({
         <div className="mt-1.5 flex items-baseline gap-3">
           <span className="text-xs text-stone-500">{t("confidenceLabel")}</span>
           <span
-            className={`font-mono text-2xl font-semibold tracking-tighter transition-colors ${call.flagged ? "text-red-700" : "text-stone-800"}`}
+            className={`font-mono text-2xl font-semibold tracking-tighter transition-colors ${call.flagged ? "text-blue-700" : "text-stone-800"}`}
           >
             {formatPercent(call.probability)}
           </span>
         </div>
         <div className="mt-2 h-1.5 w-full rounded-[2px] bg-stone-100" role="presentation">
           <div
-            className={`h-full rounded-[2px] transition-[width,background-color] ${call.flagged ? "bg-red-700" : "bg-stone-700"}`}
+            className={`h-full rounded-[2px] transition-[width,background-color] ${call.flagged ? "bg-blue-700" : "bg-stone-700"}`}
             style={{ width: `${Math.max(2, Math.min(100, call.probability * 100))}%` }}
           />
         </div>

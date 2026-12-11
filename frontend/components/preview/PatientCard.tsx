@@ -3,7 +3,7 @@
 /**
  * DESIGN MOCK (/preview): patient identity as a chart "face sheet" — name,
  * demographics and case id as the first document in the chart, followed by
- * the risk-factor summary. Present factors carry a red dot (a risk mark);
+ * the risk-factor summary. Present factors carry a blue dot (a risk mark);
  * absent ones fold into one muted line.
  *
  * English-only by design; the /preview mock intentionally skips lib/i18n.
@@ -56,9 +56,9 @@ export function PatientCard({
             <li key={factor.key}>
               <details className="group">
                 <summary className="flex cursor-pointer list-none items-baseline gap-2.5 py-2 [&::-webkit-details-marker]:hidden">
-                  {/* A risk mark, not decoration: red flags this factor. */}
+                  {/* A risk mark, not decoration: blue flags this factor. */}
                   <span
-                    className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-red-700"
+                    className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-blue-700"
                     aria-hidden="true"
                   />
                   <p className="min-w-0 flex-1 text-sm text-stone-800">
@@ -77,7 +77,7 @@ export function PatientCard({
                   )}
                 </summary>
                 {factor.quote !== null && (
-                  <blockquote className="mb-2 border-l-2 border-red-800 pl-3 text-sm italic text-stone-600">
+                  <blockquote className="mb-2 border-l-2 border-blue-800 pl-3 text-sm italic text-stone-600">
                     &ldquo;{factor.quote}&rdquo;
                   </blockquote>
                 )}
