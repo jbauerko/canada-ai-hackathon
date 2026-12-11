@@ -52,9 +52,13 @@ color on decorative elements.
   statuses, badges. Tones: ink, amber, blue — outlined, not filled pastels.
 - **Tabs/buttons**: squared 4px; active = ink fill, white text; primary
   button = ink fill; secondary = ink outline. No pills, no `＋` glyphs.
+- **Switch**: squared track (3px), ink fill when on, stone thumb — the
+  toggle counterpart of the ink buttons (risk panel's model comparison).
 - **Section accordion**: label + disclosure chevron on a hairline rule.
 - **ECG strip**: inline SVG rhythm strip (blue trace on faint blue grid) —
-  the signature detail, used once per page at most, in the risk panel.
+  the signature detail, used once per page at most. The live risk panel
+  dropped it as pure decoration; only the `/preview` design mocks still
+  show it.
 
 ## Accessibility
 

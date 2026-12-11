@@ -14,7 +14,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 from . import flags
-from .driver_evidence import group_values
+from .driver_evidence import group_sources, group_values
 from .hdn_schema import ECG_COLUMNS, RawRecord
 from .schemas import (
     ModelPrediction,
@@ -113,6 +113,7 @@ def reconstruct(case_id: str, complaint: str | None, raw: RawRecord, predictions
                       if flags.EMBEDDING in by_model and flags.NARROW in by_model else None),
     )
     snapshot.driver_values = carry_score.driver_values if carry_score is not None else group_values(snapshot)
+    snapshot.driver_sources = carry_score.driver_sources if carry_score is not None else group_sources(snapshot)
     return snapshot
 
 
