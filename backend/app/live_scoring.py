@@ -129,7 +129,10 @@ def _run(store: CaseStore, case_id: str, source: str, presentation: str) -> list
     manifests = run_models.find_models(models_dir, names)
     for name, manifest in manifests.items():
         run_models.check_versions(name, manifest)
-    bge = run_models.ensure_bge(manifests, run_models.BGE_DIR, False)
+    # allow_download: a fresh checkout fetches the 1.3 GB encoder on the first
+    # score (like scripts/score_patients.py) instead of exiting — the missing-
+    # asset SystemExit escapes the worker's except-Exception and kills the app.
+    bge = run_models.ensure_bge(manifests, run_models.BGE_DIR, True)
     now = utcnow()
     start = datetime.fromisoformat(presentation)
     horizon = min(6, max(0, (now - start).total_seconds() / 3600))

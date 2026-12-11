@@ -99,6 +99,10 @@ export const hi: Dictionary = {
   smsAlertBadge: (time: string) => `SMS अलर्ट ${time}`,
   switchMockConfirm:
     "मरीज़ बदलें? खुला प्रोफ़ाइल केवल इस ब्राउज़र में मौजूद है और खो जाएगा।",
+  deletePatientAria: (name: string) => `${name} को हटाएँ`,
+  deletePatientConfirm: (name: string) =>
+    `${name} को हटाएँ? इनका चार्ट और उनसे संबंधित सभी रिकॉर्ड हटा दिए जाएँगे।`,
+  deletePatientFailed: "मरीज़ को हटाया नहीं जा सका।",
 
   // --- Intake form ---
   triageMappingFailed: "प्रतिलेख उपलब्ध है। फ़ील्ड भरने में समस्या हुई।",
@@ -403,7 +407,7 @@ export const hi: Dictionary = {
   clockOccupancyLegend: "भर्ती मरीज़ों की सिमुलेटेड संख्या",
   clockOccupancyPeak: (count: number) => `अधिकतम ${count}`,
   scrubBeforeTriage: "इस समय पर इस मरीज़ का ट्रायेज अभी तक नहीं हुआ है।",
-  scrubLastScored: "यह इस मरीज़ का अंतिम अंकांकित क्षण है — घड़ी इससे आगे निकल चुकी है।",
+  scrubLastScored: "अंतिम अंकांकित क्षण — घड़ी इससे आगे निकल चुकी है।",
   scrubError: "इस क्षण का रोगी डेटा लोड नहीं हो सका।",
   scrubLoading: "लोड हो रहा है…",
 };
