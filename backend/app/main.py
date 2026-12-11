@@ -16,15 +16,19 @@ from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFi
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import agent, config, guidance, ml_tool, translate, transcribe, vision
+from . import agent, config, guidance, intake_parse, ml_tool, translate, transcribe, vision
 from .case_store import CaseNotFound, CaseStore
 from .schemas import (
     CaseCreate,
     Entry,
     EntryCreate,
+    EntryParse,
+    EntryParseRequest,
     EntryType,
-    ModelPrediction,
     Guidance,
+    IntakeParse,
+    IntakeParseRequest,
+    ModelPrediction,
     PatientCase,
     PatientList,
     PatientProfile,
@@ -37,6 +41,10 @@ from .schemas import (
 )
 
 store = CaseStore(config.DATABASE_PATH)
+# Uvicorn only configures its own loggers; the root logger defaults to WARNING,
+# so without this the app's INFO audit lines (e.g. /intake-parse results) never
+# print in dev.
+logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
@@ -154,6 +162,53 @@ async def transcribe_note(
         logger.exception("Transcription failed")
         raise HTTPException(status_code=502, detail=f"Transcription failed: {e}")
     return TranscribeResponse(text=text)
+
+
+@app.post("/intake-parse", response_model=IntakeParse)
+def parse_intake_note(body: IntakeParseRequest) -> IntakeParse:
+    """Split a pasted/dictated admission note into structured intake fields
+    (through family history) plus the remaining free text."""
+    try:
+        parsed = intake_parse.parse_note(body.text)
+        logger.info(
+            "intake-parse request: %d chars, head=%r | result: name=%s age=%s sex=%s reason=%s pmh=%d meds=%d remaining=%d",
+            len(body.text),
+            body.text[:80],
+            parsed.name,
+            parsed.age,
+            parsed.sex,
+            parsed.reason,
+            len(parsed.medical_history),
+            len(parsed.medications),
+            len(parsed.remaining_text),
+        )
+        return parsed
+    except TooManyRequestsError:
+        raise HTTPException(
+            status_code=503, detail="Intake parsing rate-limited; try again shortly"
+        )
+    except BadRequestError as e:
+        raise HTTPException(status_code=422, detail=f"Intake parsing rejected: {e}")
+    except (ApiError, ParsingError) as e:
+        logger.exception("Intake parsing failed")
+        raise HTTPException(status_code=502, detail=f"Intake parsing failed: {e}")
+
+
+@app.post("/entry-parse", response_model=EntryParse)
+def parse_entry_note(body: EntryParseRequest) -> EntryParse:
+    """Split a pasted/dictated follow-up note into the structured entry fields
+    (history sections plus vital signs, lab results and ECG findings)."""
+    try:
+        return intake_parse.parse_entry_note(body.text)
+    except TooManyRequestsError:
+        raise HTTPException(
+            status_code=503, detail="Entry parsing rate-limited; try again shortly"
+        )
+    except BadRequestError as e:
+        raise HTTPException(status_code=422, detail=f"Entry parsing rejected: {e}")
+    except (ApiError, ParsingError) as e:
+        logger.exception("Entry parsing failed")
+        raise HTTPException(status_code=502, detail=f"Entry parsing failed: {e}")
 
 
 @app.post("/vision", response_model=VisionResponse)

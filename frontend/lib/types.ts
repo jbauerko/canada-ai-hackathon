@@ -137,6 +137,47 @@ export interface CreateCaseRequest {
   intake_note: string;
 }
 
+// ---- Structured intake parsing (contract: POST /intake-parse) ---------------
+
+/** Free-text admission note → structured fields + the leftover free text. */
+export interface IntakeParseResult {
+  name: string | null;
+  age: number | null;
+  sex: "male" | "female" | null;
+  reason: string | null;
+  presenting_illness: string | null;
+  medical_history: string[];
+  medications: string[];
+  allergies: string | null;
+  social_history: string | null;
+  family_history: string | null;
+  remaining_text: string;
+}
+
+/** Vital signs extracted from a follow-up note; null when absent. */
+export interface EntryVitals {
+  blood_pressure: string | null;
+  heart_rate: string | null;
+  respiratory_rate: string | null;
+  temperature: string | null;
+  spo2: string | null;
+}
+
+/** Follow-up note (visit/lab/diagnostic) → history sections + measurements. */
+export interface EntryParseResult {
+  reason: string | null;
+  presenting_illness: string | null;
+  medical_history: string[];
+  medications: string[];
+  allergies: string | null;
+  social_history: string | null;
+  family_history: string | null;
+  vitals: EntryVitals;
+  lab_results: string[];
+  ecg_findings: string | null;
+  remaining_text: string;
+}
+
 export type AddEntryType = Exclude<EntryType, "intake">;
 
 export interface AddEntryRequest {

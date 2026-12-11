@@ -14,6 +14,7 @@ export const hi: Dictionary = {
   mockBadgeTitle:
     "निर्धारित API बेस पर बैकएंड नहीं मिला, इसलिए फ़ाइल में मौजूद नकली डेटा उपयोग किया जा रहा है",
   dismiss: "बंद करें",
+  resetForm: "रीसेट",
   noRiskYet: "अभी तक कोई जोखिम आकलन नहीं हुआ है।",
   newPatient: "नया मरीज़",
   newPatientConfirm: "नया मरीज़ शुरू करें? मौजूदा प्रोफ़ाइल हटा दी जाएगी।",
@@ -28,11 +29,9 @@ export const hi: Dictionary = {
   error503: "सेवा दर-सीमित है। कृपया थोड़ी देर में पुनः प्रयास करें।",
   errorUnreachable: "बैकएंड से संपर्क नहीं हो सका।",
 
-  // --- Patient selection ---
-  selectTab: "मौजूदा मरीज़ चुनें",
-  newTab: "नया मरीज़ जोड़ें",
-  switchPatient: "मरीज़ बदलें",
-  selectIntro: "किसी सहेजे गए मरीज़ को खोलें, उसकी प्रोफ़ाइल देखें और नई जानकारी जोड़ें।",
+  // --- Patient sidebar (search, navigation) ---
+  menuLabel: "मेनू",
+  patientsTitle: "मरीज़",
   searchLabel: "मरीज़ खोजें",
   searchPlaceholder: "नाम, आईडी, शिकायत या कारण से खोजें…",
   patientCount: (total: number) => `${total} मरीज़`,
@@ -47,20 +46,31 @@ export const hi: Dictionary = {
   hospitalLabel: (n: number) => `अस्पताल ${n}`,
   riskShort: (percent: string) => `जोखिम ${percent}`,
   syntheticBadge: "सिंथेटिक",
+  switchMockConfirm:
+    "मरीज़ बदलें? खुला प्रोफ़ाइल केवल इस ब्राउज़र में मौजूद है और खो जाएगा।",
 
   // --- Intake form ---
   intakeHeading: "नया रोगी",
   intakeIntro:
-    "प्रवेश नोट से शुरू करें। प्रोफ़ाइल जोखिम कारकों और पहले जोखिम आकलन को उजागर करेगी, और नई जानकारी आने पर बढ़ती रहेगी।",
+    "मरीज़ की जानकारी भरें, या पूरा प्रवेश नोट पेस्ट करें — संबंधित फ़ील्ड अपने आप भर जाएँगी।",
   nameLabel: "नाम",
   ageLabel: "आयु",
   sexLabel: "लिंग",
   optional: "वैकल्पिक",
   male: "पुरुष",
   female: "महिला",
-  intakeNoteLabel: "प्रवेश नोट",
+  reasonLabel: "भर्ती का कारण",
+  hpiLabel: "वर्तमान बीमारी का इतिहास",
+  pmhLabel: "पिछली चिकित्सीय स्थितियाँ (प्रति पंक्ति एक)",
+  medsLabel: "घरेलू दवाएँ (प्रति पंक्ति एक)",
+  allergiesLabel: "एलर्जी",
+  socialLabel: "सामाजिक इतिहास",
+  familyLabel: "पारिवारिक इतिहास",
+  intakeNoteLabel: "अन्य विवरण (वाइटल्स, लैब, ECG…)",
   intakeNotePlaceholder:
-    "क्लिनिकल प्रवेश नोट, जैसे मुख्य शिकायत, इतिहास, दवाएँ, पारिवारिक इतिहास…",
+    "पूरा प्रवेश नोट यहाँ पेस्ट करें — फ़ील्ड अपने आप भरेंगी; वाइटल्स, लैब और ECG इसी बॉक्स में रहेंगे।",
+  extractBusy: "विवरण निकाले जा रहे हैं…",
+  extractFailed: "नोट से अपने आप भरना नहीं हो सका — फ़ील्ड स्वयं भरें।",
   createProfile: "रोगी प्रोफ़ाइल बनाएँ",
   creatingProfile: "प्रोफ़ाइल बनाई जा रही है…",
 
@@ -83,6 +93,14 @@ export const hi: Dictionary = {
   transcribe: "ट्रांसक्राइब करें",
   transcribing: "ट्रांसक्राइब हो रहा है…",
   dictationReset: "रीसेट",
+  vitalsLabel: "वाइटल संकेत",
+  bpLabel: "रक्तचाप",
+  hrLabel: "हृदय गति",
+  rrLabel: "श्वसन दर",
+  tempLabel: "तापमान",
+  spo2Label: "SpO₂",
+  labsLabel: "लैब परिणाम (प्रति पंक्ति एक)",
+  ecgLabel: "ECG निष्कर्ष",
   photoReset: "रीसेट",
   attachPhoto: "फ़ोटो जोड़ें",
   photoHint:

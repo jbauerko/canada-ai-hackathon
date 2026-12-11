@@ -194,3 +194,79 @@ class Extraction(BaseModel):
     sex: Sex | None = None
     language: str | None = None  # ISO-639-1 of the note's language, null if unknown
     risk_factors: list[ExtractedFactor]
+
+
+# --- Structured intake parsing (contract: POST /intake-parse) -----------------
+# Free-text admission note → typed fields for the intake form. The sections
+# through family history become structured fields; everything else (vitals,
+# labs, ECG, exam) returns verbatim as remaining_text.
+
+
+class IntakeParseRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=20_000)
+
+    @field_validator("text")
+    @classmethod
+    def _text_not_blank(cls, text: str) -> str:
+        if not text.strip():
+            raise ValueError("text must not be blank")
+        return text
+
+
+class IntakeParse(BaseModel):
+    # Note: keep the schema constraint-free — Cohere's response_format
+    # validation rejects minimum/maximum on integer fields.
+    name: str | None = None  # from e.g. "Patient: Mr. Shah"; null if unknown
+    age: int | None = None
+    sex: Sex | None = None
+    reason: str | None = None
+    presenting_illness: str | None = None
+    medical_history: list[str] = Field(default_factory=list)
+    medications: list[str] = Field(default_factory=list)
+    allergies: str | None = None
+    social_history: str | None = None
+    family_history: str | None = None
+    # Always present (possibly empty): keeps the JSON schema's required-fields
+    # constraint satisfied and signals "nothing left over" explicitly.
+    remaining_text: str
+
+
+# --- Structured follow-up entry parsing (contract: POST /entry-parse) ---------
+# A pasted/dictated follow-up note (visit / lab / diagnostic) → the same
+# history sections as intake (pre-filled and editable in the modal) plus the
+# structured measurements an ED note adds: vital signs, lab results, ECG.
+
+
+class EntryParseRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=20_000)
+
+    @field_validator("text")
+    @classmethod
+    def _text_not_blank(cls, text: str) -> str:
+        if not text.strip():
+            raise ValueError("text must not be blank")
+        return text
+
+
+class EntryVitals(BaseModel):
+    # Required-nullable so the JSON schema keeps a required field per object.
+    blood_pressure: str | None
+    heart_rate: str | None
+    respiratory_rate: str | None
+    temperature: str | None
+    spo2: str | None
+
+
+class EntryParse(BaseModel):
+    reason: str | None
+    presenting_illness: str | None
+    medical_history: list[str]
+    medications: list[str]
+    allergies: str | None
+    social_history: str | None
+    family_history: str | None
+    vitals: EntryVitals
+    lab_results: list[str]
+    ecg_findings: str | None
+    # Always present (possibly empty): everything that fits no field above.
+    remaining_text: str

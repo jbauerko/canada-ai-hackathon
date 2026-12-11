@@ -14,6 +14,7 @@ export const fr: Dictionary = {
   mockBadgeTitle:
     "Le serveur configuré comme base d'API est injoignable; des données simulées intégrées sont donc utilisées",
   dismiss: "Fermer",
+  resetForm: "Réinitialiser",
   noRiskYet: "Aucune évaluation du risque pour le moment.",
   newPatient: "Nouveau patient",
   newPatientConfirm: "Commencer un nouveau patient ? Le profil actuel sera effacé.",
@@ -28,11 +29,9 @@ export const fr: Dictionary = {
   error503: "Le service est limité en débit. Veuillez réessayer dans un instant.",
   errorUnreachable: "Impossible de joindre le serveur.",
 
-  // --- Patient selection ---
-  selectTab: "Choisir un patient existant",
-  newTab: "Ajouter un nouveau patient",
-  switchPatient: "Changer de patient",
-  selectIntro: "Ouvrez un patient enregistré pour consulter son profil et ajouter de nouvelles informations.",
+  // --- Patient sidebar (search, navigation) ---
+  menuLabel: "Menu",
+  patientsTitle: "Patients",
   searchLabel: "Rechercher des patients",
   searchPlaceholder: "Rechercher par nom, identifiant, plainte ou motif…",
   patientCount: (total: number) => `${total} ${total === 1 ? "patient" : "patients"}`,
@@ -47,20 +46,31 @@ export const fr: Dictionary = {
   hospitalLabel: (n: number) => `Hôpital ${n}`,
   riskShort: (percent: string) => `Risque ${percent}`,
   syntheticBadge: "Synthétique",
+  switchMockConfirm:
+    "Changer de patient ? Le profil ouvert n'existe que dans ce navigateur et sera perdu.",
 
   // --- Intake form ---
   intakeHeading: "Nouveau patient",
   intakeIntro:
-    "Commencez par une note d'admission. Le profil mettra en évidence les facteurs de risque et une première évaluation du risque, puis évoluera à mesure que de nouvelles informations arrivent.",
+    "Remplissez les détails du patient, ou collez la note d'admission — les champs correspondants se remplissent automatiquement.",
   nameLabel: "Nom",
   ageLabel: "Âge",
   sexLabel: "Sexe",
   optional: "Facultatif",
   male: "Homme",
   female: "Femme",
-  intakeNoteLabel: "Note d'admission",
+  reasonLabel: "Motif d'admission",
+  hpiLabel: "Histoire de la maladie actuelle",
+  pmhLabel: "Antécédents médicaux (un par ligne)",
+  medsLabel: "Médicaments à domicile (un par ligne)",
+  allergiesLabel: "Allergies",
+  socialLabel: "Antécédents sociaux",
+  familyLabel: "Antécédents familiaux",
+  intakeNoteLabel: "Autres détails (signes vitaux, analyses, ECG…)",
   intakeNotePlaceholder:
-    "Note d'admission clinique, p. ex. motif de consultation, antécédents, médicaments, antécédents familiaux…",
+    "Collez ici la note d'admission complète — les champs se remplissent automatiquement; signes vitaux, analyses et ECG restent dans cette zone.",
+  extractBusy: "Extraction des détails…",
+  extractFailed: "Impossible de remplir automatiquement — saisissez les champs manuellement.",
   createProfile: "Créer le profil du patient",
   creatingProfile: "Création du profil…",
 
@@ -83,6 +93,14 @@ export const fr: Dictionary = {
   transcribe: "Transcrire",
   transcribing: "Transcription…",
   dictationReset: "Réinitialiser",
+  vitalsLabel: "Signes vitaux",
+  bpLabel: "Tension artérielle",
+  hrLabel: "Fréquence cardiaque",
+  rrLabel: "Fréquence respiratoire",
+  tempLabel: "Température",
+  spo2Label: "SpO₂",
+  labsLabel: "Résultats de laboratoire (un par ligne)",
+  ecgLabel: "Résultats de l'ECG",
   photoReset: "Réinitialiser",
   attachPhoto: "Joindre une photo",
   photoHint:
