@@ -11,6 +11,8 @@ Second Look supports reassessment of ED patients with possible acute MI. The pro
 
 ## Candidate and data policy
 
+Either model can flag a patient when its own estimate crosses the configured review threshold. A narrow-model flag can move a patient into the flagged queue even when the full model's estimate is below the threshold. The queue uses the higher flagged estimate for ordering within the flagged band.
+
 Local ordering protects clinician escalation and recorded CTAS. Within those constraints Cohere can reorder up to 50 active synthetic candidates before pagination, using the same as-of time as the model. Patients outside that shortlist stay in the queue. Cohere receives structured evidence and model contributions for demo and synthetic sources only. The requests exclude names, chart identifiers, dates, hospital IDs, and free text. Its output is a relevance order, separate from the local MI probability. If the service is unavailable or returns an incomplete order, the local order remains usable. The shortlist size and 10% review flag are prototype settings that need evaluation.
 
 The service runs as a single local instance with one local scoring worker. The ONNX encoder and trained artifacts must already be installed. The sample cohort is synthetic. Patient, case, and queue responses use `Cache-Control: no-store`, and charts are kept out of browser storage. Other optional features, including document upload and translation, have their own Cohere data flows. Connecting real hospital data requires privacy and clinical governance review, verified identity and access controls, secure deployment, and an approved vendor and data-flow assessment.

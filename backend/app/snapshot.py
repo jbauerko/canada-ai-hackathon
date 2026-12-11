@@ -109,6 +109,7 @@ def reconstruct(case_id: str, complaint: str | None, raw: RawRecord, predictions
                  if seen(when)],
         predictions=here,
         decision=flags.decide(by_model[flags.EMBEDDING]) if flags.EMBEDDING in by_model else None,
+        narrow_decision=flags.decide(by_model[flags.NARROW]) if flags.NARROW in by_model else None,
         disagreement=(flags.compare(by_model[flags.EMBEDDING], by_model[flags.NARROW])
                       if flags.EMBEDDING in by_model and flags.NARROW in by_model else None),
     )

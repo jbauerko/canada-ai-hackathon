@@ -3,7 +3,7 @@
 Pure functions, used by the API, the snapshot and the stored flags alike, so a patient can never be "flagged" on screen
 and not in the database (or the reverse) for a given configuration.
 
-- Worth investigating: the embedding model's probability >= `investigate`.
+- Worth investigating: either model can cross `investigate` independently.
 - Confidence: the chance the call is right: the probability when flagged, one minus it when not.
 - Disagreement: the narrow model (blind to the ECG and troponin) against the embedding model. "narrow_exceeds" is the
   flag that matters: narrow is higher than embedding by at least `margin`, so something outside the ECG and troponin

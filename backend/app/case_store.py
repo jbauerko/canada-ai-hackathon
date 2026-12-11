@@ -286,6 +286,7 @@ def _load_case(conn: sqlite3.Connection, case_id: str) -> PatientCase | None:
             model=latest["model"], assessed_at=latest["assessed_at"],
         )
     model_risks = _model_risks(conn, case_id)
+    model_scores = {r.model: r.score for r in model_risks}
     return PatientCase(
         case_id=case_id,
         entered_at=patient["entered_at"],
@@ -296,7 +297,8 @@ def _load_case(conn: sqlite3.Connection, case_id: str) -> PatientCase | None:
         risk=risk,
         model_risks=model_risks,
         decision=flags.decide(risk.score) if risk is not None else None,
-        disagreement=_disagreement({r.model: r.score for r in model_risks}),
+        narrow_decision=flags.decide(model_scores[flags.NARROW]) if flags.NARROW in model_scores else None,
+        disagreement=_disagreement(model_scores),
     )
 
 
@@ -488,13 +490,17 @@ class CaseStore:
         thresholds = flags.current()
 
         def verdict(row):
-            """(flagged, flag kind) for a list row: the embedding model's call, or the mock scorer's for a patient the
-            trained models have not scored."""
             by_model = dict(scores.get(row["id"], []))
-            primary = by_model.get(flags.EMBEDDING, row["mock_score"] if not by_model else None)
+            embedding = by_model.get(flags.EMBEDDING)
+            narrow = by_model.get(flags.NARROW)
+            full_flag = flags.decide(embedding, thresholds).flagged if embedding is not None else None
+            narrow_flag = flags.decide(narrow, thresholds).flagged if narrow is not None else None
+            calls = [call for call in (full_flag, narrow_flag) if call is not None]
+            if not by_model and row["mock_score"] is not None:
+                calls.append(flags.decide(row["mock_score"], thresholds).flagged)
             disagreement = _disagreement(by_model, thresholds)
-            return (flags.decide(primary, thresholds).flagged if primary is not None else None,
-                    disagreement.kind if disagreement else None)
+            return dict(flagged=any(calls) if calls else None, embedding_flagged=full_flag,
+                        narrow_flagged=narrow_flag, flag=disagreement.kind if disagreement else None)
 
         items = [
             PatientSummary(
@@ -505,9 +511,9 @@ class CaseStore:
                        else [ModelScore(model=row["mock_model"], score=row["mock_score"])]
                        if row["mock_score"] is not None else []),
                 alerted_at=row["alerted_at"],
-                flagged=verdict(row)[0], flag=verdict(row)[1],
                 waiting=_waiting(row["presentation_time"], clock),
                 created_at=row["created_at"], updated_at=row["updated_at"],
+                **verdict(row),
             )
             for row in rows
         ]

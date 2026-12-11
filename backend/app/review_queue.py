@@ -3,8 +3,8 @@
 The queue's spine is fully deterministic and explainable — every position follows from
 recorded evidence, so the same data at the same clock moment always produces the same
 queue. Priority bands, in order: a clinician's escalation, recorded immediate triage
-acuity (CTAS 1–2), the model's flagged call (estimate at or above the investigate
-threshold, highest score first), an estimate still being computed (unknown is not
+acuity (CTAS 1–2), a flag from either model (highest flagged estimate first),
+an estimate still being computed (unknown is not
 reassuring, longest waiting first), the remaining scored patients by score, and
 patients the models cannot score. A missing CTAS never sinks a patient — unknown
 acuity breaks ties, it does not outrank the estimate.
@@ -113,7 +113,7 @@ def _band(row: ReviewRow) -> tuple[int, PriorityReason]:
         return 0, "escalated"
     if row.triage_acuity in IMMEDIATE_ACUITY:
         return 1, "ctas_immediate"
-    if row.estimate_status == "current" and row.risks and flags.decide(row.risks[0].score).flagged:
+    if row.flagged:
         return 2, "flagged"
     if row.estimate_status in ("pending", "failed"):
         return 3, "estimate_pending"
@@ -122,13 +122,19 @@ def _band(row: ReviewRow) -> tuple[int, PriorityReason]:
     return 5, "unscored"
 
 
+def _priority_score(row: ReviewRow) -> float:
+    if row.narrow_flagged:
+        return max(risk.score for risk in row.risks)
+    return row.risks[0].score if row.risks else 0.0
+
+
 def _order(rows: list[ReviewRow]) -> list[ReviewRow]:
     """Waiting patients first, then by priority band, then by score inside a band. A
     strictly higher estimate always outranks a lower one; recorded CTAS 3–5 breaks
     ties within a band (more acute first); the rest falls to longest wait and case id,
     so the same data always produces the same queue."""
     return sorted(rows, key=lambda row: (
-        not row.waiting, _band(row)[0], -(row.risks[0].score if row.risks else 0.0),
+        not row.waiting, _band(row)[0], -_priority_score(row),
         row.triage_acuity or 9, row.created_at, row.case_id,
     ))
 
@@ -154,8 +160,8 @@ _BASE = """
               AND lower(trim(value.value->>'label')) IN ('ctas', 'ctas level')
               AND trim(value.value->>'value') IN ('1','2','3','4','5')
             ORDER BY t.assessed_at DESC, note.seq DESC LIMIT 1) AS triage_acuity,
-           j.status AS job_status, m.probability, m.cutoff_hours,
-           m.group_drivers, m.artifact_sha256, n.probability AS narrow
+           j.status AS job_status, m.probability, COALESCE(m.cutoff_hours, n.cutoff_hours) AS cutoff_hours,
+           COALESCE(m.group_drivers, n.group_drivers) AS group_drivers, m.artifact_sha256, n.probability AS narrow
     FROM patients p
     LEFT JOIN review_events e ON e.id = (
         SELECT v.id FROM review_events v WHERE v.patient_id=p.id AND v.effective_at<=:stamp
@@ -166,7 +172,11 @@ _BASE = """
         SELECT MAX(mp.cutoff_hours) FROM model_predictions mp WHERE mp.patient_id=p.id AND mp.model='embedding'
         AND unixepoch(p.presentation_time, 'subsec') + mp.cutoff_hours * 3600 <= :clock
     )
-    LEFT JOIN model_predictions n ON n.patient_id=p.id AND n.model='embedding-narrow' AND n.cutoff_hours=m.cutoff_hours
+    LEFT JOIN model_predictions n ON n.patient_id=p.id AND n.model='embedding-narrow' AND n.cutoff_hours=COALESCE(
+        m.cutoff_hours, (SELECT MAX(mp.cutoff_hours) FROM model_predictions mp
+            WHERE mp.patient_id=p.id AND mp.model='embedding-narrow'
+            AND unixepoch(p.presentation_time, 'subsec') + mp.cutoff_hours * 3600 <= :clock)
+    )
     WHERE unixepoch(COALESCE(p.presentation_time, p.created_at), 'subsec') <= :clock
 """
 
@@ -177,19 +187,22 @@ def _stamp(value: datetime) -> str:
 
 def _as_row(raw, at: datetime) -> ReviewRow:
     probability = raw["probability"]
+    narrow = raw["narrow"]
     cutoff = raw["cutoff_hours"]
     status = raw["job_status"]
     closes_at = raw["entered"] + PRIMARY_CUTOFF_HOURS * 3600
     score_time = None if cutoff is None else datetime.fromtimestamp(raw["entered"] + cutoff * 3600, timezone.utc)
     if status in {"pending", "failed"}:
         estimate = status
-    elif probability is None:
+    elif probability is None and narrow is None:
         estimate = "unavailable"
     else:
         estimate = "current"
     state = STATES.get(raw["action"], "waiting")
     waiting = state in ACTIVE and at.timestamp() < closes_at
-    comparison = flags.compare(probability, raw["narrow"]) if probability is not None and raw["narrow"] is not None else None
+    comparison = flags.compare(probability, narrow) if probability is not None and narrow is not None else None
+    full_flag = flags.decide(probability).flagged if probability is not None and estimate == "current" else None
+    narrow_flag = flags.decide(narrow).flagged if narrow is not None and estimate == "current" else None
     row = ReviewRow(
         case_id=raw["id"], name=raw["name"], age=raw["age"], sex=raw["sex"], source=raw["source"],
         source_ref=raw["source_ref"], hospital_num=raw["hospital_num"], created_at=raw["entered"],
@@ -200,8 +213,10 @@ def _as_row(raw, at: datetime) -> ReviewRow:
         estimate_status=estimate, score_as_of=score_time, waiting=waiting,
         had_mi=raw["clinician_confirmed_mi"] if not waiting else None,
         received_mi_attention=raw["received_mi_attention"] if not waiting else None,
-        risks=[ModelScore(model="embedding", score=probability)] if probability is not None else [],
-        flagged=flags.decide(probability).flagged if probability is not None and estimate == "current" else None,
+        risks=[ModelScore(model=model, score=score) for model, score in
+               ((flags.EMBEDDING, probability), (flags.NARROW, narrow)) if score is not None],
+        flagged=bool(full_flag or narrow_flag) if estimate == "current" else None,
+        embedding_flagged=full_flag, narrow_flagged=narrow_flag,
         flag=comparison.kind if comparison is not None and estimate == "current" else None,
     )
     row.priority_reason = _band(row)[1]
@@ -234,7 +249,8 @@ def _document(conn, row, raw, at: datetime) -> str:
         latest_vitals.setdefault(vital["vital_type"], vital["value"])
     groups = json.loads(raw["group_drivers"])
     payload = {
-        "estimated_mi_probability": row.risks[0].score,
+        "estimated_mi_probability": raw["probability"],
+        "narrow_estimated_mi_probability": raw["narrow"],
         "minutes_since_triage": int((at - row.created_at).total_seconds() / 60),
         "minutes_since_score": int((at - row.score_as_of).total_seconds() / 60),
         "narrow_model_disagreement": row.flag or "none",
@@ -268,11 +284,11 @@ def _tie_groups(candidates: list[ReviewRow]) -> list[list[ReviewRow]]:
     clinician escalation — is outside the rerank's authority."""
     groups: list[list[ReviewRow]] = []
     for row in candidates:
-        score = row.risks[0].score if row.risks else None
-        if score is None:
+        if not row.risks:
             continue
+        score = _priority_score(row)
         for group in groups:
-            if _band(group[0])[0] == _band(row)[0] and abs(group[0].risks[0].score - score) <= TIE_EPSILON:
+            if _band(group[0])[0] == _band(row)[0] and abs(_priority_score(group[0]) - score) <= TIE_EPSILON:
                 group.append(row)
                 break
         else:
@@ -351,7 +367,7 @@ def record(store: CaseStore, case_id: str, request: ReviewRequest) -> None:
                        model_probability, model_cutoff_hours, model_artifact, clinician_confirmed_mi,
                        received_mi_attention) VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
             (case_id, request.action, request.operator_label, request.reason, _stamp(at), _stamp(utcnow()),
-             row["probability"], row["cutoff_hours"], row["artifact_sha256"], request.clinician_confirmed_mi,
+             row["probability"], row["cutoff_hours"] if row["probability"] is not None else None, row["artifact_sha256"], request.clinician_confirmed_mi,
              request.received_mi_attention),
         )
 

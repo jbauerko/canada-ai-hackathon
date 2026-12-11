@@ -195,7 +195,7 @@ class ReadPathTests(StoreCase):
         self.patient("Expected", .30, .05)
         self.patient("Quiet", .02, .03)
         rows = {i.name: (i.flagged, i.flag) for i in self.store.list_patients()[0]}
-        self.assertEqual(rows, {"Raised": (False, "narrow_exceeds"), "Expected": (True, "embedding_only"), "Quiet": (False, "none")})
+        self.assertEqual(rows, {"Raised": (True, "narrow_exceeds"), "Expected": (True, "embedding_only"), "Quiet": (False, "none")})
 
     def test_the_snapshot_carries_the_call_and_the_flag_at_the_snapped_hour(self):
         pid = self.patient("A", .05, .20, hours=(0.0, 2.0, 6.0))

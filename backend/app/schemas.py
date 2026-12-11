@@ -138,6 +138,7 @@ class Snapshot(BaseModel):
     predictions: list[ModelPrediction]  # one per model, at `hours`
     driver_values: dict[str, str] = Field(default_factory=dict)  # recorded evidence by model evidence group
     decision: Decision | None = None  # the embedding model's call at `hours`
+    narrow_decision: Decision | None = None
     disagreement: Disagreement | None = None  # narrow vs embedding at `hours`
 
 
@@ -153,6 +154,7 @@ class PatientCase(BaseModel):
     # the models have not scored.
     model_risks: list[RiskAssessment] = Field(default_factory=list)
     decision: Decision | None = None  # the primary risk as a binary call with a confidence
+    narrow_decision: Decision | None = None
     disagreement: Disagreement | None = None  # narrow vs embedding at the full window; null unless both have scored
 
 
@@ -252,7 +254,9 @@ class PatientSummary(BaseModel):
     # score yet has the mock assessment's score instead; none until any assessment exists.
     risks: list[ModelScore] = Field(default_factory=list)
     alerted_at: str | None = None  # created_at of the patient's latest SMS alert; null when they have never alerted
-    flagged: bool | None = None  # worth investigating, on the primary model's full-window score
+    flagged: bool | None = None  # either trained model crossed the review threshold
+    embedding_flagged: bool | None = None
+    narrow_flagged: bool | None = None
     flag: FlagKind | None = None  # narrow-vs-embedding disagreement at the full window
     # With as_of (the shared clock): True while the clock is still inside the patient's scored window
     # (presentation + 6h) — the waiting queue; False once the window has closed — a recorded patient.

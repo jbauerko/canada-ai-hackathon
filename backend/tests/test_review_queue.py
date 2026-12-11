@@ -118,6 +118,32 @@ class QueueTests(unittest.TestCase):
         self.assertEqual([row.case_id for row in rows], [flagged, unknown, unflagged])
         self.assertEqual([row.priority_reason for row in rows], ["flagged", "estimate_pending", "score"])
 
+    def test_narrow_model_flags_independently_in_the_queue_and_chart(self):
+        paired = self.patient("Narrow flags", .09)
+        narrow_only = self.patient("Only narrow available", None)
+        unflagged = self.patient("Unflagged", .095)
+        primary = self.patient("Primary flags", .13)
+        with self.store.bulk_write() as conn:
+            self.store.save_predictions(conn, [
+                (paired, "embedding-narrow", 0, .12, .05, {}, [], "a" * 64, utcnow()),
+                (narrow_only, "embedding-narrow", 0, .1, .05, {}, [], "a" * 64, utcnow()),
+            ])
+        with mock.patch.object(review_queue.config, "INVESTIGATE_THRESHOLD", .1):
+            rows = review_queue.page(self.store, TRIAGE, None, 10, 0, False).items
+            self.assertEqual([row.case_id for row in rows], [primary, paired, narrow_only, unflagged])
+            _, pair, single, below = rows
+            self.assertEqual((pair.flagged, pair.embedding_flagged, pair.narrow_flagged), (True, False, True))
+            self.assertEqual((single.flagged, single.embedding_flagged, single.narrow_flagged), (True, None, True))
+            self.assertFalse(below.flagged)
+            self.assertEqual(single.priority_reason, "flagged")
+            listed = {row.case_id: row for row in self.store.list_patients(as_of=TRIAGE)[0]}
+            self.assertTrue(listed[paired].flagged)
+            self.assertTrue(listed[narrow_only].narrow_flagged)
+            complaint, raw = snapshot.load_record(self.store, narrow_only)
+            frame = snapshot.reconstruct(narrow_only, complaint, raw, self.store.get_predictions(narrow_only), 0)
+            self.assertIsNone(frame.decision)
+            self.assertTrue(frame.narrow_decision.flagged)
+
     def test_waiting_window_ends_at_six_hours_without_overwriting_review_state(self):
         patient = self.patient("Waiting", .25)
         cutoff = TRIAGE + timedelta(hours=6)

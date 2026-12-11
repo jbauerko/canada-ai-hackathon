@@ -108,6 +108,7 @@ export interface Snapshot {
   predictions: ModelPrediction[];
   driver_values?: Record<string, string>; // recorded evidence by model evidence group
   decision?: Decision | null; // the embedding model's call at `hours`
+  narrow_decision?: Decision | null;
   disagreement?: Disagreement | null; // narrow vs embedding at `hours`
 }
 
@@ -156,6 +157,7 @@ export interface PatientCase {
    *  patient the models have not scored. */
   model_risks?: RiskAssessment[];
   decision?: Decision | null; // the primary risk as a binary call with a confidence
+  narrow_decision?: Decision | null;
   disagreement?: Disagreement | null; // narrow vs embedding at the full window
 }
 
@@ -195,7 +197,9 @@ export interface PatientSummary {
   summary: string | null; // admission reason, or the start of the intake note
   risks: ModelScore[]; // display order, embedding first; empty until any assessment exists
   alerted_at: string | null; // created_at of the patient's latest SMS alert; null when they have never alerted
-  flagged?: boolean | null; // worth investigating, on the primary model's full-window score
+  flagged?: boolean | null; // either trained model crossed the review threshold
+  embedding_flagged?: boolean | null;
+  narrow_flagged?: boolean | null;
   flag?: FlagKind | null; // narrow-vs-embedding disagreement at the full window
   waiting?: boolean | null; // with as_of: true while the shared clock is inside the patient's scored window
   // (the waiting queue); false once it closes (a recorded patient). Null or omitted without a clock.
