@@ -317,7 +317,7 @@ export const hi: Dictionary = {
   clockOccupancyLegend: "भर्ती मरीज़ों की सिमुलेटेड संख्या",
   clockOccupancyPeak: (count: number) => `अधिकतम ${count}`,
   scrubBeforeTriage: "इस समय पर इस मरीज़ का ट्रायेज अभी तक नहीं हुआ है।",
-  scrubLastScored: "यह इस मरीज़ का अंतिम अंकांकित क्षण है — घड़ी इससे आगे निकल चुकी है।",
+  scrubLastScored: "अंतिम अंकांकित क्षण — घड़ी इससे आगे निकल चुकी है।",
   scrubError: "इस क्षण का रोगी डेटा लोड नहीं हो सका।",
   scrubLoading: "लोड हो रहा है…",
 };

@@ -77,10 +77,13 @@ function Labs({ labs }: { labs: SnapshotLab[] }) {
   );
 
   return (
-    <ul className="space-y-2 text-sm">
+    <ul className="grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
       {names.map((name) => {
         const bucket = groups.get(name) ?? [];
         const troponin = name === TROPONIN;
+        // A serial block needs the full row for its value sequence; single
+        // draws pair up in two columns so the list stays short.
+        const serial = bucket.length >= 2;
         // The block header: test name, and for serial results the first→last
         // delta — the rise is the clinical signal, in the app's tone for
         // signed numbers (red up, blue down).
@@ -90,7 +93,10 @@ function Labs({ labs }: { labs: SnapshotLab[] }) {
             ? (resulted[resulted.length - 1].value as number) - (resulted[0].value as number)
             : null;
         return (
-          <li key={name} className="motion-safe:animate-timeline-in">
+          <li
+            key={name}
+            className={`motion-safe:animate-timeline-in ${serial ? "sm:col-span-2" : ""}`}
+          >
             <div className="flex items-baseline justify-between gap-2">
               <span className={troponin ? "font-semibold text-stone-900" : "text-stone-700"}>{name}</span>
               {rise !== null && (
@@ -107,7 +113,7 @@ function Labs({ labs }: { labs: SnapshotLab[] }) {
                   <span key={`${lab.collected_hours}-${index}`} className="flex items-end">
                     {index > 0 && <span className="mr-2 pb-3 text-stone-300">→</span>}
                     {lab.status === "resulted" ? (
-                      <span className="text-center">
+                      <span className="text-left">
                         <span
                           className={`block font-mono ${latest ? "font-semibold text-stone-900" : "text-stone-600"}`}
                         >

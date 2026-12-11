@@ -319,7 +319,7 @@ export const fr: Dictionary = {
   clockOccupancyLegend: "Occupation simulée selon le nombre de patients",
   clockOccupancyPeak: (count: number) => `Pic de ${count}`,
   scrubBeforeTriage: "Ce patient n'a pas encore été trié à ce moment.",
-  scrubLastScored: "Dernier moment évalué pour ce patient — l'horloge l'a dépassé.",
+  scrubLastScored: "Dernier moment évalué — l'horloge l'a dépassé.",
   scrubError: "Impossible de charger le patient à ce moment.",
   scrubLoading: "Chargement…",
 };
