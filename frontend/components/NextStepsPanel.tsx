@@ -12,6 +12,7 @@ import { useI18n } from "@/lib/i18n";
 import { useTranslatedTexts } from "@/lib/i18n/translations";
 import { useRequestedContext } from "@/lib/useRequestedContext";
 import { ChartSection, SectionLabel, Stamp } from "./chart";
+import { SkeletonText } from "./Skeleton";
 
 const CATEGORY_ORDER: ReadonlyArray<{
   category: NextStepCategory;
@@ -215,7 +216,7 @@ export function NextStepsPanel({
       className="h-[20rem] shrink-0"
     >
       {outcome?.status === "loading" ? (
-        <p role="status" className="text-sm text-stone-500">{t("nextStepsLoading")}</p>
+        <SkeletonText lines={7} />
       ) : steps.length > 0 ? (
         <div className="space-y-6">
           {CATEGORY_ORDER.map(({ category, key }) => {

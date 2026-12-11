@@ -18,6 +18,7 @@ export const fr: Dictionary = {
   newPatient: "Nouveau patient",
   newPatientConfirm: "Commencer un nouveau patient ? Le profil actuel sera effacé.",
   loadingProfile: "Chargement…",
+  skeletonLoading: "Chargement",
   selectPatient: "Sélectionnez un patient pour consulter son dossier.",
 
   // --- Error messages ---

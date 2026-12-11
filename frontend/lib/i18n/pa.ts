@@ -18,6 +18,7 @@ export const pa: Dictionary = {
   newPatient: "ਨਵਾਂ ਮਰੀਜ਼",
   newPatientConfirm: "ਨਵਾਂ ਮਰੀਜ਼ ਸ਼ੁਰੂ ਕਰੀਏ? ਮੌਜੂਦਾ ਪ੍ਰੋਫਾਈਲ ਮਿਟਾ ਦਿੱਤੀ ਜਾਵੇਗੀ।",
   loadingProfile: "ਲੋਡ ਹੋ ਰਿਆ ਹੈ…",
+  skeletonLoading: "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ",
   selectPatient: "ਚਾਰਟ ਦੇਖਣ ਲਈ ਕੋਈ ਮਰੀਜ਼ ਚੁਣੋ।",
 
   // --- Error messages ---

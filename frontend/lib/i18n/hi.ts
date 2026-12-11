@@ -18,6 +18,7 @@ export const hi: Dictionary = {
   newPatient: "नया मरीज़",
   newPatientConfirm: "नया मरीज़ शुरू करें? मौजूदा प्रोफ़ाइल हटा दी जाएगी।",
   loadingProfile: "लोड हो रहा है…",
+  skeletonLoading: "लोड हो रहा है",
   selectPatient: "चार्ट देखने के लिए किसी मरीज़ को चुनें।",
 
   // --- Error messages ---

@@ -23,6 +23,7 @@ import type { PatientList, PatientSort, PatientSummary, ReviewPage, ReviewRow } 
 import { LOCALES, languageNames, useI18n } from "@/lib/i18n";
 import { formatPercent, formatTimestamp, formatRelativeTime } from "./ui";
 import { Stamp } from "./chart";
+import { SkeletonRows } from "./Skeleton";
 
 const PAGE_SIZE = 20;
 const MAX_REQUEST_SIZE = 100;
@@ -514,9 +515,7 @@ export function PatientSidebar({
               </button>
             </div>
           )}
-          {((loading && !data) || loadingMore === key) && (
-            <p role="status" className="px-3 py-2 text-center text-xs text-stone-600">{t("loadingProfile")}</p>
-          )}
+          {((loading && !data) || loadingMore === key) && <SkeletonRows rows={loading && !data ? 6 : 2} />}
           <div ref={sentinel} className="h-px" aria-hidden="true" />
         </div>
       </nav>

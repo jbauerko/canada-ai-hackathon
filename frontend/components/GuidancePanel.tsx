@@ -7,6 +7,7 @@ import { getGuidance } from "@/lib/api";
 import type { Guidance } from "@/lib/types";
 import { riskFactorTerms } from "@/lib/i18n/terms";
 import { useI18n } from "@/lib/i18n";
+import { SkeletonText } from "./Skeleton";
 import { useTranslatedText } from "@/lib/i18n/translations";
 import { ChartSection, Stamp } from "./chart";
 
@@ -67,7 +68,7 @@ export function GuidancePanel({ caseId, refreshToken, onLoaded }: {
       className="flex-1 min-h-0"
     >
       {outcome?.status === "loading" ? (
-        <p role="status" className="text-sm text-stone-500">{t("guidanceLoading")}</p>
+        <SkeletonText lines={6} />
       ) : empty ? (
         <p className="text-sm text-stone-400">{t("guidanceEmpty")}</p>
       ) : guidance ? (

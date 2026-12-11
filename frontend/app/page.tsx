@@ -42,6 +42,7 @@ import { ReviewedEvidence } from "@/components/ReviewedEvidence";
 import { useScoreStatus } from "@/lib/useScoreStatus";
 import { latestAdmitted } from "@/lib/occupancy";
 import { SnapshotData } from "@/components/SnapshotPanel";
+import { RiskSkeleton, SkeletonCard, useSettledBusy } from "@/components/Skeleton";
 import { RiskTrend } from "@/components/RiskTrend";
 import { noteHour } from "@/lib/riskTrend";
 import { OutcomeReveal } from "@/components/OutcomeReveal";
@@ -77,13 +78,13 @@ function messageFrom(err: unknown, t: Translator): string {
   return err instanceof Error ? err.message : t("errorGeneric");
 }
 
-function BlankPatientBoard({ status }: { status: string }) {
+function BlankPatientBoard({ status, loading = false }: { status: string; loading?: boolean }) {
   return (
     <div className="flex flex-1 flex-col gap-4">
       <div role="status" className="rounded-md border border-stone-200 bg-white px-4 py-2 text-sm text-stone-600">
         {status}
       </div>
-      <div aria-hidden="true" className="grid flex-1 gap-4 opacity-60 lg:grid-cols-3">
+      <div aria-hidden="true" className={`grid flex-1 gap-4 opacity-60 lg:grid-cols-3 ${loading ? "motion-safe:animate-pulse" : ""}`}>
         {[0, 1, 2].map((column) => (
           <div key={column} className="min-h-24 space-y-3 rounded-md border border-stone-200 bg-white p-5">
             <div className="h-2 w-20 rounded-sm bg-stone-200" />
@@ -153,7 +154,7 @@ export default function Home() {
   const displayRisk = primaryRisk ?? narrowRisk;
   const scoreNote = scoreStatus?.status === "pending" ? t("scorePending")
     : scoreStatus?.status === "failed" ? t("scoreFailed")
-    : !displayRisk ? t("scoreUnavailable") : null;
+    : !displayRisk && !scrub.loading ? t("scoreUnavailable") : null;  // not "unavailable" while it is still loading
   const decision = snapshot ? snapshot.decision : caseData?.decision;
   const narrowDecision = snapshot ? snapshot.narrow_decision : caseData?.narrow_decision;
   const disagreement = snapshot ? snapshot.disagreement : caseData?.disagreement;
@@ -172,6 +173,10 @@ export default function Home() {
   const [addBusy, setAddBusy] = useState(false);
   const [copyRequest, setCopyRequest] = useState(0);
   const [selectBusy, setSelectBusy] = useState(false);
+  // Cards whose data is being replaced show skeletons, after a beat so quick refreshes (clock playback) don't flash.
+  const switchingPatient = useSettledBusy(selectBusy);
+  const dataUpdating = useSettledBusy(scrub.loading || addBusy);
+  const riskUpdating = useSettledBusy(scrub.loading || addBusy || scoreStatus?.status === "pending");
   const [error, setError] = useState<string | null>(null);
   const [mockMode, setMockMode] = useState(false);
   const [exportGuidance, setExportGuidance] = useState<{ key: string; value: Guidance } | null>(null);
@@ -357,9 +362,9 @@ export default function Home() {
         <div className="w-full lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
           <IntakeForm onSubmit={handleCreate} onAttach={handleAttachTriage} busy={intakeBusy} />
         </div>
-      ) : !caseData || beforeTriage ? (
-        <BlankPatientBoard status={
-          (!caseData && selectBusy) ? t("loadingProfile")
+      ) : !caseData || beforeTriage || switchingPatient ? (
+        <BlankPatientBoard loading={selectBusy} status={
+          selectBusy ? t("loadingProfile")
             : beforeTriage ? t("scrubBeforeTriage") : t("selectPatient")
         } />
       ) : (
@@ -424,7 +429,7 @@ export default function Home() {
               )}
             </div>
           )}
-          {displayRisk ? (
+          {riskUpdating ? <RiskSkeleton /> : displayRisk ? (
             <RiskPanel
               key={`risk:${caseData.case_id}`}
               risk={displayRisk}
@@ -465,7 +470,7 @@ export default function Home() {
 
             {/* Column B: everything known at the slider's moment. */}
             <div className="flex min-w-0 flex-col lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
-              <SnapshotData scrub={scrub} />
+              {dataUpdating ? <SkeletonCard lines={10} className="flex-1" /> : <SnapshotData scrub={scrub} />}
             </div>
 
             {showNotesColumn && (

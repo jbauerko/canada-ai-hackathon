@@ -21,6 +21,7 @@ export const en = {
   newPatient: "New patient",
   newPatientConfirm: "Start a new patient? The current profile will be cleared.",
   loadingProfile: "Loading…",
+  skeletonLoading: "Loading",
   selectPatient: "Select a patient to view their chart.",
 
   // --- Error messages (messageFrom maps ApiError.status to these) ---
