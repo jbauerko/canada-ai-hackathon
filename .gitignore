@@ -22,3 +22,4 @@ backend/data/chunks.jsonl
 # OS
 .DS_Store
 Thumbs.db
+/.idea/
