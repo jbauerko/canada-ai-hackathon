@@ -77,12 +77,12 @@ function Labs({ labs }: { labs: SnapshotLab[] }) {
   );
 
   return (
-    <ul className="grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
       {names.map((name) => {
         const bucket = groups.get(name) ?? [];
         const troponin = name === TROPONIN;
         // A serial block needs the full row for its value sequence; single
-        // draws pair up in two columns so the list stays short.
+        // draws pack three-across so the list stays short.
         const serial = bucket.length >= 2;
         // The block header: test name, and for serial results the first→last
         // delta — the rise is the clinical signal, in the app's tone for
@@ -95,7 +95,7 @@ function Labs({ labs }: { labs: SnapshotLab[] }) {
         return (
           <li
             key={name}
-            className={`motion-safe:animate-timeline-in ${serial ? "sm:col-span-2" : ""}`}
+            className={`motion-safe:animate-timeline-in ${serial ? "sm:col-span-3" : ""}`}
           >
             <div className="flex items-baseline justify-between gap-2">
               <span className={troponin ? "font-semibold text-stone-900" : "text-stone-700"}>{name}</span>
