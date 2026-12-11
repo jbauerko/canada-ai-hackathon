@@ -246,11 +246,13 @@ export default function Home() {
     if (change === "deleted") {
       setCaseData((current) => (current?.case_id === caseId ? null : current));
       setAutomaticCase((current) => (current?.case_id === caseId ? null : current));
+      setMockMode(isMockAdapter());
+      refreshClock();
     } else if (caseData?.case_id === caseId) {
       getCase(caseId).then(setCaseData).catch(() => {});
     }
     refreshQueue();
-  }, [caseData?.case_id, refreshQueue]);
+  }, [caseData?.case_id, refreshQueue, refreshClock]);
 
   const handleSelect = useCallback(
     async (caseId: string) => {
@@ -288,18 +290,6 @@ export default function Home() {
     setMockMode(false);
   }, [mockMode, caseData, t]);
 
-  /** A chart deleted from the sidebar: drop the profile when it is the open
-   * one, then refresh the queue and the cohort clock. */
-  const handleDeleted = useCallback(
-    (caseId: string) => {
-      setCaseData((current) => (current?.case_id === caseId ? null : current));
-      setMockMode(isMockAdapter());
-      refreshClock();
-      refreshQueue();
-    },
-    [refreshClock, refreshQueue],
-  );
-
   const sidebar = useCallback(
     (close: () => void) => (
       <PatientSidebar
@@ -313,11 +303,10 @@ export default function Home() {
         onListed={handleListed}
         onNavigated={close}
         onPatientChanged={handlePatientChanged}
-        onDeleted={handleDeleted}
         mockMode={mockMode}
       />
     ),
-    [caseData, handleSelect, selectBusy, asOfIso, queueRevision, scoreStatus, clock, handleNewPatient, handleListed, handlePatientChanged, handleDeleted, mockMode],
+    [caseData, handleSelect, selectBusy, asOfIso, queueRevision, scoreStatus, clock, handleNewPatient, handleListed, handlePatientChanged, mockMode],
   );
 
   const renderPatientScrubber = () => !showIntake && caseData && patientStart !== null &&

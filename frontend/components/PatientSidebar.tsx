@@ -16,7 +16,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { deletePatient, getReviewQueue, listPatients } from "@/lib/api";
+import { getReviewQueue, listPatients } from "@/lib/api";
 import { PatientContextMenu, type PatientChange, type PatientMenuTarget } from "./PatientContextMenu";
 import { HIGH_RISK_DISPLAY } from "@/lib/flags";
 import type { PatientList, PatientSort, PatientSummary, ReviewPage, ReviewRow } from "@/lib/types";
@@ -68,7 +68,6 @@ export function PatientSidebar({
   onListed,
   onNavigated,
   onPatientChanged,
-  onDeleted,
   mockMode,
 }: {
   /** Case id of the open patient, highlighted in the list. */
@@ -92,9 +91,6 @@ export function PatientSidebar({
   onNavigated: () => void;
   /** A patient was flagged, edited or deleted from the right-click menu. */
   onPatientChanged?: (caseId: string, change: PatientChange) => void;
-  /** Called after a patient was deleted here, so the parent can clear an open
-   * profile and refresh its own state. */
-  onDeleted?: (caseId: string) => void;
   /** Shows the mock-data stamp in the footer when the backend is unreachable. */
   mockMode: boolean;
 }) {
@@ -109,8 +105,6 @@ export function PatientSidebar({
   const [retry, setRetry] = useState(0);
   const [menu, setMenu] = useState<PatientMenuTarget | null>(null);
   const closeMenu = useCallback(() => setMenu(null), []);
-  const [deleting, setDeleting] = useState<string | null>(null);
-  const [deleteFailed, setDeleteFailed] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const sentinel = useRef<HTMLDivElement>(null);
   const observeCommittedList = useRef<(() => void) | null>(null);
@@ -271,25 +265,6 @@ export function PatientSidebar({
     onNavigated();
   };
 
-  /** Delete a chart after an explicit confirm (contract: DELETE /cases/{id}).
-   * The parent drops an open profile for the deleted case; the list refetches. */
-  const remove = async (patient: PatientSummary) => {
-    if (deleting !== null) return;
-    if (!window.confirm(t("deletePatientConfirm")(displayName(patient)))) return;
-    setDeleting(patient.case_id);
-    setDeleteFailed(false);
-    try {
-      await deletePatient(patient.case_id);
-      if (chosen === patient.case_id) setChosen(null);
-      onDeleted?.(patient.case_id);
-      setRetry((value) => value + 1);
-    } catch {
-      setDeleteFailed(true);
-    } finally {
-      setDeleting(null);
-    }
-  };
-
   /** Sorting is the server's job; switching it refetches from the first page. */
   const changeSort = (next: PatientSort) => {
     if (next === sort) return;
@@ -352,7 +327,7 @@ export function PatientSidebar({
       ? t("smsAlertBadge")(formatRelativeTime(patient.alerted_at, locale))
       : null;
     return (
-      <li key={patient.case_id} className="flex items-start gap-1" onContextMenu={(event) => {
+      <li key={patient.case_id} onContextMenu={(event) => {
         event.preventDefault();
         setMenu({ x: event.clientX, y: event.clientY, patient, flagged: review?.escalated === true });
       }}>
@@ -432,17 +407,6 @@ export function PatientSidebar({
             </span>
           )}
         </button>
-        {/* Delete chart: a quiet chrome mark at the row's trailing edge —
-            destructive red on hover; an explicit confirm follows. */}
-        <button
-          type="button"
-          disabled={deleting === patient.case_id}
-          onClick={() => void remove(patient)}
-          aria-label={t("deletePatientAria")(displayName(patient))}
-          className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] text-xs text-stone-400 transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-stone-900/20 disabled:cursor-wait"
-        >
-          ✕
-        </button>
       </li>
     );
   };
@@ -496,11 +460,6 @@ export function PatientSidebar({
       {split && data && "ranking" in data && (
         <p className="mx-4 mt-2 text-xs text-stone-600">
           {data.ranking === "cohere" ? t("queueCohere")(data.reranked_count ?? 0) : t("queueLocal")}
-        </p>
-      )}
-      {deleteFailed && (
-        <p role="alert" className="mx-4 mt-2 rounded-[4px] border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-          {t("deletePatientFailed")}
         </p>
       )}
       {/* List */}
@@ -593,7 +552,11 @@ export function PatientSidebar({
         target={menu}
         asOf={asOf ?? null}
         onClose={closeMenu}
-        onChanged={(caseId, change) => onPatientChanged?.(caseId, change)}
+        onChanged={(caseId, change) => {
+          if (change === "deleted" && chosen === caseId) setChosen(null);
+          setRetry((value) => value + 1);
+          onPatientChanged?.(caseId, change);
+        }}
       />
     </div>
   );
