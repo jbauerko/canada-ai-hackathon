@@ -239,11 +239,15 @@ export default function Home() {
         <div className="space-y-6">
           <PatientHeader profile={caseData.profile} caseId={caseData.case_id} />
 
+          {/* Add information sits on top: the action opens a modal dialog and
+            the new entry refreshes the panels below. */}
+          <AddEntrySection onAdd={handleAdd} busy={addBusy} />
+
           <div className="grid gap-6 lg:grid-cols-5">
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-2">
               <RiskFactorPanel factors={caseData.risk_factors} translations={translations} />
             </div>
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-3">
               {caseData.risk ? (
                 <RiskPanel risk={caseData.risk} />
               ) : (
@@ -255,7 +259,6 @@ export default function Home() {
           </div>
 
           <Timeline entries={caseData.entries} translations={translations} />
-          <AddEntrySection onAdd={handleAdd} busy={addBusy} />
         </div>
       )}
     </main>
