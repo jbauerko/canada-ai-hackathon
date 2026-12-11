@@ -6,10 +6,12 @@
  * history sections (reason, HPI, PMH, medications, allergies, social,
  * family) pre-filled from the patient's intake note — plus the structured
  * measurements a follow-up note adds: vital signs, lab results, ECG
- * findings, and a free-text box. Pasting or dictating auto-fills empty
- * fields via POST /entry-parse; the leftover stays in the free-text box.
- * On success the dialog closes, resetting to the pre-filled baseline;
- * unmounting stops any live dictation.
+ * findings, and a free-text box. Pasting, dictating, or photographing an
+ * ECG printout / lab report auto-fills the empty fields (the shared
+ * DictationBlock and PhotoBlock transcripts run through POST
+ * /entry-parse); the leftover stays in the free-text box. On success the
+ * dialog closes, resetting to the pre-filled baseline; unmounting stops
+ * any live dictation.
  */
 
 import { useCallback, useEffect, useMemo, useState, type ClipboardEvent, type FormEvent } from "react";
@@ -18,6 +20,7 @@ import { parseEntryNote } from "@/lib/api";
 import { entryTypeTerms } from "@/lib/i18n/terms";
 import { useI18n } from "@/lib/i18n";
 import { DictationBlock } from "@/components/DictationBlock";
+import { PhotoBlock } from "@/components/PhotoBlock";
 
 const TYPE_OPTIONS: AddEntryType[] = ["visit", "lab", "diagnostic"];
 
@@ -544,6 +547,11 @@ export function AddEntrySection({
               onTranscribed={(text) => void applyParsed(text)}
               disabled={busy || submitting}
             />
+
+            {/* Photo intake: attach or capture an ECG/lab photo → its transcript
+                runs through the same structured parse as dictation (fields fill,
+                leftover stays in the free-text box). */}
+            <PhotoBlock onTranscribed={(text) => void applyParsed(text)} disabled={busy || submitting} />
 
             <div className="flex gap-3">
               <button

@@ -2,6 +2,7 @@
 
 /**
  * Single-page patient profile: an explainable heart-attack risk system.
+ * With no patient open, the start screen offers a saved patient (searchable list) or a new one.
  * On intake the profile highlights risk factors; adding new information
  * (visit / lab / diagnostic) grows the timeline and refreshes the risk
  * assessment. Falls back to the in-file mock adapter when the backend
@@ -17,11 +18,12 @@
  */
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { addEntry, createCase, isMockAdapter, ApiError } from "@/lib/api";
+import { addEntry, createCase, getCase, isMockAdapter, ApiError } from "@/lib/api";
 import type { AddEntryRequest, CreateCaseRequest, PatientCase } from "@/lib/types";
 import { AddEntrySection } from "@/components/AddEntrySection";
-import { IntakeForm } from "@/components/IntakeForm";
+import { GuidancePanel } from "@/components/GuidancePanel";
 import { PatientHeader } from "@/components/PatientHeader";
+import { PatientStart } from "@/components/PatientStart";
 import { RiskFactorPanel } from "@/components/RiskFactorPanel";
 import { RiskPanel } from "@/components/RiskPanel";
 import { Timeline } from "@/components/Timeline";
@@ -110,6 +112,7 @@ export default function Home() {
   const caseData = override ? override.value : storedCase;
   const [intakeBusy, setIntakeBusy] = useState(false);
   const [addBusy, setAddBusy] = useState(false);
+  const [selectBusy, setSelectBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mockMode, setMockMode] = useState(false);
 
@@ -169,12 +172,34 @@ export default function Home() {
     [caseData, t],
   );
 
-  const handleNewPatient = useCallback(() => {
-    if (!window.confirm(t("newPatientConfirm"))) return;
+  const handleSelect = useCallback(
+    async (caseId: string) => {
+      setSelectBusy(true);
+      setError(null);
+      try {
+        const result = await getCase(caseId);
+        setOverride({ value: result });
+        setMockMode(isMockAdapter());
+      } catch (err) {
+        setError(messageFrom(err, t));
+      } finally {
+        setSelectBusy(false);
+      }
+    },
+    [t],
+  );
+
+  /** Stable, so the picker's list effect does not refetch on every render. */
+  const handleListed = useCallback(() => setMockMode(isMockAdapter()), []);
+
+  /** Back to the start screen. Saved patients live in the database, so nothing is lost; only mock-adapter
+   *  data (backend unreachable) exists nowhere else and warrants a confirmation. */
+  const handleSwitchPatient = useCallback(() => {
+    if (mockMode && !window.confirm(t("newPatientConfirm"))) return;
     setOverride({ value: null });
     setError(null);
     setMockMode(false);
-  }, [t]);
+  }, [mockMode, t]);
 
   return (
     <main className="mx-auto min-h-dvh w-full max-w-5xl px-4 py-8 sm:px-6">
@@ -209,10 +234,10 @@ export default function Home() {
           {hydrated && caseData && (
             <button
               type="button"
-              onClick={handleNewPatient}
+              onClick={handleSwitchPatient}
               className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
             >
-              {t("newPatient")}
+              {t("switchPatient")}
             </button>
           )}
         </div>
@@ -234,7 +259,13 @@ export default function Home() {
       {!hydrated ? (
         <p className="py-24 text-center text-sm text-slate-400">{t("loadingProfile")}</p>
       ) : !caseData ? (
-        <IntakeForm onSubmit={handleCreate} busy={intakeBusy} />
+        <PatientStart
+          onCreate={handleCreate}
+          createBusy={intakeBusy}
+          onSelect={handleSelect}
+          selectBusy={selectBusy}
+          onListed={handleListed}
+        />
       ) : (
         <div className="space-y-6">
           <PatientHeader profile={caseData.profile} caseId={caseData.case_id} />
@@ -264,6 +295,13 @@ export default function Home() {
               )}
             </div>
           </div>
+
+          {/* Guideline context refetches after each new entry re-assessment:
+              entries count and assessment timestamp both key the refresh. */}
+          <GuidancePanel
+            caseId={caseData.case_id}
+            refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
+          />
 
           <Timeline entries={caseData.entries} translations={translations} />
         </div>

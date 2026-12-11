@@ -15,15 +15,28 @@ backend/    FastAPI + Cohere (Python 3.12)
     schemas.py      Contract types + 10-key risk-factor taxonomy
     agent.py        Cohere extraction: structured JSON + provenance quotes + note language
     ml_tool.py      Mock Stage 1 scorer (real artifact swaps in, same shape)
-    case_store.py    In-memory case store: merge rules (quotes = evidence)
-    main.py         Case API per docs/api-contract.md (intake -> entries -> risk)
+    db.py           SQLite: connections, versioned checksummed migrations, integrity checks
+    case_store.py   SQLite case store: atomic writes, merge rules (quotes = evidence), patient search
+    importer.py     Imports a GEMMI-shaped synthetic cohort (CSV tables) as patients
+    model_input.py  Reshapes a patient's structured record into the tables the models were trained on
+    predictions.py  Parses the runner's output files into stored predictions
+    evaluation.py   Aggregate accuracy against ground-truth outcomes (never stored)
+    main.py         Case API per docs/api-contract.md (patients -> cases -> entries -> risk)
     rag.py          Guideline RAG: chunk -> Embed v5 index (Chroma) -> Rerank v5
+    guidance.py     Command+ context card: RAG passages -> cited narrative;
+                    citations machine-validated verbatim, score never sent
     transcribe.py   Cohere Transcribe: audio -> text (POST /transcribe, dictation)
+    vision.py       Command+ vision: ECG/lab photo -> text (POST /vision, photo intake)
     translate.py    Cohere translation: batched display text -> target locale (POST /translate)
   data/guidelines/  CCS corpus dev seeds (see its README; copyright CCS/CJC)
   scripts/smoke_test.py   Handbook §5.2 API verification (passes)
+  scripts/import_synthetic.py   Load the synthetic cohort into the patient database (idempotent)
+  scripts/score_patients.py     Run both models on every imported patient, store predictions, report accuracy
+  tests/          Database, import and API tests (python -m unittest discover -s tests)
+  model/          Second Look models (embedding, embedding-narrow) and their runner (run_models.py)
 frontend/   Next.js patient profile UI (growing profile, risk panel, mock
-  fallback; i18n in en/fr/hi/pa via lib/i18n + POST /translate)
+  fallback, dictation + ECG/lab photo intake; i18n in en/fr/hi/pa via
+  lib/i18n + POST /translate)
 ```
 
 ## Quick start
@@ -43,3 +56,22 @@ npm run dev   # http://localhost:3000
 ```
 
 API docs at http://localhost:8000/docs.
+
+## Patient database
+
+Patients are stored in SQLite (`backend/data/patients.sqlite3`, git-ignored; override with
+`DATABASE_PATH`). The schema is created on first start. To load the 15,000-encounter synthetic
+cohort so it can be picked from the start screen:
+
+```bash
+cd backend
+export SYNTHETIC_DATA_DIR=/path/to/gemmi_synth_fresh2   # the dataset folder (CSV tables + label files)
+python scripts/import_synthetic.py            # safe to re-run; skips patients already present
+python scripts/score_patients.py              # both models, all cutoff hours; stores predictions, prints accuracy
+python -m unittest discover -s tests          # database, import and API tests
+```
+
+`score_patients.py` needs the model artifacts in `backend/model/models/` and downloads BGE-large on first
+use (about 1.3 GB). It stores every model's prediction for every patient and cutoff hour; the patient's
+displayed risk is the `embedding` model's. The ground-truth outcome is used only for the printed
+accuracy report (`backend/model/output/accuracy_report.json`, aggregates only) and is never stored.

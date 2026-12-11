@@ -22,3 +22,8 @@ backend/data/chunks.jsonl
 # OS
 .DS_Store
 Thumbs.db
+/.idea/
+
+# SQLite WAL side files
+*.sqlite3-wal
+*.sqlite3-shm

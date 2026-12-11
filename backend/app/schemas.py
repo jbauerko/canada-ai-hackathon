@@ -71,12 +71,27 @@ class Driver(BaseModel):
 
 class RiskAssessment(BaseModel):
     score: float
-    ci_lower: float
-    ci_upper: float
+    ci_lower: float | None = None  # null when the model gives a point probability only
+    ci_upper: float | None = None
     drivers: list[Driver]
+    # "log_odds" for the mock scorer; "probability_points" for the trained models (contributions sum to
+    # score minus baseline, in percentage points)
+    driver_unit: Literal["log_odds", "probability_points"] = "log_odds"
     imputed_fields: list[str]
     model: str = "mock"
     assessed_at: datetime
+
+
+class ModelPrediction(BaseModel):
+    """One model's precomputed risk for a patient at one cutoff hour."""
+    model: str
+    cutoff_hours: float
+    probability: float
+    baseline: float  # the model's score with no evidence at that cutoff
+    group_drivers: dict[str, float]  # evidence group -> signed contribution in probability points (percent)
+    top_features: list[tuple[str, float]]  # the largest single features, same unit
+    artifact_sha256: str  # fingerprint of the model artifact that produced it
+    computed_at: datetime
 
 
 class PatientCase(BaseModel):
@@ -87,8 +102,35 @@ class PatientCase(BaseModel):
     risk: RiskAssessment | None = None
 
 
+class PatientSummary(BaseModel):
+    """One row of the patient picker: enough to recognise a patient, not the whole case."""
+    case_id: str
+    name: str | None = None
+    age: int | None = None
+    sex: Sex | None = None
+    source: str  # "app" for patients created in the UI; otherwise the imported dataset's name
+    source_ref: str | None = None  # the dataset's own id for an imported patient
+    hospital_num: int | None = None
+    summary: str | None = None  # admission reason, or the start of the intake note
+    risk_score: float | None = None  # latest assessment, null until one exists
+    risk_model: str | None = None
+    created_at: datetime
+    updated_at: datetime
+
+
+class PatientList(BaseModel):
+    items: list[PatientSummary]
+    total: int  # matches for the query, across all pages
+    limit: int
+    offset: int
+
+
 class TranscribeResponse(BaseModel):
     text: str  # transcript of the submitted audio
+
+
+class VisionResponse(BaseModel):
+    text: str  # faithful transcription of the clinically relevant text visible in the image
 
 
 class TranslateResponse(BaseModel):
@@ -96,11 +138,25 @@ class TranslateResponse(BaseModel):
     model: str  # translate model id, or "identity" when target is "en"
 
 
+class Citation(BaseModel):
+    factor_key: str | None = None  # tracked factor key this passage speaks to, or null for general context
+    quote: str  # verbatim excerpt of a retrieved guideline chunk (machine-validated)
+    source: str  # corpus file name, e.g. "ccs-secondary-prevention-pathway.md"
+    section: str  # guideline section heading, or "page N"
+    url: str | None = None  # corpus source URL when the document declares one
+
+
+class Guidance(BaseModel):
+    narrative: str  # guideline context for the clinician; claims carry markers [1]..[n]
+    citations: list[Citation]  # citations[i] backs marker [i+1]; quotes verbatim, machine-validated
+    model: str  # Command+ chat model id, or "mock" from the frontend mock adapter
+
+
 # ---------- request bodies ----------
 
 class CaseCreate(BaseModel):
     name: str | None = None
-    age: int | None = None
+    age: int | None = Field(None, ge=0, le=130)
     sex: Sex | None = None
     intake_note: str
 
