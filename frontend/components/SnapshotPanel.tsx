@@ -203,7 +203,7 @@ function Trend({ scrub, snapshot }: { scrub: TimeScrub; snapshot: Snapshot }) {
         {baseline.map((p) => {
           const shown = Math.min(p.probability, top); // clipped at the top of the chart; the hover text has the value
           return (
-            <rect key={p.cutoff_hours} x={x(p.cutoff_hours) - 5} y={y(shown)} width="10" height={base - y(shown)} fill="#cbd5e1" opacity="0.75">
+            <rect key={p.cutoff_hours} x={x(p.cutoff_hours) - 5} y={y(shown)} width="10" height={base - y(shown)} fill="#d6d3d1" opacity="0.8">
               <title>{`${t("scrubLegendBaseline")}: ${formatPercent(p.probability)}`}</title>
             </rect>
           );
@@ -237,7 +237,7 @@ function Trend({ scrub, snapshot }: { scrub: TimeScrub; snapshot: Snapshot }) {
         {baseline.length > 0 && (
           <span className="inline-flex items-center gap-1">
             <svg width="8" height="8" aria-hidden="true">
-              <rect x="0" y="0" width="8" height="8" fill="#cbd5e1" />
+              <rect x="0" y="0" width="8" height="8" fill="#d6d3d1" />
             </svg>
             {t("scrubLegendBaseline")}
           </span>
