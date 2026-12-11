@@ -15,7 +15,7 @@
  * the app-wide error red.
  */
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getReviewQueue, listPatients } from "@/lib/api";
 import { PatientContextMenu, type PatientChange, type PatientMenuTarget } from "./PatientContextMenu";
 import { HIGH_RISK_DISPLAY } from "@/lib/flags";
@@ -63,7 +63,6 @@ export function PatientSidebar({
   selectBusy,
   asOf,
   revision,
-  clock,
   onNewPatient,
   onListed,
   onNavigated,
@@ -80,8 +79,6 @@ export function PatientSidebar({
    *  each at their own recorded triage time. Null when there is no clock (mock mode) — a time-agnostic list. */
   asOf?: string | null;
   revision: number;
-  /** The shared cohort clock's control block, riding at the top of the sidebar. */
-  clock?: ReactNode;
   /** Back to the intake form (mock-profile confirm handled by the parent). */
   onNewPatient: () => void;
   /** Called after each list response, so the parent can reflect mock-adapter use. Must be referentially stable
@@ -359,16 +356,6 @@ export function PatientSidebar({
                 </Stamp>
               )}
             </span>
-            {review && !review.waiting && (
-              <span className="mt-1 block space-y-0.5 text-xs text-stone-600">
-                <span className="block font-medium">{t("reviewProcessed")}</span>
-                <span className="block">{review.had_mi == null
-                  ? t("reviewMiUnknown") : review.had_mi ? t("reviewMiOutcome") : t("reviewNoMi")}</span>
-                <span className="block">{t("reviewMiAttention")} · {review.received_mi_attention != null
-                  ? review.received_mi_attention ? t("reviewYes") : t("reviewNo")
-                  : review.had_mi === false ? t("reviewNotApplicable") : t("reviewUndocumented")}</span>
-              </span>
-            )}
           </span>
           <span className="shrink-0 text-right text-xs">
             {chosen === patient.case_id && selectBusy ? (
@@ -420,10 +407,6 @@ export function PatientSidebar({
         </h1>
       </div>
 
-      {/* The shared cohort clock rides at the top of the navigation; the new
-          patient action moved to the sidebar's foot. */}
-      {clock && <div className="px-4 pb-4">{clock}</div>}
-
       {/* Search */}
       <div className="px-4">
         <label className="block">
@@ -457,9 +440,9 @@ export function PatientSidebar({
         </div>
       )}
 
-      {split && data && "ranking" in data && (
+      {split && data && data.ranking === "cohere" && (
         <p className="mx-4 mt-2 text-xs text-stone-600">
-          {data.ranking === "cohere" ? t("queueCohere")(data.reranked_count ?? 0) : t("queueLocal")}
+          {t("queueCohere")(data.reranked_count ?? 0)}
         </p>
       )}
       {/* List */}
@@ -476,28 +459,25 @@ export function PatientSidebar({
           )}
           {all.length > 0 && (split ? (
             <>
-              <section aria-label={t("waitingTitle")(waitingTotal)} className="rounded-lg border border-sky-200 bg-sky-50">
-                <h2 className="rounded-t-lg bg-sky-900 px-3 py-2 text-xs font-semibold text-white">
+              <section aria-label={t("waitingTitle")(waitingTotal)}>
+                <h2 className="px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">
                   {t("waitingTitle")(waitingTotal)}
                 </h2>
                 {waitingItems.length === 0 ? (
-                  <p className="px-3 py-2 text-xs text-sky-900">{t("waitingEmpty")}</p>
+                  <p className="px-3 pb-2 text-xs text-stone-600">{t("waitingEmpty")}</p>
                 ) : (
-                  <ul className="space-y-px">{waitingItems.map(renderItem)}</ul>
+                  <ul className="space-y-1">{waitingItems.map(renderItem)}</ul>
                 )}
               </section>
               {(recordedItems.length > 0 || waitingItems.length >= waitingTotal) && (
-                <section
-                  aria-label={t("recordedTitle")(processedTotal)}
-                  className="mt-4 rounded-lg border border-stone-300 bg-stone-100"
-                >
-                  <h2 className="rounded-t-lg border-b border-stone-300 bg-stone-200 px-3 py-2 text-xs font-semibold text-stone-800">
+                <section aria-label={t("recordedTitle")(processedTotal)} className="mt-4">
+                  <h2 className="px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">
                     {t("recordedTitle")(processedTotal)}
                   </h2>
                   {processedTotal === 0 ? (
-                    <p className="px-3 py-2 text-xs text-stone-600">{t("recordedEmpty")}</p>
+                    <p className="px-3 pb-2 text-xs text-stone-600">{t("recordedEmpty")}</p>
                   ) : (
-                    <ul className="divide-y divide-stone-200">{recordedItems.map(renderItem)}</ul>
+                    <ul className="space-y-1">{recordedItems.map(renderItem)}</ul>
                   )}
                 </section>
               )}

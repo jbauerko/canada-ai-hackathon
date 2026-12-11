@@ -7,8 +7,8 @@
  * patient, then the add-information action, the snapshot of the moment the
  * time slider is on, the patient face sheet beside the timeline that
  * produced the score, and guideline context last. The AppShell keeps the
- * patient sidebar (searchable saved-patient list, GET /patients, with a
- * delete action) permanently beside the content: selecting a patient loads
+ * patient sidebar (searchable saved-patient list, GET /patients)
+ * permanently beside the content: selecting a patient loads
  * their profile, "New patient" returns to the intake form.
  *
  * Patients with a time-resolved record can be scrubbed through their first
@@ -116,6 +116,21 @@ export default function Home() {
   // bounds load (and stays null when the backend is unreachable), which means
   // "no clock" — the list and the profile then behave time-agnostically.
   const clock = useSimulationClock();
+  // The cohort clock is a demo tool, not day-to-day chrome: it lives in a debug
+  // panel instead of the sidebar. Ctrl/Cmd + [ toggles it, Escape closes it.
+  const [debugClock, setDebugClock] = useState(false);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "[") {
+        event.preventDefault();
+        setDebugClock((open) => !open);
+      } else if (event.key === "Escape") {
+        setDebugClock(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
   const [showIntake, setShowIntake] = useState(false);
   const [automaticCase, setAutomaticCase] = useState<PatientCase | null>(null);
   const defaultId = !showIntake && !chosenCase ? latestAdmitted(clock.admissions, clock.asOf) : null;
@@ -329,7 +344,6 @@ export default function Home() {
         selectBusy={selectBusy}
         asOf={asOfIso}
         revision={queueRevision + (scoreStatus?.status === "ready" ? scoreStatus.revision ?? 0 : 0)}
-        clock={<TimeSlider clock={clock} />}
         onNewPatient={handleNewPatient}
         onListed={handleListed}
         onNavigated={close}
@@ -337,7 +351,7 @@ export default function Home() {
         mockMode={mockMode}
       />
     ),
-    [caseData, handleSelect, selectBusy, asOfIso, queueRevision, scoreStatus, clock, handleNewPatient, handleListed, handlePatientChanged, mockMode],
+    [caseData, handleSelect, selectBusy, asOfIso, queueRevision, scoreStatus, handleNewPatient, handleListed, handlePatientChanged, mockMode],
   );
 
   // When more information extends the patient's record, a slider parked at the old end moves on to the new end.
@@ -369,6 +383,29 @@ export default function Home() {
 
   return (
     <AppShell sidebar={sidebar}>
+      {/* The debug menu: the cohort clock, summoned with Ctrl/Cmd + [ — a
+          demo tool, not day-to-day chrome. A floating document over the
+          sidebar's corner; the same shortcut, Escape, or the button closes. */}
+      {debugClock && clock.asOf !== null && (
+        <div className="fixed left-4 top-4 z-50 w-72 rounded-md border border-stone-200 bg-white p-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500">
+              {t("debugTitle")}
+            </p>
+            <button
+              type="button"
+              onClick={() => setDebugClock(false)}
+              aria-label={t("debugClose")}
+              className="-mr-1 -mt-1 flex h-6 w-6 items-center justify-center rounded-[4px] text-xs text-stone-400 transition hover:bg-stone-100 hover:text-stone-900 focus:outline-none focus:ring-2 focus:ring-stone-900/20"
+            >
+              ✕
+            </button>
+          </div>
+          <div className="mt-2">
+            <TimeSlider clock={clock} />
+          </div>
+        </div>
+      )}
       {error && (
         <div className="mb-6 flex items-start justify-between gap-4 rounded-md border border-red-200 bg-red-50 p-4">
           <p className="text-sm text-red-700">{error}</p>
