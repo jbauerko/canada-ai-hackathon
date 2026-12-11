@@ -63,6 +63,13 @@ export const pa: Dictionary = {
   transcribe: "ਟਰਾਂਸਕ੍ਰਾਈਬ ਕਰੋ",
   transcribing: "ਟਰਾਂਸਕ੍ਰਾਈਬ ਹੋ ਰਿਹਾ ਹੈ…",
   dictationReset: "ਰੀਸੈੱਟ",
+  photoReset: "ਰੀਸੈੱਟ",
+  attachPhoto: "ਫ਼ੋਟੋ ਜੋੜੋ",
+  photoHint:
+    "ਈ.ਸੀ.ਜੀ. ਪ੍ਰਿੰਟ ਜਾਂ ਲੈਬ ਰਿਪੋਰਟ ਦੀ ਫ਼ੋਟੋ ਜੋੜੋ ਜਾਂ ਲੈ ਲੋ — ਟਰਾਂਸਕ੍ਰਿਪਟ ਸਮੀਖਿਆ ਲਈ ਹੇਠਾਂ ਖੇਤਰ ਵਿੱਚ ਭਰ ਜਾਵੇਗਾ।",
+  readImage: "ਤਸਵੀਰ ਪੜ੍ਹੋ",
+  readingImage: "ਤਸਵੀਰ ਪੜ੍ਹੀ ਜਾ ਰਹੀ ਹੈ…",
+  photoAlt: "ਜੋੜੀ ਗਈ ਫ਼ੋਟੋ ਦੀ ਝਲਕ",
   contentLabel: "ਸਮੱਗਰੀ",
   contentPlaceholder: "ਨੋਟ ਦਾ ਪਾਠ — ਨਤੀਜੇ, ਨਿਰੀਖਣ, ਤਸੱਲੀਆਂ…",
   addToProfile: "ਪ੍ਰੋਫਾਈਲ ਵਿੱਚ ਜੋੜੋ",
@@ -80,6 +87,11 @@ export const pa: Dictionary = {
   errorMicUnavailable: "ਮਾਈਕ੍ਰੋਫੋਨ ਤੱਕ ਪਹੁੰਚ ਨਹੀਂ ਹੋ ਸਕੀ — ਇਸ ਦੀ ਬਜਾਏ ਫ਼ਾਈਲ ਅੱਪਲੋਡ ਕਰੋ।",
   errorEmptyTranscript: "ਟਰਾਂਸਕ੍ਰਿਪਸ਼ਨ ਖਾਲੀ ਆਇਆ — ਦੁਬਾਰਾ ਰਿਕਾਰਡ ਕਰੋ।",
   errorTranscribeFailed: "ਟਰਾਂਸਕ੍ਰਿਪਸ਼ਨ ਅਸਫ਼ਲ ਰਿਹਾ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+
+  // --- Photo intake errors ---
+  errorImageProcess:
+    "ਇਹ ਤਸਵੀਰ ਪ੍ਰੋਸੈੱਸ ਨਹੀਂ ਹੋ ਸਕੀ — PNG, JPEG, WebP ਜਾਂ GIF ਫ਼ਾਈਲ ਵਰਤੋ।",
+  errorVisionFailed: "ਤਸਵੀਰ ਪੜ੍ਹਨਾ ਅਸਫ਼ਲ ਰਿਹਾ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
 
   // --- Patient header ---
   unnamedPatient: "ਬੇਨਾਮ ਮਰੀਜ਼",
@@ -112,6 +124,17 @@ export const pa: Dictionary = {
     `${count} ਅਗਿਆਤ ${
       count === 1 ? "ਇਨਪੁੱਟ" : "ਇਨਪੁੱਟ"
     } ਉੱਤੇ ਅਧਾਰਿਤ (ਅੰਤਰਾਲ ਚੌੜਾ ਕਰਦਾ ਹੈ):`,
+
+  // --- Guidance panel (guideline context card) ---
+  guidanceTitle: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ",
+  guidanceSubtitle:
+    "ਪ੍ਰਾਪਤ ਗਾਈਡਲਾਈਨ ਅੰਸ਼ ਦਰਜ ਕਾਰਕਾਂ ਬਾਰੇ ਕੀ ਕਹਿੰਦੇ ਹਨ — ਇਹ ਜੋਖਮ ਅਨੁਮਾਨ ਨਹੀਂ ਹੈ",
+  guidanceLoading: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ ਪ੍ਰਾਪਤ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ…",
+  guidanceError: "ਗਾਈਡਲਾਈਨ ਪ੍ਰਸੰਗ ਇਸ ਸਮੇਂ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
+  guidanceEmpty: "ਦਰਜ ਕਾਰਕਾਂ ਨਾਲ ਮੇਲ ਖਾਂਦਾ ਕੋਈ ਗਾਈਡਲਾਈਨ ਅੰਸ਼ ਨਹੀਂ ਮਿਲਿਆ।",
+  guidanceCitations: "ਸਹਾਇਕ ਗਾਈਡਲਾਈਨ ਅੰਸ਼",
+  guidanceCitationNote: "ਗਾਈਡਲਾਈਨ ਕੋਰਪਸ ਤੋਂ ਅਸਲ ਸ਼ਬਦਾਂ ਵਿੱਚ · ਮਸ਼ੀਨ-ਪ੍ਰਮਾਣਿਤ",
+  guidanceModelTitle: (model: string) => `ਪ੍ਰਸੰਗ ਮਾਡਲ: ${model}`,
 
   // --- Timeline ---
   timelineTitle: "ਸਮਾਂ-ਰੇਖਾ",

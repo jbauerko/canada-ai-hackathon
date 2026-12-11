@@ -20,6 +20,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { addEntry, createCase, isMockAdapter, ApiError } from "@/lib/api";
 import type { AddEntryRequest, CreateCaseRequest, PatientCase } from "@/lib/types";
 import { AddEntrySection } from "@/components/AddEntrySection";
+import { GuidancePanel } from "@/components/GuidancePanel";
 import { IntakeForm } from "@/components/IntakeForm";
 import { PatientHeader } from "@/components/PatientHeader";
 import { RiskFactorPanel } from "@/components/RiskFactorPanel";
@@ -257,6 +258,13 @@ export default function Home() {
               )}
             </div>
           </div>
+
+          {/* Guideline context refetches after each new entry re-assessment:
+              entries count and assessment timestamp both key the refresh. */}
+          <GuidancePanel
+            caseId={caseData.case_id}
+            refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
+          />
 
           <Timeline entries={caseData.entries} translations={translations} />
         </div>

@@ -67,6 +67,10 @@ interface TranscribeResponse {
   text: string;            // transcript of the submitted audio
 }
 
+interface VisionResponse {
+  text: string;            // faithful transcription of the clinically relevant text visible in the image
+}
+
 interface TranslateRequest {
   texts: string[];         // 1..50 non-empty, non-whitespace strings
   target_language: string; // ISO-639-1 code, e.g. "fr"; "en" is the identity
@@ -100,6 +104,7 @@ interface Guidance {
 | GET | `/cases/{case_id}` | — | `PatientCase` |
 | POST | `/cases/{case_id}/entries` | `{ type: "visit"\|"lab"\|"diagnostic", title, content }` | `PatientCase` — appends entry, re-extracts/merges factors, re-assesses risk |
 | POST | `/transcribe` | multipart/form-data: `file` (audio recording), `language` (ISO-639-1 code, default `"en"`) | `TranscribeResponse` — dictation: speech-to-text via Cohere Transcribe; the transcript fills the Add-entry form's content for clinician review |
+| POST | `/vision` | multipart/form-data: `file` (photo: png, jpeg, webp, or non-animated gif) | `VisionResponse` — photo intake: the vision model transcribes the text visible in an ECG/lab photo; the transcription fills the Add-entry form's content for clinician review |
 | POST | `/translate` | `TranslateRequest` | `TranslateResponse` — batched translation for UI display via the Cohere translate model; canonical data stays English |
 | GET | `/cases/{case_id}/risk` | — | `RiskAssessment` |
 | GET | `/cases/{case_id}/guidance` | — | `Guidance` — guideline-context card: retrieves corpus passages for the present factors, Command+ writes the narrative, every citation machine-validated verbatim |
@@ -130,6 +135,26 @@ Errors: unknown case → 404; invalid body → 422; upstream Cohere failure → 
 - Transcribe errors: empty audio → 422; audio > 25 MB → 413; unsupported or
   rejected audio format → 422; other upstream Cohere failure → 502; still
   rate-limited after retries → 503.
+- **Photo intake** (`POST /vision`): one `co.chat` vision call per image
+  (`COHERE_VISION_MODEL`, defaulting to `COHERE_CHAT_MODEL` =
+  `command-a-plus-05-2026`, which accepts image inputs; `detail: "high"`
+  because print is small), sending the photo as a base64 data-URL content
+  block. The model transcribes the clinically relevant text visible in the
+  photo verbatim (lab values, ECG measurements, printed interpretation)
+  without interpretation, so the downstream extraction's provenance quotes
+  stay machine-checkable against the reviewable entry content. The
+  transcription fills the Add-entry form's content field — the clinician
+  reviews and edits it before committing (human-in-the-loop, never
+  auto-submitted).
+- Vision accepts png, jpg/jpeg, webp, and non-animated gif; extensionless
+  uploads are sniffed by magic bytes and unknown formats are rejected. The
+  browser downsizes camera photos to JPEG (longest side <= 2048 px) before
+  upload, mirroring the audio conversion. Vision errors: empty image → 422;
+  image > 10 MB → 413 (Cohere caps a request at 20 MB total images);
+  unsupported format → 422; upstream Cohere failure → 502; still
+  rate-limited after retries → 503. A photo with no readable visible text →
+  422 "No readable text found in the image" (the prompt makes the model
+  return an exact sentinel the endpoint maps, instead of an opaque 502).
 - **Translation** (`POST /translate`): one batched `co.chat` call per request
   via the translate model (`COHERE_TRANSLATE_MODEL` =
   `north-small-translate-1.0`; the model rejects `response_format`, so the JSON
