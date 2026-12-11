@@ -52,6 +52,73 @@ export interface NextStep {
 }
 
 // ---------------------------------------------------------------------------
+// Proposed contract extension: score history across the growing timeline
+// ---------------------------------------------------------------------------
+
+/**
+ * One point of the risk-estimate evolution (PROPOSED backend gap: the
+ * `risk_assessments` table already keeps every assessment — see
+ * backend/app/db.py — but the API only exposes the latest via
+ * GET /cases/{id}/risk. A `GET /cases/{id}/risk/history` would back this
+ * shape directly.)
+ */
+export interface ScoreHistoryPoint {
+  label: string; // short timeline-event label, e.g. "Intake"
+  assessed_at: string; // ISO timestamp
+  score: number; // 0..1
+  ci_lower: number; // 0..1
+  ci_upper: number; // 0..1
+}
+
+/** The preview patient's estimate as each piece of evidence arrived.
+ *  The story: the point estimate climbs as factors are documented while the
+ *  confidence interval narrows — uncertainty is resolved, not hidden. */
+export const PREVIEW_RISK_HISTORY: ScoreHistoryPoint[] = [
+  {
+    label: "Intake",
+    assessed_at: "2026-11-26T09:16:00Z",
+    score: 0.18,
+    ci_lower: 0.06,
+    ci_upper: 0.4,
+  },
+  {
+    label: "Visit",
+    assessed_at: "2026-12-01T10:41:00Z",
+    score: 0.26,
+    ci_lower: 0.13,
+    ci_upper: 0.44,
+  },
+  {
+    label: "Lipids",
+    assessed_at: "2026-12-02T14:31:00Z",
+    score: 0.33,
+    ci_lower: 0.19,
+    ci_upper: 0.52,
+  },
+  {
+    label: "ECG",
+    assessed_at: "2026-12-04T08:46:00Z",
+    score: 0.38,
+    ci_lower: 0.24,
+    ci_upper: 0.56,
+  },
+  {
+    label: "Consult",
+    assessed_at: "2026-12-08T13:01:00Z",
+    score: 0.4,
+    ci_lower: 0.26,
+    ci_upper: 0.57,
+  },
+  {
+    label: "Stress echo",
+    assessed_at: "2026-12-09T11:45:00Z",
+    score: 0.42,
+    ci_lower: 0.28,
+    ci_upper: 0.58,
+  },
+];
+
+// ---------------------------------------------------------------------------
 // Canned case data (mirrors the API contract shapes)
 // ---------------------------------------------------------------------------
 
