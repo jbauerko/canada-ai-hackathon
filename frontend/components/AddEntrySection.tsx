@@ -283,7 +283,7 @@ function FieldBoxes({
     </label>
   );
   const line = (key: FieldKey, label: string) => shown.has(key) && (
-    <label className="block">
+    <label key={key} className="block">
       <span className={fieldLabel}>{label}</span>
       <input type="text" value={f[key]} onChange={(e) => onChange(key, e.target.value)} className={inputClass} />
     </label>
