@@ -36,7 +36,6 @@ import { IntakeForm } from "@/components/IntakeForm";
 import { PatientSidebar } from "@/components/PatientSidebar";
 import { PatientExport } from "@/components/PatientExport";
 import { PatientSummaryBar } from "@/components/PatientSummaryBar";
-import { OutcomeReveal } from "@/components/OutcomeReveal";
 import { PatientTimeSlider } from "@/components/PatientTimeSlider";
 import { RiskPanel } from "@/components/RiskPanel";
 import { ReviewControls } from "@/components/ReviewControls";
@@ -46,6 +45,8 @@ import { latestAdmitted } from "@/lib/occupancy";
 import { SnapshotData } from "@/components/SnapshotPanel";
 import { RiskTrend } from "@/components/RiskTrend";
 import { noteHour } from "@/lib/riskTrend";
+import { OutcomeReveal } from "@/components/OutcomeReveal";
+import { Disclosure } from "@/components/chart";
 import { TimeSlider } from "@/components/TimeSlider";
 import { Timeline } from "@/components/Timeline";
 import { useI18n, type Translator } from "@/lib/i18n";
@@ -158,11 +159,19 @@ export default function Home() {
     : scoreStatus?.status === "failed" ? t("scoreFailed")
     : !displayRisk ? t("scoreUnavailable") : null;
   const decision = snapshot ? snapshot.decision : caseData?.decision;
+  const narrowDecision = snapshot ? snapshot.narrow_decision : caseData?.narrow_decision;
   const disagreement = snapshot ? snapshot.disagreement : caseData?.disagreement;
   const hasTrend = latest !== null && scrub.trajectory.some(({ model }) => model === "embedding");
+  const otherNotes = hasTrend && latest
+    ? caseData?.entries.filter((note) => {
+        const hour = noteHour(note, latest);
+        const recorded = clock.asOf === null || Date.parse(note.recorded_at ?? note.created_at) <= clock.asOf;
+        return recorded && (!Number.isFinite(hour) || hour < 0 || hour > (latest.cutoffs.at(-1) ?? latest.hours));
+      }) ?? []
+    : [];
   const timelineNotes = !hasTrend ? caseData?.entries.filter((entry) => clock.asOf === null ||
     Date.parse(entry.recorded_at ?? entry.created_at) <= clock.asOf) ?? [] : [];
-  const showNotesColumn = timelineNotes.length > 0;
+  const showNotesColumn = timelineNotes.length > 0 || otherNotes.length > 0;
   const [intakeBusy, setIntakeBusy] = useState(false);
   const [addBusy, setAddBusy] = useState(false);
   const [selectBusy, setSelectBusy] = useState(false);
@@ -426,11 +435,11 @@ export default function Home() {
               )}
             </div>
           )}
-          {primaryRisk ? (
+          {displayRisk ? (
             <RiskPanel
-              risk={primaryRisk}
-              decision={decision}
-              narrowRisk={narrowRisk}
+              risk={displayRisk}
+              decision={primaryRisk ? decision : narrowDecision}
+              narrowRisk={primaryRisk ? narrowRisk : undefined}
               narrowDisagreement={disagreement}
               profile={caseData.profile}
               recordedValues={snapshot?.driver_values}
@@ -448,7 +457,8 @@ export default function Home() {
                 carries the risk document above and the trend below. */}
             {/* Column A: the guideline context, with the guideline-based
                 next-steps checklist beneath it: score → guideline
-                context → what to do next. */}
+                context → what to do next. The loaded guidance also feeds
+                the clinical handoff export. */}
             <div className="flex min-w-0 flex-col gap-4 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
               <GuidancePanel
                 key={guidanceVersion}
@@ -482,6 +492,11 @@ export default function Home() {
             {showNotesColumn && (
               <div className="flex min-w-0 flex-col lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
                 {timelineNotes.length > 0 && <Timeline entries={timelineNotes} translations={translations} />}
+                {otherNotes.length > 0 && (
+                  <Disclosure summary={t("scrubOtherNotes")}>
+                    <Timeline entries={otherNotes} translations={translations} />
+                  </Disclosure>
+                )}
               </div>
             )}
           </div>
