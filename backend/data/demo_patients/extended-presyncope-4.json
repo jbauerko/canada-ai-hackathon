@@ -1,0 +1,194 @@
+{
+  "name": "Mira Morin",
+  "age": 47,
+  "sex": "female",
+  "hospital_num": 3,
+  "complaint_text": "Near syncope and weakness while out on an errand, suspect dehydration or medication effect.",
+  "admission_reason": "Lightheadedness",
+  "comorbidities": [],
+  "triage_note": "47-year-old patient. Near syncope and weakness while out on an errand, suspect dehydration or medication effect. Initial assessment notes borderline low blood pressure and elevated heart rate; symptoms began during outdoor activity.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 98.0,
+      "sbp": 100.0,
+      "dbp": 62.0,
+      "respiratory_rate": 18.0,
+      "temperature": 37.2
+    },
+    {
+      "hours": 1.0604916405971743,
+      "hr": 98.0,
+      "sbp": 98.0,
+      "dbp": 62.0,
+      "respiratory_rate": 18.0,
+      "temperature": 37.1
+    },
+    {
+      "hours": 2.246121697193624,
+      "hr": 92.0,
+      "sbp": 95.0,
+      "dbp": 62.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 3.669389518956268,
+      "hr": 91.0,
+      "sbp": 98.0,
+      "dbp": 66.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.8
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.16248900315530054,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 110.0,
+      "collected_hours": 0.22419312175491582,
+      "resulted_hours": 0.8423460839630994
+    },
+    {
+      "test_name": "urea",
+      "value": 4.7,
+      "collected_hours": 0.22419312175491582,
+      "resulted_hours": 0.8370134643749735
+    },
+    {
+      "test_name": "glucose",
+      "value": 11.0,
+      "collected_hours": 0.22419312175491582,
+      "resulted_hours": 0.6564757332657736
+    },
+    {
+      "test_name": "potassium",
+      "value": 3.5,
+      "collected_hours": 0.22419312175491582,
+      "resulted_hours": 0.5285152274275837
+    },
+    {
+      "test_name": "sodium",
+      "value": 132.4,
+      "collected_hours": 0.22419312175491582,
+      "resulted_hours": 1.0335771886371732
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.0,
+      "collected_hours": 0.22419312175491582,
+      "resulted_hours": 0.6286011490381838
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 140.0,
+      "collected_hours": 0.22419312175491582,
+      "resulted_hours": 1.0071774489175522
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 4.2,
+      "collected_hours": 0.22419312175491582,
+      "resulted_hours": 1.1113548099163102
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 14.6,
+      "collected_hours": 2.390316184590878,
+      "resulted_hours": 3.0439579018415426
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Initial assessment notes borderline low blood pressure and elevated heart rate; symptoms began during outdoor activity."
+    },
+    {
+      "hours": 0.28248900315530057,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.2013548099163103,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 4.2 ng/L."
+    },
+    {
+      "hours": 3.1339579018415424,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 14.6 ng/L."
+    }
+  ]
+}

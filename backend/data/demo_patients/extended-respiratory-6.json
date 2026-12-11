@@ -1,0 +1,188 @@
+{
+  "name": "Mira Bexley",
+  "age": 74,
+  "sex": "female",
+  "hospital_num": 1,
+  "complaint_text": "Patient presents with progressive dyspnea and a persistent cough over the past two days, which began after an evening meal. She also feels feverish and reports mild fatigue.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [],
+  "triage_note": "74-year-old patient. Patient presents with progressive dyspnea and a persistent cough over the past two days, which began after an evening meal. She also feels feverish and reports mild fatigue. Symptoms started on the way home from dinner, with no prior lung disease. Triage reveals a low-grade fever and clear breath sounds.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 90.0,
+      "sbp": 118.0,
+      "dbp": 78.0,
+      "respiratory_rate": 24.0,
+      "temperature": 38.3
+    },
+    {
+      "hours": 1.2875248609092216,
+      "hr": 88.0,
+      "sbp": 120.0,
+      "dbp": 76.0,
+      "respiratory_rate": 24.0,
+      "temperature": 38.1
+    },
+    {
+      "hours": 4.548404472012864,
+      "hr": 90.0,
+      "sbp": 124.0,
+      "dbp": 78.0,
+      "respiratory_rate": 24.0,
+      "temperature": 38.0
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.16715454474195585,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 3.158501516568102,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 85.0,
+      "collected_hours": 0.7432995821620313,
+      "resulted_hours": 1.504812376448121
+    },
+    {
+      "test_name": "urea",
+      "value": 7.5,
+      "collected_hours": 0.7432995821620313,
+      "resulted_hours": 1.5303863296073512
+    },
+    {
+      "test_name": "glucose",
+      "value": 14.9,
+      "collected_hours": 0.7432995821620313,
+      "resulted_hours": 1.3587404901244768
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.1,
+      "collected_hours": 0.7432995821620313,
+      "resulted_hours": 1.245789757930231
+    },
+    {
+      "test_name": "sodium",
+      "value": 129.6,
+      "collected_hours": 0.7432995821620313,
+      "resulted_hours": 1.6167025342601016
+    },
+    {
+      "test_name": "wbc",
+      "value": 12.0,
+      "collected_hours": 0.7432995821620313,
+      "resulted_hours": 1.573236796681765
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 130.0,
+      "collected_hours": 0.7432995821620313,
+      "resulted_hours": 1.4345269888134624
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "X-ray",
+      "hours": 0.6768100970340298
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms started on the way home from dinner, with no prior lung disease. Triage reveals a low-grade fever and clear breath sounds."
+    },
+    {
+      "hours": 0.28715454474195584,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.594812376448121,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 85 umol/L."
+    },
+    {
+      "hours": 1.6632367966817652,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 12 10^9/L."
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "name": "Kavya Ainsley",
+  "age": 71,
+  "sex": "female",
+  "hospital_num": 1,
+  "complaint_text": "Chest discomfort that started after routine activity at home.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [],
+  "triage_note": "71-year-old patient. Chest discomfort that started after routine activity at home. Onset during normal home activity; etiology uncertain pending laboratory results.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 80.0,
+      "sbp": 122.0,
+      "dbp": 76.0,
+      "respiratory_rate": 16.0,
+      "temperature": 37.0
+    },
+    {
+      "hours": 0.5868300187587221,
+      "hr": 77.0,
+      "sbp": 123.0,
+      "dbp": 74.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 1.8688870731586595,
+      "hr": 79.0,
+      "sbp": 124.0,
+      "dbp": 80.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.7
+    },
+    {
+      "hours": 3.507664330555946,
+      "hr": 81.0,
+      "sbp": 118.0,
+      "dbp": 74.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.1348352874350488,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 90.0,
+      "collected_hours": 0.5865327238087306,
+      "resulted_hours": 1.2792299516184598
+    },
+    {
+      "test_name": "urea",
+      "value": 10.0,
+      "collected_hours": 0.5865327238087306,
+      "resulted_hours": 1.085429770272234
+    },
+    {
+      "test_name": "glucose",
+      "value": 5.9,
+      "collected_hours": 0.5865327238087306,
+      "resulted_hours": 1.456501612867564
+    },
+    {
+      "test_name": "potassium",
+      "value": 3.9,
+      "collected_hours": 0.5865327238087306,
+      "resulted_hours": 1.2937779206521696
+    },
+    {
+      "test_name": "sodium",
+      "value": 132.4,
+      "collected_hours": 0.5865327238087306,
+      "resulted_hours": 1.3509247377938567
+    },
+    {
+      "test_name": "wbc",
+      "value": 6.0,
+      "collected_hours": 0.5865327238087306,
+      "resulted_hours": 1.1481828728204362
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 132.0,
+      "collected_hours": 0.5865327238087306,
+      "resulted_hours": 1.2216237596783595
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 34.8,
+      "collected_hours": 0.5865327238087306,
+      "resulted_hours": 1.4251592571562828
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 37.2,
+      "collected_hours": 2.01475736697577,
+      "resulted_hours": 2.8551146229952455
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Onset during normal home activity; etiology uncertain pending laboratory results."
+    },
+    {
+      "hours": 0.2548352874350488,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.5151592571562829,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 34.8 ng/L."
+    },
+    {
+      "hours": 2.9451146229952454,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 37.2 ng/L."
+    }
+  ]
+}

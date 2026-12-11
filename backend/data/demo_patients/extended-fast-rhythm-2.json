@@ -1,0 +1,203 @@
+{
+  "name": "Hugo Verma",
+  "age": 70,
+  "sex": "male",
+  "hospital_num": 2,
+  "complaint_text": "Palpitations and a rapid heartbeat that began at the end of my work shift.",
+  "admission_reason": "Palpitations",
+  "comorbidities": [],
+  "triage_note": "70-year-old patient. Palpitations and a rapid heartbeat that began at the end of my work shift. Previous episodes of irregular pulse have occurred with activity; no prior cardiac diagnosis made.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 118.0,
+      "sbp": 125.0,
+      "dbp": 78.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 1.109166280280518,
+      "hr": 122.0,
+      "sbp": 131.0,
+      "dbp": 77.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 2.278676166076914,
+      "hr": 94.0,
+      "sbp": 119.0,
+      "dbp": 81.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.6
+    },
+    {
+      "hours": 4.695729630586886,
+      "hr": 92.0,
+      "sbp": 122.0,
+      "dbp": 80.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2636018130310903,
+      "rhythm": "Atrial fibrillation",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 3.5883013448623737,
+      "rhythm": "Atrial fibrillation",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 85.0,
+      "collected_hours": 0.3950883926894272,
+      "resulted_hours": 0.7626385443484134
+    },
+    {
+      "test_name": "urea",
+      "value": 3.1,
+      "collected_hours": 0.3950883926894272,
+      "resulted_hours": 1.1679213568329874
+    },
+    {
+      "test_name": "glucose",
+      "value": 5.3,
+      "collected_hours": 0.3950883926894272,
+      "resulted_hours": 1.1721809282247575
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.6,
+      "collected_hours": 0.3950883926894272,
+      "resulted_hours": 0.8254878312354319
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.4,
+      "collected_hours": 0.3950883926894272,
+      "resulted_hours": 0.765503464651053
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.0,
+      "collected_hours": 0.3950883926894272,
+      "resulted_hours": 1.1613967774757588
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 142.0,
+      "collected_hours": 0.3950883926894272,
+      "resulted_hours": 0.8945877539322714
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 1.2,
+      "collected_hours": 0.3950883926894272,
+      "resulted_hours": 1.18024643825896
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 7.7,
+      "collected_hours": 2.3182271993867363,
+      "resulted_hours": 3.091715249632041
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Previous episodes of irregular pulse have occurred with activity; no prior cardiac diagnosis made."
+    },
+    {
+      "hours": 0.3836018130310903,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Atrial fibrillation. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.27024643825896,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 1.2 ng/L."
+    },
+    {
+      "hours": 3.181715249632041,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 7.7 ng/L."
+    }
+  ]
+}

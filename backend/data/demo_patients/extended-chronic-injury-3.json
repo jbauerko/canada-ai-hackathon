@@ -1,0 +1,196 @@
+{
+  "name": "Felix Bexley",
+  "age": 75,
+  "sex": "male",
+  "hospital_num": 5,
+  "complaint_text": "The patient presents with chest discomfort that began upon waking this morning, described as a pressure-like sensation lasting several minutes.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [
+    "Chronic kidney disease",
+    "Congestive heart failure",
+    "Diabetes",
+    "Chronic pulmonary disease, including COPD"
+  ],
+  "triage_note": "75-year-old male presents with chest discomfort that began upon waking this morning, described as a pressure-like sensation lasting several minutes. He has hypertension treated with lisinopril, hyperlipidemia on atorvastatin, and diabetes managed with metformin, chronic kidney disease with baseline creatinine 1.2 mg/dL, congestive heart failure, and chronic pulmonary disease. He denies smoking. He denies alcohol use. He has no known family history of coronary artery disease, and also denies prior myocardial infarction and obesity.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": "He denies smoking",
+      "quote": "He denies smoking"
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": "He denies alcohol use",
+      "quote": "He denies alcohol use"
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": "He has no known family history of coronary artery disease",
+      "quote": "He has no known family history of coronary artery disease"
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": "denies prior myocardial infarction",
+      "quote": "denies prior myocardial infarction"
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": "denies obesity",
+      "quote": "obesity."
+    },
+    {
+      "key": "hypertension",
+      "present": true,
+      "value": "He has hypertension treated with lisinopril",
+      "quote": "He has hypertension treated with lisinopril"
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": true,
+      "value": "hyperlipidemia on atorvastatin",
+      "quote": "hyperlipidemia on atorvastatin"
+    },
+    {
+      "key": "diabetes",
+      "present": true,
+      "value": "diabetes managed with metformin",
+      "quote": "diabetes managed with metformin"
+    },
+    {
+      "key": "ckd",
+      "present": true,
+      "value": "chronic kidney disease",
+      "quote": "chronic kidney disease"
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 88.0,
+      "sbp": 150.0,
+      "dbp": 90.0,
+      "respiratory_rate": 18.0,
+      "temperature": 37.2
+    },
+    {
+      "hours": 0.3,
+      "hr": 92.0,
+      "sbp": 148.0,
+      "dbp": 92.0,
+      "respiratory_rate": 20.0,
+      "temperature": 37.4
+    },
+    {
+      "hours": 0.6,
+      "hr": 95.0,
+      "sbp": 145.0,
+      "dbp": 90.0,
+      "respiratory_rate": 22.0,
+      "temperature": 37.6
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2,
+      "rhythm": "Atrial fibrillation",
+      "st_segment": "Normal",
+      "t_wave": "Inverted",
+      "q_wave": "Normal",
+      "affected_region": "Diffuse",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 120.0,
+      "collected_hours": 0.75,
+      "resulted_hours": 1.25
+    },
+    {
+      "test_name": "urea",
+      "value": 45.0,
+      "collected_hours": 0.75,
+      "resulted_hours": 1.25
+    },
+    {
+      "test_name": "glucose",
+      "value": 5.0,
+      "collected_hours": 0.75,
+      "resulted_hours": 1.25
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.2,
+      "collected_hours": 0.75,
+      "resulted_hours": 1.25
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.0,
+      "collected_hours": 0.75,
+      "resulted_hours": 1.25
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.5,
+      "collected_hours": 0.75,
+      "resulted_hours": 1.25
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 150.0,
+      "collected_hours": 0.75,
+      "resulted_hours": 1.25
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 30.0,
+      "collected_hours": 0.9,
+      "resulted_hours": 1.4
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 34.0,
+      "collected_hours": 2.0,
+      "resulted_hours": 2.5
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "Echocardiography",
+      "hours": 3.0
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial assessment",
+      "content": "Reviewed presenting chest discomfort and planned admission labs and ECG."
+    },
+    {
+      "hours": 1.25,
+      "type": "lab",
+      "title": "Admission labs review",
+      "content": "Review admission panel: creatinine 120, urea 45, glucose 5, potassium 4.2, sodium 140, WBC 8.5, haemoglobin 150."
+    },
+    {
+      "hours": 1.5,
+      "type": "diagnostic",
+      "title": "ECG interpretation",
+      "content": "ECG at 0.2 h shows atrial fibrillation rhythm, normal ST segment, inverted T waves, no pathologic Q waves, diffuse abnormalities, no conduction abnormality."
+    },
+    {
+      "hours": 2.5,
+      "type": "visit",
+      "title": "Troponin results and plan",
+      "content": "Troponin results: 30 ng/L at 1.4 h and 34 ng/L at 2.5 h, both above upper reference limit of 26, stable elevation. Plan further evaluation and possible admission."
+    }
+  ]
+}

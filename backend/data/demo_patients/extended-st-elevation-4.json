@@ -1,0 +1,215 @@
+{
+  "name": "Hugo Bexley",
+  "age": 69,
+  "sex": "male",
+  "hospital_num": 1,
+  "complaint_text": "Severe chest pressure radiating to the left arm, starting suddenly while out on an errand earlier today and persisting despite rest.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [],
+  "triage_note": "69-year-old patient. Severe chest pressure radiating to the left arm, starting suddenly while out on an errand earlier today and persisting despite rest. Onset occurred while out running errands; pain continues at rest. No previous cardiac history known. Vitals reveal tachycardia.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 110.0,
+      "sbp": 145.0,
+      "dbp": 88.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.7
+    },
+    {
+      "hours": 1.2958960739875833,
+      "hr": 109.0,
+      "sbp": 146.0,
+      "dbp": 86.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.6
+    },
+    {
+      "hours": 2.744369712035098,
+      "hr": 89.0,
+      "sbp": 153.0,
+      "dbp": 89.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.5
+    },
+    {
+      "hours": 3.9073858144857505,
+      "hr": 92.0,
+      "sbp": 149.0,
+      "dbp": 87.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.23591629202391,
+      "rhythm": "Normal sinus",
+      "st_segment": "Elevation",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "Anterior",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.622965024791273,
+      "rhythm": "Normal sinus",
+      "st_segment": "Elevation",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "Anterior",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 95.0,
+      "collected_hours": 0.7748273749778587,
+      "resulted_hours": 1.2519122144026047
+    },
+    {
+      "test_name": "urea",
+      "value": 9.4,
+      "collected_hours": 0.7748273749778587,
+      "resulted_hours": 1.4443231308033175
+    },
+    {
+      "test_name": "glucose",
+      "value": 14.9,
+      "collected_hours": 0.7748273749778587,
+      "resulted_hours": 1.4841309314949327
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.1,
+      "collected_hours": 0.7748273749778587,
+      "resulted_hours": 1.163096343289475
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.7,
+      "collected_hours": 0.7748273749778587,
+      "resulted_hours": 1.131408153200929
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.8,
+      "collected_hours": 0.7748273749778587,
+      "resulted_hours": 1.623263994314942
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 138.0,
+      "collected_hours": 0.7748273749778587,
+      "resulted_hours": 1.5924596778384894
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 117.0,
+      "collected_hours": 0.7748273749778587,
+      "resulted_hours": 1.6108885334564587
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 340.9,
+      "collected_hours": 2.142524713268595,
+      "resulted_hours": 2.7668352444659257
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 656.7,
+      "collected_hours": 4.805505362816293,
+      "resulted_hours": 5.567236085348823
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Onset occurred while out running errands; pain continues at rest. No previous cardiac history known. Vitals reveal tachycardia."
+    },
+    {
+      "hours": 0.35591629202391,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Elevation. T wave: Normal."
+    },
+    {
+      "hours": 1.7008885334564587,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 117 ng/L."
+    },
+    {
+      "hours": 2.8568352444659255,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 340.9 ng/L."
+    },
+    {
+      "hours": 5.657236085348823,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 656.7 ng/L."
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "name": "Rhea Verma",
+  "age": 73,
+  "sex": "female",
+  "hospital_num": 1,
+  "complaint_text": "Burning chest discomfort and upper abdominal fullness that started after an evening meal, suggesting reflux.",
+  "admission_reason": "Heartburn",
+  "comorbidities": [],
+  "triage_note": "73-year-old patient. Burning chest discomfort and upper abdominal fullness that started after an evening meal, suggesting reflux. Symptoms began after dinner; exam shows no focal chest wall tenderness; early GI workup planned with delayed lab results; uncertainty remains pending.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 80.0,
+      "sbp": 118.0,
+      "dbp": 72.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 0.8911510838382009,
+      "hr": 82.0,
+      "sbp": 127.0,
+      "dbp": 69.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.6
+    },
+    {
+      "hours": 3.5838165654749394,
+      "hr": 76.0,
+      "sbp": 124.0,
+      "dbp": 69.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.09985914476835996,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.6920087199334315,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 80.0,
+      "collected_hours": 0.6383128308802178,
+      "resulted_hours": 1.4431204139057
+    },
+    {
+      "test_name": "urea",
+      "value": 10.5,
+      "collected_hours": 0.6383128308802178,
+      "resulted_hours": 1.1844705266521096
+    },
+    {
+      "test_name": "glucose",
+      "value": 9.5,
+      "collected_hours": 0.6383128308802178,
+      "resulted_hours": 1.4667006049158924
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.1,
+      "collected_hours": 0.6383128308802178,
+      "resulted_hours": 1.315578498705087
+    },
+    {
+      "test_name": "sodium",
+      "value": 141.5,
+      "collected_hours": 0.6383128308802178,
+      "resulted_hours": 1.0343639340473096
+    },
+    {
+      "test_name": "wbc",
+      "value": 6.5,
+      "collected_hours": 0.6383128308802178,
+      "resulted_hours": 0.967807446173117
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 125.0,
+      "collected_hours": 0.6383128308802178,
+      "resulted_hours": 1.134162787790168
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 3.3,
+      "collected_hours": 0.6383128308802178,
+      "resulted_hours": 1.298749144034534
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 9.2,
+      "collected_hours": 2.611678082747353,
+      "resulted_hours": 3.5059104027056827
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.21985914476835994,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms began after dinner; exam shows no focal chest wall tenderness; early GI workup planned with delayed lab results; uncertainty remains pending."
+    },
+    {
+      "hours": 1.388749144034534,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 3.3 ng/L."
+    },
+    {
+      "hours": 3.5959104027056825,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 9.2 ng/L."
+    }
+  ]
+}

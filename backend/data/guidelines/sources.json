@@ -1,0 +1,112 @@
+{
+  "ccs-acs-secondary-prevention-pathway.pdf": {
+    "title": "CCS Post-ACS Secondary Prevention Pathway",
+    "purpose": "treatment_followup",
+    "jurisdiction": "Canada",
+    "url": "https://ccs.ca/guidelines/ccs-secondary-prevention-pathway/"
+  },
+  "ccs-secondary-prevention-pathway.md": {
+    "title": "CCS Post-ACS Secondary Prevention Pathway overview",
+    "purpose": "treatment_followup",
+    "jurisdiction": "Canada"
+  },
+  "ccs-spp-family-physicians-overview.pdf": {
+    "title": "CCS Pathway overview for family physicians",
+    "purpose": "treatment_followup",
+    "jurisdiction": "Canada",
+    "url": "https://ccs.ca/guidelines/ccs-secondary-prevention-pathway/"
+  },
+  "ccs-ami-classification.md": {
+    "title": "CCS Classification of Acute Myocardial Infarction",
+    "purpose": "acute_assessment",
+    "jurisdiction": "Canada"
+  },
+  "ccs-caic-2019-stemi-focused-update.pdf": {
+    "title": "CCS/CAIC STEMI focused update",
+    "purpose": "treatment_followup",
+    "jurisdiction": "Canada",
+    "year": 2019
+  },
+  "cjc-2023-antiplatelet-focused-update.md": {
+    "title": "CCS/CAIC antiplatelet focused update abstract",
+    "purpose": "treatment_followup",
+    "jurisdiction": "Canada",
+    "year": 2023
+  },
+  "acc-2022-ed-chest-pain.pdf": {
+    "title": "ACC Emergency Department Chest Pain Decision Pathway",
+    "purpose": "acute_assessment",
+    "jurisdiction": "United States",
+    "year": 2022,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10691881/"
+  },
+  "acc-aha-2025-acs.pdf": {
+    "title": "ACC/AHA Multisociety Acute Coronary Syndromes Guideline",
+    "purpose": "treatment_followup",
+    "jurisdiction": "United States",
+    "year": 2025,
+    "url": "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001309"
+  },
+  "universal-definition-mi-2026.pdf": {
+    "title": "Fifth Universal Definition of Myocardial Infarction",
+    "purpose": "acute_assessment",
+    "jurisdiction": "International",
+    "year": 2026,
+    "url": "https://www.jacc.org/doi/full/10.1016/j.jacc.2026.07.025"
+  },
+  "aha-acc-2021-chest-pain.pdf": {
+    "title": "AHA/ACC Multisociety Chest Pain Guideline",
+    "purpose": "acute_assessment",
+    "jurisdiction": "United States",
+    "year": 2021,
+    "url": "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001029"
+  },
+  "ontario-2016-coronary-artery-disease-handbook.pdf": {
+    "title": "Ontario Clinical Handbook for Coronary Artery Disease",
+    "purpose": "acute_assessment",
+    "jurisdiction": "Canada",
+    "year": 2016,
+    "url": "https://www.ontario.ca/files/2023-12/moh-qbp-clinical-handbook-coronary-artery-disease-en-2023-12-11.pdf"
+  },
+  "ccs-2021-dyslipidemia.pdf": {
+    "title": "CCS Dyslipidemia Guidelines",
+    "purpose": "risk_factor_evidence",
+    "jurisdiction": "Canada",
+    "year": 2021,
+    "url": "https://ccs.ca/guideline/2021-lipids/"
+  },
+  "hypertension-canada-2025.pdf": {
+    "title": "Hypertension Canada Guideline for Adults in Primary Care",
+    "purpose": "risk_factor_evidence",
+    "jurisdiction": "Canada",
+    "year": 2025,
+    "url": "https://hypertension.ca/wp-content/uploads/2025/05/Hypertension-guideline.pdf"
+  },
+  "diabetes-canada-2024.pdf": {
+    "title": "Diabetes Canada Pharmacologic Glycemic Management 2024 Update",
+    "purpose": "risk_factor_evidence",
+    "jurisdiction": "Canada",
+    "year": 2024,
+    "url": "https://www.diabetes.ca/for-professionals/full-guidelines/chapter-13-2024-update"
+  },
+  "diabetes-canada-cardiovascular-protection.md": {
+    "title": "Diabetes Canada Cardiovascular Protection",
+    "purpose": "risk_factor_evidence",
+    "jurisdiction": "Canada",
+    "url": "https://www.diabetes.ca/for-professionals/full-guidelines/chapter-23"
+  },
+  "kdigo-2024-ckd-executive-summary.pdf": {
+    "title": "KDIGO CKD Guideline Executive Summary",
+    "purpose": "risk_factor_evidence",
+    "jurisdiction": "International",
+    "year": 2024,
+    "url": "https://kdigo.org/guidelines/ckd-evaluation-and-management/kdigo-2024-ckd-guideline-executive-summary/"
+  },
+  "c-change-2022.md": {
+    "title": "Canadian C-CHANGE Cardiovascular Prevention Guidelines",
+    "purpose": "risk_factor_evidence",
+    "jurisdiction": "Canada",
+    "year": 2022,
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9828999/"
+  }
+}

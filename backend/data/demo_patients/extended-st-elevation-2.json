@@ -1,0 +1,215 @@
+{
+  "name": "Nadia Bexley",
+  "age": 81,
+  "sex": "female",
+  "hospital_num": 3,
+  "complaint_text": "Onset of chest discomfort at the end of a work shift; pressure-like pain radiating to the left arm, accompanied by sweating and mild nausea.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [],
+  "triage_note": "81-year-old patient. Onset of chest discomfort at the end of a work shift; pressure-like pain radiating to the left arm, accompanied by sweating and mild nausea. Initial ECG shows ST elevation in leads V1–V4. Cardiac enzymes including troponin have been drawn. No prior similar episodes reported.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 95.0,
+      "sbp": 155.0,
+      "dbp": 75.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 0.9713535446705726,
+      "hr": 94.0,
+      "sbp": 157.0,
+      "dbp": 75.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 2.696213312921384,
+      "hr": 91.0,
+      "sbp": 153.0,
+      "dbp": 73.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.6
+    },
+    {
+      "hours": 4.112930037171307,
+      "hr": 87.0,
+      "sbp": 164.0,
+      "dbp": 72.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.08784247951582332,
+      "rhythm": "Normal sinus",
+      "st_segment": "Elevation",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "Inferior",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 3.0590426159389326,
+      "rhythm": "Normal sinus",
+      "st_segment": "Elevation",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "Inferior",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 110.0,
+      "collected_hours": 0.25522722758369243,
+      "resulted_hours": 0.5640968171876439
+    },
+    {
+      "test_name": "urea",
+      "value": 7.6,
+      "collected_hours": 0.25522722758369243,
+      "resulted_hours": 0.7047714783067225
+    },
+    {
+      "test_name": "glucose",
+      "value": 14.2,
+      "collected_hours": 0.25522722758369243,
+      "resulted_hours": 0.799175829346715
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.1,
+      "collected_hours": 0.25522722758369243,
+      "resulted_hours": 0.6264451630298578
+    },
+    {
+      "test_name": "sodium",
+      "value": 138.4,
+      "collected_hours": 0.25522722758369243,
+      "resulted_hours": 0.6905199317074289
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.5,
+      "collected_hours": 0.25522722758369243,
+      "resulted_hours": 1.040122737870708
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 120.0,
+      "collected_hours": 0.25522722758369243,
+      "resulted_hours": 1.1018741136037489
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 49.7,
+      "collected_hours": 0.25522722758369243,
+      "resulted_hours": 0.8263327897864171
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 135.4,
+      "collected_hours": 1.8749659123162532,
+      "resulted_hours": 2.7610546655148553
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 309.8,
+      "collected_hours": 4.814824971030221,
+      "resulted_hours": 5.373356825195924
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.2078424795158233,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Elevation. T wave: Normal."
+    },
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Initial ECG shows ST elevation in leads V1–V4. Cardiac enzymes including troponin have been drawn. No prior similar episodes reported."
+    },
+    {
+      "hours": 0.9163327897864171,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 49.7 ng/L."
+    },
+    {
+      "hours": 2.851054665514855,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 135.4 ng/L."
+    },
+    {
+      "hours": 5.463356825195924,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 309.8 ng/L."
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "name": "Rhea Bexley",
+  "age": 56,
+  "sex": "female",
+  "hospital_num": 5,
+  "complaint_text": "Dyspnea and wheeze worsening after a work shift, with increased sputum and a feeling of air trapping.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [
+    "Chronic pulmonary disease, including COPD"
+  ],
+  "triage_note": "56-year-old patient. Dyspnea and wheeze worsening after a work shift, with increased sputum and a feeling of air trapping. Known COPD patient; initial presentation raised concern for cardiac ischemia, but ECG was non-ischemic and a chest X-ray is planned to assess for alternative causes like pneumonia. Documented history: Chronic pulmonary disease, including COPD.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 108.0,
+      "sbp": 118.0,
+      "dbp": 72.0,
+      "respiratory_rate": 26.0,
+      "temperature": 38.1
+    },
+    {
+      "hours": 1.0611754481102162,
+      "hr": 107.0,
+      "sbp": 127.0,
+      "dbp": 76.0,
+      "respiratory_rate": 26.0,
+      "temperature": 38.0
+    },
+    {
+      "hours": 2.530484925574427,
+      "hr": 87.0,
+      "sbp": 114.0,
+      "dbp": 75.0,
+      "respiratory_rate": 26.0,
+      "temperature": 37.8
+    },
+    {
+      "hours": 3.5973180150883577,
+      "hr": 87.0,
+      "sbp": 124.0,
+      "dbp": 75.0,
+      "respiratory_rate": 26.0,
+      "temperature": 37.6
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2562354102929264,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 3.063253578754689,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 110.0,
+      "collected_hours": 0.44154242367670415,
+      "resulted_hours": 0.9075234312435563
+    },
+    {
+      "test_name": "urea",
+      "value": 9.5,
+      "collected_hours": 0.44154242367670415,
+      "resulted_hours": 1.3229329064280195
+    },
+    {
+      "test_name": "glucose",
+      "value": 9.2,
+      "collected_hours": 0.44154242367670415,
+      "resulted_hours": 1.3186794308246137
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.8,
+      "collected_hours": 0.44154242367670415,
+      "resulted_hours": 0.9928999803622862
+    },
+    {
+      "test_name": "sodium",
+      "value": 134.9,
+      "collected_hours": 0.44154242367670415,
+      "resulted_hours": 1.178339068966169
+    },
+    {
+      "test_name": "wbc",
+      "value": 14.0,
+      "collected_hours": 0.44154242367670415,
+      "resulted_hours": 0.9142026922119583
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 128.0,
+      "collected_hours": 0.44154242367670415,
+      "resulted_hours": 1.2609495119825427
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 5.3,
+      "collected_hours": 0.44154242367670415,
+      "resulted_hours": 1.0324262370442963
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 10.0,
+      "collected_hours": 2.6386109997207323,
+      "resulted_hours": 3.354593963538542
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "X-ray",
+      "hours": 0.43360570511747587
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Known COPD patient; initial presentation raised concern for cardiac ischemia, but ECG was non-ischemic and a chest X-ray is planned to assess for alternative causes like pneumonia."
+    },
+    {
+      "hours": 0.3762354102929264,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.1224262370442963,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 5.3 ng/L."
+    },
+    {
+      "hours": 3.4445939635385416,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 10 ng/L."
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "name": "Kavya Morin",
+  "age": 71,
+  "sex": "female",
+  "hospital_num": 4,
+  "complaint_text": "Localized leg swelling and tenderness after a recent fall.",
+  "admission_reason": "Leg swelling",
+  "comorbidities": [],
+  "triage_note": "71-year-old patient. Localized leg swelling and tenderness after a recent fall. Fall happened after the evening meal while walking, with a clear mechanical twist; swelling noticed on the way home. No systemic symptoms.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 84.0,
+      "sbp": 122.0,
+      "dbp": 80.0,
+      "respiratory_rate": 16.0,
+      "temperature": 37.2
+    },
+    {
+      "hours": 0.9118943832906244,
+      "hr": 81.0,
+      "sbp": 121.0,
+      "dbp": 84.0,
+      "respiratory_rate": 16.0,
+      "temperature": 37.1
+    },
+    {
+      "hours": 2.0513935491778166,
+      "hr": 87.0,
+      "sbp": 125.0,
+      "dbp": 82.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 3.567857958418481,
+      "hr": 87.0,
+      "sbp": 118.0,
+      "dbp": 77.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.8
+    }
+  ],
+  "ecgs": [],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 95.0,
+      "collected_hours": 0.3470831787440925,
+      "resulted_hours": 0.8664719968327637
+    },
+    {
+      "test_name": "urea",
+      "value": 6.0,
+      "collected_hours": 0.3470831787440925,
+      "resulted_hours": 0.7434742840368893
+    },
+    {
+      "test_name": "glucose",
+      "value": 10.3,
+      "collected_hours": 0.3470831787440925,
+      "resulted_hours": 0.6674295758831545
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.9,
+      "collected_hours": 0.3470831787440925,
+      "resulted_hours": 1.1502351565252793
+    },
+    {
+      "test_name": "sodium",
+      "value": 132.6,
+      "collected_hours": 0.3470831787440925,
+      "resulted_hours": 1.2453473630931735
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.0,
+      "collected_hours": 0.3470831787440925,
+      "resulted_hours": 0.9143196944589256
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 125.0,
+      "collected_hours": 0.3470831787440925,
+      "resulted_hours": 0.9430399123025326
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "X-ray",
+      "hours": 0.9126882438225901
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Fall happened after the evening meal while walking, with a clear mechanical twist; swelling noticed on the way home. No systemic symptoms."
+    },
+    {
+      "hours": 0.9564719968327636,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 95 umol/L."
+    },
+    {
+      "hours": 1.0043196944589257,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 7 10^9/L."
+    }
+  ]
+}

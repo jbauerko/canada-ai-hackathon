@@ -1,0 +1,180 @@
+{
+  "name": "Yuna Bexley",
+  "age": 48,
+  "sex": "female",
+  "hospital_num": 4,
+  "complaint_text": "A 48-year-old female presents with substernal chest discomfort that began during a family visit two hours ago, described as pressure-like, reproduced by exertion, and relieved by rest.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [],
+  "triage_note": "48-year-old female presents with chest discomfort that started during a family visit two hours ago. She describes the pain as pressure-like, radiating to the left arm, reproduced by exertion, and relieved by rest. She reports a 10-year history of hypertension treated with lisinopril, denies any diabetes, and has never smoked. She denies hyperlipidemia, family history of coronary artery disease, prior myocardial infarction, and obesity. She denies regular alcohol consumption, and there is no known chronic kidney disease.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": "has never smoked."
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": "denies any diabetes"
+    },
+    {
+      "key": "hypertension",
+      "present": true,
+      "value": "She reports a 10-year history of hypertension",
+      "quote": "She reports a 10-year history of hypertension"
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": "denies hyperlipidemia"
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": "family history of coronary artery disease"
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": "prior myocardial infarction"
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": "obesity."
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": "no known chronic kidney disease."
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": "She denies regular alcohol consumption"
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 82.0,
+      "sbp": 128.0,
+      "dbp": 80.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.5
+    },
+    {
+      "hours": 0.3,
+      "hr": 94.0,
+      "sbp": 138.0,
+      "dbp": 84.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.6
+    },
+    {
+      "hours": 0.6,
+      "hr": 78.0,
+      "sbp": 130.0,
+      "dbp": 82.0,
+      "respiratory_rate": 14.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 85.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "urea",
+      "value": 5.5,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "glucose",
+      "value": 5.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.2,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "sodium",
+      "value": 138.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.5,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 150.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 8.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 6.0,
+      "collected_hours": 1.5,
+      "resulted_hours": 2.5
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.4,
+      "type": "visit",
+      "title": "Initial assessment",
+      "content": "Patient assessed at 0.4 hours; vitals stable and ECG from 0.2 hours shows normal sinus rhythm without acute changes. Plan for serial troponin monitoring and continued observation."
+    },
+    {
+      "hours": 2.6,
+      "type": "lab",
+      "title": "Laboratory review",
+      "content": "All laboratory results reviewed at 2.6 hours: admission panel drawn at 0.8 h resulted at 1.3 h (creatinine 1.1, urea 5.5, glucose 98, potassium 4.2, sodium 138, wbc 7.5, haemoglobin 13.5) – normal. First troponin drawn at 0.5 h resulted at 1.0 h at 8 ng/L; repeat troponin at 1.5 h resulted at 2.5 h at 6 ng/L. No evidence of myocardial injury."
+    },
+    {
+      "hours": 3.0,
+      "type": "diagnostic",
+      "title": "Final assessment",
+      "content": "Given negative serial troponins and unchanged ECG, the presentation is most consistent with non‑cardiac chest discomfort, likely musculoskeletal. No acute myocardial infarction. Recommend outpatient cardiology follow‑up and avoidance of strenuous activity for 48 hours."
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "name": "Michael O'Connor",
+  "age": 58,
+  "sex": "male",
+  "hospital_num": 1,
+  "complaint_text": "Crushing central chest pressure radiating to the jaw and left arm, with sweating and nausea, started while shovelling snow two hours ago.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [],
+  "triage_note": "58-year-old male presents with crushing central chest pressure radiating to the jaw and left arm, accompanied by sweating and nausea, which began while shovelling snow two hours ago. He is a current smoker, has treated hypertension, and has high cholesterol. He reports that his father suffered a myocardial infarction at age 54. He is currently on lisinopril for hypertension and atorvastatin for hyperlipidemia. He was given aspirin 324 mg and sublingual nitroglycerin for chest pain. He will be evaluated for possible acute coronary syndrome with urgent ECG and troponin measurement.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": true,
+      "value": "current smoker",
+      "quote": "He is a current smoker"
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": true,
+      "value": "treated hypertension",
+      "quote": "has treated hypertension"
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": true,
+      "value": "high cholesterol",
+      "quote": "has high cholesterol"
+    },
+    {
+      "key": "family_history_cad",
+      "present": true,
+      "value": "father had MI at 54",
+      "quote": "his father suffered a myocardial infarction at age 54"
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 88.0,
+      "sbp": 150.0,
+      "dbp": 90.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 0.25,
+      "hr": 102.0,
+      "sbp": 140.0,
+      "dbp": 85.0,
+      "respiratory_rate": 24.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 0.5,
+      "hr": 95.0,
+      "sbp": 130.0,
+      "dbp": 80.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.8
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2,
+      "rhythm": "Normal sinus",
+      "st_segment": "Elevation",
+      "t_wave": "Inverted",
+      "q_wave": "Normal",
+      "affected_region": "Inferior",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 120.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "urea",
+      "value": 5.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "glucose",
+      "value": 30.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "wbc",
+      "value": 12.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 145.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 30.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 45.0,
+      "collected_hours": 1.8,
+      "resulted_hours": 2.3
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 80.0,
+      "collected_hours": 2.8,
+      "resulted_hours": 3.3
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "Echocardiography",
+      "hours": 3.0
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial Assessment",
+      "content": "Patient remains with ongoing chest pressure; triage vitals show tachycardia and mild hypotension. ECG performed at 0.2h shows inferior ST elevation. Plan to obtain troponin and complete admission panel."
+    },
+    {
+      "hours": 0.25,
+      "type": "diagnostic",
+      "title": "ECG Interpretation",
+      "content": "ECG at 0.2h: Normal sinus rhythm, inferior ST elevation, inverted T waves, no pathological Q waves. Consistent with acute inferior myocardial infarction."
+    },
+    {
+      "hours": 1.3,
+      "type": "lab",
+      "title": "Laboratory Results",
+      "content": "Admission panel drawn at 0.8h returned at 1.3h: creatinine 120, urea 5, glucose 30, potassium 4, sodium 140, wbc 12, haemoglobin 145. High-sensitivity troponin I is 30 ng/L (above upper reference limit 26)."
+    },
+    {
+      "hours": 2.5,
+      "type": "lab",
+      "title": "Repeat Troponin",
+      "content": "Second troponin drawn at 1.8h returned at 2.3h showing 45 ng/L, rising from baseline."
+    },
+    {
+      "hours": 3.5,
+      "type": "visit",
+      "title": "Cath Lab Activation Plan",
+      "content": "After review of ECG, troponin kinetics (now 80 ng/L at 3.3h), and echocardiography ordered at 3.0h, decision made to activate cardiac catheterization lab for emergent PCI."
+    }
+  ]
+}

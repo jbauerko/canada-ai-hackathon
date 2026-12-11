@@ -1,0 +1,183 @@
+{
+  "name": "Tessa Bexley",
+  "age": 83,
+  "sex": "female",
+  "hospital_num": 3,
+  "complaint_text": "An 83-year-old female presents with fever and generalized weakness that began two days ago while gardening.",
+  "admission_reason": "Feeling feverish",
+  "comorbidities": [
+    "Chronic pulmonary disease, including COPD",
+    "Dementia",
+    "Cerebrovascular disease"
+  ],
+  "triage_note": "83-year-old female presents with fever and generalized weakness that started two days ago while gardening. She reports a dry cough and mild shortness of breath. Medical history includes chronic COPD, dementia, and prior stroke. She is on inhaled albuterol, donepezil, and aspirin. No known drug allergies. Blood pressure is normal and she appears comfortable.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 92.0,
+      "sbp": 130.0,
+      "dbp": 80.0,
+      "respiratory_rate": 18.0,
+      "temperature": 38.5
+    },
+    {
+      "hours": 0.5,
+      "hr": 96.0,
+      "sbp": 125.0,
+      "dbp": 78.0,
+      "respiratory_rate": 20.0,
+      "temperature": 38.2
+    },
+    {
+      "hours": 1.0,
+      "hr": 94.0,
+      "sbp": 128.0,
+      "dbp": 79.0,
+      "respiratory_rate": 19.0,
+      "temperature": 37.8
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 80.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 0.9
+    },
+    {
+      "test_name": "urea",
+      "value": 5.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 0.9
+    },
+    {
+      "test_name": "glucose",
+      "value": 6.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 0.9
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 0.9
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 0.9
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 0.9
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 115.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 0.9
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "X-ray",
+      "hours": 1.4
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.3,
+      "type": "visit",
+      "title": "Initial assessment",
+      "content": "Patient assessed at 0.3h; vitals confirm fever (38.5°C) and mild tachycardia. Empiric oral antibiotics started for suspected infection. Plan includes repeat vitals and monitoring."
+    },
+    {
+      "hours": 0.4,
+      "type": "diagnostic",
+      "title": "ECG interpretation",
+      "content": "ECG performed at 0.2h reviewed at 0.4h. Findings: normal sinus rhythm, normal ST segments, normal T waves, no pathological Q waves. No conduction abnormalities. No acute ischemic changes noted."
+    },
+    {
+      "hours": 1.0,
+      "type": "lab",
+      "title": "Laboratory results review",
+      "content": "Labs drawn at 0.5h returned at 0.9h. Results: creatinine 80, urea 5, glucose 6, potassium 4, sodium 140, WBC 8, haemoglobin 115. No significant abnormalities; continue current management."
+    },
+    {
+      "hours": 1.5,
+      "type": "visit",
+      "title": "Progress and plan",
+      "content": "At 1.5h, patient remains afebrile with improving vitals. Chest X-ray performed at 1.4h to assess for pneumonia; results pending. Continue antibiotics, monitor, and discharge planning for home with caregiver support."
+    }
+  ]
+}

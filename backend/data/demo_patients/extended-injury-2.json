@@ -1,0 +1,163 @@
+{
+  "name": "Dalia Ainsley",
+  "age": 85,
+  "sex": "female",
+  "hospital_num": 1,
+  "complaint_text": "Musculoskeletal pain and swelling in the leg following a fall at the end of a work shift, with a clear mechanical cause.",
+  "admission_reason": "Leg swelling",
+  "comorbidities": [],
+  "triage_note": "85-year-old patient. Musculoskeletal pain and swelling in the leg following a fall at the end of a work shift, with a clear mechanical cause. The fall occurred at the end of a work shift with a clear mechanical explanation. No cardiac testing is planned. Imaging such as X-ray is appropriate for the injury, and vitals may be repeated if needed along with a repeat ECG.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 80.0,
+      "sbp": 110.0,
+      "dbp": 70.0,
+      "respiratory_rate": 18.0,
+      "temperature": 37.0
+    },
+    {
+      "hours": 0.8682822816209018,
+      "hr": 80.0,
+      "sbp": 112.0,
+      "dbp": 74.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 4.115380985332802,
+      "hr": 78.0,
+      "sbp": 115.0,
+      "dbp": 70.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.7
+    }
+  ],
+  "ecgs": [],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 100.0,
+      "collected_hours": 0.7242940777531665,
+      "resulted_hours": 1.2849105651819617
+    },
+    {
+      "test_name": "urea",
+      "value": 6.6,
+      "collected_hours": 0.7242940777531665,
+      "resulted_hours": 1.5389471006615434
+    },
+    {
+      "test_name": "glucose",
+      "value": 4.7,
+      "collected_hours": 0.7242940777531665,
+      "resulted_hours": 1.126344967894211
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.7,
+      "collected_hours": 0.7242940777531665,
+      "resulted_hours": 1.2110451490425598
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.0,
+      "collected_hours": 0.7242940777531665,
+      "resulted_hours": 1.177616249624299
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.0,
+      "collected_hours": 0.7242940777531665,
+      "resulted_hours": 1.102818846062035
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 125.0,
+      "collected_hours": 0.7242940777531665,
+      "resulted_hours": 1.0909533684723687
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "X-ray",
+      "hours": 0.8425436560124953
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "The fall occurred at the end of a work shift with a clear mechanical explanation. No cardiac testing is planned. Imaging such as X-ray is appropriate for the injury, and vitals may be repeated if needed along with a repeat ECG."
+    },
+    {
+      "hours": 1.192818846062035,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 7 10^9/L."
+    },
+    {
+      "hours": 1.3749105651819618,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 100 umol/L."
+    }
+  ]
+}

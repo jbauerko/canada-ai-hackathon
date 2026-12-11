@@ -1,0 +1,195 @@
+{
+  "name": "Hugo Arden",
+  "age": 79,
+  "sex": "male",
+  "hospital_num": 4,
+  "complaint_text": "Episode of near syncope with lightheadedness and weakness after evening meal, feeling dizzy on the way home.",
+  "admission_reason": "Lightheadedness",
+  "comorbidities": [],
+  "triage_note": "79-year-old patient. Episode of near syncope with lightheadedness and weakness after evening meal, feeling dizzy on the way home. Possible dehydration or medication effect; observed drop in blood pressure and rise in heart rate at triage compared to baseline.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 104.0,
+      "sbp": 98.0,
+      "dbp": 62.0,
+      "respiratory_rate": 20.0,
+      "temperature": 37.0
+    },
+    {
+      "hours": 0.9466058282190826,
+      "hr": 108.0,
+      "sbp": 105.0,
+      "dbp": 60.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 4.2286704058208695,
+      "hr": 91.0,
+      "sbp": 97.0,
+      "dbp": 62.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.7
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.12831465743035783,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.4451054466964415,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 118.0,
+      "collected_hours": 0.3582636096217028,
+      "resulted_hours": 0.8178481503662103
+    },
+    {
+      "test_name": "urea",
+      "value": 10.3,
+      "collected_hours": 0.3582636096217028,
+      "resulted_hours": 0.7966548291091169
+    },
+    {
+      "test_name": "glucose",
+      "value": 13.1,
+      "collected_hours": 0.3582636096217028,
+      "resulted_hours": 0.8519726155552765
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.6,
+      "collected_hours": 0.3582636096217028,
+      "resulted_hours": 0.9544852617063371
+    },
+    {
+      "test_name": "sodium",
+      "value": 130.0,
+      "collected_hours": 0.3582636096217028,
+      "resulted_hours": 0.8623393748730545
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.0,
+      "collected_hours": 0.3582636096217028,
+      "resulted_hours": 1.1253068788993974
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 145.0,
+      "collected_hours": 0.3582636096217028,
+      "resulted_hours": 0.8227679246457236
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 2.8,
+      "collected_hours": 0.3582636096217028,
+      "resulted_hours": 1.1230738190472414
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 18.0,
+      "collected_hours": 2.450639526892327,
+      "resulted_hours": 3.3832745637784
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.24831465743035783,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Possible dehydration or medication effect; observed drop in blood pressure and rise in heart rate at triage compared to baseline."
+    },
+    {
+      "hours": 1.2130738190472414,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 2.8 ng/L."
+    },
+    {
+      "hours": 3.4732745637784,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 18 ng/L."
+    }
+  ]
+}

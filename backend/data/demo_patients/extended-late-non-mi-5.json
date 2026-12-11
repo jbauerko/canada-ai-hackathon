@@ -1,0 +1,186 @@
+{
+  "name": "Owen Morin",
+  "age": 49,
+  "sex": "male",
+  "hospital_num": 4,
+  "complaint_text": "New chest discomfort noticed by family during a visit, with possible underlying cause still unknown.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [],
+  "triage_note": "49-year-old patient. New chest discomfort noticed by family during a visit, with possible underlying cause still unknown. Patient appears stable initially; early bloodwork planned to evaluate symptoms, with reassessment later after results.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 88.0,
+      "sbp": 125.0,
+      "dbp": 82.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 1.043234307693874,
+      "hr": 85.0,
+      "sbp": 129.0,
+      "dbp": 81.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 3.7934586140750524,
+      "hr": 84.0,
+      "sbp": 126.0,
+      "dbp": 87.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.6
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.17074870095100686,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 95.0,
+      "collected_hours": 0.7790847151936461,
+      "resulted_hours": 1.2779581686202093
+    },
+    {
+      "test_name": "urea",
+      "value": 4.1,
+      "collected_hours": 0.7790847151936461,
+      "resulted_hours": 1.601045604085614
+    },
+    {
+      "test_name": "glucose",
+      "value": 12.3,
+      "collected_hours": 0.7790847151936461,
+      "resulted_hours": 1.1718311098439749
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.5,
+      "collected_hours": 0.7790847151936461,
+      "resulted_hours": 1.5596363463741016
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.0,
+      "collected_hours": 0.7790847151936461,
+      "resulted_hours": 1.2292207570387936
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.0,
+      "collected_hours": 0.7790847151936461,
+      "resulted_hours": 1.4519742707500831
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 138.0,
+      "collected_hours": 0.7790847151936461,
+      "resulted_hours": 1.098907522496095
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 128.6,
+      "collected_hours": 0.7790847151936461,
+      "resulted_hours": 1.4054488314318827
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 130.7,
+      "collected_hours": 2.2642607959948458,
+      "resulted_hours": 3.1750364158916753
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Patient appears stable initially; early bloodwork planned to evaluate symptoms, with reassessment later after results."
+    },
+    {
+      "hours": 0.29074870095100686,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.4954488314318828,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 128.6 ng/L."
+    },
+    {
+      "hours": 3.265036415891675,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 130.7 ng/L."
+    }
+  ]
+}

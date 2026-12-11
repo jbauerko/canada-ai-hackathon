@@ -1,0 +1,218 @@
+{
+  "name": "Marcus L. Whitaker",
+  "age": 64,
+  "sex": "male",
+  "hospital_num": 5,
+  "complaint_text": "64-year-old male presents with constant substernal chest pressure for 90 minutes, radiating to the left jaw and associated with mild dyspnea.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [],
+  "triage_note": "64-year-old male presents with substernal chest pressure that started three days ago on exertion and has become constant for the past 90 minutes. He describes the pressure as an ache radiating to his left jaw and associated with mild dyspnea. He reports being overweight with a BMI of 32 and is on atorvastatin 40 mg daily for hyperlipidemia. He denies any history of smoking and He denies any history of diabetes and He denies any history of hypertension and He denies any history of family history of coronary artery disease and He denies any history of prior myocardial infarction and He denies any history of chronic kidney disease and He denies any history of alcohol use. His vital signs are blood pressure 150/88 mmHg, heart rate 88 beats per minute, respiratory rate 18 breaths per minute, and temperature 36.8°C. He appears mildly diaphoretic but comfortable.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": "He denies any history of smoking"
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": "He denies any history of diabetes"
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": "He denies any history of hypertension"
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": true,
+      "value": null,
+      "quote": "atorvastatin 40 mg daily for hyperlipidemia"
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": "He denies any history of family history of coronary artery disease"
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": "He denies any history of prior myocardial infarction"
+    },
+    {
+      "key": "obesity",
+      "present": true,
+      "value": null,
+      "quote": "He reports being overweight with a BMI of 32"
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": "He denies any history of chronic kidney disease"
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": "He denies any history of alcohol use"
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 88.0,
+      "sbp": 150.0,
+      "dbp": 88.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 0.25,
+      "hr": 102.0,
+      "sbp": 160.0,
+      "dbp": 90.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 0.5,
+      "hr": 95.0,
+      "sbp": 155.0,
+      "dbp": 92.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.8
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 3.0,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Inverted",
+      "q_wave": "Normal",
+      "affected_region": "Anterior",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 95.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "urea",
+      "value": 5.5,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "glucose",
+      "value": 30.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.1,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "sodium",
+      "value": 138.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.4,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 145.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 15.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 45.0,
+      "collected_hours": 1.5,
+      "resulted_hours": 2.0
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 120.0,
+      "collected_hours": 2.5,
+      "resulted_hours": 3.0
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "Echocardiography",
+      "hours": 4.0
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial assessment",
+      "content": "Reviewed triage note and chest pain scenario. Initiated analgesic and ordered urgent ECG and admission labs. Plan for serial troponin measurement and cardiology consultation."
+    },
+    {
+      "hours": 0.3,
+      "type": "diagnostic",
+      "title": "ECG interpretation",
+      "content": "ECG at 0.2 hours shows normal sinus rhythm, normal ST segments, normal T waves, no pathologic Q waves. No acute ischemic changes identified."
+    },
+    {
+      "hours": 1.1,
+      "type": "lab",
+      "title": "Admission panel and first troponin",
+      "content": "Admission panel results: Creatinine 95, urea 5.5, glucose 30, potassium 4.1, sodium 138, WBC 8.4, haemoglobin 145. High-sensitivity troponin I measured 15 ng/L, below the 26 ng/L upper reference limit. All within normal limits."
+    },
+    {
+      "hours": 2.3,
+      "type": "lab",
+      "title": "Second troponin result",
+      "content": "Second troponin result: now 45 ng/L, exceeding the 26 ng/L threshold, indicating rising troponin. Repeat troponin will be drawn in one hour."
+    },
+    {
+      "hours": 3.5,
+      "type": "diagnostic",
+      "title": "Repeat ECG and third troponin",
+      "content": "ECG at 3.0 hours demonstrates anterior T-wave inversions, consistent with evolving anterior myocardial infarction. Third high-sensitivity troponin I now 120 ng/L, peak value exceeding 52 ng/L, confirming myocardial infarction. Notified cardiology team."
+    },
+    {
+      "hours": 4.5,
+      "type": "visit",
+      "title": "Management plan",
+      "content": "Patient started on aspirin, heparin infusion, and high-intensity statin. Echocardiography ordered to assess left ventricular function. Will proceed with antiplatelet therapy and consider reperfusion strategy."
+    }
+  ]
+}

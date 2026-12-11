@@ -1,0 +1,171 @@
+{
+  "name": "Felix Verma",
+  "age": 52,
+  "sex": "male",
+  "hospital_num": 1,
+  "complaint_text": "Left ankle pain and swelling after twisting while walking outdoors on an errand, with inability to bear full weight.",
+  "admission_reason": "Leg swelling",
+  "comorbidities": [],
+  "triage_note": "52-year-old patient. Left ankle pain and swelling after twisting while walking outdoors on an errand, with inability to bear full weight. Symptoms first noticed while out on an errand after the ankle gave way during a walk. The injury has a clear mechanical cause with no head impact. Family accompanied the patient to triage.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 88.0,
+      "sbp": 128.0,
+      "dbp": 82.0,
+      "respiratory_rate": 17.0,
+      "temperature": 37.2
+    },
+    {
+      "hours": 0.6036920265255066,
+      "hr": 92.0,
+      "sbp": 131.0,
+      "dbp": 80.0,
+      "respiratory_rate": 17.0,
+      "temperature": 37.1
+    },
+    {
+      "hours": 2.7496982394120257,
+      "hr": 90.0,
+      "sbp": 122.0,
+      "dbp": 84.0,
+      "respiratory_rate": 17.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 4.7230187461439135,
+      "hr": 90.0,
+      "sbp": 124.0,
+      "dbp": 83.0,
+      "respiratory_rate": 17.0,
+      "temperature": 36.8
+    }
+  ],
+  "ecgs": [],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 120.0,
+      "collected_hours": 0.2614843404644345,
+      "resulted_hours": 0.7672267123213774
+    },
+    {
+      "test_name": "urea",
+      "value": 7.4,
+      "collected_hours": 0.2614843404644345,
+      "resulted_hours": 0.7568144277071056
+    },
+    {
+      "test_name": "glucose",
+      "value": 7.6,
+      "collected_hours": 0.2614843404644345,
+      "resulted_hours": 1.0454052966758394
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.3,
+      "collected_hours": 0.2614843404644345,
+      "resulted_hours": 0.9521928627182255
+    },
+    {
+      "test_name": "sodium",
+      "value": 142.9,
+      "collected_hours": 0.2614843404644345,
+      "resulted_hours": 0.6933739380934225
+    },
+    {
+      "test_name": "wbc",
+      "value": 9.0,
+      "collected_hours": 0.2614843404644345,
+      "resulted_hours": 1.092473486266242
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 132.0,
+      "collected_hours": 0.2614843404644345,
+      "resulted_hours": 0.6796433636827562
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "X-ray",
+      "hours": 1.5721882233227316
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms first noticed while out on an errand after the ankle gave way during a walk. The injury has a clear mechanical cause with no head impact. Family accompanied the patient to triage."
+    },
+    {
+      "hours": 0.8572267123213774,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 120 umol/L."
+    },
+    {
+      "hours": 1.182473486266242,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 9 10^9/L."
+    }
+  ]
+}

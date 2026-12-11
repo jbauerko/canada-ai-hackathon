@@ -1,0 +1,209 @@
+{
+  "name": "Kenji Bexley",
+  "age": 54,
+  "sex": "male",
+  "hospital_num": 3,
+  "complaint_text": "The patient presents with chest discomfort of 2 hours duration, described as pressure-like and radiating to the left arm.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [
+    "Diabetes",
+    "Chronic kidney disease"
+  ],
+  "triage_note": "54-year-old male presents with chest discomfort of 2 hours duration, described as pressure-like and radiating to the left arm. He reports waking up with the pain this morning and denies any recent dyspnea or nausea. Past medical history includes type 2 diabetes and chronic kidney disease stage 3; he also has a 20-pack-year smoking history and drinks alcohol socially. He also has hypertension controlled with lisinopril and hyperlipidemia treated with atorvastatin; family history is positive for premature coronary artery disease in his father. He denies prior myocardial infarction, obesity, and no known drug allergies.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": true,
+      "value": "20-pack-year smoking history",
+      "quote": "20-pack-year smoking history"
+    },
+    {
+      "key": "diabetes",
+      "present": true,
+      "value": "type 2 diabetes",
+      "quote": "type 2 diabetes"
+    },
+    {
+      "key": "hypertension",
+      "present": true,
+      "value": "hypertension controlled with lisinopril",
+      "quote": "hypertension controlled with lisinopril"
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": true,
+      "value": "hyperlipidemia treated with atorvastatin",
+      "quote": "hyperlipidemia treated with atorvastatin"
+    },
+    {
+      "key": "family_history_cad",
+      "present": true,
+      "value": "family history is positive for premature coronary artery disease in his father",
+      "quote": "family history is positive for premature coronary artery disease in his father"
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": "denies prior myocardial infarction"
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": "denies prior myocardial infarction, obesity"
+    },
+    {
+      "key": "ckd",
+      "present": true,
+      "value": "chronic kidney disease stage 3",
+      "quote": "chronic kidney disease stage 3"
+    },
+    {
+      "key": "alcohol_use",
+      "present": true,
+      "value": "drinks alcohol socially",
+      "quote": "drinks alcohol socially"
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 92.0,
+      "sbp": 150.0,
+      "dbp": 90.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 0.3,
+      "hr": 98.0,
+      "sbp": 145.0,
+      "dbp": 88.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 0.6,
+      "hr": 105.0,
+      "sbp": 140.0,
+      "dbp": 85.0,
+      "respiratory_rate": 22.0,
+      "temperature": 37.0
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.5,
+      "rhythm": "Sinus tachycardia",
+      "st_segment": "Depression",
+      "t_wave": "Inverted",
+      "q_wave": "Normal",
+      "affected_region": "Anterior",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 120.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.5
+    },
+    {
+      "test_name": "urea",
+      "value": 7.5,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.5
+    },
+    {
+      "test_name": "glucose",
+      "value": 30.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.5
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.2,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.5
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.5
+    },
+    {
+      "test_name": "wbc",
+      "value": 9.5,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.5
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 150.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.5
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 15.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 30.0,
+      "collected_hours": 1.5,
+      "resulted_hours": 2.5
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 55.0,
+      "collected_hours": 3.0,
+      "resulted_hours": 4.0
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "X-ray",
+      "hours": 2.0
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial assessment",
+      "content": "Patient is a 54-year-old male with 2-hour pressure-like chest discomfort radiating to the left arm. Vitals at arrival: HR 92, BP 150/90, RR 18, temperature 36.8. Plan to obtain ECG and urgent bloodwork."
+    },
+    {
+      "hours": 1.5,
+      "type": "lab",
+      "title": "Troponin result review",
+      "content": "First troponin result returned at 1.0h: 15 ng/L (below upper reference limit 26). Ongoing chest pain suggests possible early MI; repeat troponin ordered."
+    },
+    {
+      "hours": 3.0,
+      "type": "diagnostic",
+      "title": "ECG #2 interpretation",
+      "content": "ECG performed at 2.5h shows sinus tachycardia, ST depression in anterior leads, and T wave inversion in V2–V4, consistent with evolving anterior myocardial infarction."
+    },
+    {
+      "hours": 5.5,
+      "type": "visit",
+      "title": "Final assessment and disposition",
+      "content": "Troponin series: 15 ng/L at 1.0h, 30 ng/L at 2.5h, 55 ng/L at 4.0h. Rising values with dynamic ECG changes confirm acute MI. Patient meets STEMI-equivalent criteria; will be transferred for emergent PCI."
+    }
+  ]
+}

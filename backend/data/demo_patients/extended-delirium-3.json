@@ -1,0 +1,176 @@
+{
+  "name": "Elise Bexley",
+  "age": 62,
+  "sex": "female",
+  "hospital_num": 1,
+  "complaint_text": "Profound weakness noted on waking this morning, with gradual onset, causing inability to ambulate.",
+  "admission_reason": "Fatigue or weakness",
+  "comorbidities": [
+    "Chronic kidney disease"
+  ],
+  "triage_note": "62-year-old female presents with profound weakness noted on waking this morning, unable to get out of bed. She reports a gradual onset over the past few hours. Past medical history includes chronic kidney disease stage 3 and hypertension treated with lisinopril. She is a current smoker of 10 cigarettes per day for 30 years. She denies diabetes, hyperlipidemia, family history of coronary artery disease, prior myocardial infarction, obesity, and alcohol use. Medications include lisinopril 10 mg daily and occasional acetaminophen.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": true,
+      "value": "current smoker",
+      "quote": "She is a current smoker of 10 cigarettes per day for 30 years."
+    },
+    {
+      "key": "hypertension",
+      "present": true,
+      "value": "treated hypertension",
+      "quote": "hypertension treated with lisinopril."
+    },
+    {
+      "key": "ckd",
+      "present": true,
+      "value": "CKD stage 3",
+      "quote": "chronic kidney disease stage 3"
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": "She denies diabetes,"
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": "hyperlipidemia,"
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": "family history of coronary artery disease,"
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": "prior myocardial infarction,"
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": "obesity,"
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 78.0,
+      "sbp": 130.0,
+      "dbp": 80.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 0.3,
+      "hr": 82.0,
+      "sbp": 128.0,
+      "dbp": 78.0,
+      "respiratory_rate": 20.0,
+      "temperature": 37.0
+    },
+    {
+      "hours": 0.6,
+      "hr": 85.0,
+      "sbp": 122.0,
+      "dbp": 75.0,
+      "respiratory_rate": 22.0,
+      "temperature": 37.2
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 85.0,
+      "collected_hours": 0.3,
+      "resulted_hours": 0.8
+    },
+    {
+      "test_name": "urea",
+      "value": 8.0,
+      "collected_hours": 0.3,
+      "resulted_hours": 0.8
+    },
+    {
+      "test_name": "glucose",
+      "value": 5.0,
+      "collected_hours": 0.3,
+      "resulted_hours": 0.8
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.2,
+      "collected_hours": 0.3,
+      "resulted_hours": 0.8
+    },
+    {
+      "test_name": "sodium",
+      "value": 138.0,
+      "collected_hours": 0.3,
+      "resulted_hours": 0.8
+    },
+    {
+      "test_name": "wbc",
+      "value": 12.5,
+      "collected_hours": 0.3,
+      "resulted_hours": 0.8
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 130.0,
+      "collected_hours": 0.3,
+      "resulted_hours": 0.8
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.4,
+      "type": "visit",
+      "title": "Initial assessment",
+      "content": "Patient assessed at 0.4h; vitals stable with mild tachycardia. No chest pain reported. Weakness remains predominant. Admission labs pending. Plan to review results when available."
+    },
+    {
+      "hours": 0.9,
+      "type": "lab",
+      "title": "Laboratory results",
+      "content": "Labs returned at 0.8h show creatinine 85 (CKD), urea 8, glucose 5, potassium 5.2, sodium 138, wbc 12.5 (mild leukocytosis), haemoglobin 130. No troponin ordered per protocol. Results discussed with attending."
+    },
+    {
+      "hours": 1.0,
+      "type": "diagnostic",
+      "title": "ECG interpretation",
+      "content": "ECG obtained at 0.2h demonstrates normal sinus rhythm, normal QRS axes, no ST segment deviation, and normal T waves. No evidence of acute coronary syndrome. Impression: unremarkable."
+    },
+    {
+      "hours": 1.2,
+      "type": "visit",
+      "title": "Disposition plan",
+      "content": "After review of labs and ECG, diagnosis likely non-cardiac delirium/weakness. Recommend admission to medical ward for further workup, continue lisinopril, and monitor electrolytes. Discharge planning pending."
+    }
+  ]
+}

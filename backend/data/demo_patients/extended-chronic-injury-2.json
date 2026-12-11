@@ -1,0 +1,188 @@
+{
+  "name": "Owen Verma",
+  "age": 73,
+  "sex": "male",
+  "hospital_num": 3,
+  "complaint_text": "Intermittent chest discomfort that began at the end of today's work shift, described as a dull pressure.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [
+    "Chronic kidney disease"
+  ],
+  "triage_note": "73-year-old patient. Intermittent chest discomfort that began at the end of today's work shift, described as a dull pressure. Patient has a history of similar chest symptoms and baseline ECG abnormalities; no new ischemic changes noted on initial assessment. Documented history: Chronic kidney disease.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": true,
+      "value": "Chronic kidney disease",
+      "quote": "Chronic kidney disease"
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 78.0,
+      "sbp": 132.0,
+      "dbp": 84.0,
+      "respiratory_rate": 16.0,
+      "temperature": 37.2
+    },
+    {
+      "hours": 0.7324212762341258,
+      "hr": 81.0,
+      "sbp": 141.0,
+      "dbp": 83.0,
+      "respiratory_rate": 16.0,
+      "temperature": 37.1
+    },
+    {
+      "hours": 4.627550068227061,
+      "hr": 78.0,
+      "sbp": 142.0,
+      "dbp": 81.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.9
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.10168176558219207,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 90.0,
+      "collected_hours": 0.44105507962685186,
+      "resulted_hours": 1.046620766080123
+    },
+    {
+      "test_name": "urea",
+      "value": 8.1,
+      "collected_hours": 0.44105507962685186,
+      "resulted_hours": 0.9813253765208548
+    },
+    {
+      "test_name": "glucose",
+      "value": 14.7,
+      "collected_hours": 0.44105507962685186,
+      "resulted_hours": 0.8834503182077342
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.0,
+      "collected_hours": 0.44105507962685186,
+      "resulted_hours": 1.0716012596826867
+    },
+    {
+      "test_name": "sodium",
+      "value": 142.6,
+      "collected_hours": 0.44105507962685186,
+      "resulted_hours": 1.2269381997898487
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.0,
+      "collected_hours": 0.44105507962685186,
+      "resulted_hours": 1.253213074141358
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 130.0,
+      "collected_hours": 0.44105507962685186,
+      "resulted_hours": 1.264230879474498
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 72.6,
+      "collected_hours": 0.44105507962685186,
+      "resulted_hours": 0.9415288415613786
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 75.7,
+      "collected_hours": 1.712882816906315,
+      "resulted_hours": 2.4865983407243597
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.22168176558219205,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Patient has a history of similar chest symptoms and baseline ECG abnormalities; no new ischemic changes noted on initial assessment."
+    },
+    {
+      "hours": 1.0315288415613786,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 72.6 ng/L."
+    },
+    {
+      "hours": 2.5765983407243596,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 75.7 ng/L."
+    }
+  ]
+}

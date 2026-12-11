@@ -1,0 +1,215 @@
+{
+  "name": "Leon Ainsley",
+  "age": 84,
+  "sex": "male",
+  "hospital_num": 5,
+  "complaint_text": "Onset of chest discomfort while out on an errand, prompting evaluation for possible cardiac cause.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [],
+  "triage_note": "84-year-old patient. Onset of chest discomfort while out on an errand, prompting evaluation for possible cardiac cause. Symptoms began while out on an errand. The initial ECG was normal and the first troponin was low, leaving uncertainty. Routine labs reveal a low haemoglobin of 110, and the plan includes close reassessment should symptoms evolve.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 88.0,
+      "sbp": 140.0,
+      "dbp": 85.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.5
+    },
+    {
+      "hours": 1.2861282826448068,
+      "hr": 84.0,
+      "sbp": 149.0,
+      "dbp": 85.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.5
+    },
+    {
+      "hours": 2.0873029988159235,
+      "hr": 88.0,
+      "sbp": 148.0,
+      "dbp": 83.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.5
+    },
+    {
+      "hours": 4.796347904769378,
+      "hr": 84.0,
+      "sbp": 135.0,
+      "dbp": 82.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.11845505118376173,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.2908081411451358,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Inverted",
+      "q_wave": "Normal",
+      "affected_region": "Anterior",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 130.0,
+      "collected_hours": 0.5318319407529295,
+      "resulted_hours": 1.2931002933448652
+    },
+    {
+      "test_name": "urea",
+      "value": 4.0,
+      "collected_hours": 0.5318319407529295,
+      "resulted_hours": 1.0657855972445809
+    },
+    {
+      "test_name": "glucose",
+      "value": 13.2,
+      "collected_hours": 0.5318319407529295,
+      "resulted_hours": 0.972623726096626
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.5,
+      "collected_hours": 0.5318319407529295,
+      "resulted_hours": 1.1795085454263001
+    },
+    {
+      "test_name": "sodium",
+      "value": 130.2,
+      "collected_hours": 0.5318319407529295,
+      "resulted_hours": 1.4032209397046032
+    },
+    {
+      "test_name": "wbc",
+      "value": 9.0,
+      "collected_hours": 0.5318319407529295,
+      "resulted_hours": 0.889529985155985
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 110.0,
+      "collected_hours": 0.5318319407529295,
+      "resulted_hours": 1.149645310678611
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 22.6,
+      "collected_hours": 0.5318319407529295,
+      "resulted_hours": 1.2389115992461575
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 40.6,
+      "collected_hours": 2.4164354008511775,
+      "resulted_hours": 2.922456596032894
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 134.6,
+      "collected_hours": 4.66354584396731,
+      "resulted_hours": 5.380222313805496
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.23845505118376173,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms began while out on an errand. The initial ECG was normal and the first troponin was low, leaving uncertainty. Routine labs reveal a low haemoglobin of 110, and the plan includes close reassessment should symptoms evolve."
+    },
+    {
+      "hours": 1.3289115992461575,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 22.6 ng/L."
+    },
+    {
+      "hours": 3.012456596032894,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 40.6 ng/L."
+    },
+    {
+      "hours": 5.470222313805496,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 134.6 ng/L."
+    }
+  ]
+}

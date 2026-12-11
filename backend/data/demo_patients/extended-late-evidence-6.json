@@ -1,0 +1,215 @@
+{
+  "name": "Arjun Ainsley",
+  "age": 64,
+  "sex": "male",
+  "hospital_num": 3,
+  "complaint_text": "Chest discomfort that began after an evening meal and persisted while on the way home.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [],
+  "triage_note": "64-year-old patient. Chest discomfort that began after an evening meal and persisted while on the way home. Onset was postprandial; patient has no prior similar episodes reported.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 88.0,
+      "sbp": 135.0,
+      "dbp": 82.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 1.250062931486425,
+      "hr": 84.0,
+      "sbp": 142.0,
+      "dbp": 85.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.6
+    },
+    {
+      "hours": 2.5979093883599127,
+      "hr": 84.0,
+      "sbp": 144.0,
+      "dbp": 87.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.5
+    },
+    {
+      "hours": 3.9027618359280445,
+      "hr": 88.0,
+      "sbp": 135.0,
+      "dbp": 86.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.1391706665307122,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.9464295384636996,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Inverted",
+      "q_wave": "Normal",
+      "affected_region": "Anterior",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 95.0,
+      "collected_hours": 0.30375724861876685,
+      "resulted_hours": 1.127854811720714
+    },
+    {
+      "test_name": "urea",
+      "value": 10.5,
+      "collected_hours": 0.30375724861876685,
+      "resulted_hours": 0.6831846737893388
+    },
+    {
+      "test_name": "glucose",
+      "value": 7.7,
+      "collected_hours": 0.30375724861876685,
+      "resulted_hours": 0.8615394835088875
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.7,
+      "collected_hours": 0.30375724861876685,
+      "resulted_hours": 0.641093655483774
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.8,
+      "collected_hours": 0.30375724861876685,
+      "resulted_hours": 0.86336142540057
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.0,
+      "collected_hours": 0.30375724861876685,
+      "resulted_hours": 1.033805356198643
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 140.0,
+      "collected_hours": 0.30375724861876685,
+      "resulted_hours": 1.0018153488593202
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 12.7,
+      "collected_hours": 0.30375724861876685,
+      "resulted_hours": 1.1736328634623943
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 35.0,
+      "collected_hours": 2.3198083527855675,
+      "resulted_hours": 3.1573094523422287
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 68.0,
+      "collected_hours": 4.735535784021614,
+      "resulted_hours": 5.627898871385139
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Onset was postprandial; patient has no prior similar episodes reported."
+    },
+    {
+      "hours": 0.2591706665307122,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.2636328634623943,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 12.7 ng/L."
+    },
+    {
+      "hours": 3.2473094523422286,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 35 ng/L."
+    },
+    {
+      "hours": 5.717898871385139,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 68 ng/L."
+    }
+  ]
+}

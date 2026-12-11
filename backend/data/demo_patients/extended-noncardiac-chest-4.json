@@ -1,0 +1,186 @@
+{
+  "name": "Elise Arden",
+  "age": 80,
+  "sex": "female",
+  "hospital_num": 4,
+  "complaint_text": "Chest discomfort and upper abdominal burning, suggestive of reflux or chest wall pain; symptoms began while out on an errand.",
+  "admission_reason": "Heartburn",
+  "comorbidities": [],
+  "triage_note": "80-year-old patient. Chest discomfort and upper abdominal burning, suggestive of reflux or chest wall pain; symptoms began while out on an errand. Onset during an errand; early bloodwork initiated; awaiting late reassessment to confirm diagnosis.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 85.0,
+      "sbp": 135.0,
+      "dbp": 82.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.5
+    },
+    {
+      "hours": 0.6479668883003882,
+      "hr": 81.0,
+      "sbp": 142.0,
+      "dbp": 80.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.5
+    },
+    {
+      "hours": 3.5248595482405807,
+      "hr": 81.0,
+      "sbp": 136.0,
+      "dbp": 84.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2555949872336791,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 90.0,
+      "collected_hours": 0.8007722393943807,
+      "resulted_hours": 1.3831605626586865
+    },
+    {
+      "test_name": "urea",
+      "value": 8.2,
+      "collected_hours": 0.8007722393943807,
+      "resulted_hours": 1.4023110532523257
+    },
+    {
+      "test_name": "glucose",
+      "value": 4.9,
+      "collected_hours": 0.8007722393943807,
+      "resulted_hours": 1.5218689042326314
+    },
+    {
+      "test_name": "potassium",
+      "value": 3.6,
+      "collected_hours": 0.8007722393943807,
+      "resulted_hours": 1.2779467790560726
+    },
+    {
+      "test_name": "sodium",
+      "value": 137.2,
+      "collected_hours": 0.8007722393943807,
+      "resulted_hours": 1.6398038851642918
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.0,
+      "collected_hours": 0.8007722393943807,
+      "resulted_hours": 1.5950331671954063
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 128.0,
+      "collected_hours": 0.8007722393943807,
+      "resulted_hours": 1.5406441966704603
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 12.3,
+      "collected_hours": 0.8007722393943807,
+      "resulted_hours": 1.4397384579583252
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 8.7,
+      "collected_hours": 3.254086563741056,
+      "resulted_hours": 3.814710643532564
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Onset during an errand; early bloodwork initiated; awaiting late reassessment to confirm diagnosis."
+    },
+    {
+      "hours": 0.3755949872336791,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.5297384579583253,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 12.3 ng/L."
+    },
+    {
+      "hours": 3.904710643532564,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 8.7 ng/L."
+    }
+  ]
+}

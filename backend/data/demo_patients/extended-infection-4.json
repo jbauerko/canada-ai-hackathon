@@ -1,0 +1,191 @@
+{
+  "name": "Yuna Ainsley",
+  "age": 42,
+  "sex": "female",
+  "hospital_num": 3,
+  "complaint_text": "Fever, chills, and fatigue that began while I was out running errands.",
+  "admission_reason": "Feeling feverish",
+  "comorbidities": [],
+  "triage_note": "42-year-old patient. Fever, chills, and fatigue that began while I was out running errands. Symptoms first noticed during an outing; no prior similar episodes. She reports mild muscle aches and headache, and has not sought care before.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 92.0,
+      "sbp": 112.0,
+      "dbp": 68.0,
+      "respiratory_rate": 20.0,
+      "temperature": 38.5
+    },
+    {
+      "hours": 0.7671669253254068,
+      "hr": 93.0,
+      "sbp": 106.0,
+      "dbp": 71.0,
+      "respiratory_rate": 20.0,
+      "temperature": 38.4
+    },
+    {
+      "hours": 2.062055280228182,
+      "hr": 89.0,
+      "sbp": 106.0,
+      "dbp": 67.0,
+      "respiratory_rate": 20.0,
+      "temperature": 38.2
+    },
+    {
+      "hours": 4.5606700111143414,
+      "hr": 94.0,
+      "sbp": 111.0,
+      "dbp": 72.0,
+      "respiratory_rate": 20.0,
+      "temperature": 38.0
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.09125200793158951,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 3.072584659202258,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 90.0,
+      "collected_hours": 0.8439250533918623,
+      "resulted_hours": 1.7161262168359357
+    },
+    {
+      "test_name": "urea",
+      "value": 6.9,
+      "collected_hours": 0.8439250533918623,
+      "resulted_hours": 1.217711100640022
+    },
+    {
+      "test_name": "glucose",
+      "value": 13.0,
+      "collected_hours": 0.8439250533918623,
+      "resulted_hours": 1.6615041297127526
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.6,
+      "collected_hours": 0.8439250533918623,
+      "resulted_hours": 1.4498148687990549
+    },
+    {
+      "test_name": "sodium",
+      "value": 129.9,
+      "collected_hours": 0.8439250533918623,
+      "resulted_hours": 1.7122188230930593
+    },
+    {
+      "test_name": "wbc",
+      "value": 11.0,
+      "collected_hours": 0.8439250533918623,
+      "resulted_hours": 1.4757574791074417
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 138.0,
+      "collected_hours": 0.8439250533918623,
+      "resulted_hours": 1.311806958544273
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.2112520079315895,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms first noticed during an outing; no prior similar episodes. She reports mild muscle aches and headache, and has not sought care before."
+    },
+    {
+      "hours": 1.5657574791074418,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 11 10^9/L."
+    },
+    {
+      "hours": 1.8061262168359358,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 90 umol/L."
+    }
+  ]
+}

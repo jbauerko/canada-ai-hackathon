@@ -1,0 +1,211 @@
+{
+  "name": "Eleanor M. Thompson",
+  "age": 71,
+  "sex": "female",
+  "hospital_num": 3,
+  "complaint_text": "The patient presents with two days of progressive fatigue and shortness of breath on exertion, accompanied by nausea and an aching jaw, without typical chest pain.",
+  "admission_reason": "Fatigue or weakness",
+  "comorbidities": [
+    "Diabetes"
+  ],
+  "triage_note": "71-year-old female presents with two days of unusual tiredness, breathlessness on stairs, nausea and an aching jaw, without chest pain. She has a history of hypertension and type 2 diabetes, and is a former smoker. Her medications include lisinopril, metformin, and low-dose aspirin. She denies any recent fevers, vomiting, or diarrhea. She reports no known family history of heart disease. She lives independently and walks with a cane.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": true,
+      "value": "former smoker",
+      "quote": "former smoker"
+    },
+    {
+      "key": "diabetes",
+      "present": true,
+      "value": "type 2 diabetes",
+      "quote": "type 2 diabetes"
+    },
+    {
+      "key": "hypertension",
+      "present": true,
+      "value": "hypertension",
+      "quote": "hypertension"
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 88.0,
+      "sbp": 150.0,
+      "dbp": 90.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 0.5,
+      "hr": 96.0,
+      "sbp": 140.0,
+      "dbp": 85.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 1.0,
+      "hr": 102.0,
+      "sbp": 135.0,
+      "dbp": 80.0,
+      "respiratory_rate": 24.0,
+      "temperature": 37.0
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2,
+      "rhythm": "Normal sinus",
+      "st_segment": "Depression",
+      "t_wave": "Inverted",
+      "q_wave": "Normal",
+      "affected_region": "Lateral",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 28.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "creatinine",
+      "value": 95.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "urea",
+      "value": 5.5,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "glucose",
+      "value": 7.2,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "sodium",
+      "value": 138.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.8,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 132.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 40.0,
+      "collected_hours": 2.0,
+      "resulted_hours": 3.0
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 52.0,
+      "collected_hours": 3.5,
+      "resulted_hours": 4.5
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "Echocardiography",
+      "hours": 2.5
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.3,
+      "type": "visit",
+      "title": "Initial assessment",
+      "content": "Physician reviewed triage note and confirmed atypical presentation with fatigue, SOB, and jaw pain. Plan for urgent ECG and cardiac biomarkers."
+    },
+    {
+      "hours": 0.4,
+      "type": "diagnostic",
+      "title": "ECG interpretation",
+      "content": "ECG shows normal sinus rhythm with lateral ST depression and inverted T waves, consistent with possible NSTEMI. No pathologic Q waves."
+    },
+    {
+      "hours": 1.3,
+      "type": "lab",
+      "title": "Laboratory results",
+      "content": "Admission panel returned: creatinine 95, urea 5.5, glucose 7.2, potassium 4.0, sodium 138, wbc 7.8, haemoglobin 132. First troponin I is 28 (above ULN of 26)."
+    },
+    {
+      "hours": 2.5,
+      "type": "diagnostic",
+      "title": "Echo order",
+      "content": "Transthoracic echocardiography ordered to assess ventricular function and wall motion."
+    },
+    {
+      "hours": 3.0,
+      "type": "visit",
+      "title": "Management plan",
+      "content": "Second troponin rose to 40. Diagnosis of NSTEMI confirmed. Initiated antiplatelet therapy, heparin infusion, and continued beta-blocker. Discussed with cardiology for early invasive evaluation."
+    },
+    {
+      "hours": 4.5,
+      "type": "lab",
+      "title": "Third troponin result",
+      "content": "Third troponin result now 52, confirming ongoing myocardial injury. Plan to continue antiplatelet therapy and heparin, and notify cardiology for further management."
+    }
+  ]
+}

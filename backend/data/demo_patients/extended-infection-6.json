@@ -1,0 +1,182 @@
+{
+  "name": "Arjun Morin",
+  "age": 79,
+  "sex": "male",
+  "hospital_num": 1,
+  "complaint_text": "Fever and nonspecific symptoms developing after dinner, including chills and fatigue.",
+  "admission_reason": "Feeling feverish",
+  "comorbidities": [],
+  "triage_note": "79-year-old patient. Fever and nonspecific symptoms developing after dinner, including chills and fatigue. Early bloodwork ordered to identify infection source; patient reports feeling feverish since evening meal.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 96.0,
+      "sbp": 110.0,
+      "dbp": 70.0,
+      "respiratory_rate": 20.0,
+      "temperature": 38.5
+    },
+    {
+      "hours": 0.871068692027717,
+      "hr": 96.0,
+      "sbp": 105.0,
+      "dbp": 69.0,
+      "respiratory_rate": 20.0,
+      "temperature": 38.4
+    },
+    {
+      "hours": 2.7374216533085023,
+      "hr": 94.0,
+      "sbp": 119.0,
+      "dbp": 67.0,
+      "respiratory_rate": 20.0,
+      "temperature": 38.2
+    },
+    {
+      "hours": 3.543750696329649,
+      "hr": 90.0,
+      "sbp": 120.0,
+      "dbp": 70.0,
+      "respiratory_rate": 20.0,
+      "temperature": 38.0
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.16614639131925607,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 90.0,
+      "collected_hours": 0.49287112380404685,
+      "resulted_hours": 0.8659496531661237
+    },
+    {
+      "test_name": "urea",
+      "value": 3.7,
+      "collected_hours": 0.49287112380404685,
+      "resulted_hours": 1.1356966061430802
+    },
+    {
+      "test_name": "glucose",
+      "value": 11.2,
+      "collected_hours": 0.49287112380404685,
+      "resulted_hours": 1.05938356967427
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.4,
+      "collected_hours": 0.49287112380404685,
+      "resulted_hours": 0.8027954017290049
+    },
+    {
+      "test_name": "sodium",
+      "value": 136.4,
+      "collected_hours": 0.49287112380404685,
+      "resulted_hours": 1.0709627124743457
+    },
+    {
+      "test_name": "wbc",
+      "value": 14.0,
+      "collected_hours": 0.49287112380404685,
+      "resulted_hours": 0.9823968285093387
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 128.0,
+      "collected_hours": 0.49287112380404685,
+      "resulted_hours": 0.9732113400338219
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Early bloodwork ordered to identify infection source; patient reports feeling feverish since evening meal."
+    },
+    {
+      "hours": 0.28614639131925607,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 0.9559496531661237,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 90 umol/L."
+    },
+    {
+      "hours": 1.0723968285093388,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 14 10^9/L."
+    }
+  ]
+}

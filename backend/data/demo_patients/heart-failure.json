@@ -1,0 +1,205 @@
+{
+  "name": "Eleanor O'Leary",
+  "age": 73,
+  "sex": "female",
+  "hospital_num": 3,
+  "complaint_text": "The patient reports progressive leg swelling, orthopnoea and breathlessness for ten days after running out of her diuretic.",
+  "admission_reason": "Leg swelling",
+  "comorbidities": [
+    "Congestive heart failure",
+    "Diabetes",
+    "Chronic kidney disease"
+  ],
+  "triage_note": "73-year-old female presents with progressive leg swelling, orthopnoea and breathlessness for ten days after running out of her diuretic. She has hypertension. She has hyperlipidemia. She has diabetes mellitus. She has chronic kidney disease. Her medications include furosemide, lisinopril, metformin, and atorvastatin. She denies smoking; she denies alcohol use; she denies obesity; she denies family history of coronary artery disease; and she denies prior myocardial infarction.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": "She denies smoking"
+    },
+    {
+      "key": "diabetes",
+      "present": true,
+      "value": "She has diabetes mellitus.",
+      "quote": "She has diabetes mellitus."
+    },
+    {
+      "key": "hypertension",
+      "present": true,
+      "value": "She has hypertension.",
+      "quote": "She has hypertension."
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": true,
+      "value": "She has hyperlipidemia.",
+      "quote": "She has hyperlipidemia."
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": "she denies family history of coronary artery disease"
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": "she denies prior myocardial infarction"
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": "she denies obesity"
+    },
+    {
+      "key": "ckd",
+      "present": true,
+      "value": "She has chronic kidney disease.",
+      "quote": "She has chronic kidney disease."
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": "she denies alcohol use"
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 110.0,
+      "sbp": 150.0,
+      "dbp": 90.0,
+      "respiratory_rate": 22.0,
+      "temperature": 37.2
+    },
+    {
+      "hours": 0.5,
+      "hr": 100.0,
+      "sbp": 140.0,
+      "dbp": 85.0,
+      "respiratory_rate": 20.0,
+      "temperature": 37.0
+    },
+    {
+      "hours": 1.5,
+      "hr": 92.0,
+      "sbp": 130.0,
+      "dbp": 80.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.8
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2,
+      "rhythm": "Atrial fibrillation",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 120.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 0.9
+    },
+    {
+      "test_name": "urea",
+      "value": 6.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 0.9
+    },
+    {
+      "test_name": "glucose",
+      "value": 30.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 0.9
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.2,
+      "collected_hours": 0.5,
+      "resulted_hours": 0.9
+    },
+    {
+      "test_name": "sodium",
+      "value": 138.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 0.9
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.5,
+      "collected_hours": 0.5,
+      "resulted_hours": 0.9
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 125.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 0.9
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 20.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.5
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 20.0,
+      "collected_hours": 2.5,
+      "resulted_hours": 3.5
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "X-ray",
+      "hours": 1.0
+    },
+    {
+      "modality": "Echocardiography",
+      "hours": 2.5
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial ED assessment",
+      "content": "Seen in conjunction with triage note; patient is a 73-year-old female with decompensated heart failure symptoms. Vital signs at arrival were HR 110, BP 150/90, RR 22, temperature 37.2. Plan to obtain ECG and admission labs."
+    },
+    {
+      "hours": 0.3,
+      "type": "diagnostic",
+      "title": "ECG interpretation",
+      "content": "ECG performed at 0.2 hours demonstrates atrial fibrillation with controlled ventricular rate. No ST segment depression, elevation, or pathological Q waves. Consistent with known heart failure."
+    },
+    {
+      "hours": 1.0,
+      "type": "lab",
+      "title": "Admission laboratory results",
+      "content": "Laboratory results received at 0.9 hours from blood draw at 0.5 hours. Creatinine 120, urea 6, glucose 95, potassium 4.2, sodium 138, WBC 8.5, haemoglobin 125. First troponin 22 ng/L (normal <26). All values within expected ranges for heart failure."
+    },
+    {
+      "hours": 2.0,
+      "type": "diagnostic",
+      "title": "Chest X-ray findings",
+      "content": "Chest X-ray performed at 1.0 hour shows pulmonary congestion and interstitial edema consistent with acute decompensated heart failure. No pleural effusions noted."
+    },
+    {
+      "hours": 4.5,
+      "type": "visit",
+      "title": "Treatment response and disposition",
+      "content": "Patient received IV furosemide 40 mg at 0.5 hour with marked improvement in dyspnea and leg swelling. Repeat vitals at 1.5 hours: HR 92, BP 130/80, RR 18, temperature 36.8. Plan for admission to cardiology for further diuresis and monitoring."
+    }
+  ]
+}

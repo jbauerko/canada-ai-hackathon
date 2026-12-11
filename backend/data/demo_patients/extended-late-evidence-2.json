@@ -1,0 +1,215 @@
+{
+  "name": "Kenji Arden",
+  "age": 40,
+  "sex": "male",
+  "hospital_num": 1,
+  "complaint_text": "New chest discomfort that started at the end of the work shift, persisting despite rest.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [],
+  "triage_note": "40-year-old patient. New chest discomfort that started at the end of the work shift, persisting despite rest. Initial ECG normal and early troponin low, leaving diagnostic uncertainty; symptoms continue pending repeat testing.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 88.0,
+      "sbp": 122.0,
+      "dbp": 76.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.6
+    },
+    {
+      "hours": 0.9120381112185751,
+      "hr": 88.0,
+      "sbp": 119.0,
+      "dbp": 80.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.5
+    },
+    {
+      "hours": 1.9629710928861313,
+      "hr": 92.0,
+      "sbp": 122.0,
+      "dbp": 75.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.5
+    },
+    {
+      "hours": 4.324815549678181,
+      "hr": 89.0,
+      "sbp": 117.0,
+      "dbp": 77.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.12093141321718714,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 3.582759559928088,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Inverted",
+      "q_wave": "Normal",
+      "affected_region": "Anterior",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 85.0,
+      "collected_hours": 0.41423691194728585,
+      "resulted_hours": 0.8410248429605086
+    },
+    {
+      "test_name": "urea",
+      "value": 5.4,
+      "collected_hours": 0.41423691194728585,
+      "resulted_hours": 1.232358830816064
+    },
+    {
+      "test_name": "glucose",
+      "value": 8.4,
+      "collected_hours": 0.41423691194728585,
+      "resulted_hours": 0.8275117187080705
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.6,
+      "collected_hours": 0.41423691194728585,
+      "resulted_hours": 0.9215726708787554
+    },
+    {
+      "test_name": "sodium",
+      "value": 141.3,
+      "collected_hours": 0.41423691194728585,
+      "resulted_hours": 1.0394941642005713
+    },
+    {
+      "test_name": "wbc",
+      "value": 6.0,
+      "collected_hours": 0.41423691194728585,
+      "resulted_hours": 0.7713494576709145
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 132.0,
+      "collected_hours": 0.41423691194728585,
+      "resulted_hours": 0.9323185447004119
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 20.4,
+      "collected_hours": 0.41423691194728585,
+      "resulted_hours": 1.2030760090381598
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 38.5,
+      "collected_hours": 2.2126465402660958,
+      "resulted_hours": 2.821840017981741
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 129.3,
+      "collected_hours": 4.765149953957584,
+      "resulted_hours": 5.363399188277139
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.24093141321718714,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Initial ECG normal and early troponin low, leaving diagnostic uncertainty; symptoms continue pending repeat testing."
+    },
+    {
+      "hours": 1.29307600903816,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 20.4 ng/L."
+    },
+    {
+      "hours": 2.9118400179817407,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 38.5 ng/L."
+    },
+    {
+      "hours": 5.453399188277139,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 129.3 ng/L."
+    }
+  ]
+}

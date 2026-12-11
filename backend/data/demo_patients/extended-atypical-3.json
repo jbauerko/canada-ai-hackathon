@@ -1,0 +1,217 @@
+{
+  "name": "Ines Arden",
+  "age": 73,
+  "sex": "female",
+  "hospital_num": 3,
+  "complaint_text": "New breathlessness, nausea, fatigue, and jaw discomfort noticed on waking this morning.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [
+    "Diabetes"
+  ],
+  "triage_note": "73-year-old patient. New breathlessness, nausea, fatigue, and jaw discomfort noticed on waking this morning. Onset occurred in bed without chest pressure; symptoms persist for about two hours. No prior similar episodes. Documented history: Diabetes.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": true,
+      "value": "Diabetes",
+      "quote": "Diabetes"
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 98.0,
+      "sbp": 132.0,
+      "dbp": 84.0,
+      "respiratory_rate": 22.0,
+      "temperature": 37.1
+    },
+    {
+      "hours": 1.0769685952852566,
+      "hr": 102.0,
+      "sbp": 136.0,
+      "dbp": 85.0,
+      "respiratory_rate": 22.0,
+      "temperature": 37.0
+    },
+    {
+      "hours": 2.69056876215436,
+      "hr": 88.0,
+      "sbp": 139.0,
+      "dbp": 81.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 3.605147925687717,
+      "hr": 87.0,
+      "sbp": 141.0,
+      "dbp": 82.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.6
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.08437623415248834,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.377875186233998,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Inverted",
+      "q_wave": "Normal",
+      "affected_region": "Anterior",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 110.0,
+      "collected_hours": 0.6656597219449509,
+      "resulted_hours": 1.1374310075926637
+    },
+    {
+      "test_name": "urea",
+      "value": 10.1,
+      "collected_hours": 0.6656597219449509,
+      "resulted_hours": 1.3158512439179084
+    },
+    {
+      "test_name": "glucose",
+      "value": 4.7,
+      "collected_hours": 0.6656597219449509,
+      "resulted_hours": 1.414481840624289
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.3,
+      "collected_hours": 0.6656597219449509,
+      "resulted_hours": 1.0039918265003864
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.8,
+      "collected_hours": 0.6656597219449509,
+      "resulted_hours": 1.3997024591391725
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.0,
+      "collected_hours": 0.6656597219449509,
+      "resulted_hours": 1.1804922332755243
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 118.0,
+      "collected_hours": 0.6656597219449509,
+      "resulted_hours": 1.2977798658142252
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 14.0,
+      "collected_hours": 0.6656597219449509,
+      "resulted_hours": 1.4791484854703885
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 35.0,
+      "collected_hours": 2.3458177930423916,
+      "resulted_hours": 3.1821090449980067
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 68.0,
+      "collected_hours": 4.889807623304864,
+      "resulted_hours": 5.529038451694802
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.20437623415248835,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Onset occurred in bed without chest pressure; symptoms persist for about two hours. No prior similar episodes."
+    },
+    {
+      "hours": 1.5691484854703885,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 14 ng/L."
+    },
+    {
+      "hours": 3.2721090449980066,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 35 ng/L."
+    },
+    {
+      "hours": 5.619038451694802,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 68 ng/L."
+    }
+  ]
+}

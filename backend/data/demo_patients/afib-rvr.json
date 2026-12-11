@@ -1,0 +1,206 @@
+{
+  "name": "Aisha Patel",
+  "age": 39,
+  "sex": "female",
+  "hospital_num": 4,
+  "complaint_text": "A 39-year-old woman presents with sudden palpitations and lightheadedness for three hours after heavy caffeine intake and little sleep.",
+  "admission_reason": "Palpitations",
+  "comorbidities": [],
+  "triage_note": "39-year-old female presents with palpitations and lightheadedness for three hours after heavy caffeine and little sleep. She does not smoke, does not use alcohol, and denies a family history of coronary artery disease. She takes occasional ibuprofen. She denies chest pain, shortness of breath, and syncope. She denies diabetes. She denies hypertension; she denies hyperlipidemia; she denies prior myocardial infarction; she denies obesity; she denies chronic kidney disease.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": "does not smoke"
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": "denies diabetes"
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": "denies hypertension"
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": "denies hyperlipidemia"
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": "denies a family history of coronary artery disease"
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": "denies prior myocardial infarction"
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": "denies obesity"
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": "denies chronic kidney disease"
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": "does not use alcohol"
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 150.0,
+      "sbp": 120.0,
+      "dbp": 80.0,
+      "respiratory_rate": 28.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 0.3,
+      "hr": 110.0,
+      "sbp": 110.0,
+      "dbp": 70.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.7
+    },
+    {
+      "hours": 0.6,
+      "hr": 95.0,
+      "sbp": 108.0,
+      "dbp": 68.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.6
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2,
+      "rhythm": "Atrial fibrillation",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.5,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 80.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "urea",
+      "value": 4.5,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "glucose",
+      "value": 5.2,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "potassium",
+      "value": 3.9,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "sodium",
+      "value": 138.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.2,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 150.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 8.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 6.0,
+      "collected_hours": 1.5,
+      "resulted_hours": 2.2
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "Echocardiography",
+      "hours": 2.0
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial physician assessment",
+      "content": "Seen patient at 0.25h; concurs with triage findings of AF with rapid ventricular response; vitals show HR 150, BP 120/80; initiated IV metoprolol bolus for rate control."
+    },
+    {
+      "hours": 0.35,
+      "type": "diagnostic",
+      "title": "ECG interpretation",
+      "content": "ECG performed at 0.2h demonstrates atrial fibrillation, no ST changes; consistent with clinical picture."
+    },
+    {
+      "hours": 1.4,
+      "type": "lab",
+      "title": "Laboratory results review",
+      "content": "Admission labs drawn at 0.8h returned at 1.3h: creatinine 80, urea 4.5, glucose 5.2, potassium 3.9, sodium 138, wbc 7.2, haemoglobin 150; troponin at 0.5h result 8 ng/L, within normal range."
+    },
+    {
+      "hours": 1.5,
+      "type": "visit",
+      "title": "Rate control progress",
+      "content": "At 1.5h, patient HR improved to 95 after metoprolol infusion; plan to continue oral beta-blocker; consider repeat ECG."
+    },
+    {
+      "hours": 2.6,
+      "type": "diagnostic",
+      "title": "Repeat ECG after rate control",
+      "content": "Repeat ECG at 2.5h shows normal sinus rhythm, HR 95; no ischemic changes; confirms response to therapy."
+    }
+  ]
+}

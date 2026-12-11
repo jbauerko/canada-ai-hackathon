@@ -1,0 +1,192 @@
+{
+  "name": "Maria Lopez",
+  "age": 52,
+  "sex": "female",
+  "hospital_num": 2,
+  "complaint_text": "Patient presents with sharp left-sided chest wall pain of one day's duration, exacerbated by deep breathing and rib palpation, without associated dyspnea or diaphoresis.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [],
+  "triage_note": "52-year-old female presents with sharp left-sided chest wall pain for one day after a severe cough and moving boxes, worsened by deep breathing and rib palpation, with no associated sweating or dyspnea. She reports a history of hypertension. She also has hyperlipidemia. She denies smoking; She denies diabetes; She denies family history of coronary artery disease; She denies prior myocardial infarction; She denies obesity; She denies chronic kidney disease; and She denies alcohol use. Her medications include lisinopril for blood pressure and atorvastatin for cholesterol.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": "false",
+      "quote": "She denies smoking"
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": "false",
+      "quote": "She denies diabetes"
+    },
+    {
+      "key": "hypertension",
+      "present": true,
+      "value": "true",
+      "quote": "She reports a history of hypertension"
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": true,
+      "value": "true",
+      "quote": "She also has hyperlipidemia"
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": "false",
+      "quote": "She denies family history of coronary artery disease"
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": "false",
+      "quote": "She denies prior myocardial infarction"
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": "false",
+      "quote": "She denies obesity"
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": "false",
+      "quote": "She denies chronic kidney disease"
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": "false",
+      "quote": "She denies alcohol use"
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 72.0,
+      "sbp": 122.0,
+      "dbp": 80.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 0.25,
+      "hr": 70.0,
+      "sbp": 118.0,
+      "dbp": 78.0,
+      "respiratory_rate": 15.0,
+      "temperature": 36.7
+    },
+    {
+      "hours": 0.5,
+      "hr": 68.0,
+      "sbp": 115.0,
+      "dbp": 76.0,
+      "respiratory_rate": 14.0,
+      "temperature": 36.6
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 5.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "creatinine",
+      "value": 60.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "urea",
+      "value": 5.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "glucose",
+      "value": 5.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 140.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 4.0,
+      "collected_hours": 2.0,
+      "resulted_hours": 2.5
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial assessment",
+      "content": "At 0.25 hours, the nurse's triage note documented a 52-year-old female with sharp left-sided chest wall pain for one day, worsened by deep breathing, and normal initial vitals (HR 72, BP 122/80, RR 16, T 36.8C). Plan: obtain ECG within 20 minutes and admission bloods including high-sensitivity troponin."
+    },
+    {
+      "hours": 0.3,
+      "type": "diagnostic",
+      "title": "ECG interpretation",
+      "content": "ECG performed at 0.2 hours shows normal sinus rhythm, normal ST segment, normal T wave, no pathological Q waves, no conduction abnormality (EcgRead)."
+    },
+    {
+      "hours": 1.1,
+      "type": "lab",
+      "title": "Laboratory results review",
+      "content": "Laboratory results received at 1.0 hours from bloods drawn at 0.5 hours show creatinine 60, urea 5, glucose 5, potassium 4, sodium 140, WBC 7, haemoglobin 140, and high-sensitivity troponin I 5 ng/L (reference <=26 ng/L), all within normal limits."
+    },
+    {
+      "hours": 2.6,
+      "type": "lab",
+      "title": "Repeat troponin result",
+      "content": "Repeat high-sensitivity troponin I drawn at 2.0 hours resulted at 2.5 hours with value 4 ng/L, confirming no myocardial injury."
+    },
+    {
+      "hours": 3.0,
+      "type": "visit",
+      "title": "Discharge planning",
+      "content": "After review of all investigations, the patient's chest pain is determined to be non-cardiac. She is reassured and discharged with a prescription for ibuprofen 400 mg every 6 hours as needed for pain, and instructed to seek care if pain recurs or worsens."
+    }
+  ]
+}

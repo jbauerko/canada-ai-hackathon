@@ -1,0 +1,193 @@
+{
+  "name": "Marcus Delgado",
+  "age": 45,
+  "sex": "male",
+  "hospital_num": 2,
+  "complaint_text": "45-year-old male presents with a three-day history of productive cough, fever, and pleuritic right-sided chest pain.",
+  "admission_reason": "Cough",
+  "comorbidities": [],
+  "triage_note": "45-year-old male presents with a three-day history of productive cough, fever, and pleuritic right-sided chest pain. He is a current smoker. He denies any history of hypertension; he denies diabetes; he denies hyperlipidemia; he denies family history of coronary artery disease; he denies prior myocardial infarction. He denies obesity; he denies chronic kidney disease; and he denies alcohol use. He is on no regular medications.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": true,
+      "value": "current smoker",
+      "quote": "He is a current smoker."
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": "he denies diabetes;"
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": "He denies any history of hypertension;"
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": "he denies hyperlipidemia;"
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": "he denies family history of coronary artery disease;"
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": "he denies prior myocardial infarction."
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": "He denies obesity;"
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": "he denies chronic kidney disease;"
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": "and he denies alcohol use."
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 110.0,
+      "sbp": 120.0,
+      "dbp": 80.0,
+      "respiratory_rate": 22.0,
+      "temperature": 38.5
+    },
+    {
+      "hours": 0.3,
+      "hr": 100.0,
+      "sbp": 118.0,
+      "dbp": 78.0,
+      "respiratory_rate": 20.0,
+      "temperature": 38.0
+    },
+    {
+      "hours": 1.0,
+      "hr": 90.0,
+      "sbp": 115.0,
+      "dbp": 75.0,
+      "respiratory_rate": 18.0,
+      "temperature": 37.5
+    },
+    {
+      "hours": 4.0,
+      "hr": 85.0,
+      "sbp": 112.0,
+      "dbp": 72.0,
+      "respiratory_rate": 16.0,
+      "temperature": 37.0
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 80.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "urea",
+      "value": 5.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "glucose",
+      "value": 5.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "wbc",
+      "value": 12.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 150.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "X-ray",
+      "hours": 0.5
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.3,
+      "type": "visit",
+      "title": "Initial Assessment",
+      "content": "Patient assessed in ED with three-day productive cough, fever, and pleuritic right chest pain. Vitals: HR 110, SBP 120, T 38.5°C. Suspect community-acquired pneumonia. Plan: obtain chest X-ray and admission labs."
+    },
+    {
+      "hours": 0.3,
+      "type": "diagnostic",
+      "title": "ECG Interpretation",
+      "content": "ECG performed at 0.2 hours shows normal sinus rhythm, normal QRS axes, no ST segment changes, T wave normal. No acute ischemic changes identified."
+    },
+    {
+      "hours": 0.8,
+      "type": "diagnostic",
+      "title": "Chest X-ray Report",
+      "content": "Chest X-ray performed at 0.5 hours demonstrates right lower lobe consolidation without pleural effusion. Findings consistent with community-acquired pneumonia."
+    },
+    {
+      "hours": 1.2,
+      "type": "lab",
+      "title": "Lab Results Review",
+      "content": "Admission labs resulted at 1.0 hours: creatinine 80, urea 5, glucose 5, potassium 4, sodium 140, WBC 12, haemoglobin 150. WBC elevated consistent with infection; other values within normal limits."
+    },
+    {
+      "hours": 4.5,
+      "type": "visit",
+      "title": "Disposition Plan",
+      "content": "After intravenous antibiotic therapy and supportive care, patient afebrile (37.0°C), HR 85, BP 112/72, RR 16. Plan: admit to ward for continued IV antibiotics, monitor, repeat chest X-ray in 48 hours."
+    }
+  ]
+}

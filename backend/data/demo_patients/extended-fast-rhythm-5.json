@@ -1,0 +1,212 @@
+{
+  "name": "Ines Bexley",
+  "age": 59,
+  "sex": "female",
+  "hospital_num": 5,
+  "complaint_text": "59-year-old female presents with palpitations that began abruptly during a family visit 30 minutes ago, described as rapid irregular beating.",
+  "admission_reason": "Palpitations",
+  "comorbidities": [
+    "Chronic kidney disease",
+    "Diabetes",
+    "Congestive heart failure"
+  ],
+  "triage_note": "59-year-old female presents with palpitations that began abruptly during a family visit 30 minutes ago. She denies chest pain, shortness of breath, and radiation. She denies prior myocardial infarction. She reports a history of hypertension controlled with lisinopril, diabetes mellitus type 2 on metformin, and hyperlipidemia treated with atorvastatin; her medications include lisinopril, metformin, and atorvastatin. She denies smoking. She denies alcohol use. She has chronic kidney disease stage 3, does not report obesity, and denies family history of coronary artery disease.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": "denies smoking"
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": "denies alcohol use"
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": "denies family history of coronary artery disease"
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": "denies prior myocardial infarction"
+    },
+    {
+      "key": "hypertension",
+      "present": true,
+      "value": "history of hypertension controlled with lisinopril",
+      "quote": "She reports a history of hypertension controlled with lisinopril"
+    },
+    {
+      "key": "diabetes",
+      "present": true,
+      "value": "diabetes mellitus type 2 on metformin",
+      "quote": "diabetes mellitus type 2 on metformin"
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": true,
+      "value": "hyperlipidemia treated with atorvastatin",
+      "quote": "hyperlipidemia treated with atorvastatin"
+    },
+    {
+      "key": "ckd",
+      "present": true,
+      "value": "chronic kidney disease stage 3",
+      "quote": "She has chronic kidney disease stage 3"
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": "does not report obesity"
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 112.0,
+      "sbp": 138.0,
+      "dbp": 85.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 0.4,
+      "hr": 98.0,
+      "sbp": 130.0,
+      "dbp": 80.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.7
+    },
+    {
+      "hours": 1.5,
+      "hr": 86.0,
+      "sbp": 128.0,
+      "dbp": 78.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.6
+    },
+    {
+      "hours": 3.0,
+      "hr": 80.0,
+      "sbp": 126.0,
+      "dbp": 76.0,
+      "respiratory_rate": 14.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2,
+      "rhythm": "Atrial fibrillation",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 1.0,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 14.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 13.0,
+      "collected_hours": 1.5,
+      "resulted_hours": 2.0
+    },
+    {
+      "test_name": "creatinine",
+      "value": 106.0,
+      "collected_hours": 0.75,
+      "resulted_hours": 1.25
+    },
+    {
+      "test_name": "urea",
+      "value": 5.0,
+      "collected_hours": 0.75,
+      "resulted_hours": 1.25
+    },
+    {
+      "test_name": "glucose",
+      "value": 5.5,
+      "collected_hours": 0.75,
+      "resulted_hours": 1.25
+    },
+    {
+      "test_name": "potassium",
+      "value": 3.8,
+      "collected_hours": 0.75,
+      "resulted_hours": 1.25
+    },
+    {
+      "test_name": "sodium",
+      "value": 138.0,
+      "collected_hours": 0.75,
+      "resulted_hours": 1.25
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.2,
+      "collected_hours": 0.75,
+      "resulted_hours": 1.25
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 138.0,
+      "collected_hours": 0.75,
+      "resulted_hours": 1.25
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "Echocardiography",
+      "hours": 2.0
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial physician assessment",
+      "content": "Patient assessed after triage; vitals show tachycardia and normal blood pressure. Plan to obtain ECG and admission labs. No chest pain reported."
+    },
+    {
+      "hours": 0.4,
+      "type": "diagnostic",
+      "title": "ECG interpretation",
+      "content": "ECG from 0.2h demonstrates atrial fibrillation with rapid ventricular response, no ST segment depression or elevation, normal QRS axes."
+    },
+    {
+      "hours": 2.2,
+      "type": "lab",
+      "title": "Troponin results",
+      "content": "High-sensitivity troponin I: 14 ng/L (drawn 0.5h, result at 1.0h) and 13 ng/L (drawn 1.5h, result at 2.0h). Values remain below threshold, indicating low risk for myocardial infarction."
+    },
+    {
+      "hours": 3.0,
+      "type": "visit",
+      "title": "Discharge planning",
+      "content": "Patient stable, rate controlled with metoprolol. No evidence of acute coronary syndrome. Discharged with follow-up cardiology appointment and continued anticoagulation therapy."
+    }
+  ]
+}

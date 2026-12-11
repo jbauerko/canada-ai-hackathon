@@ -1,0 +1,194 @@
+{
+  "name": "Kavya Verma",
+  "age": 78,
+  "sex": "female",
+  "hospital_num": 3,
+  "complaint_text": "Intermittent burning chest discomfort beneath the sternum, sometimes radiating to the upper abdomen, occurring after routine activities and meals.",
+  "admission_reason": "Heartburn",
+  "comorbidities": [],
+  "triage_note": "78-year-old patient. Intermittent burning chest discomfort beneath the sternum, sometimes radiating to the upper abdomen, occurring after routine activities and meals. Symptoms began after routine home activity, with a history suggestive of reflux; similar episodes have occurred before. No associated shortness of breath or diaphoresis noted at triage.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 82.0,
+      "sbp": 116.0,
+      "dbp": 74.0,
+      "respiratory_rate": 18.0,
+      "temperature": 37.1
+    },
+    {
+      "hours": 1.1662897129408418,
+      "hr": 78.0,
+      "sbp": 122.0,
+      "dbp": 75.0,
+      "respiratory_rate": 18.0,
+      "temperature": 37.0
+    },
+    {
+      "hours": 1.8543617090887121,
+      "hr": 81.0,
+      "sbp": 117.0,
+      "dbp": 79.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 3.7355282134897823,
+      "hr": 86.0,
+      "sbp": 121.0,
+      "dbp": 76.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.6
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.24547812937324076,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 95.0,
+      "collected_hours": 0.44670478789878865,
+      "resulted_hours": 1.1278646981711906
+    },
+    {
+      "test_name": "urea",
+      "value": 4.0,
+      "collected_hours": 0.44670478789878865,
+      "resulted_hours": 0.8226768891182031
+    },
+    {
+      "test_name": "glucose",
+      "value": 12.4,
+      "collected_hours": 0.44670478789878865,
+      "resulted_hours": 0.9958859196636823
+    },
+    {
+      "test_name": "potassium",
+      "value": 3.7,
+      "collected_hours": 0.44670478789878865,
+      "resulted_hours": 0.8907161793161131
+    },
+    {
+      "test_name": "sodium",
+      "value": 144.0,
+      "collected_hours": 0.44670478789878865,
+      "resulted_hours": 0.9239171219238381
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.5,
+      "collected_hours": 0.44670478789878865,
+      "resulted_hours": 0.9072025753861104
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 128.0,
+      "collected_hours": 0.44670478789878865,
+      "resulted_hours": 1.1151040784459991
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 8.1,
+      "collected_hours": 0.44670478789878865,
+      "resulted_hours": 0.9639250378638643
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 12.5,
+      "collected_hours": 2.3180181339549693,
+      "resulted_hours": 3.0061136010803335
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms began after routine home activity, with a history suggestive of reflux; similar episodes have occurred before. No associated shortness of breath or diaphoresis noted at triage."
+    },
+    {
+      "hours": 0.36547812937324076,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.0539250378638643,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 8.1 ng/L."
+    },
+    {
+      "hours": 3.0961136010803334,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 12.5 ng/L."
+    }
+  ]
+}

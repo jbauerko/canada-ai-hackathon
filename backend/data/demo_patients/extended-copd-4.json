@@ -1,0 +1,196 @@
+{
+  "name": "Nadia Morin",
+  "age": 72,
+  "sex": "female",
+  "hospital_num": 5,
+  "complaint_text": "Dyspnea on exertion worsening since the patient was out on an errand; increased breathlessness and cough.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [
+    "Chronic pulmonary disease, including COPD"
+  ],
+  "triage_note": "72-year-old patient. Dyspnea on exertion worsening since the patient was out on an errand; increased breathlessness and cough. Symptoms began while out shopping; patient reports a history of chronic lung disease and possible exacerbation. Documented history: Chronic pulmonary disease, including COPD.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 108.0,
+      "sbp": 138.0,
+      "dbp": 90.0,
+      "respiratory_rate": 26.0,
+      "temperature": 37.9
+    },
+    {
+      "hours": 1.183779495679268,
+      "hr": 110.0,
+      "sbp": 134.0,
+      "dbp": 92.0,
+      "respiratory_rate": 26.0,
+      "temperature": 37.8
+    },
+    {
+      "hours": 1.959157989923513,
+      "hr": 92.0,
+      "sbp": 144.0,
+      "dbp": 95.0,
+      "respiratory_rate": 26.0,
+      "temperature": 37.6
+    },
+    {
+      "hours": 4.034628329816455,
+      "hr": 93.0,
+      "sbp": 143.0,
+      "dbp": 89.0,
+      "respiratory_rate": 26.0,
+      "temperature": 37.4
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.1481710990640287,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 98.0,
+      "collected_hours": 0.6423837263611247,
+      "resulted_hours": 1.4103689562242938
+    },
+    {
+      "test_name": "urea",
+      "value": 10.4,
+      "collected_hours": 0.6423837263611247,
+      "resulted_hours": 1.2198014170122755
+    },
+    {
+      "test_name": "glucose",
+      "value": 4.6,
+      "collected_hours": 0.6423837263611247,
+      "resulted_hours": 0.9931176348108399
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.9,
+      "collected_hours": 0.6423837263611247,
+      "resulted_hours": 1.022392228116695
+    },
+    {
+      "test_name": "sodium",
+      "value": 139.9,
+      "collected_hours": 0.6423837263611247,
+      "resulted_hours": 1.0902180710462883
+    },
+    {
+      "test_name": "wbc",
+      "value": 14.0,
+      "collected_hours": 0.6423837263611247,
+      "resulted_hours": 1.410772542903885
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 125.0,
+      "collected_hours": 0.6423837263611247,
+      "resulted_hours": 1.2456228752283143
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 4.4,
+      "collected_hours": 0.6423837263611247,
+      "resulted_hours": 1.4307750826033976
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 4.0,
+      "collected_hours": 2.327042787527755,
+      "resulted_hours": 3.203713687617854
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms began while out shopping; patient reports a history of chronic lung disease and possible exacerbation."
+    },
+    {
+      "hours": 0.2681710990640287,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.5207750826033977,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 4.4 ng/L."
+    },
+    {
+      "hours": 3.2937136876178537,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 4 ng/L."
+    }
+  ]
+}

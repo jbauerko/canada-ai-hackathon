@@ -1,0 +1,191 @@
+{
+  "name": "Hugo Ainsley",
+  "age": 78,
+  "sex": "male",
+  "hospital_num": 5,
+  "complaint_text": "New confusion and weakness observed by family during a visit.",
+  "admission_reason": "Fatigue or weakness",
+  "comorbidities": [],
+  "triage_note": "78-year-old patient. New confusion and weakness observed by family during a visit. Collateral history from family indicates sudden mental change; noncardiac cause being considered.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 84.0,
+      "sbp": 150.0,
+      "dbp": 90.0,
+      "respiratory_rate": 20.0,
+      "temperature": 38.5
+    },
+    {
+      "hours": 0.7160645778757486,
+      "hr": 88.0,
+      "sbp": 158.0,
+      "dbp": 95.0,
+      "respiratory_rate": 20.0,
+      "temperature": 38.4
+    },
+    {
+      "hours": 2.6595757413633296,
+      "hr": 83.0,
+      "sbp": 146.0,
+      "dbp": 92.0,
+      "respiratory_rate": 20.0,
+      "temperature": 38.2
+    },
+    {
+      "hours": 4.225189616400712,
+      "hr": 85.0,
+      "sbp": 145.0,
+      "dbp": 89.0,
+      "respiratory_rate": 20.0,
+      "temperature": 38.0
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.24324974616829365,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 3.1601743150411985,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 100.0,
+      "collected_hours": 0.44347434778852207,
+      "resulted_hours": 0.8997294845707553
+    },
+    {
+      "test_name": "urea",
+      "value": 3.8,
+      "collected_hours": 0.44347434778852207,
+      "resulted_hours": 0.8342694125309084
+    },
+    {
+      "test_name": "glucose",
+      "value": 11.8,
+      "collected_hours": 0.44347434778852207,
+      "resulted_hours": 1.0341905449660074
+    },
+    {
+      "test_name": "potassium",
+      "value": 3.6,
+      "collected_hours": 0.44347434778852207,
+      "resulted_hours": 1.2164333542524304
+    },
+    {
+      "test_name": "sodium",
+      "value": 132.5,
+      "collected_hours": 0.44347434778852207,
+      "resulted_hours": 1.000636111506052
+    },
+    {
+      "test_name": "wbc",
+      "value": 14.0,
+      "collected_hours": 0.44347434778852207,
+      "resulted_hours": 1.1284558887222635
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 118.0,
+      "collected_hours": 0.44347434778852207,
+      "resulted_hours": 1.152361479813403
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Collateral history from family indicates sudden mental change; noncardiac cause being considered."
+    },
+    {
+      "hours": 0.36324974616829364,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 0.9897294845707553,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 100 umol/L."
+    },
+    {
+      "hours": 1.2184558887222636,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 14 10^9/L."
+    }
+  ]
+}

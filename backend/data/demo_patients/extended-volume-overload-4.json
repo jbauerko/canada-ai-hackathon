@@ -1,0 +1,210 @@
+{
+  "name": "Emil Ainsley",
+  "age": 76,
+  "sex": "male",
+  "hospital_num": 2,
+  "complaint_text": "Shortness of breath and fatigue with signs of fluid overload, including swelling and mild oxygen need, noticed while out on an errand.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [
+    "Congestive heart failure"
+  ],
+  "triage_note": "76-year-old patient. Shortness of breath and fatigue with signs of fluid overload, including swelling and mild oxygen need, noticed while out on an errand. Symptoms began while out on an errand. The presentation may feature old ECG changes, edema, or oxygen needs. Routine labs show elevated creatinine and low haemoglobin, and troponin is elevated. A reassessment is planned if symptoms evolve. Documented history: Congestive heart failure.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 92.0,
+      "sbp": 130.0,
+      "dbp": 82.0,
+      "respiratory_rate": 28.0,
+      "temperature": 37.2
+    },
+    {
+      "hours": 0.7217787272111016,
+      "hr": 87.0,
+      "sbp": 126.0,
+      "dbp": 79.0,
+      "respiratory_rate": 28.0,
+      "temperature": 37.1
+    },
+    {
+      "hours": 2.267674803048625,
+      "hr": 95.0,
+      "sbp": 125.0,
+      "dbp": 83.0,
+      "respiratory_rate": 28.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 4.764844480333804,
+      "hr": 87.0,
+      "sbp": 129.0,
+      "dbp": 82.0,
+      "respiratory_rate": 28.0,
+      "temperature": 36.8
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.17762120785610208,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 3.198742392393945,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 160.0,
+      "collected_hours": 0.3457976293835492,
+      "resulted_hours": 0.938036192039252
+    },
+    {
+      "test_name": "urea",
+      "value": 7.0,
+      "collected_hours": 0.3457976293835492,
+      "resulted_hours": 0.9876653074760118
+    },
+    {
+      "test_name": "glucose",
+      "value": 6.5,
+      "collected_hours": 0.3457976293835492,
+      "resulted_hours": 1.1814420995410506
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.4,
+      "collected_hours": 0.3457976293835492,
+      "resulted_hours": 0.9510183998701587
+    },
+    {
+      "test_name": "sodium",
+      "value": 130.6,
+      "collected_hours": 0.3457976293835492,
+      "resulted_hours": 0.6908909788028001
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.0,
+      "collected_hours": 0.3457976293835492,
+      "resulted_hours": 1.0886720254434392
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 110.0,
+      "collected_hours": 0.3457976293835492,
+      "resulted_hours": 0.6969768531833713
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 67.7,
+      "collected_hours": 0.3457976293835492,
+      "resulted_hours": 1.1487045250923127
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 69.4,
+      "collected_hours": 2.775236738987398,
+      "resulted_hours": 3.63487976490683
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "X-ray",
+      "hours": 0.8913602363276075
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms began while out on an errand. The presentation may feature old ECG changes, edema, or oxygen needs. Routine labs show elevated creatinine and low haemoglobin, and troponin is elevated. A reassessment is planned if symptoms evolve."
+    },
+    {
+      "hours": 0.2976212078561021,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.2387045250923128,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 67.7 ng/L."
+    },
+    {
+      "hours": 3.72487976490683,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 69.4 ng/L."
+    }
+  ]
+}

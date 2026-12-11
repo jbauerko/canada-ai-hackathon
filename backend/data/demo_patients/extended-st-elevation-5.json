@@ -1,0 +1,198 @@
+{
+  "name": "Arjun Verma",
+  "age": 81,
+  "sex": "male",
+  "hospital_num": 5,
+  "complaint_text": "Sudden severe chest discomfort that occurred while the patient was visiting family, now with persistent pain.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [],
+  "triage_note": "81-year-old patient. Sudden severe chest discomfort that occurred while the patient was visiting family, now with persistent pain. Family noticed the pain during a visit; patient has risk factors for heart disease but no prior diagnosis.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 105.0,
+      "sbp": 145.0,
+      "dbp": 88.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 0.8001503459384316,
+      "hr": 109.0,
+      "sbp": 148.0,
+      "dbp": 85.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.6
+    },
+    {
+      "hours": 4.121199255062769,
+      "hr": 96.0,
+      "sbp": 145.0,
+      "dbp": 86.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2128680067681724,
+      "rhythm": "Normal sinus",
+      "st_segment": "Elevation",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "Anterior",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 95.0,
+      "collected_hours": 0.39548177004600765,
+      "resulted_hours": 0.9534061364017801
+    },
+    {
+      "test_name": "urea",
+      "value": 7.5,
+      "collected_hours": 0.39548177004600765,
+      "resulted_hours": 0.9453501091486161
+    },
+    {
+      "test_name": "glucose",
+      "value": 14.1,
+      "collected_hours": 0.39548177004600765,
+      "resulted_hours": 1.2249698333627248
+    },
+    {
+      "test_name": "potassium",
+      "value": 3.8,
+      "collected_hours": 0.39548177004600765,
+      "resulted_hours": 1.0969921412267227
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.5,
+      "collected_hours": 0.39548177004600765,
+      "resulted_hours": 1.1569417604195174
+    },
+    {
+      "test_name": "wbc",
+      "value": 9.0,
+      "collected_hours": 0.39548177004600765,
+      "resulted_hours": 0.8571591913059737
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 118.0,
+      "collected_hours": 0.39548177004600765,
+      "resulted_hours": 0.8133920513894843
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 65.5,
+      "collected_hours": 0.39548177004600765,
+      "resulted_hours": 1.2082662472599615
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 136.4,
+      "collected_hours": 2.7800821088873686,
+      "resulted_hours": 3.618137632163764
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 390.2,
+      "collected_hours": 4.8723144452876745,
+      "resulted_hours": 5.579409460388874
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Family noticed the pain during a visit; patient has risk factors for heart disease but no prior diagnosis."
+    },
+    {
+      "hours": 0.3328680067681724,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Elevation. T wave: Normal."
+    },
+    {
+      "hours": 1.2982662472599615,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 65.5 ng/L."
+    },
+    {
+      "hours": 3.708137632163764,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 136.4 ng/L."
+    },
+    {
+      "hours": 5.669409460388874,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 390.2 ng/L."
+    }
+  ]
+}
