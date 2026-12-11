@@ -17,8 +17,10 @@ backend/    FastAPI + Cohere (Python 3.12)
     ml_tool.py      Mock Stage 1 scorer (real artifact swaps in, same shape)
     db.py           SQLite: connections, versioned checksummed migrations, integrity checks
     case_store.py   SQLite case store: atomic writes, merge rules (quotes = evidence), patient search
-    importer.py     Imports a GEMMI-shaped synthetic cohort (CSV tables) as patients
-    model_input.py  Reshapes a patient's structured record into the tables the models were trained on
+    hdn_schema.py   The raw schema the models were trained on: vocabularies, units, RawRecord
+    gemmi_mapping.py Maps one synthetic-dataset encounter into that raw schema (nothing guessed)
+    importer.py     Imports a GEMMI-shaped synthetic cohort (CSV tables) as patients, raw tables included
+    model_input.py  Dumps the database's raw tables to the CSV files the kit reads (no mapping)
     predictions.py  Parses the runner's output files into stored predictions
     evaluation.py   Aggregate accuracy against ground-truth outcomes (never stored)
     main.py         Case API per docs/api-contract.md (patients -> cases -> entries -> risk)
@@ -68,11 +70,13 @@ cohort so it can be picked from the start screen:
 cd backend
 export SYNTHETIC_DATA_DIR=/path/to/gemmi_synth_fresh2   # the dataset folder (CSV tables + label files)
 python scripts/import_synthetic.py            # safe to re-run; skips patients already present
+                                              # (a database from before schema v3 loses its imported patients on
+                                              # upgrade: they are derived data, so just run this again)
 python scripts/score_patients.py              # both models, all cutoff hours; stores predictions, prints accuracy
 python -m unittest discover -s tests          # database, import and API tests
 ```
 
 `score_patients.py` needs the model artifacts in `backend/model/models/` and downloads BGE-large on first
-use (about 1.3 GB). It stores every model's prediction for every patient and cutoff hour; the patient's
-displayed risk is the `embedding` model's. The ground-truth outcome is used only for the printed
+use (about 1.3 GB). It stores every model's prediction for every patient and cutoff hour; the case and
+patient list show the `embedding` and `embedding-narrow` models side by side (embedding first). The ground-truth outcome is used only for the printed
 accuracy report (`backend/model/output/accuracy_report.json`, aggregates only) and is never stored.

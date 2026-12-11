@@ -9,14 +9,16 @@
  * is data.
  *
  * Driver features and imputed fields are stable slugs; they display
- * localized labels from driverTerms with the raw slug as fallback. The
- * interval is null for trained models that give a point estimate only;
+ * localized labels from driverTerms with the raw slug as fallback. A
+ * trained model also has a short localized name and description
+ * (modelTerms) that replaces the raw id in the stamp. The interval is
+ * null for trained models that give a point estimate only;
  * evidence-group models (driver_unit "probability_points") hide the
  * per-feature value column.
  */
 
 import type { Driver, RiskAssessment } from "@/lib/types";
-import { driverTerms } from "@/lib/i18n/terms";
+import { driverTerms, modelTerms } from "@/lib/i18n/terms";
 import { useI18n } from "@/lib/i18n";
 import { ChartSection, Disclosure, EcgStrip, Stamp } from "./chart";
 import { formatPercent, formatTimestamp } from "./ui";
@@ -113,6 +115,7 @@ export function RiskPanel({ risk }: { risk: RiskAssessment }) {
   const maxAbs = drivers.length > 0 ? Math.max(...drivers.map((d) => Math.abs(d.contribution))) : 0;
   const isMockModel = risk.model === "mock";
   const inPoints = risk.driver_unit === "probability_points"; // evidence-group contributions, no per-feature value
+  const named = modelTerms[locale][risk.model]; // a trained model has a short localized name and description
   const terms = driverTerms[locale];
   const imputedLabels = risk.imputed_fields.map((field) => terms[field] ?? field);
 
@@ -123,9 +126,9 @@ export function RiskPanel({ risk }: { risk: RiskAssessment }) {
       action={
         <Stamp
           tone={isMockModel ? "amber" : "ink"}
-          title={isMockModel ? t("mockModelTitle") : t("modelTitle")(risk.model)}
+          title={isMockModel ? t("mockModelTitle") : (named?.description ?? t("modelTitle")(risk.model))}
         >
-          {isMockModel ? t("mockModelBadge") : risk.model}
+          {isMockModel ? t("mockModelBadge") : (named?.label ?? risk.model)}
         </Stamp>
       }
     >

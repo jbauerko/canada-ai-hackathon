@@ -16,10 +16,11 @@ from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFi
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import agent, config, guidance, intake_parse, ml_tool, translate, transcribe, vision
+from . import agent, config, guidance, intake_parse, ml_tool, snapshot, translate, transcribe, vision
 from .case_store import CaseNotFound, CaseStore
 from .schemas import (
     CaseCreate,
+    DeleteResult,
     Entry,
     EntryCreate,
     EntryParse,
@@ -33,6 +34,7 @@ from .schemas import (
     PatientList,
     PatientProfile,
     RiskAssessment,
+    Snapshot,
     TranscribeResponse,
     TranslateRequest,
     TranslateResponse,
@@ -127,6 +129,14 @@ def add_entry(case_id: str, body: EntryCreate) -> PatientCase:
         return store.add_entry(case_id, entry, extraction, ml_tool.assess)
     except CaseNotFound:
         raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+
+
+@app.delete("/cases/{case_id}", response_model=DeleteResult)
+def delete_case(case_id: str) -> DeleteResult:
+    """Remove the patient and every stored row about them (entries, factors, assessments, predictions)."""
+    if not store.delete_case(case_id):
+        raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+    return DeleteResult(ok=True)
 
 
 @app.post("/transcribe", response_model=TranscribeResponse)
@@ -277,6 +287,24 @@ def get_predictions(case_id: str) -> list[ModelPrediction]:
     if predictions is None:
         raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
     return predictions
+
+
+@app.get("/cases/{case_id}/snapshot", response_model=Snapshot)
+def get_snapshot(
+    case_id: str,
+    hours: float = Query(snapshot.WINDOW_HOURS, ge=0, le=snapshot.WINDOW_HOURS,
+                         description="hours after presentation; snapped down to the latest scored cutoff"),
+) -> Snapshot:
+    """The patient as of `hours` after presentation: only the data that existed by then (a lab counts once resulted)
+    and each model's prediction at that moment. 404 for an unknown patient or one with no time-resolved record."""
+    loaded = snapshot.load_record(store, case_id)
+    if loaded is None:
+        raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+    complaint, raw = loaded
+    try:
+        return snapshot.reconstruct(case_id, complaint, raw, store.get_predictions(case_id) or [], hours)
+    except snapshot.NoRecord:
+        raise HTTPException(status_code=404, detail="This patient has no time-resolved record to scrub through")
 
 
 @app.get("/cases/{case_id}/risk", response_model=RiskAssessment)

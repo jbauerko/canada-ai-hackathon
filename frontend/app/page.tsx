@@ -3,11 +3,17 @@
 /**
  * Single-page patient profile, printed-chart edition (DESIGN.md,
  * components/chart.tsx). The risk document leads — the score is the story —
- * followed by the add-information action, the patient face sheet beside the
- * timeline that produced the score, and guideline context last. The AppShell
- * keeps the patient sidebar (searchable saved-patient list, GET /patients)
- * permanently beside the content: selecting a patient loads their profile,
- * "New patient" returns to the intake form.
+ * with each trained model's panel side by side when several have scored the
+ * patient, then the add-information action, the snapshot of the moment the
+ * time slider is on, the patient face sheet beside the timeline that
+ * produced the score, and guideline context last. The AppShell keeps the
+ * patient sidebar (searchable saved-patient list, GET /patients, with a
+ * delete action) permanently beside the content: selecting a patient loads
+ * their profile, "New patient" returns to the intake form.
+ *
+ * Patients with a time-resolved record can be scrubbed through their first
+ * hours (useTimeScrub + the pinned TimeSlider): away from the latest moment
+ * the risk panels follow the slider instead of the full-window score.
  *
  * Falls back to the in-file mock adapter when the backend is unreachable
  * (see lib/api.ts). The UI locale is driven by the LocaleProvider
@@ -31,9 +37,12 @@ import { IntakeForm } from "@/components/IntakeForm";
 import { PatientFaceCard } from "@/components/PatientFaceCard";
 import { PatientSidebar } from "@/components/PatientSidebar";
 import { RiskPanel } from "@/components/RiskPanel";
+import { SnapshotPanel } from "@/components/SnapshotPanel";
+import { TimeSlider } from "@/components/TimeSlider";
 import { Timeline } from "@/components/Timeline";
 import { useI18n, type Translator } from "@/lib/i18n";
 import { useTranslations } from "@/lib/i18n/translations";
+import { risksAt, useTimeScrub } from "@/lib/useTimeScrub";
 
 // --- Patient-case store (module-level external store) -------------------------
 // localStorage is client-only external state, read through
@@ -115,6 +124,13 @@ export default function Home() {
   const [override, setOverride] = useState<{ value: PatientCase | null } | null>(null);
 
   const caseData = override ? override.value : storedCase;
+  // Scrubbing through the first hours after presentation, for patients that have a time-resolved record. Away from
+  // the latest moment the risk panels show each model's prediction at the slider's hour instead of the full-window one.
+  const scrub = useTimeScrub(caseData?.case_id ?? null);
+  const scrubbedRisks =
+    scrub.available && !scrub.isLatest && scrub.snapshot ? risksAt(scrub.snapshot) : [];
+  const modelRisks = scrubbedRisks.length > 0 ? scrubbedRisks : caseData?.model_risks;
+  const singleRisk = scrubbedRisks[0] ?? caseData?.risk;
   const [intakeBusy, setIntakeBusy] = useState(false);
   const [addBusy, setAddBusy] = useState(false);
   const [selectBusy, setSelectBusy] = useState(false);
@@ -211,6 +227,18 @@ export default function Home() {
     setMockMode(false);
   }, [mockMode, caseData, t]);
 
+  /** A patient was deleted from the sidebar: clear the profile if it was the open one. */
+  const handleDeleted = useCallback(
+    (caseId: string) => {
+      if (caseData?.case_id === caseId) {
+        setOverride({ value: null });
+        setError(null);
+        setMockMode(false);
+      }
+    },
+    [caseData],
+  );
+
   const sidebar = useCallback(
     (close: () => void) => (
       <PatientSidebar
@@ -219,11 +247,12 @@ export default function Home() {
         selectBusy={selectBusy}
         onNewPatient={handleNewPatient}
         onListed={handleListed}
+        onDeleted={handleDeleted}
         onNavigated={close}
         mockMode={mockMode}
       />
     ),
-    [caseData, handleSelect, selectBusy, handleNewPatient, handleListed, mockMode],
+    [caseData, handleSelect, selectBusy, handleNewPatient, handleListed, handleDeleted, mockMode],
   );
 
   return (
@@ -247,9 +276,17 @@ export default function Home() {
         <IntakeForm onSubmit={handleCreate} busy={intakeBusy} />
       ) : (
         <div className="space-y-4">
-          {/* The risk assessment leads — the score is the story. */}
-          {caseData.risk ? (
-            <RiskPanel risk={caseData.risk} />
+          {/* The risk assessment leads — the score is the story. Trained models with stored
+              predictions each get a panel, side by side; while scrubbing, the panels follow
+              the slider's moment instead of the full window. */}
+          {modelRisks && modelRisks.length > 1 ? (
+            <div className="grid gap-4 md:grid-cols-2">
+              {modelRisks.map((risk) => (
+                <RiskPanel key={risk.model} risk={risk} />
+              ))}
+            </div>
+          ) : singleRisk ? (
+            <RiskPanel risk={singleRisk} />
           ) : (
             <div className="rounded-md border border-stone-200 bg-white p-6 text-sm text-stone-500">
               {t("noRiskYet")}
@@ -264,6 +301,9 @@ export default function Home() {
               caseData.entries.find((entry) => entry.type === "intake")?.content ?? ""
             }
           />
+
+          {/* The patient as of the moment the slider (pinned at the bottom of the screen) is on. */}
+          <SnapshotPanel scrub={scrub} />
 
           {/* Face sheet beside the timeline that produced the score. */}
           <div className="grid gap-4 lg:grid-cols-3">
@@ -284,6 +324,9 @@ export default function Home() {
             caseId={caseData.case_id}
             refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
           />
+
+          {/* Last child, so the sticky bar rests at the end of the page and floats above it while scrolling. */}
+          <TimeSlider scrub={scrub} />
         </div>
       )}
     </AppShell>

@@ -31,6 +31,7 @@ import type {
   PatientProfile,
   PatientSummary,
   RiskAssessment,
+  Snapshot,
   RiskFactor,
   CreateCaseRequest,
   TranscribeResponse,
@@ -141,6 +142,16 @@ export async function addEntry(caseId: string, body: AddEntryRequest): Promise<P
   }
 }
 
+/** Delete a saved patient and every stored row about them (contract: DELETE /cases/{id}). */
+export async function deletePatient(caseId: string): Promise<void> {
+  try {
+    await request<{ ok: boolean }>(`/cases/${encodeURIComponent(caseId)}`, { method: "DELETE" });
+  } catch (err) {
+    if (isUnreachable(err)) return mockDeleteCase(caseId);
+    throw err;
+  }
+}
+
 /** One page of saved patients, most recently active first (contract: GET /patients). */
 export async function listPatients(
   params: { q?: string; limit?: number; offset?: number } = {},
@@ -163,6 +174,21 @@ export async function getPredictions(caseId: string): Promise<ModelPrediction[]>
     return await request<ModelPrediction[]>(`/cases/${encodeURIComponent(caseId)}/predictions`);
   } catch (err) {
     if (isUnreachable(err)) return [];
+    throw err;
+  }
+}
+
+/**
+ * The patient as of `hours` after presentation (contract: GET /cases/{id}/snapshot). Resolves to null when the
+ * patient has no time-resolved record to scrub through (a 404) or the backend is unreachable, so the caller can
+ * simply not offer the slider.
+ */
+export async function getSnapshot(caseId: string, hours?: number): Promise<Snapshot | null> {
+  const query = hours === undefined ? "" : `?hours=${encodeURIComponent(String(hours))}`;
+  try {
+    return await request<Snapshot>(`/cases/${encodeURIComponent(caseId)}/snapshot${query}`);
+  } catch (err) {
+    if (isUnreachable(err) || (err instanceof ApiError && err.status === 404)) return null;
     throw err;
   }
 }
@@ -512,6 +538,13 @@ function mockAddEntry(caseId: string, body: AddEntryRequest): PatientCase {
   return clone(mockCase);
 }
 
+function mockDeleteCase(caseId: string): void {
+  mockActive = true;
+  // The mock list shows only this session's mock case; deleting anything else
+  // is a no-op (the row could not have come from the mock adapter).
+  if (mockCase?.case_id === caseId) mockCase = null;
+}
+
 function mockListPatients(params: { q?: string; limit?: number; offset?: number }): PatientList {
   mockActive = true;
   // Only the patient created in this session exists in mock mode.
@@ -526,8 +559,7 @@ function mockListPatients(params: { q?: string; limit?: number; offset?: number 
           source_ref: null,
           hospital_num: null,
           summary: mockCase.entries[0]?.content.slice(0, 140) ?? null,
-          risk_score: mockCase.risk?.score ?? null,
-          risk_model: mockCase.risk?.model ?? null,
+          risks: mockCase.risk ? [{ model: mockCase.risk.model, score: mockCase.risk.score }] : [],
           created_at: mockCase.entries[0]?.created_at ?? new Date().toISOString(),
           updated_at: mockCase.risk?.assessed_at ?? new Date().toISOString(),
         },

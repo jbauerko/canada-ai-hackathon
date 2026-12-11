@@ -3,10 +3,12 @@
 /**
  * Timeline of information entries, oldest first (the contract guarantees the
  * entries array is ordered oldest → newest, and the profile grows over time).
- * Compact ruled-free rows: mono timestamp, type stamp, title, the note text.
+ * Each row shows a mono timestamp, a type stamp, the title, and — when the
+ * backend detected the note's language — its name. The header row of every
+ * entry stays visible so the entries are scannable at a glance; each entry's
+ * note content is collapsible (native <details>) so the page stays compact.
  * Content shows its translation when one is available; the canonical note
- * text is the source of truth. When the backend detected the note's
- * language, its name shows beside the title.
+ * text is the source of truth.
  */
 
 import type { Entry } from "@/lib/types";
@@ -36,27 +38,35 @@ export function Timeline({
               : null;
           return (
             <li key={entry.entry_id}>
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <time
-                  className="font-mono text-[11px] text-stone-400"
-                  dateTime={entry.created_at}
-                >
-                  {formatTimestamp(entry.created_at, locale)}
-                </time>
-                <Stamp tone="ink">{entryTypeTerms[locale][entry.type] ?? entry.type}</Stamp>
-                <h3 className="text-sm font-semibold text-stone-900">{entry.title}</h3>
-                {languageName && (
-                  <span
-                    className="font-mono text-[10px] uppercase tracking-wide text-stone-400"
-                    title={t("entryLanguage")(languageName)}
+              <details className="group">
+                <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3 gap-y-1 [&::-webkit-details-marker]:hidden">
+                  <time
+                    className="font-mono text-[11px] text-stone-400"
+                    dateTime={entry.created_at}
                   >
-                    {languageName}
+                    {formatTimestamp(entry.created_at, locale)}
+                  </time>
+                  <Stamp tone="ink">{entryTypeTerms[locale][entry.type] ?? entry.type}</Stamp>
+                  <h3 className="text-sm font-semibold text-stone-900">{entry.title}</h3>
+                  {languageName && (
+                    <span
+                      className="font-mono text-[10px] uppercase tracking-wide text-stone-400"
+                      title={t("entryLanguage")(languageName)}
+                    >
+                      {languageName}
+                    </span>
+                  )}
+                  <span
+                    aria-hidden="true"
+                    className="ml-auto text-xs text-stone-400 transition-transform group-open:rotate-90"
+                  >
+                    ▸
                   </span>
-                )}
-              </div>
-              <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-stone-600">
-                {translations[entry.content] ?? entry.content}
-              </p>
+                </summary>
+                <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-stone-600">
+                  {translations[entry.content] ?? entry.content}
+                </p>
+              </details>
             </li>
           );
         })}

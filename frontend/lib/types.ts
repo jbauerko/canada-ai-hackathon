@@ -61,15 +61,69 @@ export interface ModelPrediction {
   computed_at: string;
 }
 
+// ---- Time scrubbing (contract: GET /cases/{id}/snapshot) ----
+
+export interface SnapshotVitals {
+  hours: number;
+  values: Record<string, number>; // hr, sbp, dbp, respiratory_rate, temperature
+}
+
+export interface SnapshotLab {
+  test_name: string;
+  unit: string;
+  collected_hours: number;
+  resulted_hours: number;
+  status: "resulted" | "pending";
+  value: number | null; // null while pending: a result is never shown before it is available
+}
+
+export interface SnapshotEcg {
+  hours: number;
+  findings: Record<string, string>; // only the fields the tracing states
+}
+
+export interface SnapshotImaging {
+  order_id: string;
+  modality: string;
+  hours: number;
+}
+
+/** The patient as they stood `hours` after presentation, with each model's prediction at that moment. */
+export interface Snapshot {
+  case_id: string;
+  hours: number; // the requested time snapped down to the prediction grid; data and predictions both use it
+  requested_hours: number;
+  cutoffs: number[]; // the grid the patient has predictions for, ascending (the slider's stops)
+  presentation_time: string;
+  as_of_time: string;
+  complaint: string | null;
+  admission_reasons: string[];
+  comorbidities: string[];
+  vitals: SnapshotVitals[];
+  labs: SnapshotLab[];
+  ecgs: SnapshotEcg[];
+  imaging: SnapshotImaging[];
+  predictions: ModelPrediction[];
+}
+
 export interface PatientCase {
   case_id: string;
   profile: PatientProfile;
   risk_factors: RiskFactor[]; // all tracked factors; highlighted = present
   entries: Entry[]; // oldest first (timeline grows)
-  risk: RiskAssessment | null; // null until first assessment
+  risk: RiskAssessment | null; // null until first assessment; the primary (embedding) model's when scored
+  /** Every trained model's full-window prediction, embedding first, for side-by-side display. Empty or omitted for a
+   *  patient the models have not scored. */
+  model_risks?: RiskAssessment[];
 }
 
 // ---- Patient picker (contract: GET /patients) ----
+
+/** A model's full-window risk for one patient (one entry per model in the picker). */
+export interface ModelScore {
+  model: string; // "embedding", "embedding-narrow", or "mock" for a patient the models cannot score yet
+  score: number; // 0..1
+}
 
 export interface PatientSummary {
   case_id: string; // open it with GET /cases/{case_id}
@@ -80,8 +134,7 @@ export interface PatientSummary {
   source_ref: string | null; // the dataset's own id for an imported patient
   hospital_num: number | null;
   summary: string | null; // admission reason, or the start of the intake note
-  risk_score: number | null; // latest assessment, null until one exists
-  risk_model: string | null;
+  risks: ModelScore[]; // display order, embedding first; empty until any assessment exists
   created_at: string; // ISO timestamp
   updated_at: string; // ISO timestamp
 }

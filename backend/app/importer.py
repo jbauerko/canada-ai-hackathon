@@ -16,13 +16,13 @@ from __future__ import annotations
 
 import csv
 import uuid
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
-from . import ml_tool
+from . import gemmi_mapping, ml_tool
 from .case_store import CaseStore, default_risk_factors
 from .schemas import (
     Entry,
@@ -58,12 +58,18 @@ class ImportReport:
     already_present: int = 0
     backfilled: int = 0  # existing patients that gained their original complaint text
     rejected: list[str] = field(default_factory=list)  # one reason per rejected encounter
-    dropped_rows: dict[str, int] = field(default_factory=lambda: defaultdict(int))
+    dropped_rows: dict[str, int] = field(default_factory=lambda: defaultdict(int))  # invalid or orphaned source rows
+    unmapped: Counter = field(default_factory=Counter)  # (table, value) with no equivalent in the raw schema
 
     def lines(self) -> list[str]:
         out = [f"source {self.source}: imported {self.imported}, already present {self.already_present} "
                f"({self.backfilled} of them gained their complaint text), rejected encounters {len(self.rejected)}"]
-        out += [f"  dropped {n} {table} rows" for table, n in sorted(self.dropped_rows.items())]
+        out += [f"  dropped {n} invalid or orphaned {table} rows" for table, n in sorted(self.dropped_rows.items())]
+        by_table: dict[str, Counter] = defaultdict(Counter)
+        for (table, value), n in self.unmapped.items():
+            by_table[table][value] = n
+        out += [f"  {table}: no raw-schema equivalent for " + ", ".join(f"{v!r} x{n}" for v, n in c.most_common())
+                for table, c in sorted(by_table.items())]
         out += [f"  rejected: {reason}" for reason in self.rejected[:10]]
         return out
 
@@ -248,11 +254,11 @@ def import_dataset(
                               conditions[key], now)
             # Stamp the assessment with the import time so every imported patient shares one timestamp.
             case = case.model_copy(update={"risk": assess(case).model_copy(update={"assessed_at": now})})
+            raw = gemmi_mapping.to_raw(
+                key, conditions=conditions[key], reason=reasons[key], ecgs=ecgs[key], vitals=vitals[key],
+                labs=labs[key], imaging=imaging[key], dropped=report.unmapped)
             store.insert_imported(
                 conn, case, created_at=now, source=report.source, source_ref=key, hospital_num=info["hospital"],
-                admission_reason=reasons[key], presenting_complaint=complaints[key],
-                conditions=conditions[key], vitals=vitals[key], labs=labs[key],
-                ecgs=ecgs[key], imaging=imaging[key],
-            )
+                admission_reason=reasons[key], presenting_complaint=complaints[key], raw=raw)
             report.imported += 1
     return report
