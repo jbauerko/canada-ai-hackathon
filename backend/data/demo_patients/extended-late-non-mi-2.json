@@ -1,0 +1,186 @@
+{
+  "name": "Ishan Ainsley",
+  "age": 38,
+  "sex": "male",
+  "hospital_num": 1,
+  "complaint_text": "Chest pain that started at the end of my work shift and has not resolved.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [],
+  "triage_note": "38-year-old patient. Chest pain that started at the end of my work shift and has not resolved. Onset after work shift; possible competing condition such as muscle injury from exertion; initial labs indicate stable enzyme elevation but further testing pending.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 100.0,
+      "sbp": 138.0,
+      "dbp": 88.0,
+      "respiratory_rate": 22.0,
+      "temperature": 37.8
+    },
+    {
+      "hours": 1.0975424383244203,
+      "hr": 95.0,
+      "sbp": 136.0,
+      "dbp": 91.0,
+      "respiratory_rate": 22.0,
+      "temperature": 37.6
+    },
+    {
+      "hours": 4.794644629552234,
+      "hr": 90.0,
+      "sbp": 145.0,
+      "dbp": 89.0,
+      "respiratory_rate": 22.0,
+      "temperature": 37.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2416356845359981,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 110.0,
+      "collected_hours": 0.7335044188300064,
+      "resulted_hours": 1.1850618675266633
+    },
+    {
+      "test_name": "urea",
+      "value": 10.4,
+      "collected_hours": 0.7335044188300064,
+      "resulted_hours": 1.5496612181938372
+    },
+    {
+      "test_name": "glucose",
+      "value": 8.4,
+      "collected_hours": 0.7335044188300064,
+      "resulted_hours": 1.0952352260563645
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.6,
+      "collected_hours": 0.7335044188300064,
+      "resulted_hours": 1.4290127663215975
+    },
+    {
+      "test_name": "sodium",
+      "value": 143.2,
+      "collected_hours": 0.7335044188300064,
+      "resulted_hours": 1.4272697950678623
+    },
+    {
+      "test_name": "wbc",
+      "value": 12.0,
+      "collected_hours": 0.7335044188300064,
+      "resulted_hours": 1.507366916592003
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 128.0,
+      "collected_hours": 0.7335044188300064,
+      "resulted_hours": 1.1693255789105792
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 49.8,
+      "collected_hours": 0.7335044188300064,
+      "resulted_hours": 1.557886670378683
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 49.0,
+      "collected_hours": 2.4238411193568883,
+      "resulted_hours": 3.220962971781721
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Onset after work shift; possible competing condition such as muscle injury from exertion; initial labs indicate stable enzyme elevation but further testing pending."
+    },
+    {
+      "hours": 0.3616356845359981,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.647886670378683,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 49.8 ng/L."
+    },
+    {
+      "hours": 3.310962971781721,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 49 ng/L."
+    }
+  ]
+}

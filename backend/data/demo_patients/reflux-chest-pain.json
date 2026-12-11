@@ -1,0 +1,192 @@
+{
+  "name": "Carlos Mendoza",
+  "age": 47,
+  "sex": "male",
+  "hospital_num": 4,
+  "complaint_text": "Burning retrosternal pain beginning two hours after a large spicy dinner, relieved by antacids and worsened when supine.",
+  "admission_reason": "Heartburn",
+  "comorbidities": [],
+  "triage_note": "47-year-old male presents with burning retrosternal pain that started two hours after a large spicy dinner. He describes the pain as sharp, worse when lying flat, and improved with antacids. He denies chest pressure, dyspnea, radiation to the arm, and any exertional symptoms. He reports being overweight and drinks alcohol most days. He is currently on a daily multivitamin and has no other regular medications.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": true,
+      "value": "He reports being overweight",
+      "quote": "He reports being overweight"
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": true,
+      "value": "drinks alcohol most days",
+      "quote": "drinks alcohol most days"
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 85.0,
+      "sbp": 130.0,
+      "dbp": 80.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 0.5,
+      "hr": 78.0,
+      "sbp": 128.0,
+      "dbp": 78.0,
+      "respiratory_rate": 14.0,
+      "temperature": 36.7
+    },
+    {
+      "hours": 1.5,
+      "hr": 82.0,
+      "sbp": 126.0,
+      "dbp": 76.0,
+      "respiratory_rate": 14.0,
+      "temperature": 36.6
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 5.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 4.0,
+      "collected_hours": 1.8,
+      "resulted_hours": 2.3
+    },
+    {
+      "test_name": "creatinine",
+      "value": 85.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "urea",
+      "value": 4.5,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "glucose",
+      "value": 5.2,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "sodium",
+      "value": 138.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.2,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 145.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.3
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial assessment",
+      "content": "Patient assessed after triage. ECG performed at 0.2 h shows normal sinus rhythm with normal ST segments and T waves. Cardiac biomarkers were ordered to rule out myocardial injury."
+    },
+    {
+      "hours": 1.4,
+      "type": "lab",
+      "title": "Troponin result review",
+      "content": "First troponin result returned at 1.3 h: 5 ng/L (reference ≤26 ng/L). Given ongoing chest discomfort, a repeat troponin was ordered for comparison."
+    },
+    {
+      "hours": 1.5,
+      "type": "lab",
+      "title": "Admission labs collected",
+      "content": "Bloods drawn at 0.8 h include creatinine 85, urea 4.5, glucose 5.2, potassium 4.0, sodium 138, wbc 7.2, haemoglobin 145, and high-sensitivity troponin I. Results pending."
+    },
+    {
+      "hours": 2.4,
+      "type": "diagnostic",
+      "title": "Repeat troponin interpretation",
+      "content": "Second troponin drawn at 1.8 h resulted at 2.3 h: 4 ng/L, unchanged and within normal range. No evidence of myocardial injury; symptoms are consistent with gastroesophageal reflux."
+    },
+    {
+      "hours": 3.2,
+      "type": "visit",
+      "title": "Disposition plan",
+      "content": "Patient symptoms improved after antacid and PPI administration. Diagnosed with reflux mimicking cardiac pain. Discharged with pantoprazole 40 mg daily, dietary advice, and follow-up with primary care. No further cardiac workup required."
+    }
+  ]
+}

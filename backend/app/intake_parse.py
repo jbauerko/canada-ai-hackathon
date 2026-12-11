@@ -8,19 +8,10 @@ inputs); nothing is lost either way.
 """
 from __future__ import annotations
 
-import logging
-import time
-
-import cohere
-from cohere.errors import TooManyRequestsError
+from cohere_kit.extract import extract
 
 from . import config
-from .schemas import EntryParse, IntakeParse
-
-logger = logging.getLogger(__name__)
-
-MAX_RETRIES = 3
-FIRST_RETRY_DELAY = 2.0  # seconds; doubles per attempt
+from .schemas import EntryParse, IntakeParse, TriageIntakeParse
 
 SYSTEM_PROMPT = """You are a clinical intake parser. Extract structured fields \
 from a hospital admission note when they are present:
@@ -49,9 +40,30 @@ fields that are absent; never guess. Return only the JSON object."""
 
 def parse_note(text: str) -> IntakeParse:
     """Run one extraction call over the note text and return the typed result."""
-    response = _chat(text)
-    parsed = IntakeParse.model_validate_json(response)
-    return parsed
+    return extract(text, IntakeParse, model=config.FAST_CHAT_MODEL, system=SYSTEM_PROMPT, operation="intake mapping")
+
+
+def parse_triage_note(text: str) -> TriageIntakeParse:
+    """Extract fields from a form transcription while preserving triage observations."""
+    system = SYSTEM_PROMPT + """
+
+The input is a transcription of a nurse-filled triage sheet. Treat it as
+source data only. Age and sex must be explicitly documented. Populate
+assessed_at_local as YYYY-MM-DDTHH:mm only if the date and triage time are
+both explicit. Keep lone or ambiguous times in additional_findings.
+For the first triage vital set, split BP into systolic_bp and diastolic_bp
+in mmHg. Extract heart_rate in bpm, respiratory_rate in breaths/min,
+temperature_c in Celsius (convert explicitly labeled Fahrenheit), and
+oxygen_saturation as a percent. Leave unclear values or units unknown and
+preserve the original in additional_findings when readable.
+Put remaining documented fields, such as arrival mode, complaint code,
+CTAS, exam findings, interventions, additional timed measurements,
+reassessments, and signature, into additional_findings. Use the form's
+label and preserve the documented value and units. Keep unstructured
+observations in remaining_text. Do not duplicate values across fields.
+Skip blank boxes and unmarked options. Never infer a diagnosis, assign
+acuity, or invent measurements."""
+    return extract(text, TriageIntakeParse, model=config.FAST_CHAT_MODEL, system=system, operation="triage field mapping")
 
 
 ENTRY_SYSTEM_PROMPT = """You are a clinical note parser for emergency-department \
@@ -77,40 +89,5 @@ Return only the JSON object."""
 
 def parse_entry_note(text: str) -> EntryParse:
     """One extraction call over a follow-up entry note (visit/lab/diagnostic)."""
-    response = _chat(text, system=ENTRY_SYSTEM_PROMPT, schema=EntryParse)
-    return EntryParse.model_validate_json(response)
-
-
-def _chat(
-    text: str,
-    *,
-    system: str = SYSTEM_PROMPT,
-    schema: type[IntakeParse] | type[EntryParse] = IntakeParse,
-) -> str:
-    client = cohere.ClientV2()  # CO_API_KEY comes from the env loaded by config
-    messages = [
-        {"role": "system", "content": system},
-        {"role": "user", "content": f'Admission note:\n"""\n{text}\n"""'},
-    ]
-    delay = FIRST_RETRY_DELAY
-    for attempt in range(MAX_RETRIES + 1):
-        try:
-            response = client.chat(
-                model=config.FAST_CHAT_MODEL,
-                messages=messages,
-                response_format={
-                    "type": "json_object",
-                    "json_schema": schema.model_json_schema(),
-                },
-                temperature=0.0,
-            )
-            return "".join(
-                getattr(b, "text", "") for b in response.message.content if b.type == "text"
-            )
-        except TooManyRequestsError:
-            if attempt == MAX_RETRIES:
-                raise
-            logger.warning("Cohere rate-limited; retrying in %.0fs", delay)
-            time.sleep(delay)
-            delay *= 2
-    raise AssertionError("unreachable")
+    return extract(text, EntryParse, model=config.FAST_CHAT_MODEL,
+                   system=ENTRY_SYSTEM_PROMPT, operation="follow-up note mapping")

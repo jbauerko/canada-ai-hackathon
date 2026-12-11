@@ -1,0 +1,205 @@
+{
+  "name": "Elise Morin",
+  "age": 68,
+  "sex": "female",
+  "hospital_num": 3,
+  "complaint_text": "Progressive dyspnea and increased sputum production over the past few days, consistent with a pulmonary exacerbation.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [
+    "Chronic pulmonary disease, including COPD"
+  ],
+  "triage_note": "68-year-old patient. Progressive dyspnea and increased sputum production over the past few days, consistent with a pulmonary exacerbation. Family noticed the worsening breathlessness during a recent visit; patient has a known history of COPD. Documented history: Chronic pulmonary disease, including COPD.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 100.0,
+      "sbp": 132.0,
+      "dbp": 84.0,
+      "respiratory_rate": 24.0,
+      "temperature": 38.1
+    },
+    {
+      "hours": 1.1035457089356449,
+      "hr": 95.0,
+      "sbp": 136.0,
+      "dbp": 85.0,
+      "respiratory_rate": 24.0,
+      "temperature": 38.0
+    },
+    {
+      "hours": 2.7517369224979915,
+      "hr": 94.0,
+      "sbp": 136.0,
+      "dbp": 82.0,
+      "respiratory_rate": 24.0,
+      "temperature": 37.8
+    },
+    {
+      "hours": 4.354269986894892,
+      "hr": 95.0,
+      "sbp": 140.0,
+      "dbp": 87.0,
+      "respiratory_rate": 24.0,
+      "temperature": 37.6
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.1786386513418046,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.068858025691783,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 92.0,
+      "collected_hours": 0.5255318571993811,
+      "resulted_hours": 1.378751830164584
+    },
+    {
+      "test_name": "urea",
+      "value": 7.8,
+      "collected_hours": 0.5255318571993811,
+      "resulted_hours": 0.8768955757514539
+    },
+    {
+      "test_name": "glucose",
+      "value": 12.1,
+      "collected_hours": 0.5255318571993811,
+      "resulted_hours": 1.0534514914514475
+    },
+    {
+      "test_name": "potassium",
+      "value": 3.6,
+      "collected_hours": 0.5255318571993811,
+      "resulted_hours": 1.375916010970481
+    },
+    {
+      "test_name": "sodium",
+      "value": 143.8,
+      "collected_hours": 0.5255318571993811,
+      "resulted_hours": 1.3447667941640877
+    },
+    {
+      "test_name": "wbc",
+      "value": 11.0,
+      "collected_hours": 0.5255318571993811,
+      "resulted_hours": 1.339654666972037
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 128.0,
+      "collected_hours": 0.5255318571993811,
+      "resulted_hours": 1.050034258586681
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 15.5,
+      "collected_hours": 0.5255318571993811,
+      "resulted_hours": 1.1667397071785333
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 13.9,
+      "collected_hours": 2.650321154268899,
+      "resulted_hours": 3.447092753662252
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Family noticed the worsening breathlessness during a recent visit; patient has a known history of COPD."
+    },
+    {
+      "hours": 0.29863865134180456,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.2567397071785333,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 15.5 ng/L."
+    },
+    {
+      "hours": 3.537092753662252,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 13.9 ng/L."
+    }
+  ]
+}

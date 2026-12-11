@@ -1,0 +1,196 @@
+{
+  "name": "Leon Arden",
+  "age": 45,
+  "sex": "male",
+  "hospital_num": 4,
+  "complaint_text": "Patient has fever, chills, and a productive cough with mild dyspnea that started during routine home activity.",
+  "admission_reason": "Feeling feverish",
+  "comorbidities": [],
+  "triage_note": "45-year-old patient. Patient has fever, chills, and a productive cough with mild dyspnea that started during routine home activity. Early bloodwork drawn; chest imaging planned to evaluate respiratory findings; ECG not indicated due to low cardiac risk; symptoms ongoing.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 92.0,
+      "sbp": 128.0,
+      "dbp": 82.0,
+      "respiratory_rate": 22.0,
+      "temperature": 38.5
+    },
+    {
+      "hours": 1.2575002032258638,
+      "hr": 93.0,
+      "sbp": 134.0,
+      "dbp": 85.0,
+      "respiratory_rate": 22.0,
+      "temperature": 38.4
+    },
+    {
+      "hours": 2.1139878808357433,
+      "hr": 89.0,
+      "sbp": 127.0,
+      "dbp": 86.0,
+      "respiratory_rate": 22.0,
+      "temperature": 38.2
+    },
+    {
+      "hours": 4.681981194432204,
+      "hr": 95.0,
+      "sbp": 128.0,
+      "dbp": 85.0,
+      "respiratory_rate": 22.0,
+      "temperature": 38.0
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.16793768731792932,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.828969782804849,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 100.0,
+      "collected_hours": 0.5844388766753286,
+      "resulted_hours": 1.4567157462039384
+    },
+    {
+      "test_name": "urea",
+      "value": 7.2,
+      "collected_hours": 0.5844388766753286,
+      "resulted_hours": 1.1939945241632703
+    },
+    {
+      "test_name": "glucose",
+      "value": 11.7,
+      "collected_hours": 0.5844388766753286,
+      "resulted_hours": 1.3520453132834918
+    },
+    {
+      "test_name": "potassium",
+      "value": 3.9,
+      "collected_hours": 0.5844388766753286,
+      "resulted_hours": 1.3438582630767064
+    },
+    {
+      "test_name": "sodium",
+      "value": 143.0,
+      "collected_hours": 0.5844388766753286,
+      "resulted_hours": 1.1904963423647006
+    },
+    {
+      "test_name": "wbc",
+      "value": 15.0,
+      "collected_hours": 0.5844388766753286,
+      "resulted_hours": 1.0698821474276978
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 130.0,
+      "collected_hours": 0.5844388766753286,
+      "resulted_hours": 0.973669800392081
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "X-ray",
+      "hours": 0.7009533846894123
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Early bloodwork drawn; chest imaging planned to evaluate respiratory findings; ECG not indicated due to low cardiac risk; symptoms ongoing."
+    },
+    {
+      "hours": 0.28793768731792935,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.159882147427698,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 15 10^9/L."
+    },
+    {
+      "hours": 1.5467157462039385,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 100 umol/L."
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "name": "Leon Bexley",
+  "age": 53,
+  "sex": "male",
+  "hospital_num": 1,
+  "complaint_text": "Family noticed the patient seemed confused, hot, with chills and fatigue over the past day.",
+  "admission_reason": "Feeling feverish",
+  "comorbidities": [],
+  "triage_note": "53-year-old patient. Family noticed the patient seemed confused, hot, with chills and fatigue over the past day. Symptoms began during a family visit; initial assessment is unclear with ambiguous risk factors. Basic labs including CBC and renal function have been ordered at non-standard times to allow rapid evaluation.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 94.0,
+      "sbp": 120.0,
+      "dbp": 65.0,
+      "respiratory_rate": 22.0,
+      "temperature": 38.9
+    },
+    {
+      "hours": 0.7913582385592144,
+      "hr": 91.0,
+      "sbp": 125.0,
+      "dbp": 66.0,
+      "respiratory_rate": 22.0,
+      "temperature": 38.8
+    },
+    {
+      "hours": 2.6242629372730035,
+      "hr": 91.0,
+      "sbp": 122.0,
+      "dbp": 64.0,
+      "respiratory_rate": 22.0,
+      "temperature": 38.6
+    },
+    {
+      "hours": 3.5956374126666457,
+      "hr": 94.0,
+      "sbp": 125.0,
+      "dbp": 66.0,
+      "respiratory_rate": 22.0,
+      "temperature": 38.4
+    }
+  ],
+  "ecgs": [],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 110.0,
+      "collected_hours": 0.8290506173789677,
+      "resulted_hours": 1.5260437592260105
+    },
+    {
+      "test_name": "urea",
+      "value": 8.3,
+      "collected_hours": 0.8290506173789677,
+      "resulted_hours": 1.7118888159779555
+    },
+    {
+      "test_name": "glucose",
+      "value": 10.8,
+      "collected_hours": 0.8290506173789677,
+      "resulted_hours": 1.206594580701254
+    },
+    {
+      "test_name": "potassium",
+      "value": 3.8,
+      "collected_hours": 0.8290506173789677,
+      "resulted_hours": 1.4758981157383992
+    },
+    {
+      "test_name": "sodium",
+      "value": 137.3,
+      "collected_hours": 0.8290506173789677,
+      "resulted_hours": 1.1790683008618443
+    },
+    {
+      "test_name": "wbc",
+      "value": 16.0,
+      "collected_hours": 0.8290506173789677,
+      "resulted_hours": 1.1907482895238655
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 130.0,
+      "collected_hours": 0.8290506173789677,
+      "resulted_hours": 1.2584697677893621
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms began during a family visit; initial assessment is unclear with ambiguous risk factors. Basic labs including CBC and renal function have been ordered at non-standard times to allow rapid evaluation."
+    },
+    {
+      "hours": 1.2807482895238655,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 16 10^9/L."
+    },
+    {
+      "hours": 1.6160437592260106,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 110 umol/L."
+    }
+  ]
+}

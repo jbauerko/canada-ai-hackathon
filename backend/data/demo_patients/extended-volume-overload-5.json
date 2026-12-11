@@ -1,0 +1,205 @@
+{
+  "name": "Ines Ainsley",
+  "age": 64,
+  "sex": "female",
+  "hospital_num": 4,
+  "complaint_text": "Progressive dyspnea and bilateral leg swelling noticed by family during a recent visit.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [
+    "Congestive heart failure"
+  ],
+  "triage_note": "64-year-old patient. Progressive dyspnea and bilateral leg swelling noticed by family during a recent visit. Family first observed increased edema and breathlessness while visiting; possible fluid overload considered. Documented history: Congestive heart failure.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 92.0,
+      "sbp": 128.0,
+      "dbp": 88.0,
+      "respiratory_rate": 22.0,
+      "temperature": 37.1
+    },
+    {
+      "hours": 0.5677346286729624,
+      "hr": 90.0,
+      "sbp": 131.0,
+      "dbp": 85.0,
+      "respiratory_rate": 22.0,
+      "temperature": 37.0
+    },
+    {
+      "hours": 2.3522795100099465,
+      "hr": 96.0,
+      "sbp": 125.0,
+      "dbp": 90.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 4.63880618679136,
+      "hr": 89.0,
+      "sbp": 123.0,
+      "dbp": 90.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.6
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.11564507639831025,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.919833530592917,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 110.0,
+      "collected_hours": 0.40822639500889873,
+      "resulted_hours": 0.7609435453634927
+    },
+    {
+      "test_name": "urea",
+      "value": 6.1,
+      "collected_hours": 0.40822639500889873,
+      "resulted_hours": 0.791140035992871
+    },
+    {
+      "test_name": "glucose",
+      "value": 4.2,
+      "collected_hours": 0.40822639500889873,
+      "resulted_hours": 1.0324360731898814
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.4,
+      "collected_hours": 0.40822639500889873,
+      "resulted_hours": 1.1475063763748004
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.8,
+      "collected_hours": 0.40822639500889873,
+      "resulted_hours": 1.2177467784746154
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.0,
+      "collected_hours": 0.40822639500889873,
+      "resulted_hours": 0.7955813078313029
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 135.0,
+      "collected_hours": 0.40822639500889873,
+      "resulted_hours": 1.1928071139159622
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 45.9,
+      "collected_hours": 0.40822639500889873,
+      "resulted_hours": 1.2863282255317054
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 49.4,
+      "collected_hours": 1.6869681563441288,
+      "resulted_hours": 2.3526258564055227
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.23564507639831023,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Family first observed increased edema and breathlessness while visiting; possible fluid overload considered."
+    },
+    {
+      "hours": 1.3763282255317055,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 45.9 ng/L."
+    },
+    {
+      "hours": 2.4426258564055225,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 49.4 ng/L."
+    }
+  ]
+}

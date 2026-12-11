@@ -1,0 +1,205 @@
+{
+  "name": "Kavya Arden",
+  "age": 57,
+  "sex": "female",
+  "hospital_num": 5,
+  "complaint_text": "Increasing shortness of breath and cough since waking this morning, with greater work of breathing.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [
+    "Chronic pulmonary disease, including COPD"
+  ],
+  "triage_note": "57-year-old patient. Increasing shortness of breath and cough since waking this morning, with greater work of breathing. Known COPD history with acute worsening; bilateral crackles on auscultation, no chest pain. Documented history: Chronic pulmonary disease, including COPD.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 96.0,
+      "sbp": 118.0,
+      "dbp": 78.0,
+      "respiratory_rate": 32.0,
+      "temperature": 38.2
+    },
+    {
+      "hours": 1.0813387085626522,
+      "hr": 96.0,
+      "sbp": 121.0,
+      "dbp": 75.0,
+      "respiratory_rate": 32.0,
+      "temperature": 38.1
+    },
+    {
+      "hours": 1.9266444694082905,
+      "hr": 94.0,
+      "sbp": 112.0,
+      "dbp": 79.0,
+      "respiratory_rate": 32.0,
+      "temperature": 37.9
+    },
+    {
+      "hours": 3.64910832822928,
+      "hr": 92.0,
+      "sbp": 112.0,
+      "dbp": 78.0,
+      "respiratory_rate": 32.0,
+      "temperature": 37.8
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.1128791449989327,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.952318446265126,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 90.0,
+      "collected_hours": 0.6836703591354326,
+      "resulted_hours": 1.5652891532200859
+    },
+    {
+      "test_name": "urea",
+      "value": 6.0,
+      "collected_hours": 0.6836703591354326,
+      "resulted_hours": 1.3671513099649513
+    },
+    {
+      "test_name": "glucose",
+      "value": 4.9,
+      "collected_hours": 0.6836703591354326,
+      "resulted_hours": 1.3320341812268546
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.2,
+      "collected_hours": 0.6836703591354326,
+      "resulted_hours": 1.1095380104230819
+    },
+    {
+      "test_name": "sodium",
+      "value": 133.0,
+      "collected_hours": 0.6836703591354326,
+      "resulted_hours": 1.4672864703790736
+    },
+    {
+      "test_name": "wbc",
+      "value": 13.0,
+      "collected_hours": 0.6836703591354326,
+      "resulted_hours": 1.3971375289154615
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 108.0,
+      "collected_hours": 0.6836703591354326,
+      "resulted_hours": 1.3148580314667067
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 9.6,
+      "collected_hours": 0.6836703591354326,
+      "resulted_hours": 1.5870173764768265
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 3.5,
+      "collected_hours": 2.102331072801134,
+      "resulted_hours": 2.99494333759236
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.2328791449989327,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Known COPD history with acute worsening; bilateral crackles on auscultation, no chest pain."
+    },
+    {
+      "hours": 1.6770173764768266,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 9.6 ng/L."
+    },
+    {
+      "hours": 3.08494333759236,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 3.5 ng/L."
+    }
+  ]
+}

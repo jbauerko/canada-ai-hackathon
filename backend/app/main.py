@@ -5,43 +5,62 @@ Run (from backend/): uvicorn app.main:app --reload --port 8000
 from __future__ import annotations
 
 import logging
+import asyncio
 import re
 import sqlite3
 import uuid
-from contextlib import asynccontextmanager
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager, suppress
 from typing import Literal
 
+import httpx
+from cohere_kit.client import InvalidResponse
+from cohere.core import ApiError, ParsingError
+from cohere.errors import BadRequestError, TooManyRequestsError
 from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import AwareDatetime
 
-from cohere.core import ApiError, ParsingError
-from cohere.errors import BadRequestError, TooManyRequestsError
-
-from . import agent, alerting, benchmarks, config, guidance, intake_parse, ml_tool, snapshot, translate, transcribe, vision
+from . import agent, alerting, benchmarks, config, driver_notes, factor_overview, flags, guidance, outcomes, intake_parse, ml_tool, patient_brief, snapshot, translate, transcribe, vision, vocabulary
 from .case_store import CaseNotFound, CaseStore
+from . import evidence_draft, live_scoring, review_queue
+from .hdn_schema import ECG_VALUES, LAB_UNITS
+from .optional_context import ContextBusy
+from . import triage
 from .schemas import (
     Alert,
     BaselineBenchmark,
+    BriefResponse,
     CaseCreate,
     DeleteResult,
+    DriverNoteRequest,
+    DriverNoteResponse,
     Entry,
     EntryCreate,
     EntryParse,
     EntryParseRequest,
     EntryType,
+    FactorOverview,
     Guidance,
     IntakeParse,
     IntakeParseRequest,
+    ModelFlags,
     ModelPrediction,
+    Outcome,
     PatientCase,
     PatientList,
     PatientProfile,
     RiskAssessment,
+    RISK_FACTOR_LABELS,
+    SimulationClock,
     Snapshot,
+    Thresholds,
     TranscribeResponse,
     TranslateRequest,
     TranslateResponse,
+    TriageAssessmentInput,
+    TriageDraft,
     VisionResponse,
     utcnow,
 )
@@ -58,7 +77,13 @@ logger = logging.getLogger(__name__)
 async def lifespan(_: FastAPI):
     version = store.init()  # migrate and verify the patient database before serving requests
     logger.info("Patient database ready (schema v%d) at %s", version, config.DATABASE_PATH)
-    yield
+    scorer = asyncio.create_task(live_scoring.worker(store))
+    try:
+        yield
+    finally:
+        scorer.cancel()
+        with suppress(asyncio.CancelledError):
+            await scorer
 
 
 app = FastAPI(title="MI Risk Assessment API", lifespan=lifespan)
@@ -75,16 +100,49 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def disable_patient_response_caching(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith(("/cases", "/patients", "/review-queue")):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.exception_handler(sqlite3.OperationalError)
 async def database_unavailable(_: Request, exc: sqlite3.OperationalError) -> JSONResponse:
     logger.exception("Database error")
     return JSONResponse(status_code=503, content={"detail": "Patient database unavailable; try again shortly"})
 
 
+@app.exception_handler(TooManyRequestsError)
+@app.exception_handler(InvalidResponse)
+@app.exception_handler(ApiError)
+@app.exception_handler(ParsingError)
+@app.exception_handler(httpx.RequestError)
+async def cohere_unavailable(_: Request, exc: Exception) -> JSONResponse:
+    logger.warning("Cohere request failed: %s", type(exc).__name__)
+    if isinstance(exc, TooManyRequestsError):
+        return JSONResponse(status_code=503, content={"detail": "Cohere is rate-limited. Try again shortly."})
+    if isinstance(exc, httpx.TimeoutException):
+        return JSONResponse(status_code=504, content={"detail": "Cohere timed out. Try again shortly."})
+    return JSONResponse(status_code=502, content={"detail": "Cohere could not complete the request."})
+
+
+@app.exception_handler(ContextBusy)
+async def optional_context_busy(_: Request, exc: ContextBusy) -> JSONResponse:
+    return JSONResponse(status_code=503, headers={"Retry-After": "2"}, content={"detail": str(exc)})
+
+
 @app.get("/health")
 def health() -> dict:
     store.ping()  # a broken database fails the health check instead of passing it
     return {"ok": True}
+
+
+@app.get("/config/thresholds", response_model=Thresholds)
+def get_thresholds() -> Thresholds:
+    """The configured cut-offs: INVESTIGATE_THRESHOLD ("worth investigating") and DISAGREEMENT_MARGIN."""
+    return flags.current()
 
 
 @app.get("/benchmarks/unmasked-baseline", response_model=BaselineBenchmark)
@@ -109,15 +167,100 @@ def list_patients(
             "first, falling back to the latest assessment, unscored last; name: alphabetical, unnamed last"
         ),
     ),
+    as_of: AwareDatetime | None = Query(None, description="shared simulation time, including UTC offset"),
 ) -> PatientList:
-    items, total = store.list_patients(q, limit, offset, sort)
+    items, total = store.list_patients(q, limit, offset, sort, as_of)
     return PatientList(items=items, total=total, limit=limit, offset=offset)
+
+
+@app.get("/simulation-clock", response_model=SimulationClock)
+def get_simulation_clock() -> SimulationClock:
+    return store.simulation_clock()
+
+
+@app.get("/review-queue", response_model=review_queue.ReviewPage)
+def get_review_queue(
+    as_of: AwareDatetime | None = None,
+    q: str | None = Query(None, max_length=100),
+    limit: int = Query(20, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    rerank: bool = False,
+) -> review_queue.ReviewPage:
+    return review_queue.page(store, as_of or utcnow(), q, limit, offset, rerank)
+
+
+@app.post("/cases/{case_id}/review", response_model=DeleteResult)
+def record_review(case_id: str, body: review_queue.ReviewRequest) -> DeleteResult:
+    try:
+        review_queue.record(store, case_id, body)
+    except CaseNotFound:
+        raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+    except review_queue.InvalidReview as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    return DeleteResult(ok=True)
+
+
+@app.get("/review-evidence/options")
+def evidence_options() -> dict:
+    return {"labs": LAB_UNITS, "ecg": ECG_VALUES}
+
+
+@app.get("/cases/{case_id}/review-history")
+def get_review_history(case_id: str, as_of: AwareDatetime | None = None) -> list[dict]:
+    try:
+        return review_queue.history(store, case_id, as_of or utcnow())
+    except CaseNotFound:
+        raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+
+
+@app.post("/cases/{case_id}/reviewed-evidence", response_model=DeleteResult)
+def save_reviewed_evidence(case_id: str, body: live_scoring.Evidence) -> DeleteResult:
+    try:
+        live_scoring.save(store, case_id, body)
+    except CaseNotFound:
+        raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    return DeleteResult(ok=True)
+
+
+@app.get("/cases/{case_id}/score-status")
+def get_score_status(case_id: str) -> dict:
+    try:
+        return live_scoring.status(store, case_id)
+    except CaseNotFound:
+        raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+
+
+@app.post("/cases/{case_id}/rescore", response_model=DeleteResult)
+def retry_score(case_id: str) -> DeleteResult:
+    try:
+        live_scoring.retry(store, case_id)
+    except CaseNotFound:
+        raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    return DeleteResult(ok=True)
+
+
+_cohere_pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="cohere")
+
+
+def _extract_and_map(note: str, triage: TriageAssessmentInput | None):
+    """The note's risk-factor extraction and the triage form's vocabulary mapping are independent Cohere calls:
+    run them side by side (about 5 s each) so a new chart waits for one call, not two. Both finish before any
+    write. The mapping never raises (it falls back to exact matches); an extraction failure propagates."""
+    if triage is None:
+        return agent.extract(note), None
+    mapping = _cohere_pool.submit(vocabulary.map_categories, triage)
+    extraction = agent.extract(note)
+    return extraction, mapping.result()
 
 
 @app.post("/cases", response_model=PatientCase)
 def create_case(body: CaseCreate, background: BackgroundTasks) -> PatientCase:
     # Extract first: if Cohere fails nothing has been written, so no half-created patient is left behind.
-    extraction = agent.extract(body.intake_note)
+    extraction, categories = _extract_and_map(body.intake_note, body.triage)
     intake = Entry(
         entry_id=uuid.uuid4().hex,
         type=EntryType.intake,
@@ -126,7 +269,8 @@ def create_case(body: CaseCreate, background: BackgroundTasks) -> PatientCase:
         created_at=utcnow(),
     )
     case = store.create_case(
-        PatientProfile(name=body.name, age=body.age, sex=body.sex), intake, extraction, ml_tool.assess
+        PatientProfile(name=body.name, age=body.age, sex=body.sex), intake, extraction, ml_tool.assess,
+        triage=body.triage, categories=categories,
     )
     _evaluate_alerts(background, case, "Initial intake")
     return case
@@ -140,7 +284,7 @@ def get_case(case_id: str) -> PatientCase:
 @app.post("/cases/{case_id}/entries", response_model=PatientCase)
 def add_entry(case_id: str, body: EntryCreate, background: BackgroundTasks) -> PatientCase:
     _case_or_404(case_id)
-    extraction = agent.extract(body.content)
+    extraction, categories = _extract_and_map(body.content, body.triage)
     entry = Entry(
         entry_id=uuid.uuid4().hex,
         type=EntryType(body.type),
@@ -149,7 +293,7 @@ def add_entry(case_id: str, body: EntryCreate, background: BackgroundTasks) -> P
         created_at=utcnow(),
     )
     try:
-        case = store.add_entry(case_id, entry, extraction, ml_tool.assess)
+        case = store.add_entry(case_id, entry, extraction, ml_tool.assess, triage=body.triage, categories=categories)
     except CaseNotFound:
         raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
     _evaluate_alerts(background, case, body.title)
@@ -165,10 +309,10 @@ def delete_case(case_id: str) -> DeleteResult:
 
 
 @app.post("/transcribe", response_model=TranscribeResponse)
-async def transcribe_note(
+def transcribe_note(
     file: UploadFile = File(...), language: str = Form("en")
 ) -> TranscribeResponse:
-    audio = await file.read()
+    audio = file.file.read(MAX_AUDIO_BYTES + 1)
     if not audio:
         raise HTTPException(status_code=422, detail="Audio file is empty")
     if len(audio) > MAX_AUDIO_BYTES:
@@ -182,6 +326,8 @@ async def transcribe_note(
         filename = transcribe.resolve_audio_name(audio, file.filename)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
+    if transcribe.is_silent(audio):
+        raise HTTPException(status_code=422, detail="No speech detected in the recording; check the microphone and record again")
     try:
         text = transcribe.transcribe(audio, filename, lang)
     except TooManyRequestsError:
@@ -204,20 +350,7 @@ def parse_intake_note(body: IntakeParseRequest) -> IntakeParse:
     """Split a pasted/dictated admission note into structured intake fields
     (through family history) plus the remaining free text."""
     try:
-        parsed = intake_parse.parse_note(body.text)
-        logger.info(
-            "intake-parse request: %d chars, head=%r | result: name=%s age=%s sex=%s reason=%s pmh=%d meds=%d remaining=%d",
-            len(body.text),
-            body.text[:80],
-            parsed.name,
-            parsed.age,
-            parsed.sex,
-            parsed.reason,
-            len(parsed.medical_history),
-            len(parsed.medications),
-            len(parsed.remaining_text),
-        )
-        return parsed
+        return intake_parse.parse_note(body.text)
     except TooManyRequestsError:
         raise HTTPException(
             status_code=503, detail="Intake parsing rate-limited; try again shortly"
@@ -227,6 +360,44 @@ def parse_intake_note(body: IntakeParseRequest) -> IntakeParse:
     except (ApiError, ParsingError) as e:
         logger.exception("Intake parsing failed")
         raise HTTPException(status_code=502, detail=f"Intake parsing failed: {e}")
+
+
+@app.post("/triage-parse", response_model=TriageDraft)
+def parse_triage_sheet(file: UploadFile = File(...)) -> TriageDraft:
+    data = file.file.read(triage.MAX_UPLOAD_BYTES + 1)
+    if not data:
+        raise HTTPException(status_code=422, detail="The triage sheet is empty")
+    if len(data) > triage.MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="The triage sheet exceeds 10 MB")
+    try:
+        source_text = triage.transcribe_sheet(data)
+    except triage.InvalidSheet as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except BadRequestError as exc:
+        raise HTTPException(status_code=422, detail="Cohere could not read this triage sheet") from exc
+    except TooManyRequestsError as exc:
+        raise HTTPException(status_code=503, detail="Triage parsing is rate-limited. Try again shortly.") from exc
+    except httpx.TimeoutException as exc:
+        raise HTTPException(status_code=504, detail="Document OCR timed out. Try a smaller or clearer scan.") from exc
+    except (ApiError, ParsingError, httpx.RequestError, InvalidResponse) as exc:
+        logger.warning("Triage OCR failed: %s", type(exc).__name__)
+        raise HTTPException(status_code=502, detail="Document OCR failed. Try again or enter details manually.") from exc
+    return _triage_mapping(source_text)
+
+
+@app.post("/triage-map", response_model=TriageDraft)
+def map_triage_sheet(body: IntakeParseRequest) -> TriageDraft:
+    """Retry the field mapping using a previously recovered transcript."""
+    return _triage_mapping(body.text)
+
+
+def _triage_mapping(source_text: str) -> TriageDraft:
+    try:
+        intake = intake_parse.parse_triage_note(source_text)
+    except (ApiError, ParsingError, httpx.RequestError, InvalidResponse) as exc:
+        logger.warning("Triage field mapping failed: %s", type(exc).__name__)
+        return TriageDraft(source_text=source_text, matches=[])
+    return TriageDraft(source_text=source_text, intake=intake, matches=store.find_triage_name_matches(intake.name))
 
 
 @app.post("/entry-parse", response_model=EntryParse)
@@ -247,8 +418,8 @@ def parse_entry_note(body: EntryParseRequest) -> EntryParse:
 
 
 @app.post("/vision", response_model=VisionResponse)
-async def transcribe_photo(file: UploadFile = File(...)) -> VisionResponse:
-    image = await file.read()
+def transcribe_photo(file: UploadFile = File(...)) -> VisionResponse:
+    image = file.file.read(MAX_IMAGE_BYTES + 1)
     if not image:
         raise HTTPException(status_code=422, detail="Image file is empty")
     if len(image) > MAX_IMAGE_BYTES:
@@ -290,18 +461,26 @@ def translate_texts(body: TranslateRequest) -> TranslateResponse:
         raise HTTPException(
             status_code=422, detail="target_language must be an ISO-639-1 code like 'en'"
         )
-    try:
-        translations = translate.translate_texts(body.texts, lang)
-    except TooManyRequestsError:
-        raise HTTPException(
-            status_code=503,
-            detail="Translation service rate-limited; try again shortly",
-        )
-    except (ApiError, ParsingError, ValueError) as e:
-        logger.exception("Translation failed")
-        raise HTTPException(status_code=502, detail=f"Translation failed: {e}")
-    model = "identity" if lang == "en" else config.TRANSLATE_MODEL
+    translations = translate.translate_texts(body.texts, lang)
+    model = translate.model_for(body.texts, lang)
     return TranslateResponse(translations=translations, model=model)
+
+
+@app.get("/cases/{case_id}/outcome", response_model=Outcome)
+def get_outcome(case_id: str) -> Outcome:
+    """Whether the patient actually had an MI, read on demand from the label files (OUTCOME_LABELS_DIR); never stored."""
+    _case_or_404(case_id)
+    return Outcome(had_mi=outcomes.had_mi(store.source_ref(case_id)))
+
+
+@app.get("/cases/{case_id}/flags", response_model=list[ModelFlags])
+def get_flags(case_id: str) -> list[ModelFlags]:
+    """The narrow-vs-embedding disagreement flag cached for each cutoff hour (empty for a patient the models have not
+    both scored). Each row says which thresholds it was cached under and whether they are now `stale`."""
+    cached = store.get_flags(case_id)
+    if cached is None:
+        raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+    return cached
 
 
 @app.get("/cases/{case_id}/predictions", response_model=list[ModelPrediction])
@@ -341,12 +520,32 @@ def get_alerts(case_id: str) -> list[Alert]:
         raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
 
 
+@app.get("/cases/{case_id}/simulation", response_model=list[Snapshot])
+def get_simulation(case_id: str) -> list[Snapshot]:
+    """Load the recorded snapshots for playback in one request."""
+    loaded = snapshot.load_record(store, case_id)
+    if loaded is None:
+        raise HTTPException(status_code=404, detail=f"Unknown case {case_id}")
+    complaint, raw = loaded
+    if raw.presentation_time is None:
+        raise HTTPException(status_code=404, detail="This patient has no time-resolved record to scrub through")
+    predictions = store.get_predictions(case_id) or []
+    return snapshot.simulation_frames(case_id, complaint, raw, predictions)
+
+
 @app.get("/cases/{case_id}/risk", response_model=RiskAssessment)
 def get_risk(case_id: str) -> RiskAssessment:
     case = _case_or_404(case_id)
     if case.risk is None:
         raise HTTPException(status_code=404, detail="No risk assessment yet")
     return case.risk
+
+
+@app.get("/cases/{case_id}/factor-overview", response_model=FactorOverview)
+def get_factor_overview(case_id: str) -> FactorOverview:
+    case = _case_or_404(case_id)
+    keys = tuple(sorted({f.key for f in case.risk_factors if f.present and f.key in RISK_FACTOR_LABELS}))
+    return factor_overview.generate(keys)
 
 
 @app.get("/cases/{case_id}/guidance", response_model=Guidance)
@@ -368,6 +567,46 @@ def get_guidance(case_id: str) -> Guidance:
         # model emits malformed JSON despite the forced schema -> 502.
         logger.exception("Guidance failed")
         raise HTTPException(status_code=502, detail=f"Guideline context failed: {e}")
+
+
+@app.post("/cases/{case_id}/driver-notes", response_model=DriverNoteResponse)
+def get_driver_notes(case_id: str, body: DriverNoteRequest) -> DriverNoteResponse:
+    """Return recorded values at the requested scoring cutoff."""
+    case = _case_or_404(case_id)
+    lang = (body.language or "en").strip().lower()
+    if not ISO_639_1.match(lang):
+        raise HTTPException(status_code=422, detail="language must be an ISO-639-1 code like 'en'")
+    return driver_notes.give(store, case, body)
+
+
+@app.post("/cases/{case_id}/evidence-draft", response_model=evidence_draft.EvidenceDraft)
+def draft_evidence(case_id: str, body: IntakeParseRequest) -> evidence_draft.EvidenceDraft:
+    """Lab and ECG drafts read from a note, in the reviewed-evidence shape, for the clinician to confirm and send
+    to POST /cases/{id}/reviewed-evidence. Nothing is saved. Times are filled only when the note states them
+    relative to presentation (or as a clock time) and the patient has a recorded presentation time."""
+    _case_or_404(case_id)
+    with store._conn() as conn:
+        row = conn.execute("SELECT presentation_time FROM patients WHERE id=?", (case_id,)).fetchone()
+    return evidence_draft.draft(body.text, row["presentation_time"] if row else None)
+
+
+@app.post("/cases/{case_id}/brief", response_model=BriefResponse)
+def get_patient_brief(case_id: str) -> BriefResponse:
+    """The one-line patient brief for the summary ticker: age, sex and the documented findings as natural
+    prose, machine-checked against the factor taxonomy so nothing undocumented is ever served. Decorates the
+    deterministic summary; never replaces it."""
+    case = _case_or_404(case_id)
+    try:
+        return BriefResponse(text=patient_brief.give(case))
+    except TooManyRequestsError:
+        raise HTTPException(
+            status_code=503,
+            detail="Patient brief service rate-limited; try again shortly",
+        )
+    except (ApiError, ParsingError, ValueError) as e:
+        # ValueError covers pydantic ValidationError and the anti-hallucination checks
+        logger.exception("Patient brief failed")
+        raise HTTPException(status_code=502, detail=f"Patient brief failed: {e}")
 
 
 def _case_or_404(case_id: str) -> PatientCase:

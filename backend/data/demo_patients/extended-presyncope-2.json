@@ -1,0 +1,193 @@
+{
+  "name": "Emil Morin",
+  "age": 74,
+  "sex": "male",
+  "hospital_num": 5,
+  "complaint_text": "The patient presents with near syncope and weakness that began at the end of his work shift.",
+  "admission_reason": "Fatigue or weakness",
+  "comorbidities": [
+    "Diabetes"
+  ],
+  "triage_note": "74-year-old male presents with near syncope and weakness that began at the end of his volunteer shift. He has a history of diabetes and takes glipizide. He smokes one pack a day for 20 years. He denies hypertension, denies hyperlipidemia, and denies a family history of coronary artery disease. He denies prior myocardial infarction, denies obesity, and denies chronic kidney disease. He drinks alcohol occasionally, about two beers per week.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": true,
+      "value": "smokes one pack a day for 20 years",
+      "quote": "smokes one pack a day for 20 years"
+    },
+    {
+      "key": "diabetes",
+      "present": true,
+      "value": "history of diabetes",
+      "quote": "history of diabetes"
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": "denies hypertension"
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": "denies hyperlipidemia"
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": "denies a family history of coronary artery disease"
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": "denies prior myocardial infarction"
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": "denies obesity"
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": "denies chronic kidney disease"
+    },
+    {
+      "key": "alcohol_use",
+      "present": true,
+      "value": "drinks alcohol occasionally, about two beers per week",
+      "quote": "drinks alcohol occasionally, about two beers per week"
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 108.0,
+      "sbp": 92.0,
+      "dbp": 58.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.7
+    },
+    {
+      "hours": 1.0,
+      "hr": 90.0,
+      "sbp": 112.0,
+      "dbp": 68.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.7
+    },
+    {
+      "hours": 4.0,
+      "hr": 80.0,
+      "sbp": 118.0,
+      "dbp": 74.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.6
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.15,
+      "rhythm": "Sinus tachycardia",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 110.0,
+      "collected_hours": 0.25,
+      "resulted_hours": 0.75
+    },
+    {
+      "test_name": "urea",
+      "value": 5.5,
+      "collected_hours": 0.25,
+      "resulted_hours": 0.75
+    },
+    {
+      "test_name": "glucose",
+      "value": 8.0,
+      "collected_hours": 0.25,
+      "resulted_hours": 0.75
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.2,
+      "collected_hours": 0.25,
+      "resulted_hours": 0.75
+    },
+    {
+      "test_name": "sodium",
+      "value": 138.0,
+      "collected_hours": 0.25,
+      "resulted_hours": 0.75
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.5,
+      "collected_hours": 0.25,
+      "resulted_hours": 0.75
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 130.0,
+      "collected_hours": 0.25,
+      "resulted_hours": 0.75
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 12.0,
+      "collected_hours": 0.25,
+      "resulted_hours": 0.75
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 8.0,
+      "collected_hours": 1.5,
+      "resulted_hours": 2.25
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "X-ray",
+      "hours": 2.0
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial assessment",
+      "content": "Review of ECG showing sinus tachycardia and normal ST segments. Plan to hydrate and monitor."
+    },
+    {
+      "hours": 0.75,
+      "type": "lab",
+      "title": "Lab results",
+      "content": "Troponin I is 12 ng/L, within normal limits. Admission labs returned without abnormality."
+    },
+    {
+      "hours": 2.0,
+      "type": "diagnostic",
+      "title": "Imaging review",
+      "content": "Chest X-ray shows no acute pulmonary edema. Consistent with dehydration."
+    },
+    {
+      "hours": 4.5,
+      "type": "visit",
+      "title": "Discharge summary",
+      "content": "Patient recovered with stable vitals, no cardiac ischemia. Discharged home."
+    }
+  ]
+}

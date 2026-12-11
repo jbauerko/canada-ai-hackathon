@@ -1,0 +1,198 @@
+{
+  "name": "Yuna Arden",
+  "age": 48,
+  "sex": "female",
+  "hospital_num": 2,
+  "complaint_text": "Sudden chest discomfort after routine home activity, now with associated sweating.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [],
+  "triage_note": "48-year-old patient. Sudden chest discomfort after routine home activity, now with associated sweating. Onset during routine activity at home; early ECG shows regional ST elevation in precordial leads.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 110.0,
+      "sbp": 145.0,
+      "dbp": 88.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 0.8706290646202205,
+      "hr": 108.0,
+      "sbp": 154.0,
+      "dbp": 93.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 4.007723633963598,
+      "hr": 90.0,
+      "sbp": 142.0,
+      "dbp": 92.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.6
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.20151754815853706,
+      "rhythm": "Normal sinus",
+      "st_segment": "Elevation",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "Anterior",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 92.0,
+      "collected_hours": 0.8316144524807599,
+      "resulted_hours": 1.6011314518089321
+    },
+    {
+      "test_name": "urea",
+      "value": 7.7,
+      "collected_hours": 0.8316144524807599,
+      "resulted_hours": 1.1622962364222391
+    },
+    {
+      "test_name": "glucose",
+      "value": 9.0,
+      "collected_hours": 0.8316144524807599,
+      "resulted_hours": 1.71087686063571
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.0,
+      "collected_hours": 0.8316144524807599,
+      "resulted_hours": 1.3151216362870397
+    },
+    {
+      "test_name": "sodium",
+      "value": 131.6,
+      "collected_hours": 0.8316144524807599,
+      "resulted_hours": 1.2473941667109283
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.0,
+      "collected_hours": 0.8316144524807599,
+      "resulted_hours": 1.5223064529428663
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 128.0,
+      "collected_hours": 0.8316144524807599,
+      "resulted_hours": 1.5115634387585402
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 157.5,
+      "collected_hours": 0.8316144524807599,
+      "resulted_hours": 1.6166894169432897
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 442.2,
+      "collected_hours": 3.2018937688110127,
+      "resulted_hours": 3.7908390228594904
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 840.5,
+      "collected_hours": 4.862624699301165,
+      "resulted_hours": 5.408852061212395
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Onset during routine activity at home; early ECG shows regional ST elevation in precordial leads."
+    },
+    {
+      "hours": 0.32151754815853706,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Elevation. T wave: Normal."
+    },
+    {
+      "hours": 1.7066894169432898,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 157.5 ng/L."
+    },
+    {
+      "hours": 3.8808390228594902,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 442.2 ng/L."
+    },
+    {
+      "hours": 5.498852061212395,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 840.5 ng/L."
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "name": "Arjun Arden",
+  "age": 42,
+  "sex": "male",
+  "hospital_num": 2,
+  "complaint_text": "Palpitations and rapid heartbeat after an evening meal, now improved; no chest pain or syncope.",
+  "admission_reason": "Palpitations",
+  "comorbidities": [],
+  "triage_note": "42-year-old patient. Palpitations and rapid heartbeat after an evening meal, now improved; no chest pain or syncope. Onset after evening meal while traveling home; initial rhythm assessment revealed atrial fibrillation with rapid rate; rate stabilized with rest; no chest pain.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 110.0,
+      "sbp": 118.0,
+      "dbp": 80.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 0.6462001185982549,
+      "hr": 114.0,
+      "sbp": 128.0,
+      "dbp": 77.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 4.392420790625302,
+      "hr": 91.0,
+      "sbp": 126.0,
+      "dbp": 79.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.6
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.15102723262342677,
+      "rhythm": "Atrial fibrillation",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.366235451948847,
+      "rhythm": "Atrial fibrillation",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 90.0,
+      "collected_hours": 0.3900949296834108,
+      "resulted_hours": 0.7034124040409451
+    },
+    {
+      "test_name": "urea",
+      "value": 4.2,
+      "collected_hours": 0.3900949296834108,
+      "resulted_hours": 1.102732412700552
+    },
+    {
+      "test_name": "glucose",
+      "value": 9.4,
+      "collected_hours": 0.3900949296834108,
+      "resulted_hours": 0.7425025640687039
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.5,
+      "collected_hours": 0.3900949296834108,
+      "resulted_hours": 1.0033387390256963
+    },
+    {
+      "test_name": "sodium",
+      "value": 144.2,
+      "collected_hours": 0.3900949296834108,
+      "resulted_hours": 1.2468487208467125
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.0,
+      "collected_hours": 0.3900949296834108,
+      "resulted_hours": 1.116939390700133
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 140.0,
+      "collected_hours": 0.3900949296834108,
+      "resulted_hours": 1.1174695974668074
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 14.4,
+      "collected_hours": 0.3900949296834108,
+      "resulted_hours": 1.1140930013733268
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 11.1,
+      "collected_hours": 1.7188245352886502,
+      "resulted_hours": 2.3327819432349
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Onset after evening meal while traveling home; initial rhythm assessment revealed atrial fibrillation with rapid rate; rate stabilized with rest; no chest pain."
+    },
+    {
+      "hours": 0.27102723262342676,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Atrial fibrillation. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.2040930013733269,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 14.4 ng/L."
+    },
+    {
+      "hours": 2.4227819432349,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 11.1 ng/L."
+    }
+  ]
+}

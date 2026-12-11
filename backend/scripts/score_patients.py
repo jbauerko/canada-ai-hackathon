@@ -130,6 +130,8 @@ def main() -> int:
 
     with store.bulk_write() as conn:  # every model's predictions commit together or not at all
         store.save_predictions(conn, rows)
+        kinds = store.recompute_flags(conn)  # the narrow-vs-embedding flag, cached with the predictions it came from
+    print(f"\nCached disagreement flags: {dict(sorted(kinds.items()))}")
     print(f"\nStored {len(rows)} predictions ({', '.join(f'{m}: {len(r)}' for m, r in by_model.items())})")
 
     labels = evaluation.read_labels(args.labels_dir)

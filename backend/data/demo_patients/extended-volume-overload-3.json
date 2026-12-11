@@ -1,0 +1,188 @@
+{
+  "name": "Felix Ainsley",
+  "age": 77,
+  "sex": "male",
+  "hospital_num": 4,
+  "complaint_text": "Shortness of breath and swelling in both legs upon waking this morning.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [
+    "Congestive heart failure"
+  ],
+  "triage_note": "77-year-old patient. Shortness of breath and swelling in both legs upon waking this morning. Symptoms started on awakening; patient has a history of old ECG changes and peripheral edema, occasionally uses oxygen at night. No recent hospitalizations. Documented history: Congestive heart failure.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 88.0,
+      "sbp": 160.0,
+      "dbp": 95.0,
+      "respiratory_rate": 24.0,
+      "temperature": 37.0
+    },
+    {
+      "hours": 0.576654999849904,
+      "hr": 84.0,
+      "sbp": 157.0,
+      "dbp": 97.0,
+      "respiratory_rate": 24.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 3.9874801538860307,
+      "hr": 87.0,
+      "sbp": 170.0,
+      "dbp": 99.0,
+      "respiratory_rate": 24.0,
+      "temperature": 36.7
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.24528089035247885,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 130.0,
+      "collected_hours": 0.7065203357670908,
+      "resulted_hours": 1.3610811107733458
+    },
+    {
+      "test_name": "urea",
+      "value": 3.2,
+      "collected_hours": 0.7065203357670908,
+      "resulted_hours": 1.4972228795899074
+    },
+    {
+      "test_name": "glucose",
+      "value": 12.5,
+      "collected_hours": 0.7065203357670908,
+      "resulted_hours": 1.273070596852517
+    },
+    {
+      "test_name": "potassium",
+      "value": 3.7,
+      "collected_hours": 0.7065203357670908,
+      "resulted_hours": 1.1106224940345282
+    },
+    {
+      "test_name": "sodium",
+      "value": 138.5,
+      "collected_hours": 0.7065203357670908,
+      "resulted_hours": 1.1738806760103875
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.0,
+      "collected_hours": 0.7065203357670908,
+      "resulted_hours": 1.5258641562939812
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 125.0,
+      "collected_hours": 0.7065203357670908,
+      "resulted_hours": 1.1508968312957282
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 64.7,
+      "collected_hours": 0.7065203357670908,
+      "resulted_hours": 1.228095729876083
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 66.1,
+      "collected_hours": 2.895652419982838,
+      "resulted_hours": 3.512457539896892
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms started on awakening; patient has a history of old ECG changes and peripheral edema, occasionally uses oxygen at night. No recent hospitalizations."
+    },
+    {
+      "hours": 0.36528089035247885,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.3180957298760831,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 64.7 ng/L."
+    },
+    {
+      "hours": 3.602457539896892,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 66.1 ng/L."
+    }
+  ]
+}

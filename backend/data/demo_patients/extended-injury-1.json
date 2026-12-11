@@ -1,0 +1,179 @@
+{
+  "name": "Ishan Bexley",
+  "age": 62,
+  "sex": "male",
+  "hospital_num": 2,
+  "complaint_text": "Right ankle swelling and pain after stepping off a curb 2 hours ago, unable to bear weight.",
+  "admission_reason": "Leg swelling",
+  "comorbidities": [],
+  "triage_note": "62-year-old male presented with right ankle swelling and pain after a fall while stepping off a curb. Symptoms started approximately 2 hours ago and he is unable to bear weight on the affected limb. He reports no preceding dizziness, chest pain, or other systemic symptoms. He uses occasional ibuprofen for chronic osteoarthritis and has no regular medications. He lives independently and ambulates with a cane.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 72.0,
+      "sbp": 130.0,
+      "dbp": 80.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.5
+    },
+    {
+      "hours": 0.5,
+      "hr": 70.0,
+      "sbp": 125.0,
+      "dbp": 78.0,
+      "respiratory_rate": 14.0,
+      "temperature": 36.3
+    },
+    {
+      "hours": 1.5,
+      "hr": 68.0,
+      "sbp": 120.0,
+      "dbp": 75.0,
+      "respiratory_rate": 12.0,
+      "temperature": 36.2
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 120.0,
+      "collected_hours": 0.6,
+      "resulted_hours": 1.1
+    },
+    {
+      "test_name": "urea",
+      "value": 5.0,
+      "collected_hours": 0.6,
+      "resulted_hours": 1.1
+    },
+    {
+      "test_name": "glucose",
+      "value": 5.0,
+      "collected_hours": 0.6,
+      "resulted_hours": 1.1
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.0,
+      "collected_hours": 0.6,
+      "resulted_hours": 1.1
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.0,
+      "collected_hours": 0.6,
+      "resulted_hours": 1.1
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.0,
+      "collected_hours": 0.6,
+      "resulted_hours": 1.1
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 150.0,
+      "collected_hours": 0.6,
+      "resulted_hours": 1.1
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "X-ray",
+      "hours": 2.0
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.5,
+      "type": "visit",
+      "title": "Initial Assessment",
+      "content": "Physician reviewed triage vitals showing heart rate 70 bpm, blood pressure 125/78, and temperature 36.3. No ECG abnormalities noted. Plan to obtain ankle X-ray and admission labs."
+    },
+    {
+      "hours": 1.2,
+      "type": "lab",
+      "title": "Laboratory Results Review",
+      "content": "Laboratory results returned: creatinine 120, urea 5, glucose 90, potassium 4, sodium 140, wbc 8, haemoglobin 150. All values within normal limits. No troponin ordered per protocol."
+    },
+    {
+      "hours": 2.5,
+      "type": "diagnostic",
+      "title": "Imaging Assessment",
+      "content": "X-ray of the right ankle ordered at 2.0 hours shows no fracture, only soft tissue swelling. No further imaging required."
+    },
+    {
+      "hours": 4.0,
+      "type": "visit",
+      "title": "Discharge Planning",
+      "content": "Patient ambulating with cane, pain controlled with ibuprofen. Advised to follow up with orthopedic clinic in 1 week. Discharge home with instructions for ankle elevation and weight-bearing as tolerated."
+    }
+  ]
+}

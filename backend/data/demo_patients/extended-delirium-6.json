@@ -1,0 +1,166 @@
+{
+  "name": "Nadia Ainsley",
+  "age": 67,
+  "sex": "female",
+  "hospital_num": 2,
+  "complaint_text": "New confusion and weakness that appeared after dinner tonight.",
+  "admission_reason": "Fatigue or weakness",
+  "comorbidities": [],
+  "triage_note": "67-year-old patient. New confusion and weakness that appeared after dinner tonight. Symptom onset after evening meal while returning home; collateral history from a family member suggests possible infection; labs show elevated white count and low haemoglobin.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 94.0,
+      "sbp": 120.0,
+      "dbp": 80.0,
+      "respiratory_rate": 18.0,
+      "temperature": 38.2
+    },
+    {
+      "hours": 0.6190701448212462,
+      "hr": 97.0,
+      "sbp": 119.0,
+      "dbp": 82.0,
+      "respiratory_rate": 18.0,
+      "temperature": 38.1
+    },
+    {
+      "hours": 2.0148067434715977,
+      "hr": 96.0,
+      "sbp": 121.0,
+      "dbp": 79.0,
+      "respiratory_rate": 18.0,
+      "temperature": 37.9
+    },
+    {
+      "hours": 4.6150462129540255,
+      "hr": 92.0,
+      "sbp": 121.0,
+      "dbp": 85.0,
+      "respiratory_rate": 18.0,
+      "temperature": 37.8
+    }
+  ],
+  "ecgs": [],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 100.0,
+      "collected_hours": 0.555244907086344,
+      "resulted_hours": 1.3880098029248162
+    },
+    {
+      "test_name": "urea",
+      "value": 3.1,
+      "collected_hours": 0.555244907086344,
+      "resulted_hours": 1.105688217015988
+    },
+    {
+      "test_name": "glucose",
+      "value": 5.3,
+      "collected_hours": 0.555244907086344,
+      "resulted_hours": 0.9068637384081389
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.4,
+      "collected_hours": 0.555244907086344,
+      "resulted_hours": 1.2869901437405749
+    },
+    {
+      "test_name": "sodium",
+      "value": 142.1,
+      "collected_hours": 0.555244907086344,
+      "resulted_hours": 1.3069360413077775
+    },
+    {
+      "test_name": "wbc",
+      "value": 14.0,
+      "collected_hours": 0.555244907086344,
+      "resulted_hours": 0.9883884189661326
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 105.0,
+      "collected_hours": 0.555244907086344,
+      "resulted_hours": 1.4403809793030136
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptom onset after evening meal while returning home; collateral history from a family member suggests possible infection; labs show elevated white count and low haemoglobin."
+    },
+    {
+      "hours": 1.0783884189661326,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 14 10^9/L."
+    },
+    {
+      "hours": 1.4780098029248163,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 100 umol/L."
+    }
+  ]
+}

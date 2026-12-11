@@ -21,66 +21,35 @@
  * translated via POST /translate — canonical English renders until the
  * swap.
  *
- * The open case is persisted to localStorage — no GET on reload: the
- * sidebar picks a patient with GET /cases/{id}, and create/add refresh the
- * stored copy; a page refresh restores it. The store follows the same
- * useSyncExternalStore pattern as the locale store in lib/i18n.
+ * The selected chart stays in memory for this page session.
  */
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { addEntry, createCase, getCase, isMockAdapter, ApiError } from "@/lib/api";
-import type { AddEntryRequest, CreateCaseRequest, PatientCase } from "@/lib/types";
+import { useCallback, useEffect, useState } from "react";
+import { addEntry, createCase, getCase, isMockAdapter, retryScore, ApiError } from "@/lib/api";
+import type { AddEntryRequest, CreateCaseRequest, PatientCase, TriageAssessmentInput } from "@/lib/types";
 import { AddEntrySection } from "@/components/AddEntrySection";
 import { AppShell } from "@/components/AppShell";
 import { GuidancePanel } from "@/components/GuidancePanel";
 import { IntakeForm } from "@/components/IntakeForm";
-import { PatientFaceCard } from "@/components/PatientFaceCard";
 import { PatientSidebar } from "@/components/PatientSidebar";
+import { PatientSummaryBar } from "@/components/PatientSummaryBar";
+import { PatientTimeSlider } from "@/components/PatientTimeSlider";
+import { OutcomeReveal } from "@/components/OutcomeReveal";
 import { RiskPanel } from "@/components/RiskPanel";
-import { SnapshotPanel } from "@/components/SnapshotPanel";
+import { ReviewControls } from "@/components/ReviewControls";
+import { ReviewedEvidence } from "@/components/ReviewedEvidence";
+import { useScoreStatus } from "@/lib/useScoreStatus";
+import { latestAdmitted } from "@/lib/occupancy";
+import { SnapshotData } from "@/components/SnapshotPanel";
+import { RiskTrend } from "@/components/RiskTrend";
+import { noteHour } from "@/lib/riskTrend";
+import { Disclosure } from "@/components/chart";
 import { TimeSlider } from "@/components/TimeSlider";
 import { Timeline } from "@/components/Timeline";
 import { useI18n, type Translator } from "@/lib/i18n";
 import { useTranslations } from "@/lib/i18n/translations";
 import { risksAt, useTimeScrub } from "@/lib/useTimeScrub";
-
-// --- Patient-case store (module-level external store) -------------------------
-// localStorage is client-only external state, read through
-// useSyncExternalStore: the server renders a neutral snapshot, and the real
-// client value takes over right after hydration — no setState-in-effect, no
-// hydration mismatch.
-
-const CASE_STORAGE_KEY = "patient-case-v1";
-
-/** Notifies the store when another tab changes the key. */
-function subscribeToStorage(callback: () => void): () => void {
-  window.addEventListener("storage", callback);
-  return () => window.removeEventListener("storage", callback);
-}
-
-function parseStoredCase(raw: string | null): PatientCase | null {
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw) as PatientCase;
-    if (parsed && typeof parsed.case_id === "string" && Array.isArray(parsed.entries)) {
-      return parsed;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-let storedCaseCache: { raw: string | null; value: PatientCase | null } | null = null;
-
-/** Client snapshot, cached per raw string so the object reference stays stable. */
-function getStoredCase(): PatientCase | null {
-  const raw = window.localStorage.getItem(CASE_STORAGE_KEY);
-  if (!storedCaseCache || storedCaseCache.raw !== raw) {
-    storedCaseCache = { raw, value: parseStoredCase(raw) };
-  }
-  return storedCaseCache.value;
-}
+import { useSimulationClock } from "@/lib/useSimulationClock";
 
 /** Map an ApiError status to a localized message; other Errors keep
  *  their own message; unmapped statuses fall back to the server detail. */
@@ -106,31 +75,94 @@ function messageFrom(err: unknown, t: Translator): string {
   return err instanceof Error ? err.message : t("errorGeneric");
 }
 
+function BlankPatientBoard({ status }: { status: string }) {
+  return (
+    <div className="flex flex-1 flex-col gap-4">
+      <div role="status" className="rounded-md border border-stone-200 bg-white px-4 py-2 text-sm text-stone-600">
+        {status}
+      </div>
+      <div aria-hidden="true" className="grid flex-1 gap-4 opacity-60 lg:grid-cols-3">
+        {[0, 1, 2].map((column) => (
+          <div key={column} className="min-h-24 space-y-3 rounded-md border border-stone-200 bg-white p-5">
+            <div className="h-2 w-20 rounded-sm bg-stone-200" />
+            <div className="h-3 w-2/3 rounded-sm bg-stone-100" />
+            <div className="h-3 w-1/2 rounded-sm bg-stone-100" />
+          </div>
+        ))}
+        <div className="min-h-24 rounded-md border border-stone-200 bg-white p-5 lg:col-span-3">
+          <div className="h-2 w-28 rounded-sm bg-stone-200" />
+          <div className="mt-5 h-10 border-y border-stone-100" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   const { locale, t } = useI18n();
-  // True after hydration (server renders false); gates the loading placeholder.
-  const hydrated = useSyncExternalStore(
-    subscribeToStorage,
-    () => true,
-    () => false,
-  );
-  // The case persisted in localStorage, or null.
-  const storedCase = useSyncExternalStore(
-    subscribeToStorage,
-    getStoredCase,
-    () => null,
-  );
-  // In-memory override set by create/add/clear; null = fall back to storage.
-  const [override, setOverride] = useState<{ value: PatientCase | null } | null>(null);
+  const [chosenCase, setCaseData] = useState<PatientCase | null>(null);
+  const [queueRevision, bumpQueue] = useState(0);
+  const refreshQueue = useCallback(() => bumpQueue((value) => value + 1), []);
 
-  const caseData = override ? override.value : storedCase;
+  useEffect(() => {
+    try { window.localStorage.removeItem("patient-case-v1"); } catch { /* Browser storage is optional. */ }
+  }, []);
+  // The shared simulation clock: one cohort-wide moment for the sidebar list,
+  // the slider and the open patient's panels. `asOf` is null until the cohort's
+  // bounds load (and stays null when the backend is unreachable), which means
+  // "no clock" — the list and the profile then behave time-agnostically.
+  const clock = useSimulationClock();
+  const [showIntake, setShowIntake] = useState(false);
+  const [automaticCase, setAutomaticCase] = useState<PatientCase | null>(null);
+  const defaultId = !showIntake && !chosenCase ? latestAdmitted(clock.admissions, clock.asOf) : null;
+  const caseData = chosenCase ?? (automaticCase?.case_id === defaultId ? automaticCase : null);
+  const scoreStatus = useScoreStatus(caseData?.case_id ?? null, queueRevision);
+
+  useEffect(() => {
+    if (!defaultId || automaticCase?.case_id === defaultId) return;
+    let stale = false;
+    getCase(defaultId).then((result) => {
+      if (!stale) setAutomaticCase(result);
+    }).catch(() => {});
+    return () => { stale = true; };
+  }, [automaticCase?.case_id, defaultId]);
+  // Stable (useCallback inside the hook), so the handlers below can depend on it alone.
+  const refreshClock = clock.refresh;
+  const asOfIso = clock.asOf === null ? null : new Date(clock.asOf).toISOString();
   // Scrubbing through the first hours after presentation, for patients that have a time-resolved record. Away from
-  // the latest moment the risk panels show each model's prediction at the slider's hour instead of the full-window one.
-  const scrub = useTimeScrub(caseData?.case_id ?? null);
-  const scrubbedRisks =
-    scrub.available && !scrub.isLatest && scrub.snapshot ? risksAt(scrub.snapshot) : [];
-  const modelRisks = scrubbedRisks.length > 0 ? scrubbedRisks : caseData?.model_risks;
-  const singleRisk = scrubbedRisks[0] ?? caseData?.risk;
+  // the latest moment the risk panels show each model's prediction at the clock's (snapped-down) hour instead of the
+  // full-window one.
+  const scrub = useTimeScrub(caseData?.case_id ?? null,
+    JSON.stringify([caseData?.entries.at(-1)?.entry_id, scoreStatus?.revision, scoreStatus?.status]),
+    clock.asOf);
+  const snapshot = scrub.snapshot;
+  const latest = scrub.latest;
+  const patientStart = clock.admissions.find(({ caseId }) => caseId === caseData?.case_id)?.start
+    ?? (latest ? Date.parse(latest.presentation_time) : null);
+  // While the clock is earlier than the patient's first scored moment they have
+  // not been triaged yet: no score, no snapshot — a note instead, never the
+  // full-window scores, which would speak for a moment that has not happened.
+  const beforeTriage = scrub.beforeTriage;
+  const shownRisks = beforeTriage
+    ? []
+    : snapshot?.predictions.length
+      ? risksAt(snapshot)
+      : clock.asOf === null ? (caseData?.model_risks ?? []) : [];
+  const primaryRisk = shownRisks.find((r) => r.model === "embedding") ?? null;
+  const scoreNote = scoreStatus?.status === "pending" ? t("scorePending")
+    : scoreStatus?.status === "failed" ? t("scoreFailed")
+    : !primaryRisk ? t("scoreUnavailable") : null;
+  const narrowRisk = shownRisks.find((r) => r.model === "embedding-narrow");
+  const decision = snapshot ? snapshot.decision : caseData?.decision;
+  const disagreement = snapshot ? snapshot.disagreement : caseData?.disagreement;
+  const hasTrend = latest !== null && scrub.trajectory.some(({ model }) => model === "embedding");
+  const otherNotes = hasTrend && latest
+    ? caseData?.entries.filter((note) => {
+        const hour = noteHour(note, latest);
+        const recorded = clock.asOf === null || Date.parse(note.recorded_at ?? note.created_at) <= clock.asOf;
+        return recorded && (!Number.isFinite(hour) || hour < 0 || hour > (latest.cutoffs.at(-1) ?? latest.hours));
+      }) ?? []
+    : [];
   const [intakeBusy, setIntakeBusy] = useState(false);
   const [addBusy, setAddBusy] = useState(false);
   const [selectBusy, setSelectBusy] = useState(false);
@@ -140,28 +172,17 @@ export default function Home() {
   /** Source-text → translated-text for clinical content in the active locale. */
   const translations = useTranslations(caseData, locale);
 
-  // Persist the effective case on every change (and clear it on "New patient").
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      if (caseData) {
-        window.localStorage.setItem(CASE_STORAGE_KEY, JSON.stringify(caseData));
-      } else {
-        window.localStorage.removeItem(CASE_STORAGE_KEY);
-      }
-    } catch {
-      // Storage full or blocked: the demo keeps working without persistence.
-    }
-  }, [caseData, hydrated]);
-
   const handleCreate = useCallback(
     async (request: CreateCaseRequest): Promise<boolean> => {
       setIntakeBusy(true);
       setError(null);
       try {
         const result = await createCase(request);
-        setOverride({ value: result });
+        setCaseData(result);
+        setShowIntake(false);
         setMockMode(isMockAdapter());
+        refreshClock();
+        refreshQueue();
         return true;
       } catch (err) {
         setError(messageFrom(err, t));
@@ -170,8 +191,25 @@ export default function Home() {
         setIntakeBusy(false);
       }
     },
-    [t],
+    [t, refreshClock, refreshQueue],
   );
+
+  async function handleAttachTriage(caseId: string, note: string, triage: TriageAssessmentInput) {
+    setIntakeBusy(true);
+    setError(null);
+    try {
+      const result = await addEntry(caseId, { type: "visit", title: "Triage assessment", content: note, triage });
+      setCaseData(result);
+      setShowIntake(false);
+      setMockMode(isMockAdapter());
+      refreshClock();
+      refreshQueue();
+    } catch (err) {
+      setError(messageFrom(err, t));
+    } finally {
+      setIntakeBusy(false);
+    }
+  }
 
   const handleAdd = useCallback(
     async (request: AddEntryRequest): Promise<boolean> => {
@@ -180,8 +218,10 @@ export default function Home() {
       setError(null);
       try {
         const result = await addEntry(caseData.case_id, request);
-        setOverride({ value: result });
+        setCaseData(result);
         setMockMode(isMockAdapter());
+        refreshClock();
+        refreshQueue();
         return true;
       } catch (err) {
         setError(messageFrom(err, t));
@@ -190,7 +230,7 @@ export default function Home() {
         setAddBusy(false);
       }
     },
-    [caseData, t],
+    [caseData, t, refreshClock, refreshQueue],
   );
 
   const handleSelect = useCallback(
@@ -204,7 +244,8 @@ export default function Home() {
       setError(null);
       try {
         const result = await getCase(caseId);
-        setOverride({ value: result });
+        setCaseData(result);
+        setShowIntake(false);
         setMockMode(isMockAdapter());
       } catch (err) {
         setError(messageFrom(err, t));
@@ -222,7 +263,8 @@ export default function Home() {
    *  data (backend unreachable) exists nowhere else and warrants a confirmation. */
   const handleNewPatient = useCallback(() => {
     if (mockMode && caseData && !window.confirm(t("newPatientConfirm"))) return;
-    setOverride({ value: null });
+    setCaseData(null);
+    setShowIntake(true);
     setError(null);
     setMockMode(false);
   }, [mockMode, caseData, t]);
@@ -233,14 +275,29 @@ export default function Home() {
         activeCaseId={caseData?.case_id ?? null}
         onSelect={handleSelect}
         selectBusy={selectBusy}
+        asOf={asOfIso}
+        revision={queueRevision + (scoreStatus?.status === "ready" ? scoreStatus.revision ?? 0 : 0)}
+        clock={<TimeSlider clock={clock} />}
         onNewPatient={handleNewPatient}
         onListed={handleListed}
         onNavigated={close}
         mockMode={mockMode}
       />
     ),
-    [caseData, handleSelect, selectBusy, handleNewPatient, handleListed, mockMode],
+    [caseData, handleSelect, selectBusy, asOfIso, queueRevision, scoreStatus, clock, handleNewPatient, handleListed, mockMode],
   );
+
+  const renderPatientScrubber = () => !showIntake && caseData && patientStart !== null &&
+    Number.isFinite(patientStart) && clock.asOf !== null ? (
+      <PatientTimeSlider
+        startsAt={patientStart}
+        asOf={clock.asOf}
+        onSeek={(timestamp) => {
+          if (!chosenCase) setCaseData(caseData);
+          clock.seek(timestamp);
+        }}
+      />
+    ) : null;
 
   return (
     <AppShell sidebar={sidebar}>
@@ -257,65 +314,130 @@ export default function Home() {
         </div>
       )}
 
-      {!hydrated ? (
-        <p className="py-24 text-center text-sm text-stone-400">{t("loadingProfile")}</p>
-      ) : !caseData ? (
-        <IntakeForm onSubmit={handleCreate} busy={intakeBusy} />
+      {showIntake ? (
+        // The shell locks to one screen at lg (main is overflow-hidden), so the
+        // tall intake form scrolls in its own column, like the profile columns.
+        <div className="w-full lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
+          <IntakeForm onSubmit={handleCreate} onAttach={handleAttachTriage} busy={intakeBusy} />
+        </div>
+      ) : !caseData || beforeTriage ? (
+        <BlankPatientBoard status={
+          (!caseData && selectBusy) ? t("loadingProfile")
+            : beforeTriage ? t("scrubBeforeTriage") : t("selectPatient")
+        } />
       ) : (
-        <div className="space-y-4">
-          {/* The risk assessment leads — the score is the story. Trained models with stored
-              predictions each get a panel, side by side; while scrubbing, the panels follow
-              the slider's moment instead of the full window. */}
-          {modelRisks && modelRisks.length > 1 ? (
-            <div className="grid gap-4 md:grid-cols-2">
-              {modelRisks.map((risk) => (
-                <RiskPanel key={risk.model} risk={risk} />
-              ))}
-            </div>
-          ) : singleRisk ? (
-            <RiskPanel risk={singleRisk} />
-          ) : (
-            <div className="rounded-md border border-stone-200 bg-white p-6 text-sm text-stone-500">
-              {t("noRiskYet")}
-            </div>
-          )}
-
-          {/* Add information grows the timeline and refreshes the score. */}
-          <AddEntrySection
-            onAdd={handleAdd}
-            busy={addBusy}
-            intakeContent={
-              caseData.entries.find((entry) => entry.type === "intake")?.content ?? ""
+        <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1">
+          {/* The patient summary leads: identity and documented factors in one
+              strip; add-information rides along as a compact button. A line
+              too long for the strip scrolls as a ticker. */}
+          <PatientSummaryBar
+            caseId={caseData.case_id}
+            profile={caseData.profile}
+            factors={caseData.risk_factors}
+            action={
+              <AddEntrySection
+                slim
+                onAdd={handleAdd}
+                busy={addBusy}
+                intakeContent={
+                  caseData.entries.find((entry) => entry.type === "intake")?.content ?? ""
+                }
+              />
             }
           />
 
-          {/* The patient as of the moment the slider (pinned at the bottom of the screen) is on. */}
-          <SnapshotPanel scrub={scrub} />
+          {/* The board fills one screen at lg: no page scrolling, only the
+              columns' internal scrolls. The call leads column A; the moment's
+              data fills column B; the notes and outcome sit in column C; the
+              trend runs along the bottom. The shared clock — the footer band
+              below everything — supersedes even the sidebar. */}
+          <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-3">
+            {/* Column A: the call (sticky at the column's top), with the
+                narrow model's comparison folded in as a permanent line —
+                no separate popup when the models' relationship changes —
+                and the guideline context beneath it. */}
+            <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
+              {scoreNote && (
+                <div className="rounded-md border border-stone-200 bg-white px-4 py-2 text-xs text-stone-700">
+                  <p role="status">{scoreNote}</p>
+                  {scoreStatus?.status === "failed" && (
+                    <button type="button" className="mt-1 underline"
+                      onClick={() => void retryScore(caseData.case_id).then(refreshQueue).catch((err) => setError(messageFrom(err, t)))}>
+                      {t("scoreRetry")}
+                    </button>
+                  )}
+                </div>
+              )}
+              {primaryRisk ? (
+                <div className="lg:sticky lg:top-0 lg:z-10 lg:shrink-0">
+                  <RiskPanel
+                    risk={primaryRisk}
+                    decision={decision}
+                    narrowRisk={narrowRisk}
+                    narrowDisagreement={disagreement}
+                    profile={caseData.profile}
+                    recordedValues={snapshot?.driver_values}
+                  />
+                </div>
+              ) : null}
+              {/* The guideline context fills the rest of the call's column. */}
+              <div className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
+                <GuidancePanel
+                  key={`${caseData.case_id}:${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
+                  caseId={caseData.case_id}
+                  refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
+                />
+              </div>
+            </div>
 
-          {/* Face sheet beside the timeline that produced the score. */}
-          <div className="grid gap-4 lg:grid-cols-3">
-            <PatientFaceCard
-              profile={caseData.profile}
-              caseId={caseData.case_id}
-              factors={caseData.risk_factors}
-              translations={translations}
-            />
-            <div className="lg:col-span-2">
-              <Timeline entries={caseData.entries} translations={translations} />
+            {/* Column B: everything known at the slider's moment. */}
+            <div className="lg:min-h-0">
+              <div className="lg:h-full lg:overflow-y-auto lg:pr-1">
+                {!mockMode && (
+                  <div className="mb-3 rounded-md border border-stone-200 bg-white p-3">
+                    <p className="mb-2 text-xs leading-relaxed text-stone-700">{t("reviewClinicalNotice")}</p>
+                    <ReviewControls key={`review:${caseData.case_id}`} caseId={caseData.case_id} asOf={asOfIso} onSaved={refreshQueue} />
+                    <ReviewedEvidence key={`evidence:${caseData.case_id}`} caseId={caseData.case_id}
+                      onSaved={() => { refreshQueue(); refreshClock(); }} />
+                  </div>
+                )}
+                <SnapshotData scrub={scrub} />
+              </div>
+            </div>
+
+            {/* Column C: the notes and the outcome. */}
+            <div className="flex flex-col gap-4 lg:min-h-0">
+              <div className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-y-auto lg:pr-1">
+                {/* The timeline stretches to close the column; more notes
+                    and context scroll beneath it. */}
+                <div className="lg:flex lg:min-h-0 lg:flex-1 lg:flex-col">
+                  {!hasTrend && <Timeline entries={caseData.entries.filter((entry) => clock.asOf === null ||
+                    Date.parse(entry.recorded_at ?? entry.created_at) <= clock.asOf)} translations={translations} />}
+                </div>
+                {otherNotes.length > 0 && (
+                  <Disclosure summary={t("scrubOtherNotes")}>
+                    <Timeline entries={otherNotes} translations={translations} />
+                  </Disclosure>
+                )}
+              </div>
+              <OutcomeReveal key={caseData.case_id} caseId={caseData.case_id} />
             </div>
           </div>
 
-          {/* Guideline context refetches after each new entry re-assessment:
-              entries count and assessment timestamp both key the refresh. */}
-          <GuidancePanel
-            caseId={caseData.case_id}
-            refreshToken={`${caseData.entries.length}:${caseData.risk?.assessed_at ?? ""}`}
-          />
-
-          {/* Last child, so the sticky bar rests at the end of the page and floats above it while scrolling. */}
-          <TimeSlider scrub={scrub} />
+          <div className="flex flex-col gap-2 lg:shrink-0">
+            {scrub.failed && <p role="status" className="text-sm text-red-700">{t("scrubError")}</p>}
+            <RiskTrend
+              key={caseData.case_id}
+              asOf={clock.asOf}
+              scrub={scrub}
+              entries={caseData.entries}
+              translations={translations}
+              scrubber={renderPatientScrubber()}
+            />
+          </div>
         </div>
       )}
+      {beforeTriage && renderPatientScrubber()}
     </AppShell>
   );
 }

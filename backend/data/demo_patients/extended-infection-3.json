@@ -1,0 +1,182 @@
+{
+  "name": "Ishan Morin",
+  "age": 34,
+  "sex": "male",
+  "hospital_num": 4,
+  "complaint_text": "New onset fever, chills, and generalized fatigue with vague abdominal discomfort suggestive of infection.",
+  "admission_reason": "Feeling feverish",
+  "comorbidities": [],
+  "triage_note": "34-year-old patient. New onset fever, chills, and generalized fatigue with vague abdominal discomfort suggestive of infection. Symptoms first noticed upon waking this morning; no recent travel or exposure identified yet.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 88.0,
+      "sbp": 118.0,
+      "dbp": 76.0,
+      "respiratory_rate": 18.0,
+      "temperature": 38.6
+    },
+    {
+      "hours": 0.9525238900907802,
+      "hr": 86.0,
+      "sbp": 116.0,
+      "dbp": 77.0,
+      "respiratory_rate": 18.0,
+      "temperature": 38.5
+    },
+    {
+      "hours": 1.90365283156291,
+      "hr": 86.0,
+      "sbp": 118.0,
+      "dbp": 75.0,
+      "respiratory_rate": 18.0,
+      "temperature": 38.3
+    },
+    {
+      "hours": 3.7040174819664573,
+      "hr": 89.0,
+      "sbp": 128.0,
+      "dbp": 76.0,
+      "respiratory_rate": 18.0,
+      "temperature": 38.1
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.29444598508563613,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 95.0,
+      "collected_hours": 0.745242261029098,
+      "resulted_hours": 1.4056442687415198
+    },
+    {
+      "test_name": "urea",
+      "value": 6.5,
+      "collected_hours": 0.745242261029098,
+      "resulted_hours": 1.4188467006610743
+    },
+    {
+      "test_name": "glucose",
+      "value": 4.9,
+      "collected_hours": 0.745242261029098,
+      "resulted_hours": 1.4159222049573605
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.5,
+      "collected_hours": 0.745242261029098,
+      "resulted_hours": 1.3660923258250426
+    },
+    {
+      "test_name": "sodium",
+      "value": 136.2,
+      "collected_hours": 0.745242261029098,
+      "resulted_hours": 1.5570581353790542
+    },
+    {
+      "test_name": "wbc",
+      "value": 13.0,
+      "collected_hours": 0.745242261029098,
+      "resulted_hours": 1.4022820596209193
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 130.0,
+      "collected_hours": 0.745242261029098,
+      "resulted_hours": 1.396702549754013
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms first noticed upon waking this morning; no recent travel or exposure identified yet."
+    },
+    {
+      "hours": 0.4144459850856361,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.4922820596209194,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 13 10^9/L."
+    },
+    {
+      "hours": 1.49564426874152,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 95 umol/L."
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "name": "Tessa Ainsley",
+  "age": 89,
+  "sex": "female",
+  "hospital_num": 2,
+  "complaint_text": "Family observes sudden confusion and weakness in the patient after routine home activity. No cardiac cause is apparent.",
+  "admission_reason": "Fatigue or weakness",
+  "comorbidities": [],
+  "triage_note": "89-year-old patient. Family observes sudden confusion and weakness in the patient after routine home activity. No cardiac cause is apparent. Collateral history available; labs ordered at irregular times with delayed turnaround, and uncertainty persists pending results.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 88.0,
+      "sbp": 118.0,
+      "dbp": 76.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 1.149525920900929,
+      "hr": 86.0,
+      "sbp": 125.0,
+      "dbp": 79.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.6
+    },
+    {
+      "hours": 2.268637352842653,
+      "hr": 84.0,
+      "sbp": 116.0,
+      "dbp": 79.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.5
+    },
+    {
+      "hours": 4.529223302462176,
+      "hr": 90.0,
+      "sbp": 124.0,
+      "dbp": 74.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 95.0,
+      "collected_hours": 0.7718234627300967,
+      "resulted_hours": 1.5135581856750744
+    },
+    {
+      "test_name": "urea",
+      "value": 8.1,
+      "collected_hours": 0.7718234627300967,
+      "resulted_hours": 1.2340502170588377
+    },
+    {
+      "test_name": "glucose",
+      "value": 9.6,
+      "collected_hours": 0.7718234627300967,
+      "resulted_hours": 1.1540715971564817
+    },
+    {
+      "test_name": "potassium",
+      "value": 3.9,
+      "collected_hours": 0.7718234627300967,
+      "resulted_hours": 1.5031236899586253
+    },
+    {
+      "test_name": "sodium",
+      "value": 137.2,
+      "collected_hours": 0.7718234627300967,
+      "resulted_hours": 1.246952425698316
+    },
+    {
+      "test_name": "wbc",
+      "value": 11.0,
+      "collected_hours": 0.7718234627300967,
+      "resulted_hours": 1.4239462289155984
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 118.0,
+      "collected_hours": 0.7718234627300967,
+      "resulted_hours": 1.3443155200257118
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Collateral history available; labs ordered at irregular times with delayed turnaround, and uncertainty persists pending results."
+    },
+    {
+      "hours": 1.5139462289155985,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 11 10^9/L."
+    },
+    {
+      "hours": 1.6035581856750745,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 95 umol/L."
+    }
+  ]
+}

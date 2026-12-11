@@ -1,0 +1,217 @@
+{
+  "name": "Emil Arden",
+  "age": 64,
+  "sex": "male",
+  "hospital_num": 1,
+  "complaint_text": "New breathlessness, nausea, fatigue, and jaw discomfort while out on an errand, without chest pressure.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [
+    "Diabetes"
+  ],
+  "triage_note": "64-year-old patient. New breathlessness, nausea, fatigue, and jaw discomfort while out on an errand, without chest pressure. Initial ECG nondiagnostic; vital signs show mild tachycardia; risk cues ambiguous; basic labs and further testing pending. Documented history: Diabetes.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": true,
+      "value": "Diabetes",
+      "quote": "Diabetes"
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 101.0,
+      "sbp": 145.0,
+      "dbp": 92.0,
+      "respiratory_rate": 24.0,
+      "temperature": 37.2
+    },
+    {
+      "hours": 0.7507017948483676,
+      "hr": 97.0,
+      "sbp": 154.0,
+      "dbp": 90.0,
+      "respiratory_rate": 24.0,
+      "temperature": 37.1
+    },
+    {
+      "hours": 2.135411266952628,
+      "hr": 92.0,
+      "sbp": 154.0,
+      "dbp": 95.0,
+      "respiratory_rate": 24.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 4.5845640790644655,
+      "hr": 89.0,
+      "sbp": 148.0,
+      "dbp": 91.0,
+      "respiratory_rate": 24.0,
+      "temperature": 36.8
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.22149856600759982,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.7524020497514416,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 110.0,
+      "collected_hours": 0.3185276695617576,
+      "resulted_hours": 1.1748933029906086
+    },
+    {
+      "test_name": "urea",
+      "value": 10.5,
+      "collected_hours": 0.3185276695617576,
+      "resulted_hours": 0.6398391487033355
+    },
+    {
+      "test_name": "glucose",
+      "value": 4.7,
+      "collected_hours": 0.3185276695617576,
+      "resulted_hours": 0.9738683781347228
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.2,
+      "collected_hours": 0.3185276695617576,
+      "resulted_hours": 0.9199241760145557
+    },
+    {
+      "test_name": "sodium",
+      "value": 141.4,
+      "collected_hours": 0.3185276695617576,
+      "resulted_hours": 0.8254151796171669
+    },
+    {
+      "test_name": "wbc",
+      "value": 9.0,
+      "collected_hours": 0.3185276695617576,
+      "resulted_hours": 0.6743384674678008
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 120.0,
+      "collected_hours": 0.3185276695617576,
+      "resulted_hours": 0.9248786333377016
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 9.8,
+      "collected_hours": 0.3185276695617576,
+      "resulted_hours": 0.9730762483986525
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 35.0,
+      "collected_hours": 2.4991528945862096,
+      "resulted_hours": 3.2825760634726575
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 68.0,
+      "collected_hours": 4.603813111640482,
+      "resulted_hours": 5.202515383373234
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Initial ECG nondiagnostic; vital signs show mild tachycardia; risk cues ambiguous; basic labs and further testing pending."
+    },
+    {
+      "hours": 0.3414985660075998,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.0630762483986524,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 9.8 ng/L."
+    },
+    {
+      "hours": 3.3725760634726574,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 35 ng/L."
+    },
+    {
+      "hours": 5.2925153833732335,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 68 ng/L."
+    }
+  ]
+}

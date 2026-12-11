@@ -1,0 +1,166 @@
+{
+  "name": "Emil Verma",
+  "age": 52,
+  "sex": "male",
+  "hospital_num": 4,
+  "complaint_text": "Family noticed the patient developing fever, increasing dyspnea, and cough during a recent visit. The illness may be due to an infectious process.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [],
+  "triage_note": "52-year-old patient. Family noticed the patient developing fever, increasing dyspnea, and cough during a recent visit. The illness may be due to an infectious process. A competing infectious diagnosis is likely; labs may show abnormalities such as an elevated white count. Plan a short reassessment if symptoms evolve.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 98.0,
+      "sbp": 122.0,
+      "dbp": 80.0,
+      "respiratory_rate": 24.0,
+      "temperature": 38.2
+    },
+    {
+      "hours": 0.8189726073896926,
+      "hr": 93.0,
+      "sbp": 119.0,
+      "dbp": 80.0,
+      "respiratory_rate": 24.0,
+      "temperature": 38.1
+    },
+    {
+      "hours": 2.37691530025306,
+      "hr": 91.0,
+      "sbp": 127.0,
+      "dbp": 84.0,
+      "respiratory_rate": 24.0,
+      "temperature": 37.9
+    },
+    {
+      "hours": 4.165652617895965,
+      "hr": 87.0,
+      "sbp": 117.0,
+      "dbp": 82.0,
+      "respiratory_rate": 24.0,
+      "temperature": 37.8
+    }
+  ],
+  "ecgs": [],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 90.0,
+      "collected_hours": 0.6080550955916941,
+      "resulted_hours": 1.0777961720495957
+    },
+    {
+      "test_name": "urea",
+      "value": 4.9,
+      "collected_hours": 0.6080550955916941,
+      "resulted_hours": 1.2900139623972242
+    },
+    {
+      "test_name": "glucose",
+      "value": 8.7,
+      "collected_hours": 0.6080550955916941,
+      "resulted_hours": 1.2750618708356423
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.7,
+      "collected_hours": 0.6080550955916941,
+      "resulted_hours": 0.9693761840376878
+    },
+    {
+      "test_name": "sodium",
+      "value": 139.4,
+      "collected_hours": 0.6080550955916941,
+      "resulted_hours": 1.0268649613914418
+    },
+    {
+      "test_name": "wbc",
+      "value": 15.0,
+      "collected_hours": 0.6080550955916941,
+      "resulted_hours": 1.3380701929220136
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 105.0,
+      "collected_hours": 0.6080550955916941,
+      "resulted_hours": 1.4089543308063188
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "A competing infectious diagnosis is likely; labs may show abnormalities such as an elevated white count. Plan a short reassessment if symptoms evolve."
+    },
+    {
+      "hours": 1.1677961720495957,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 90 umol/L."
+    },
+    {
+      "hours": 1.4280701929220136,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 15 10^9/L."
+    }
+  ]
+}

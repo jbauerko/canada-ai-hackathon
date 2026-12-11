@@ -6,18 +6,9 @@ entry (human-in-the-loop, per the API contract).
 """
 from __future__ import annotations
 
-import logging
-import time
-
-import cohere
-from cohere.errors import TooManyRequestsError
+from cohere_kit.transcribe import transcribe_audio
 
 from . import config
-
-logger = logging.getLogger(__name__)
-
-MAX_RETRIES = 3
-FIRST_RETRY_DELAY = 2.0  # seconds; doubles per attempt
 
 # Containers Cohere's transcribe API accepts (its 400 error lists them). The
 # frontend converts browser recordings (webm/mp4) to WAV before upload; this
@@ -48,23 +39,31 @@ def resolve_audio_name(audio: bytes, filename: str | None) -> str:
     )
 
 
+# Speech models invent text for silence (a silent WAV came back live as " Thank you."), and a dictated note that
+# says something the clinician never said is worse than no note. A 16-bit WAV (what the frontend uploads) whose
+# loudest sample stays under about -40 dBFS has no speech in it, so it is refused before any call is made.
+SILENCE_PEAK = 330  # of 32767
+
+
+def is_silent(audio: bytes) -> bool:
+    """True for a readable 16-bit PCM WAV with no sample above SILENCE_PEAK. Other formats are never judged."""
+    import io
+    import sys
+    import wave
+    from array import array
+    try:
+        with wave.open(io.BytesIO(audio)) as recording:
+            if recording.getsampwidth() != 2:
+                return False
+            frames = recording.readframes(recording.getnframes())
+    except (wave.Error, EOFError):
+        return False
+    samples = array("h")
+    samples.frombytes(frames[: len(frames) // 2 * 2])
+    if sys.byteorder == "big":
+        samples.byteswap()
+    return len(samples) > 0 and max(map(abs, samples)) < SILENCE_PEAK
+
+
 def transcribe(audio: bytes, filename: str, language: str) -> str:
-    """Run one transcription call over the audio and return the transcript."""
-    client = cohere.ClientV2()  # CO_API_KEY comes from the env loaded by config
-    delay = FIRST_RETRY_DELAY
-    for attempt in range(MAX_RETRIES + 1):
-        try:
-            response = client.audio.transcriptions.create(
-                model=config.TRANSCRIBE_MODEL,
-                language=language,
-                file=(filename, audio),
-                temperature=0.0,
-            )
-            return response.text
-        except TooManyRequestsError:
-            if attempt == MAX_RETRIES:
-                raise
-            logger.warning("Cohere rate-limited; retrying in %.0fs", delay)
-            time.sleep(delay)
-            delay *= 2
-    raise AssertionError("unreachable")
+    return transcribe_audio(audio, filename, language=language, model=config.TRANSCRIBE_MODEL)

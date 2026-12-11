@@ -1,0 +1,201 @@
+{
+  "name": "Ethan Carter",
+  "age": 78,
+  "sex": "male",
+  "hospital_num": 1,
+  "complaint_text": "Progressive shortness of breath for one week, worse on exertion.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [
+    "Chronic kidney disease",
+    "Congestive heart failure",
+    "Diabetes"
+  ],
+  "triage_note": "78-year-old male with known congestive heart failure presents with progressive shortness of breath for the past week, worse on exertion and at rest. He has diabetes. He has chronic kidney disease. He has hypertension. He has hyperlipidemia. He denies smoking, family history of coronary artery disease, prior myocardial infarction, obesity, and alcohol use. He is currently taking furosemide, lisinopril, metformin, and aspirin.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": "He denies smoking"
+    },
+    {
+      "key": "diabetes",
+      "present": true,
+      "value": "Yes",
+      "quote": "He has diabetes."
+    },
+    {
+      "key": "hypertension",
+      "present": true,
+      "value": "Yes",
+      "quote": "He has hypertension."
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": true,
+      "value": "Yes",
+      "quote": "He has hyperlipidemia."
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": "family history of coronary artery disease"
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": "prior myocardial infarction"
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": "obesity"
+    },
+    {
+      "key": "ckd",
+      "present": true,
+      "value": "Yes",
+      "quote": "He has chronic kidney disease."
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": "alcohol use"
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 85.0,
+      "sbp": 140.0,
+      "dbp": 85.0,
+      "respiratory_rate": 22.0,
+      "temperature": 37.2
+    },
+    {
+      "hours": 0.25,
+      "hr": 92.0,
+      "sbp": 135.0,
+      "dbp": 80.0,
+      "respiratory_rate": 24.0,
+      "temperature": 37.3
+    },
+    {
+      "hours": 0.5,
+      "hr": 98.0,
+      "sbp": 130.0,
+      "dbp": 78.0,
+      "respiratory_rate": 26.0,
+      "temperature": 37.4
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "LBBB"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 30.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 31.0,
+      "collected_hours": 1.5,
+      "resulted_hours": 2.0
+    },
+    {
+      "test_name": "creatinine",
+      "value": 210.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.4
+    },
+    {
+      "test_name": "urea",
+      "value": 15.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.4
+    },
+    {
+      "test_name": "glucose",
+      "value": 8.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.4
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.5,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.4
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.4
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.5,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.4
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 125.0,
+      "collected_hours": 0.8,
+      "resulted_hours": 1.4
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "Echocardiography",
+      "hours": 2.5
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial physician assessment",
+      "content": "Patient assessed following triage. Vitals at 0h show HR 85, BP 140/85, RR 22, T 37.2°C. ECG performed at 0.2h demonstrates known LBBB with normal sinus rhythm, no acute ST segment changes. Plan to proceed with admission labs and repeat troponin."
+    },
+    {
+      "hours": 0.5,
+      "type": "diagnostic",
+      "title": "ECG interpretation",
+      "content": "ECG tracing reviewed. Continues known LBBB pattern with normal sinus rhythm, QRS duration prolonged, but no new ST depression or elevation. No acute ischemic changes noted."
+    },
+    {
+      "hours": 1.5,
+      "type": "lab",
+      "title": "Admission labs reviewed",
+      "content": "Laboratory results received at 1.4h from blood drawn at 0.8h. Creatinine 210, urea 15, glucose 8, potassium 4.5, sodium 140, WBC 8.5, haemoglobin 125. First troponin drawn at 0.5h resulted at 1.0h shows 30 ng/L (above ULN 26). All consistent with chronic kidney disease and known myocardial injury."
+    },
+    {
+      "hours": 2.0,
+      "type": "lab",
+      "title": "Repeat troponin results",
+      "content": "Second troponin drawn at 1.5h returned at 2.0h with value 31 ng/L. Change from prior 30 ng/L is less than 15% and remains flat, supporting chronic myocardial injury rather than acute MI."
+    },
+    {
+      "hours": 3.0,
+      "type": "visit",
+      "title": "Management plan",
+      "content": "Given decompensated heart failure in setting of chronic CKD and flat troponin, plan includes intravenous diuretic therapy, continuation of ACE inhibitor, and scheduling echocardiography at 2.5h to assess ventricular function. Discharge planning to address fluid management and renal function."
+    }
+  ]
+}

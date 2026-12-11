@@ -1,0 +1,209 @@
+{
+  "name": "Felix Morin",
+  "age": 51,
+  "sex": "male",
+  "hospital_num": 2,
+  "complaint_text": "New breathlessness, nausea, and jaw discomfort without chest pressure.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [
+    "Diabetes"
+  ],
+  "triage_note": "51-year-old patient. New breathlessness, nausea, and jaw discomfort without chest pressure. Family noticed unusual fatigue, breathlessness, and nausea during a recent visit; symptoms began subtly. No chest pain reported. Documented history: Diabetes.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": true,
+      "value": "Diabetes",
+      "quote": "Diabetes"
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 95.0,
+      "sbp": 130.0,
+      "dbp": 85.0,
+      "respiratory_rate": 24.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 1.2892478742977054,
+      "hr": 98.0,
+      "sbp": 132.0,
+      "dbp": 90.0,
+      "respiratory_rate": 24.0,
+      "temperature": 36.6
+    },
+    {
+      "hours": 4.531843511067667,
+      "hr": 93.0,
+      "sbp": 130.0,
+      "dbp": 89.0,
+      "respiratory_rate": 24.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.23409731599652706,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 3.4369267696431365,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Inverted",
+      "q_wave": "Normal",
+      "affected_region": "Lateral",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 85.0,
+      "collected_hours": 0.4442530526577323,
+      "resulted_hours": 1.156830731868661
+    },
+    {
+      "test_name": "urea",
+      "value": 6.7,
+      "collected_hours": 0.4442530526577323,
+      "resulted_hours": 0.7456164308082335
+    },
+    {
+      "test_name": "glucose",
+      "value": 12.4,
+      "collected_hours": 0.4442530526577323,
+      "resulted_hours": 1.2889906387190466
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.1,
+      "collected_hours": 0.4442530526577323,
+      "resulted_hours": 0.9771833345699977
+    },
+    {
+      "test_name": "sodium",
+      "value": 133.1,
+      "collected_hours": 0.4442530526577323,
+      "resulted_hours": 1.0978384089947908
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.0,
+      "collected_hours": 0.4442530526577323,
+      "resulted_hours": 0.8771484254790347
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 135.0,
+      "collected_hours": 0.4442530526577323,
+      "resulted_hours": 1.2921456037203338
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 22.1,
+      "collected_hours": 0.4442530526577323,
+      "resulted_hours": 1.278880134617617
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 58.6,
+      "collected_hours": 1.7106696975807285,
+      "resulted_hours": 2.253969380507434
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 76.6,
+      "collected_hours": 4.885708344828662,
+      "resulted_hours": 5.3872242992948856
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Family noticed unusual fatigue, breathlessness, and nausea during a recent visit; symptoms began subtly. No chest pain reported."
+    },
+    {
+      "hours": 0.35409731599652705,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.3688801346176172,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 22.1 ng/L."
+    },
+    {
+      "hours": 2.343969380507434,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 58.6 ng/L."
+    },
+    {
+      "hours": 5.477224299294885,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 76.6 ng/L."
+    }
+  ]
+}

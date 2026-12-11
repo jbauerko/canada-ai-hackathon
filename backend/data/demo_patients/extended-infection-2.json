@@ -1,0 +1,158 @@
+{
+  "name": "Ishan Arden",
+  "age": 34,
+  "sex": "male",
+  "hospital_num": 5,
+  "complaint_text": "Fever, fatigue, and nonspecific symptoms developing after a work shift; no cardiac testing ordered.",
+  "admission_reason": "Feeling feverish",
+  "comorbidities": [],
+  "triage_note": "34-year-old patient. Fever, fatigue, and nonspecific symptoms developing after a work shift; no cardiac testing ordered. Symptoms noticed at end of shift; labs ordered with slower turnaround; uncertainty remains pending results.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 88.0,
+      "sbp": 118.0,
+      "dbp": 78.0,
+      "respiratory_rate": 22.0,
+      "temperature": 38.5
+    },
+    {
+      "hours": 0.7014425952668168,
+      "hr": 92.0,
+      "sbp": 113.0,
+      "dbp": 77.0,
+      "respiratory_rate": 22.0,
+      "temperature": 38.4
+    },
+    {
+      "hours": 4.72337679882739,
+      "hr": 85.0,
+      "sbp": 113.0,
+      "dbp": 82.0,
+      "respiratory_rate": 22.0,
+      "temperature": 38.2
+    }
+  ],
+  "ecgs": [],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 95.0,
+      "collected_hours": 0.5921269326880788,
+      "resulted_hours": 1.0703714864255218
+    },
+    {
+      "test_name": "urea",
+      "value": 4.0,
+      "collected_hours": 0.5921269326880788,
+      "resulted_hours": 1.2270975901553096
+    },
+    {
+      "test_name": "glucose",
+      "value": 13.4,
+      "collected_hours": 0.5921269326880788,
+      "resulted_hours": 1.4631361937750893
+    },
+    {
+      "test_name": "potassium",
+      "value": 3.8,
+      "collected_hours": 0.5921269326880788,
+      "resulted_hours": 1.1136870460845052
+    },
+    {
+      "test_name": "sodium",
+      "value": 137.6,
+      "collected_hours": 0.5921269326880788,
+      "resulted_hours": 1.4870179189444181
+    },
+    {
+      "test_name": "wbc",
+      "value": 14.0,
+      "collected_hours": 0.5921269326880788,
+      "resulted_hours": 1.1416574117442368
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 125.0,
+      "collected_hours": 0.5921269326880788,
+      "resulted_hours": 1.2911298457471951
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms noticed at end of shift; labs ordered with slower turnaround; uncertainty remains pending results."
+    },
+    {
+      "hours": 1.160371486425522,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 95 umol/L."
+    },
+    {
+      "hours": 1.231657411744237,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 14 10^9/L."
+    }
+  ]
+}

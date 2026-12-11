@@ -1,0 +1,196 @@
+{
+  "name": "Ishan Verma",
+  "age": 76,
+  "sex": "male",
+  "hospital_num": 3,
+  "complaint_text": "Progressive shortness of breath and bilateral leg edema noticed over the past day, worsening after the evening meal.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [
+    "Congestive heart failure"
+  ],
+  "triage_note": "76-year-old patient. Progressive shortness of breath and bilateral leg edema noticed over the past day, worsening after the evening meal. History of fluid overload with recent high sodium intake; symptoms started after evening meal; exam reveals bilateral leg edema and mild oxygen desaturation on exertion; prior ECG shows old changes. Documented history: Congestive heart failure.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 90.0,
+      "sbp": 132.0,
+      "dbp": 82.0,
+      "respiratory_rate": 22.0,
+      "temperature": 37.2
+    },
+    {
+      "hours": 1.2495533790007294,
+      "hr": 92.0,
+      "sbp": 137.0,
+      "dbp": 86.0,
+      "respiratory_rate": 22.0,
+      "temperature": 37.1
+    },
+    {
+      "hours": 2.5616131620850844,
+      "hr": 89.0,
+      "sbp": 137.0,
+      "dbp": 80.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 3.9722378252960837,
+      "hr": 86.0,
+      "sbp": 135.0,
+      "dbp": 84.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.8
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.15848441566723453,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 80.0,
+      "collected_hours": 0.5121486077334394,
+      "resulted_hours": 1.2363632204622852
+    },
+    {
+      "test_name": "urea",
+      "value": 9.9,
+      "collected_hours": 0.5121486077334394,
+      "resulted_hours": 1.4042005638605142
+    },
+    {
+      "test_name": "glucose",
+      "value": 9.7,
+      "collected_hours": 0.5121486077334394,
+      "resulted_hours": 0.8777129091427962
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.3,
+      "collected_hours": 0.5121486077334394,
+      "resulted_hours": 1.164269688131574
+    },
+    {
+      "test_name": "sodium",
+      "value": 130.1,
+      "collected_hours": 0.5121486077334394,
+      "resulted_hours": 1.3482593570022419
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.5,
+      "collected_hours": 0.5121486077334394,
+      "resulted_hours": 1.1029031965690002
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 130.0,
+      "collected_hours": 0.5121486077334394,
+      "resulted_hours": 1.3249014658847607
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 84.4,
+      "collected_hours": 0.5121486077334394,
+      "resulted_hours": 1.2320954252091698
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 89.4,
+      "collected_hours": 2.7671205791974085,
+      "resulted_hours": 3.5299970253968866
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "History of fluid overload with recent high sodium intake; symptoms started after evening meal; exam reveals bilateral leg edema and mild oxygen desaturation on exertion; prior ECG shows old changes."
+    },
+    {
+      "hours": 0.27848441566723453,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.32209542520917,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 84.4 ng/L."
+    },
+    {
+      "hours": 3.6199970253968865,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 89.4 ng/L."
+    }
+  ]
+}

@@ -1,0 +1,186 @@
+{
+  "name": "Kenji Morin",
+  "age": 43,
+  "sex": "male",
+  "hospital_num": 5,
+  "complaint_text": "Heartburn and upper abdominal burning after meals, worsening at end of shift.",
+  "admission_reason": "Heartburn",
+  "comorbidities": [],
+  "triage_note": "43-year-old patient. Heartburn and upper abdominal burning after meals, worsening at end of shift. Symptoms began at the end of a work shift; typical retrosternal burning worsened by lying flat. No chest pressure or dyspnea. Prior episodes linked to dietary triggers.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 72.0,
+      "sbp": 110.0,
+      "dbp": 70.0,
+      "respiratory_rate": 18.0,
+      "temperature": 37.0
+    },
+    {
+      "hours": 1.092305409212499,
+      "hr": 74.0,
+      "sbp": 114.0,
+      "dbp": 75.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 3.9818261811891955,
+      "hr": 70.0,
+      "sbp": 112.0,
+      "dbp": 71.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.7
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.22590811348596712,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 85.0,
+      "collected_hours": 0.8547089293572717,
+      "resulted_hours": 1.5516653834976246
+    },
+    {
+      "test_name": "urea",
+      "value": 6.1,
+      "collected_hours": 0.8547089293572717,
+      "resulted_hours": 1.3695732579987583
+    },
+    {
+      "test_name": "glucose",
+      "value": 11.7,
+      "collected_hours": 0.8547089293572717,
+      "resulted_hours": 1.3783766530536914
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.2,
+      "collected_hours": 0.8547089293572717,
+      "resulted_hours": 1.627898543296482
+    },
+    {
+      "test_name": "sodium",
+      "value": 143.6,
+      "collected_hours": 0.8547089293572717,
+      "resulted_hours": 1.7046500675009368
+    },
+    {
+      "test_name": "wbc",
+      "value": 15.0,
+      "collected_hours": 0.8547089293572717,
+      "resulted_hours": 1.2599107344029763
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 140.0,
+      "collected_hours": 0.8547089293572717,
+      "resulted_hours": 1.7379822614035647
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 9.2,
+      "collected_hours": 0.8547089293572717,
+      "resulted_hours": 1.413584972418755
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 6.9,
+      "collected_hours": 2.800891287536089,
+      "resulted_hours": 3.416064450453071
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms began at the end of a work shift; typical retrosternal burning worsened by lying flat. No chest pressure or dyspnea. Prior episodes linked to dietary triggers."
+    },
+    {
+      "hours": 0.3459081134859671,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.503584972418755,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 9.2 ng/L."
+    },
+    {
+      "hours": 3.5060644504530707,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 6.9 ng/L."
+    }
+  ]
+}

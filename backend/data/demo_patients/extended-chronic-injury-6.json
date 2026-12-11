@@ -1,0 +1,196 @@
+{
+  "name": "Elise Verma",
+  "age": 59,
+  "sex": "female",
+  "hospital_num": 2,
+  "complaint_text": "Progressive fatigue and reduced stamina with occasional chest discomfort after meals, limiting usual activities.",
+  "admission_reason": "Reduced exercise tolerance",
+  "comorbidities": [
+    "Chronic kidney disease"
+  ],
+  "triage_note": "59-year-old patient. Progressive fatigue and reduced stamina with occasional chest discomfort after meals, limiting usual activities. Symptoms began after evening meals or on the way home. Baseline ECG shows known abnormalities without new ischemic change. A competing cause like chronic kidney disease is possible, and the diagnosis remains uncertain until lab results return. Documented history: Chronic kidney disease.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": true,
+      "value": "Chronic kidney disease",
+      "quote": "Chronic kidney disease"
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 72.0,
+      "sbp": 118.0,
+      "dbp": 74.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 0.7448697975010812,
+      "hr": 74.0,
+      "sbp": 127.0,
+      "dbp": 72.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 1.9747601554132537,
+      "hr": 67.0,
+      "sbp": 112.0,
+      "dbp": 79.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.6
+    },
+    {
+      "hours": 4.216465245269356,
+      "hr": 73.0,
+      "sbp": 115.0,
+      "dbp": 78.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2595203740893534,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 160.0,
+      "collected_hours": 0.3715367368634078,
+      "resulted_hours": 1.2596718002756382
+    },
+    {
+      "test_name": "urea",
+      "value": 9.6,
+      "collected_hours": 0.3715367368634078,
+      "resulted_hours": 1.1741827758983523
+    },
+    {
+      "test_name": "glucose",
+      "value": 14.5,
+      "collected_hours": 0.3715367368634078,
+      "resulted_hours": 0.8246139106375189
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.2,
+      "collected_hours": 0.3715367368634078,
+      "resulted_hours": 0.7055024797836514
+    },
+    {
+      "test_name": "sodium",
+      "value": 137.7,
+      "collected_hours": 0.3715367368634078,
+      "resulted_hours": 0.8673922320912939
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.0,
+      "collected_hours": 0.3715367368634078,
+      "resulted_hours": 1.1857319107393205
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 112.0,
+      "collected_hours": 0.3715367368634078,
+      "resulted_hours": 0.8218700881354061
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 103.4,
+      "collected_hours": 0.3715367368634078,
+      "resulted_hours": 1.0421686830354937
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 106.2,
+      "collected_hours": 2.899705017742622,
+      "resulted_hours": 3.4464278234736994
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms began after evening meals or on the way home. Baseline ECG shows known abnormalities without new ischemic change. A competing cause like chronic kidney disease is possible, and the diagnosis remains uncertain until lab results return."
+    },
+    {
+      "hours": 0.3795203740893534,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.1321686830354938,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 103.4 ng/L."
+    },
+    {
+      "hours": 3.536427823473699,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 106.2 ng/L."
+    }
+  ]
+}

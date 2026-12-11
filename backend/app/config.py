@@ -15,7 +15,9 @@ FAST_CHAT_MODEL = os.getenv("COHERE_FAST_CHAT_MODEL", "north-internal-experiment
 EMBED_MODEL = os.getenv("COHERE_EMBED_MODEL", "embed-v5.0-pro")
 RERANK_MODEL = os.getenv("COHERE_RERANK_MODEL", "rerank-v5.0-pro")
 PARSE_MODEL = os.getenv("COHERE_PARSE_MODEL", "parse-v5.0")
+PARSE_TIMEOUT_SECONDS = float(os.getenv("COHERE_PARSE_TIMEOUT_SECONDS", "60"))
 TRANSLATE_MODEL = os.getenv("COHERE_TRANSLATE_MODEL", "north-small-translate-1.0")
+TRANSLATE_BATCH_MODEL = os.getenv("COHERE_TRANSLATE_BATCH_MODEL", CHAT_MODEL)
 TRANSCRIBE_MODEL = os.getenv("COHERE_TRANSCRIBE_MODEL", "cohere-transcribe-03-2026")
 
 EXPORTED_MODEL_PATH = os.getenv("EXPORTED_MODEL_PATH", "./models/mock_model.json")
@@ -32,3 +34,33 @@ TWILIO_AUTH_TOKEN = os.getenv("TWILIO_AUTH_TOKEN", "")
 TWILIO_PHONE_NUMBER = os.getenv("TWILIO_PHONE_NUMBER", "")  # the sending number
 ALERT_PHONE_NUMBERS = os.getenv("ALERT_PHONE_NUMBERS", "")  # comma-separated on-call recipients
 ALERT_THRESHOLD = float(os.getenv("ALERT_THRESHOLD", "0.7"))  # fire an SMS when the score crosses this
+
+# The system is single-hospital: every patient record is stamped with this
+# hospital, whatever the import source said (the number is a model input
+# feature, not a site distinction).
+HOSPITAL_NUM = 1
+
+
+def _fraction(name: str, default: float) -> float:
+    """A probability-scale setting from the environment: a number strictly between 0 and 1."""
+    raw = os.getenv(name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        value = float(raw)
+    except ValueError:
+        raise ValueError(f"{name} must be a number between 0 and 1, got {raw!r}") from None
+    if not 0 < value < 1:
+        raise ValueError(f"{name} must be strictly between 0 and 1, got {value}")
+    return value
+
+
+# A patient is "worth investigating" when the embedding model's probability is at least this.
+INVESTIGATE_THRESHOLD = _fraction("INVESTIGATE_THRESHOLD", 0.10)
+# The narrow model (blind to ECG and troponin) "exceeds" the embedding model when its probability is higher by at
+# least this much (probability points, so 0.10 is ten percentage points).
+DISAGREEMENT_MARGIN = _fraction("DISAGREEMENT_MARGIN", 0.10)
+
+# Folder holding the synthetic dataset's label files (labels_train.csv, ...). Labels are read without copying them
+# into the database. Cohere demo cases use the generated demo label directory in the queue.
+OUTCOME_LABELS_DIR = os.getenv("OUTCOME_LABELS_DIR") or os.getenv("SYNTHETIC_DATA_DIR") or ""

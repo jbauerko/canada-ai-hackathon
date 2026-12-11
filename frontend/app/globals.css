@@ -4,6 +4,7 @@
 :root {
   --background: #fbfaf7; /* paper */
   --foreground: #1c1917; /* ink */
+  --ui-motion-ms: 140ms;
 }
 
 @theme inline {
@@ -11,6 +12,92 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--plex-sans);
   --font-mono: var(--plex-mono);
+  --default-transition-duration: var(--ui-motion-ms);
+  --default-transition-timing-function: ease-out;
+}
+
+/* Timeline entries grow in: newly mounted rows fade and slide up. Existing
+   rows keep their React keys, so re-renders (translation refreshes, score
+   updates) never re-run the animation — only real timeline changes do. */
+@theme {
+  --animate-timeline-in: timeline-in var(--ui-motion-ms) ease-out both;
+
+  @keyframes timeline-in {
+    from {
+      opacity: 0.75;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ui-motion-ms: 0ms;
+  }
+}
+
+/* The thumb centres align to the plot edges at 0 and 6 h. */
+.patient-record-scrubber {
+  --thumb-size: 12px;
+  width: calc(100% + var(--thumb-size));
+  margin-inline: calc(var(--thumb-size) / -2);
+  appearance: none;
+  background: transparent;
+}
+
+.patient-record-scrubber::-webkit-slider-runnable-track {
+  height: 3px;
+  background: transparent;
+}
+
+.patient-record-scrubber::-moz-range-track {
+  height: 3px;
+  background: transparent;
+}
+
+.patient-record-scrubber::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  margin-top: calc((3px - var(--thumb-size)) / 2);
+  border: 1px solid white;
+  border-radius: 50%;
+  background: var(--foreground);
+}
+
+.patient-record-scrubber::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  border: 1px solid white;
+  border-radius: 50%;
+  background: var(--foreground);
+}
+
+/* The patient summary strip: a line longer than the strip scrolls as a
+   seamless ticker (content doubled, translated -50%), pausing on hover;
+   short lines sit still. */
+@theme {
+  --animate-ticker: ticker 24s linear infinite;
+
+  @keyframes ticker {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --animate-ticker: none;
+  }
 }
 
 body {

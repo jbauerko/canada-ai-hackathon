@@ -22,7 +22,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
-from . import gemmi_mapping, ml_tool
+from . import config, gemmi_mapping, ml_tool
 from .case_store import CaseStore, default_risk_factors
 from .schemas import (
     Entry,
@@ -257,8 +257,10 @@ def import_dataset(
             raw = gemmi_mapping.to_raw(
                 key, conditions=conditions[key], reason=reasons[key], ecgs=ecgs[key], vitals=vitals[key],
                 labs=labs[key], imaging=imaging[key], dropped=report.unmapped)
+            # Single-hospital system: the CSV's hospital_num is validated for
+            # dataset shape but never persisted — every patient is the one hospital.
             store.insert_imported(
-                conn, case, created_at=now, source=report.source, source_ref=key, hospital_num=info["hospital"],
+                conn, case, created_at=now, source=report.source, source_ref=key, hospital_num=config.HOSPITAL_NUM,
                 admission_reason=reasons[key], presenting_complaint=complaints[key], raw=raw)
             report.imported += 1
     return report

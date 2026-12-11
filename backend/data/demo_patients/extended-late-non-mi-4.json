@@ -1,0 +1,195 @@
+{
+  "name": "Mira Ainsley",
+  "age": 75,
+  "sex": "female",
+  "hospital_num": 5,
+  "complaint_text": "Patient presents with new chest discomfort that began while out on an errand. The pain is atypical for reflux, and an alternative explanation such as infection is possible.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [],
+  "triage_note": "75-year-old patient. Patient presents with new chest discomfort that began while out on an errand. The pain is atypical for reflux, and an alternative explanation such as infection is possible. A competing condition, possibly infection, is being considered, and initial risk cues are ambiguous. Serial troponin measurements will be spaced across the visit.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 84.0,
+      "sbp": 132.0,
+      "dbp": 84.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 0.7464429032503026,
+      "hr": 85.0,
+      "sbp": 126.0,
+      "dbp": 87.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 3.6372342958041894,
+      "hr": 84.0,
+      "sbp": 136.0,
+      "dbp": 81.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.6
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.22105845045144085,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.7046505925091404,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 100.0,
+      "collected_hours": 0.6914448163680453,
+      "resulted_hours": 1.159905039325256
+    },
+    {
+      "test_name": "urea",
+      "value": 5.3,
+      "collected_hours": 0.6914448163680453,
+      "resulted_hours": 1.3921307833487209
+    },
+    {
+      "test_name": "glucose",
+      "value": 13.3,
+      "collected_hours": 0.6914448163680453,
+      "resulted_hours": 1.1683555069565323
+    },
+    {
+      "test_name": "potassium",
+      "value": 3.7,
+      "collected_hours": 0.6914448163680453,
+      "resulted_hours": 1.1510895530629086
+    },
+    {
+      "test_name": "sodium",
+      "value": 134.5,
+      "collected_hours": 0.6914448163680453,
+      "resulted_hours": 1.5830210890902474
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.0,
+      "collected_hours": 0.6914448163680453,
+      "resulted_hours": 1.4729188501107358
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 128.0,
+      "collected_hours": 0.6914448163680453,
+      "resulted_hours": 1.4830929346635062
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 40.2,
+      "collected_hours": 0.6914448163680453,
+      "resulted_hours": 1.3073740639894482
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 39.5,
+      "collected_hours": 2.094051170869928,
+      "resulted_hours": 3.015384091806087
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "A competing condition, possibly infection, is being considered, and initial risk cues are ambiguous. Serial troponin measurements will be spaced across the visit."
+    },
+    {
+      "hours": 0.34105845045144084,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.3973740639894483,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 40.2 ng/L."
+    },
+    {
+      "hours": 3.1053840918060867,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 39.5 ng/L."
+    }
+  ]
+}

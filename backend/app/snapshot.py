@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
+from . import flags
+from .driver_evidence import group_values
 from .hdn_schema import ECG_COLUMNS, RawRecord
 from .schemas import (
     ModelPrediction,
@@ -42,6 +44,10 @@ def snap(hours: float, grid: tuple[float, ...] | list[float]) -> float:
     return max((s for s in stops if s <= hours + EPS), default=stops[0])
 
 
+def cutoff_grid(predictions: list[ModelPrediction]) -> list[float]:
+    return sorted({p.cutoff_hours for p in predictions}) or list(DEFAULT_GRID)
+
+
 def load_record(store, case_id: str) -> tuple[str | None, RawRecord] | None:
     """The patient's complaint and raw record read back from the database, or None for an unknown patient. A patient
     with no presentation time has an empty record (presentation_time None)."""
@@ -66,13 +72,13 @@ def load_record(store, case_id: str) -> tuple[str | None, RawRecord] | None:
 
 
 def reconstruct(case_id: str, complaint: str | None, raw: RawRecord, predictions: list[ModelPrediction],
-                hours: float) -> Snapshot:
+                hours: float, *, carry_score: Snapshot | None = None) -> Snapshot:
     """The snapshot at `hours`. `predictions` are all the patient's stored predictions (any models, any cutoffs)."""
     if raw.presentation_time is None:
         raise NoRecord(case_id)
     start = _parse(raw.presentation_time)
-    grid = sorted({p.cutoff_hours for p in predictions}) or list(DEFAULT_GRID)
-    at = snap(min(max(hours, 0.0), WINDOW_HOURS), grid)
+    grid = cutoff_grid(predictions)
+    at = hours if carry_score is not None else snap(min(max(hours, 0.0), WINDOW_HOURS), grid)
     offset = lambda stamp: (_parse(stamp) - start).total_seconds() / 3600
     seen = lambda stamp: 0 <= offset(stamp) <= at + EPS
 
@@ -88,7 +94,11 @@ def reconstruct(case_id: str, complaint: str | None, raw: RawRecord, predictions
         labs.append(SnapshotLab(test_name=test, unit=unit, collected_hours=round(offset(collected), 4),
                                 resulted_hours=round(offset(resulted), 4), status="resulted" if done else "pending",
                                 value=value if done else None))
-    return Snapshot(
+    here = carry_score.predictions if carry_score is not None else [
+        p for p in predictions if abs(p.cutoff_hours - at) < EPS
+    ]
+    by_model = {p.model: p.probability for p in here}
+    snapshot = Snapshot(
         case_id=case_id, hours=at, requested_hours=hours, cutoffs=grid, presentation_time=raw.presentation_time,
         as_of_time=(start + timedelta(hours=at)).strftime("%Y-%m-%dT%H:%M:%SZ"), complaint=complaint,
         admission_reasons=list(raw.admission_reasons), comorbidities=list(raw.comorbidities),
@@ -97,5 +107,27 @@ def reconstruct(case_id: str, complaint: str | None, raw: RawRecord, predictions
         ecgs=[SnapshotEcg(hours=round(offset(when), 4), findings=fields) for when, fields in raw.ecgs if seen(when)],
         imaging=[SnapshotImaging(order_id=i, modality=m, hours=round(offset(when), 4)) for i, m, when in raw.imaging
                  if seen(when)],
-        predictions=[p for p in predictions if abs(p.cutoff_hours - at) < EPS],
+        predictions=here,
+        decision=flags.decide(by_model[flags.EMBEDDING]) if flags.EMBEDDING in by_model else None,
+        disagreement=(flags.compare(by_model[flags.EMBEDDING], by_model[flags.NARROW])
+                      if flags.EMBEDDING in by_model and flags.NARROW in by_model else None),
     )
+    snapshot.driver_values = carry_score.driver_values if carry_score is not None else group_values(snapshot)
+    return snapshot
+
+
+def simulation_frames(case_id: str, complaint: str | None, raw: RawRecord,
+                      predictions: list[ModelPrediction]) -> list[Snapshot]:
+    if raw.presentation_time is None:
+        raise NoRecord(case_id)
+    frames = [reconstruct(case_id, complaint, raw, predictions, hour) for hour in cutoff_grid(predictions)]
+    last = frames[-1]
+    start = _parse(raw.presentation_time)
+    timestamps = {when for when, *_ in raw.vitals} | {when for when, _ in raw.ecgs}
+    timestamps |= {when for lab in raw.labs for when in lab[-2:]}
+    timestamps |= {when for _, _, when in raw.imaging}
+    for when in sorted(timestamps):
+        hour = (_parse(when) - start).total_seconds() / 3600
+        if hour > last.hours + EPS:
+            frames.append(reconstruct(case_id, complaint, raw, predictions, hour, carry_score=last))
+    return frames

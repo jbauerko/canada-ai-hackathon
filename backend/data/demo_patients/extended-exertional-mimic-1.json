@@ -1,0 +1,203 @@
+{
+  "name": "Nadia Verma",
+  "age": 77,
+  "sex": "female",
+  "hospital_num": 4,
+  "complaint_text": "Chest discomfort that worsens with routine activity, sometimes radiating to the left arm, and not consistently relieved by rest.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [],
+  "triage_note": "77-year-old patient. Chest discomfort that worsens with routine activity, sometimes radiating to the left arm, and not consistently relieved by rest. Onset after routine activity at home; pain is variable in quality and radiation; early vitals and risk assessment are uncertain; blood work drawn for cardiac enzymes.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 95.0,
+      "sbp": 145.0,
+      "dbp": 88.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 0.7698994550773308,
+      "hr": 99.0,
+      "sbp": 143.0,
+      "dbp": 87.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 2.3281906320400627,
+      "hr": 94.0,
+      "sbp": 141.0,
+      "dbp": 85.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.6
+    },
+    {
+      "hours": 3.515157437623318,
+      "hr": 96.0,
+      "sbp": 140.0,
+      "dbp": 92.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.19925075019961258,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.4623962915612427,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 80.0,
+      "collected_hours": 0.8235101684807491,
+      "resulted_hours": 1.3446548250566095
+    },
+    {
+      "test_name": "urea",
+      "value": 5.5,
+      "collected_hours": 0.8235101684807491,
+      "resulted_hours": 1.4406612893868895
+    },
+    {
+      "test_name": "glucose",
+      "value": 11.8,
+      "collected_hours": 0.8235101684807491,
+      "resulted_hours": 1.6577282843900079
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.5,
+      "collected_hours": 0.8235101684807491,
+      "resulted_hours": 1.1800351892503205
+    },
+    {
+      "test_name": "sodium",
+      "value": 134.3,
+      "collected_hours": 0.8235101684807491,
+      "resulted_hours": 1.41868010174176
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.0,
+      "collected_hours": 0.8235101684807491,
+      "resulted_hours": 1.4337208037824212
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 118.0,
+      "collected_hours": 0.8235101684807491,
+      "resulted_hours": 1.5502310303516569
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 15.3,
+      "collected_hours": 0.8235101684807491,
+      "resulted_hours": 1.3231923701248989
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 5.0,
+      "collected_hours": 2.882190479824926,
+      "resulted_hours": 3.4385630906032487
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Onset after routine activity at home; pain is variable in quality and radiation; early vitals and risk assessment are uncertain; blood work drawn for cardiac enzymes."
+    },
+    {
+      "hours": 0.3192507501996126,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.413192370124899,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 15.3 ng/L."
+    },
+    {
+      "hours": 3.5285630906032486,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 5 ng/L."
+    }
+  ]
+}

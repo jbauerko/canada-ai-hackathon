@@ -1,11 +1,13 @@
 fastapi>=0.115
 python-multipart>=0.0.9  # FastAPI form/UploadFile parsing (POST /transcribe)
 uvicorn[standard]>=0.30
-cohere>=5.13
+cohere>=7.3.2
 pydantic>=2.9
 pydantic-settings>=2.5
 python-dotenv>=1.0
 twilio>=9.0  # SMS alerting: twilio.rest.Client sends the risk alerts
 chromadb>=0.5
 pypdf>=4.0
+pypdfium2>=4.30  # render uploaded scanned triage PDFs for Cohere Parse
+Pillow>=10  # encode rendered triage pages as JPEG
 fonttools>=4.5  # pypdf optional: CFF font parsing for guideline PDFs (STEMI doc)

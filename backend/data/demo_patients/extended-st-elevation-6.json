@@ -1,0 +1,208 @@
+{
+  "name": "Owen Bexley",
+  "age": 35,
+  "sex": "male",
+  "hospital_num": 2,
+  "complaint_text": "Patient presents with substernal chest pressure lasting 20 minutes, onset after dinner, associated with diaphoresis.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [
+    "Diabetes"
+  ],
+  "triage_note": "35-year-old male presents with substernal chest pressure lasting 20 minutes, onset after dinner, associated with diaphoresis. He reports a 10-year history of smoking, hypertension, and hyperlipidemia. He also has well-controlled diabetes mellitus type 2. He is currently on aspirin 81 mg daily and has no other regular medications. He works as a desk clerk and lives with his spouse.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": true,
+      "value": "10-year history of smoking",
+      "quote": "10-year history of smoking"
+    },
+    {
+      "key": "diabetes",
+      "present": true,
+      "value": "well-controlled diabetes mellitus type 2",
+      "quote": "well-controlled diabetes mellitus type 2"
+    },
+    {
+      "key": "hypertension",
+      "present": true,
+      "value": "hypertension",
+      "quote": "hypertension"
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": true,
+      "value": "hyperlipidemia",
+      "quote": "hyperlipidemia"
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 92.0,
+      "sbp": 140.0,
+      "dbp": 90.0,
+      "respiratory_rate": 18.0,
+      "temperature": 37.0
+    },
+    {
+      "hours": 0.3,
+      "hr": 108.0,
+      "sbp": 130.0,
+      "dbp": 85.0,
+      "respiratory_rate": 20.0,
+      "temperature": 37.2
+    },
+    {
+      "hours": 0.6,
+      "hr": 115.0,
+      "sbp": 120.0,
+      "dbp": 80.0,
+      "respiratory_rate": 22.0,
+      "temperature": 37.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2,
+      "rhythm": "Normal sinus",
+      "st_segment": "Elevation",
+      "t_wave": "Nonspecific abnormality",
+      "q_wave": "Normal",
+      "affected_region": "Inferior",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 1.5,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Inverted",
+      "q_wave": "Pathological",
+      "affected_region": "Anterior",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 90.0,
+      "collected_hours": 0.9,
+      "resulted_hours": 1.4
+    },
+    {
+      "test_name": "urea",
+      "value": 5.0,
+      "collected_hours": 0.9,
+      "resulted_hours": 1.4
+    },
+    {
+      "test_name": "glucose",
+      "value": 30.0,
+      "collected_hours": 0.9,
+      "resulted_hours": 1.4
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.2,
+      "collected_hours": 0.9,
+      "resulted_hours": 1.4
+    },
+    {
+      "test_name": "sodium",
+      "value": 138.0,
+      "collected_hours": 0.9,
+      "resulted_hours": 1.4
+    },
+    {
+      "test_name": "wbc",
+      "value": 9.5,
+      "collected_hours": 0.9,
+      "resulted_hours": 1.4
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 150.0,
+      "collected_hours": 0.9,
+      "resulted_hours": 1.4
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 8.0,
+      "collected_hours": 0.9,
+      "resulted_hours": 1.4
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 14.0,
+      "collected_hours": 1.9,
+      "resulted_hours": 2.4
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 52.0,
+      "collected_hours": 2.9,
+      "resulted_hours": 3.4
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "Echocardiography",
+      "hours": 2.0
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.3,
+      "type": "visit",
+      "title": "Initial Assessment",
+      "content": "At 0.3 hours, the physician reviewed the triage vitals showing HR 108, BP 130/85, RR 20, temperature 37.2 and confirmed the chest discomfort onset after dinner with diaphoresis. The patient’s risk factors of smoking, hypertension, and hyperlipidemia were documented."
+    },
+    {
+      "hours": 0.5,
+      "type": "diagnostic",
+      "title": "ECG Interpretation",
+      "content": "At 0.5 hours, the ECG performed at 0.2 hours was reviewed, demonstrating normal sinus rhythm with inferior ST-segment elevation and nonspecific T-wave abnormalities, consistent with acute anterior injury."
+    },
+    {
+      "hours": 1.4,
+      "type": "lab",
+      "title": "Troponin Trend",
+      "content": "At 1.4 hours, the high-sensitivity troponin I result from the 0.9 hour draw returned at 8, indicating early myocardial injury."
+    },
+    {
+      "hours": 3.5,
+      "type": "visit",
+      "title": "Final Assessment and Plan",
+      "content": "At 3.5 hours, the repeat troponin at 2.9 hours resulted at 52, confirming rising titers and meeting criteria for myocardial infarction. The patient will be started on antiplatelet therapy and referred for coronary angiography."
+    }
+  ]
+}

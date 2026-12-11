@@ -1,0 +1,196 @@
+{
+  "name": "Tessa Morin",
+  "age": 81,
+  "sex": "female",
+  "hospital_num": 5,
+  "complaint_text": "Increasing shortness of breath and leg swelling after a long work shift, consistent with fluid overload.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [
+    "Congestive heart failure"
+  ],
+  "triage_note": "81-year-old patient. Increasing shortness of breath and leg swelling after a long work shift, consistent with fluid overload. Physical exam reveals edema and mild oxygen requirement; old ECG changes are noted, but lab results are pending. Documented history: Congestive heart failure.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 92.0,
+      "sbp": 140.0,
+      "dbp": 90.0,
+      "respiratory_rate": 24.0,
+      "temperature": 37.1
+    },
+    {
+      "hours": 1.0989921416280457,
+      "hr": 94.0,
+      "sbp": 139.0,
+      "dbp": 91.0,
+      "respiratory_rate": 24.0,
+      "temperature": 37.0
+    },
+    {
+      "hours": 2.874459887384594,
+      "hr": 90.0,
+      "sbp": 137.0,
+      "dbp": 92.0,
+      "respiratory_rate": 24.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 4.13884800526936,
+      "hr": 95.0,
+      "sbp": 146.0,
+      "dbp": 90.0,
+      "respiratory_rate": 24.0,
+      "temperature": 36.6
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.15645233523922575,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 105.0,
+      "collected_hours": 0.3903784344468626,
+      "resulted_hours": 0.7538182736708114
+    },
+    {
+      "test_name": "urea",
+      "value": 4.1,
+      "collected_hours": 0.3903784344468626,
+      "resulted_hours": 0.9263356068597003
+    },
+    {
+      "test_name": "glucose",
+      "value": 6.8,
+      "collected_hours": 0.3903784344468626,
+      "resulted_hours": 0.9089452769820133
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.4,
+      "collected_hours": 0.3903784344468626,
+      "resulted_hours": 1.0261273117939655
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.3,
+      "collected_hours": 0.3903784344468626,
+      "resulted_hours": 0.6969325659852307
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.0,
+      "collected_hours": 0.3903784344468626,
+      "resulted_hours": 0.937956442113332
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 132.0,
+      "collected_hours": 0.3903784344468626,
+      "resulted_hours": 1.102222341646027
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 74.7,
+      "collected_hours": 0.3903784344468626,
+      "resulted_hours": 1.072202530441131
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 78.2,
+      "collected_hours": 2.4935634904334,
+      "resulted_hours": 3.2658887924185835
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Physical exam reveals edema and mild oxygen requirement; old ECG changes are noted, but lab results are pending."
+    },
+    {
+      "hours": 0.27645233523922574,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.162202530441131,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 74.7 ng/L."
+    },
+    {
+      "hours": 3.3558887924185834,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 78.2 ng/L."
+    }
+  ]
+}

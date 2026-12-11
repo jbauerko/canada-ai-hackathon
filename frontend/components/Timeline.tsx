@@ -28,7 +28,7 @@ export function Timeline({
   const { locale, t } = useI18n();
   return (
     <ChartSection label={t("timelineTitle")} note={t("timelineSubtitle")} className="h-full">
-      <ul className="space-y-5">
+      <ul className="space-y-3">
         {entries.map((entry) => {
           const languageName =
             entry.language != null
@@ -37,14 +37,14 @@ export function Timeline({
                 : entry.language
               : null;
           return (
-            <li key={entry.entry_id}>
+            <li key={entry.entry_id} className="animate-timeline-in motion-reduce:animate-none">
               <details className="group">
                 <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3 gap-y-1 [&::-webkit-details-marker]:hidden">
                   <time
                     className="font-mono text-[11px] text-stone-400"
-                    dateTime={entry.created_at}
+                    dateTime={entry.recorded_at ?? entry.created_at}
                   >
-                    {formatTimestamp(entry.created_at, locale)}
+                    {formatTimestamp(entry.recorded_at ?? entry.created_at, locale)}
                   </time>
                   <Stamp tone="ink">{entryTypeTerms[locale][entry.type] ?? entry.type}</Stamp>
                   <h3 className="text-sm font-semibold text-stone-900">{entry.title}</h3>

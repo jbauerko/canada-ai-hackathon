@@ -16,11 +16,13 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app import db, gemmi_mapping, hdn_schema, importer, ml_tool  # noqa: E402
+from app import config, db, gemmi_mapping, hdn_schema, importer, ml_tool  # noqa: E402
 from app.case_store import CaseNotFound, CaseStore  # noqa: E402
 from app.schemas import (  # noqa: E402
-    Entry, EntryType, ExtractedFactor, Extraction, PatientProfile, RISK_FACTOR_KEYS, utcnow,
+    Entry, EntryType, ExtractedFactor, Extraction, PatientProfile, RISK_FACTOR_KEYS,
+    TriageAssessmentInput, utcnow,
 )
+from datetime import datetime, timedelta, timezone  # noqa: E402
 
 
 def extraction(factors=(), **fields) -> Extraction:
@@ -58,12 +60,12 @@ class DatabaseCase(unittest.TestCase):
 
 class MigrationTests(DatabaseCase):
     def test_init_is_idempotent_and_sets_pragmas(self):
-        self.assertEqual(self.store.init(), 4)
+        self.assertEqual(self.store.init(), db.MIGRATIONS[-1][0])
         conn = db.connect(self.path)
         try:
             self.assertEqual(conn.execute("PRAGMA journal_mode").fetchone()[0], "wal")
             self.assertEqual(conn.execute("PRAGMA foreign_keys").fetchone()[0], 1)
-            self.assertEqual(conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], 4)
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], len(db.MIGRATIONS))
         finally:
             conn.close()
 
@@ -74,6 +76,21 @@ class MigrationTests(DatabaseCase):
         with self.assertRaises(db.SchemaError):
             db.migrate(self.path)
 
+    def test_applied_triage_migration_can_upgrade_to_linked_vitals(self):
+        path = Path(self.tmp.name) / "legacy-triage.sqlite3"
+        with mock.patch.object(db, "MIGRATIONS", db.MIGRATIONS[:6]):
+            self.assertEqual(db.migrate(path), 6)
+
+        conn = db.connect(path)
+        try:
+            checksum = conn.execute("SELECT checksum FROM schema_migrations WHERE version = 6").fetchone()[0]
+            self.assertEqual(checksum, "c96da3fe70a4d1e6a492c24806202a7d4f067259979bc6a954189e3eab311304")
+            self.assertGreaterEqual(db.migrate(path), 7)
+            self.assertIn("triage_entry_id", {row["name"] for row in conn.execute("PRAGMA table_info(vitals)")})
+            self.assertIn("ix_vitals_triage_entry", {row["name"] for row in conn.execute("PRAGMA index_list(vitals)")})
+        finally:
+            conn.close()
+
     def test_database_from_a_newer_app_is_refused(self):
         conn = db.connect(self.path)
         conn.execute("INSERT INTO schema_migrations VALUES (99, 'future', 'x', 'now')")
@@ -82,7 +99,8 @@ class MigrationTests(DatabaseCase):
             db.migrate(self.path)
 
     def test_failed_migration_leaves_no_trace(self):
-        bad = [*db.MIGRATIONS, (5, "broken", "CREATE TABLE ok_table (x INTEGER);\nCREATE TABLE ok_table (x INTEGER);")]
+        next_version = db.MIGRATIONS[-1][0] + 1
+        bad = [*db.MIGRATIONS, (next_version, "broken", "CREATE TABLE ok_table (x INTEGER);\nCREATE TABLE ok_table (x INTEGER);")]
         with mock.patch.object(db, "MIGRATIONS", bad):
             with self.assertRaises(sqlite3.OperationalError):
                 db.migrate(self.path)
@@ -90,7 +108,7 @@ class MigrationTests(DatabaseCase):
         try:
             names = {r[0] for r in conn.execute("SELECT name FROM sqlite_master")}
             self.assertNotIn("ok_table", names)
-            self.assertEqual(conn.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0], 4)
+            self.assertEqual(conn.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0], db.MIGRATIONS[-1][0])
         finally:
             conn.close()
 
@@ -276,6 +294,121 @@ class SearchTests(DatabaseCase):
         self.assertEqual(ranked, ["Carol", "albert", None])  # the primary model's scores decide
 
 
+class SimulationClockTests(DatabaseCase):
+    """The cohort's shared clock and the time-aware patient list (GET /patients?as_of)."""
+
+    def entry_at(self, moment, content="chest pain", type_=EntryType.intake):
+        return Entry(entry_id=uuid.uuid4().hex, type=type_, title="t", content=content, created_at=moment)
+
+    def triaged(self, at, name=None, **profile):
+        """A patient whose recorded triage time (the assessment's assessed_at) is their presentation time."""
+        assessment = TriageAssessmentInput(assessed_at=at, complaint="chest pain",
+                                           medical_history=[], medications=[], additional_findings=[])
+        profile = {"name": name, **profile}
+        return self.store.create_case(PatientProfile(**profile), self.entry_at(at), extraction(),
+                                      ml_tool.assess, triage=assessment)
+
+    def rows(self, patient_id, model="embedding", probability=0.3, hours=(0.0, 6.0)):
+        at = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        return [(patient_id, model, h, probability, 0.05, {"ECG": 20.0}, [("ecg__x", 20.0)],
+                 "a" * 64, at) for h in hours]
+
+    def save(self, rows):
+        with self.store.bulk_write() as conn:
+            self.store.save_predictions(conn, rows)
+
+    def names(self, as_of=None):
+        items, total = self.store.list_patients(as_of=as_of)
+        return [item.name for item in items], total
+
+    def test_the_clock_is_unknown_without_patients(self):
+        clock = self.store.simulation_clock()
+        self.assertIsNone(clock.starts_at)
+        self.assertIsNone(clock.ends_at)
+        self.assertEqual(clock.admissions, [])
+
+    def test_the_clock_reports_overlapping_admissions_in_latest_first_order(self):
+        start = datetime(2026, 12, 8, 8, 0, tzinfo=timezone.utc)
+        earlier = self.triaged(start)
+        later = self.triaged(start + timedelta(hours=2))
+        self.make()  # an untimed chart contributes to bounds only
+        windows = self.store.simulation_clock().admissions
+        self.assertEqual([window.case_id for window in windows], [later.case_id, earlier.case_id])
+        self.assertEqual(
+            [(window.starts_at, window.ends_at) for window in windows],
+            [(start + timedelta(hours=2), start + timedelta(hours=8)), (start, start + timedelta(hours=6))],
+        )
+
+    def test_the_clock_spans_the_scored_window_and_app_charts(self):
+        day = datetime(2026, 12, 8, 8, 0, tzinfo=timezone.utc)
+        self.triaged(day, name="Early")
+        clock = self.store.simulation_clock()
+        self.assertEqual((clock.starts_at, clock.ends_at), (day, day + timedelta(hours=6)))
+        late = self.make(name="Late")  # an app-created chart joins the clock at its creation time
+        created = self.store.get(late.case_id).entered_at
+        clock = self.store.simulation_clock()
+        self.assertEqual(clock.starts_at, day)
+        # The clock keeps SQLite's millisecond ("subsec") precision; created_at carries microseconds.
+        self.assertGreaterEqual(clock.ends_at, created - timedelta(milliseconds=1))
+
+    def test_a_recorded_note_time_extends_the_clock(self):
+        day = datetime(2026, 12, 8, 8, 0, tzinfo=timezone.utc)
+        case = self.triaged(day, name="Early")
+        later = day + timedelta(hours=12)
+        self.store.add_entry(case.case_id, self.entry_at(later, "re-assessed", EntryType.visit),
+                             extraction(), ml_tool.assess,
+                             triage=TriageAssessmentInput(assessed_at=later, medical_history=[],
+                                                          medications=[], additional_findings=[]))
+        self.assertEqual(self.store.simulation_clock().ends_at, later)
+
+    def test_patients_enter_the_list_at_their_own_triage_time(self):
+        eight, ten = (datetime(2026, 12, 8, h, 0, tzinfo=timezone.utc) for h in (8, 10))
+        self.triaged(eight, name="Early")
+        self.triaged(ten, name="Late")
+        for as_at, expected in ((eight - timedelta(minutes=1), []),
+                                (eight, ["Early"]),
+                                (ten - timedelta(minutes=1), ["Early"]),
+                                (ten, ["Late", "Early"])):  # newest entry first
+            with self.subTest(as_of=as_at):
+                self.assertEqual(self.names(as_at), (expected, len(expected)))
+
+    def test_scores_are_each_patients_latest_saved_at_the_shared_time(self):
+        at = datetime(2026, 12, 8, 8, 0, tzinfo=timezone.utc)
+        case = self.triaged(at, name="Early")
+        self.save(self.rows(case.case_id, probability=0.2, hours=(0.0,))
+                  + self.rows(case.case_id, probability=0.6, hours=(2.0,))
+                  + self.rows(case.case_id, probability=0.9, hours=(6.0,)))
+        for as_at, score in ((at + timedelta(hours=1), 0.2),   # only the triage-hour score is saved by then
+                            (at + timedelta(hours=2), 0.6),   # the 2-hour cutoff is the latest reached
+                            (at + timedelta(hours=6), 0.9),
+                            (at + timedelta(hours=9), 0.9)):  # past the last cutoff: the last saved one
+            with self.subTest(as_of=as_at):
+                (item,), total = self.store.list_patients(as_of=as_at)
+                self.assertEqual([(r.model, r.score) for r in item.risks], [("embedding", score)])
+
+    def test_the_list_ignores_the_clock_without_as_of(self):
+        eight, ten = (datetime(2026, 12, 8, h, 0, tzinfo=timezone.utc) for h in (8, 10))
+        self.triaged(ten, name="Late")
+        self.triaged(eight, name="Early")
+        self.assertEqual(self.names(), (["Early", "Late"], 2))  # most recently active first, as ever
+
+
+    def test_patients_wait_until_their_scored_window_closes(self):
+        at = datetime(2026, 12, 8, 8, 0, tzinfo=timezone.utc)
+        self.triaged(at, name="Early")
+        (item,), _ = self.store.list_patients(as_of=at + timedelta(hours=1))
+        self.assertIs(item.waiting, True)   # inside the 6-hour scored window
+        (item,), _ = self.store.list_patients(as_of=at + timedelta(hours=6))
+        self.assertIs(item.waiting, False)  # the window has closed: a recorded patient
+        chart = self.make(name="Chart")     # an app-created chart: no scored window, so never waiting
+        entered = self.store.get(chart.case_id).entered_at
+        # SQLite's unixepoch('subsec') rounds to the nearest millisecond, so a query at the chart's exact
+        # sub-second creation time can sit a half-millisecond short of its rounded SQL entry time.
+        items, _ = self.store.list_patients(as_of=entered + timedelta(milliseconds=1))
+        self.assertEqual({i.name: i.waiting for i in items}, {"Early": False, "Chart": False})
+        self.assertIsNone(self.store.list_patients()[0][0].waiting)  # no clock, no queue
+
+
 class ImportTests(DatabaseCase):
     def dataset(self, root: Path) -> Path:
         root.mkdir()
@@ -445,7 +578,7 @@ class ModelInputTests(DatabaseCase):
                 self.assertEqual(next(csv.reader(f)), header)
         enc = {r["encounter_num"]: r for r in self.read(out, "encounters")}
         self.assertEqual((enc["1"]["sex"], enc["1"]["age"], enc["1"]["hospital_num"], enc["1"]["income_quintile"]),
-                         ("M", "71", "2", "NA"))
+                         ("M", "71", str(config.HOSPITAL_NUM), "NA"))
         self.assertEqual(enc["1"]["presentation_time"], "2024-01-01T08:00:00Z")
         self.assertEqual({r["comorbidity"] for r in self.read(out, "comorbidities") if r["encounter_num"] == "1"},
                          {"Diabetes", "Dementia"})
@@ -595,7 +728,7 @@ class ModelInputTests(DatabaseCase):
             conn.execute("INSERT INTO entries (id, patient_id, type, title, content, created_at) "
                          "VALUES (?, ?, 'intake', 't', 'note', 't')", (pid, pid))
         conn.close()
-        self.assertEqual(db.migrate(old), 4)
+        self.assertEqual(db.migrate(old), db.MIGRATIONS[-1][0])
         db.check_integrity(old)
         conn = db.connect(old)
         try:

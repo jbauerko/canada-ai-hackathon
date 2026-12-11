@@ -1,0 +1,201 @@
+{
+  "name": "Kenji Ainsley",
+  "age": 42,
+  "sex": "male",
+  "hospital_num": 2,
+  "complaint_text": "Dyspnea worsening after routine home activity, consistent with a pulmonary exacerbation.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [
+    "Chronic pulmonary disease, including COPD"
+  ],
+  "triage_note": "42-year-old patient. Dyspnea worsening after routine home activity, consistent with a pulmonary exacerbation. Initial presentation is concerning; symptoms began during normal activity at home. Documented history: Chronic pulmonary disease, including COPD.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 102.0,
+      "sbp": 118.0,
+      "dbp": 74.0,
+      "respiratory_rate": 26.0,
+      "temperature": 37.8
+    },
+    {
+      "hours": 0.9249156209165663,
+      "hr": 104.0,
+      "sbp": 120.0,
+      "dbp": 75.0,
+      "respiratory_rate": 26.0,
+      "temperature": 37.6
+    },
+    {
+      "hours": 2.896380616328396,
+      "hr": 87.0,
+      "sbp": 123.0,
+      "dbp": 78.0,
+      "respiratory_rate": 26.0,
+      "temperature": 37.5
+    },
+    {
+      "hours": 4.2928338517517215,
+      "hr": 95.0,
+      "sbp": 119.0,
+      "dbp": 79.0,
+      "respiratory_rate": 26.0,
+      "temperature": 37.3
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.08174117864829449,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 95.0,
+      "collected_hours": 0.49382673645787867,
+      "resulted_hours": 1.0133228984910927
+    },
+    {
+      "test_name": "urea",
+      "value": 3.5,
+      "collected_hours": 0.49382673645787867,
+      "resulted_hours": 0.8119141675896797
+    },
+    {
+      "test_name": "glucose",
+      "value": 10.7,
+      "collected_hours": 0.49382673645787867,
+      "resulted_hours": 0.8612603461064254
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.4,
+      "collected_hours": 0.49382673645787867,
+      "resulted_hours": 0.989262378671127
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.2,
+      "collected_hours": 0.49382673645787867,
+      "resulted_hours": 1.3756992450589198
+    },
+    {
+      "test_name": "wbc",
+      "value": 13.0,
+      "collected_hours": 0.49382673645787867,
+      "resulted_hours": 0.981343583865216
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 138.0,
+      "collected_hours": 0.49382673645787867,
+      "resulted_hours": 1.357260109064209
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 7.5,
+      "collected_hours": 0.49382673645787867,
+      "resulted_hours": 1.0706934929335863
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 2.3,
+      "collected_hours": 2.6121504925821983,
+      "resulted_hours": 3.102512181088311
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "X-ray",
+      "hours": 0.6059411518007546
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.2017411786482945,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Initial presentation is concerning; symptoms began during normal activity at home."
+    },
+    {
+      "hours": 1.1606934929335864,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 7.5 ng/L."
+    },
+    {
+      "hours": 3.192512181088311,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 2.3 ng/L."
+    }
+  ]
+}

@@ -1,63 +1,207 @@
 {
   "baseline": "base-unmasked",
   "metric": "mi_found_in_top_10pct",
-  "patients": 15000,
-  "mi_cases": 1022,
+  "patients": 100,
+  "mi_cases": 21,
   "by_cutoff": [
     {
       "hours": 0.0,
       "found": {
-        "embedding": 52.6,
-        "embedding-narrow": 43.9,
-        "base-unmasked": 32.7
+        "embedding": 33.3,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 25.1
+      }
+    },
+    {
+      "hours": 0.25,
+      "found": {
+        "embedding": 42.9,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 20.0
       }
     },
     {
       "hours": 0.5,
       "found": {
-        "embedding": 64.8,
-        "embedding-narrow": 43.6,
-        "base-unmasked": 63.5
+        "embedding": 42.9,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 42.9
+      }
+    },
+    {
+      "hours": 0.75,
+      "found": {
+        "embedding": 42.9,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 42.9
       }
     },
     {
       "hours": 1.0,
       "found": {
-        "embedding": 75.3,
-        "embedding-narrow": 43.8,
-        "base-unmasked": 75.2
+        "embedding": 38.1,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 42.9
+      }
+    },
+    {
+      "hours": 1.25,
+      "found": {
+        "embedding": 42.9,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 33.3
+      }
+    },
+    {
+      "hours": 1.5,
+      "found": {
+        "embedding": 42.9,
+        "embedding-narrow": 33.3,
+        "base-unmasked": 33.3
+      }
+    },
+    {
+      "hours": 1.75,
+      "found": {
+        "embedding": 38.1,
+        "embedding-narrow": 33.3,
+        "base-unmasked": 33.3
       }
     },
     {
       "hours": 2.0,
       "found": {
-        "embedding": 76.0,
-        "embedding-narrow": 44.0,
-        "base-unmasked": 75.0
+        "embedding": 42.9,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 38.1
+      }
+    },
+    {
+      "hours": 2.25,
+      "found": {
+        "embedding": 42.9,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 38.1
+      }
+    },
+    {
+      "hours": 2.5,
+      "found": {
+        "embedding": 47.6,
+        "embedding-narrow": 23.8,
+        "base-unmasked": 42.9
+      }
+    },
+    {
+      "hours": 2.75,
+      "found": {
+        "embedding": 47.6,
+        "embedding-narrow": 23.8,
+        "base-unmasked": 42.9
       }
     },
     {
       "hours": 3.0,
       "found": {
-        "embedding": 82.7,
-        "embedding-narrow": 45.2,
-        "base-unmasked": 82.7
+        "embedding": 47.6,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 47.6
+      }
+    },
+    {
+      "hours": 3.25,
+      "found": {
+        "embedding": 47.6,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 47.6
+      }
+    },
+    {
+      "hours": 3.5,
+      "found": {
+        "embedding": 47.6,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 47.6
+      }
+    },
+    {
+      "hours": 3.75,
+      "found": {
+        "embedding": 47.6,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 47.6
       }
     },
     {
       "hours": 4.0,
       "found": {
-        "embedding": 82.7,
-        "embedding-narrow": 47.1,
-        "base-unmasked": 82.8
+        "embedding": 47.6,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 47.6
+      }
+    },
+    {
+      "hours": 4.25,
+      "found": {
+        "embedding": 47.6,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 47.6
+      }
+    },
+    {
+      "hours": 4.5,
+      "found": {
+        "embedding": 47.6,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 47.6
+      }
+    },
+    {
+      "hours": 4.75,
+      "found": {
+        "embedding": 47.6,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 47.6
+      }
+    },
+    {
+      "hours": 5.0,
+      "found": {
+        "embedding": 47.6,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 47.6
+      }
+    },
+    {
+      "hours": 5.25,
+      "found": {
+        "embedding": 47.6,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 47.6
+      }
+    },
+    {
+      "hours": 5.5,
+      "found": {
+        "embedding": 47.6,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 47.6
+      }
+    },
+    {
+      "hours": 5.75,
+      "found": {
+        "embedding": 47.6,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 47.6
       }
     },
     {
       "hours": 6.0,
       "found": {
-        "embedding": 82.8,
-        "embedding-narrow": 48.5,
-        "base-unmasked": 83.2
+        "embedding": 47.6,
+        "embedding-narrow": 28.6,
+        "base-unmasked": 47.6
       }
     }
   ]

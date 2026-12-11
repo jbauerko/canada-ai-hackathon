@@ -1,0 +1,171 @@
+{
+  "name": "Kenji Verma",
+  "age": 78,
+  "sex": "male",
+  "hospital_num": 4,
+  "complaint_text": "Right knee swelling and tenderness with limited weight-bearing after a minor fall at home.",
+  "admission_reason": "Leg swelling",
+  "comorbidities": [],
+  "triage_note": "78-year-old patient. Right knee swelling and tenderness with limited weight-bearing after a minor fall at home. Family noticed the swelling and limp during a visit today; the patient tripped and fell, causing a mechanical injury to the knee. No head trauma or systemic symptoms.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 94.0,
+      "sbp": 134.0,
+      "dbp": 86.0,
+      "respiratory_rate": 20.0,
+      "temperature": 37.5
+    },
+    {
+      "hours": 1.1043281228620745,
+      "hr": 91.0,
+      "sbp": 132.0,
+      "dbp": 87.0,
+      "respiratory_rate": 20.0,
+      "temperature": 37.4
+    },
+    {
+      "hours": 2.349458405029728,
+      "hr": 94.0,
+      "sbp": 138.0,
+      "dbp": 84.0,
+      "respiratory_rate": 20.0,
+      "temperature": 37.2
+    },
+    {
+      "hours": 4.6232881907091645,
+      "hr": 92.0,
+      "sbp": 135.0,
+      "dbp": 85.0,
+      "respiratory_rate": 20.0,
+      "temperature": 37.0
+    }
+  ],
+  "ecgs": [],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 110.0,
+      "collected_hours": 0.26236047176032185,
+      "resulted_hours": 0.8722670125683951
+    },
+    {
+      "test_name": "urea",
+      "value": 6.9,
+      "collected_hours": 0.26236047176032185,
+      "resulted_hours": 0.967981650927326
+    },
+    {
+      "test_name": "glucose",
+      "value": 11.0,
+      "collected_hours": 0.26236047176032185,
+      "resulted_hours": 0.599220484554469
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.5,
+      "collected_hours": 0.26236047176032185,
+      "resulted_hours": 0.8357940888044009
+    },
+    {
+      "test_name": "sodium",
+      "value": 139.4,
+      "collected_hours": 0.26236047176032185,
+      "resulted_hours": 0.5663188093639844
+    },
+    {
+      "test_name": "wbc",
+      "value": 13.0,
+      "collected_hours": 0.26236047176032185,
+      "resulted_hours": 0.8496947858579023
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 118.0,
+      "collected_hours": 0.26236047176032185,
+      "resulted_hours": 1.0276769551823013
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "X-ray",
+      "hours": 1.3734593883430675
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Family noticed the swelling and limp during a visit today; the patient tripped and fell, causing a mechanical injury to the knee. No head trauma or systemic symptoms."
+    },
+    {
+      "hours": 0.9396947858579022,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 13 10^9/L."
+    },
+    {
+      "hours": 0.9622670125683951,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 110 umol/L."
+    }
+  ]
+}

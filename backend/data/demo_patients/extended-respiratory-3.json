@@ -1,0 +1,166 @@
+{
+  "name": "Rhea Ainsley",
+  "age": 58,
+  "sex": "female",
+  "hospital_num": 4,
+  "complaint_text": "New respiratory illness with fever and shortness of breath that started on waking this morning; infectious symptoms are unclear.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [],
+  "triage_note": "58-year-old patient. New respiratory illness with fever and shortness of breath that started on waking this morning; infectious symptoms are unclear. Symptoms first noticed on waking; there is a competing infectious explanation, and initial triage is uncertain. Lab results have a slow turnaround, so the etiology remains unclear pending tests.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 84.0,
+      "sbp": 122.0,
+      "dbp": 72.0,
+      "respiratory_rate": 24.0,
+      "temperature": 38.1
+    },
+    {
+      "hours": 0.9945766016803227,
+      "hr": 80.0,
+      "sbp": 119.0,
+      "dbp": 76.0,
+      "respiratory_rate": 24.0,
+      "temperature": 38.0
+    },
+    {
+      "hours": 2.3267306517050272,
+      "hr": 83.0,
+      "sbp": 130.0,
+      "dbp": 75.0,
+      "respiratory_rate": 24.0,
+      "temperature": 37.8
+    },
+    {
+      "hours": 3.5648178753576865,
+      "hr": 88.0,
+      "sbp": 120.0,
+      "dbp": 73.0,
+      "respiratory_rate": 24.0,
+      "temperature": 37.6
+    }
+  ],
+  "ecgs": [],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 100.0,
+      "collected_hours": 0.5567561256607113,
+      "resulted_hours": 1.2413816548784142
+    },
+    {
+      "test_name": "urea",
+      "value": 8.6,
+      "collected_hours": 0.5567561256607113,
+      "resulted_hours": 1.4010082936838635
+    },
+    {
+      "test_name": "glucose",
+      "value": 6.1,
+      "collected_hours": 0.5567561256607113,
+      "resulted_hours": 1.2446816695198246
+    },
+    {
+      "test_name": "potassium",
+      "value": 3.8,
+      "collected_hours": 0.5567561256607113,
+      "resulted_hours": 1.3199455887052736
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.0,
+      "collected_hours": 0.5567561256607113,
+      "resulted_hours": 1.4495345627807215
+    },
+    {
+      "test_name": "wbc",
+      "value": 12.0,
+      "collected_hours": 0.5567561256607113,
+      "resulted_hours": 1.3208509044160852
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 130.0,
+      "collected_hours": 0.5567561256607113,
+      "resulted_hours": 1.1083508210403639
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms first noticed on waking; there is a competing infectious explanation, and initial triage is uncertain. Lab results have a slow turnaround, so the etiology remains unclear pending tests."
+    },
+    {
+      "hours": 1.3313816548784143,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 100 umol/L."
+    },
+    {
+      "hours": 1.4108509044160853,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 12 10^9/L."
+    }
+  ]
+}

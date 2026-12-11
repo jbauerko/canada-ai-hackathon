@@ -1,0 +1,203 @@
+{
+  "name": "Owen Arden",
+  "age": 77,
+  "sex": "male",
+  "hospital_num": 5,
+  "complaint_text": "Dizziness and near-syncope after routine walking, with brief weakness and visual dimming that resolved after rest.",
+  "admission_reason": "Lightheadedness",
+  "comorbidities": [],
+  "triage_note": "77-year-old patient. Dizziness and near-syncope after routine walking, with brief weakness and visual dimming that resolved after rest. Symptoms began after routine activity; orthostatic measurement shows systolic drop from 130 to 100 mmHg with tachycardia; labs indicate mild dehydration with creatinine 110; brief reassessment after fluids shows improvement.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 98.0,
+      "sbp": 118.0,
+      "dbp": 76.0,
+      "respiratory_rate": 22.0,
+      "temperature": 37.0
+    },
+    {
+      "hours": 1.1888476850996654,
+      "hr": 96.0,
+      "sbp": 120.0,
+      "dbp": 79.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 2.775453519577815,
+      "hr": 90.0,
+      "sbp": 116.0,
+      "dbp": 79.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.7
+    },
+    {
+      "hours": 3.573686250323116,
+      "hr": 88.0,
+      "sbp": 126.0,
+      "dbp": 81.0,
+      "respiratory_rate": 22.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.21463392512714663,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.329649827654047,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 110.0,
+      "collected_hours": 0.3123598524920821,
+      "resulted_hours": 0.8270752444294165
+    },
+    {
+      "test_name": "urea",
+      "value": 4.5,
+      "collected_hours": 0.3123598524920821,
+      "resulted_hours": 0.9333315114394528
+    },
+    {
+      "test_name": "glucose",
+      "value": 12.9,
+      "collected_hours": 0.3123598524920821,
+      "resulted_hours": 0.9199201903360636
+    },
+    {
+      "test_name": "potassium",
+      "value": 3.8,
+      "collected_hours": 0.3123598524920821,
+      "resulted_hours": 0.9787621570530612
+    },
+    {
+      "test_name": "sodium",
+      "value": 141.0,
+      "collected_hours": 0.3123598524920821,
+      "resulted_hours": 0.743976949079393
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.0,
+      "collected_hours": 0.3123598524920821,
+      "resulted_hours": 1.163424416062439
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 105.0,
+      "collected_hours": 0.3123598524920821,
+      "resulted_hours": 0.650741365411222
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 3.5,
+      "collected_hours": 0.3123598524920821,
+      "resulted_hours": 1.1967585526294275
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 14.0,
+      "collected_hours": 2.3677535443322544,
+      "resulted_hours": 3.250849334929407
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms began after routine activity; orthostatic measurement shows systolic drop from 130 to 100 mmHg with tachycardia; labs indicate mild dehydration with creatinine 110; brief reassessment after fluids shows improvement."
+    },
+    {
+      "hours": 0.3346339251271466,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.2867585526294276,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 3.5 ng/L."
+    },
+    {
+      "hours": 3.340849334929407,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 14 ng/L."
+    }
+  ]
+}

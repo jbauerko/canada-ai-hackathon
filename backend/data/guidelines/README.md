@@ -1,8 +1,20 @@
 # Guideline Corpus (dev seeds)
 
-Source documents for the guideline RAG index. Ingest with Cohere Embed v5 /
-Rerank v5 (and Parse v5 for the PDFs) — see `app/rag.py`. The track leads
-will share the official corpus at kickoff; this set is for development.
+Source documents for the development guideline index. The backend extracts
+PDF text with pypdf, indexes it with Cohere Embed, and reranks retrieved
+passages with Cohere Rerank.
+
+`sources.json` lists the current documents and candidate additions with
+publisher links, jurisdiction, year where verified, and retrieval purpose.
+A catalog entry does not add text to the index. Verify the document's terms
+for AI retrieval and excerpt display before adding its text. The ESC
+requires explicit permission for AI reuse of its guidelines and scientific
+documents. See the [ESC licensing terms](https://www.escardio.org/guidelines/clinical-practice-guidelines/esc-guidelines-licensing-for-ai-llms-and-cds-tools/).
+
+The retrieval helper accepts `purpose="risk_factor_evidence"`,
+`"acute_assessment"`, or `"treatment_followup"`. The filter is applied before
+vector search and reranking. The active guidance card still uses the existing
+unfiltered call. The source catalog does not verify competition eligibility.
 
 | File | What it is | Source |
 |---|---|---|

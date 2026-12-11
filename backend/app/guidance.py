@@ -12,13 +12,13 @@ from __future__ import annotations
 
 import logging
 import re
-import time
 
-import cohere
-from cohere.errors import TooManyRequestsError
-from pydantic import BaseModel, ValidationError
+from cohere_kit.extract import extract
+from cohere_kit.grounding import find_span
+from pydantic import BaseModel
 
 from . import config, rag
+from .optional_context import cached_context
 from .schemas import (
     Citation,
     Guidance,
@@ -29,9 +29,6 @@ from .schemas import (
 
 logger = logging.getLogger(__name__)
 
-MAX_RETRIES = 3
-FIRST_RETRY_DELAY = 2.0  # seconds; doubles per attempt
-
 SYSTEM_PROMPT = """You are a clinical reference librarian preparing a short guideline-context card for a clinician.
 You receive the patient's documented clinical facts and numbered passages retrieved from cardiovascular-society guideline documents.
 
@@ -41,6 +38,8 @@ Hard rules:
 - Ground every guideline statement in a provided passage. Never invent guideline content.
 - Do NOT mention risk scores, probabilities, risk levels, or confidence, and do NOT evaluate or estimate this patient's risk.
 - You may restate the patient's documented facts (age, sex, conditions, values).
+- Respect each fact's detail: do not apply a recommendation for a different status (e.g. smoking-cessation
+  therapy for a former smoker who has quit, or a dose meant for a different kidney-function range).
 - Address the clinician, never the patient; do not give the patient direct instructions.
 - Write the narrative in English only.
 - Use [n] markers only for citations; write no other bracketed numbers in the narrative.
@@ -69,6 +68,19 @@ class GuidanceRetrievalEmpty(Exception):
 def give(case: PatientCase) -> Guidance:
     """Build the guideline-context card for a case's present factors."""
     present = [f for f in case.risk_factors if f.present]
+    try:
+        index_version = rag.CHUNKS_FILE.stat().st_mtime_ns
+    except FileNotFoundError:
+        index_version = None
+    identity = [
+        case.case_id, case.profile.age, case.profile.sex,
+        [(factor.key, factor.label, factor.value) for factor in present],
+        config.CHAT_MODEL, rag.EMBED_MODEL, rag.RERANK_MODEL, index_version,
+    ]
+    return cached_context("guidance", identity, lambda: _generate(case, present))
+
+
+def _generate(case: PatientCase, present: list[RiskFactor]) -> Guidance:
     if present:
         factors_text = "; ".join(
             f"{f.label}: {f.value}" if f.value else f.label for f in present
@@ -76,7 +88,7 @@ def give(case: PatientCase) -> Guidance:
     else:
         factors_text = "cardiovascular risk factor modification and secondary prevention"
     query = f"cardiovascular guideline recommendations for: {factors_text}"
-    passages = rag.retrieve(query, candidates=8, top_n=4)
+    passages = rag.retrieve(query, top_n=4, spans=True)
     if not passages:
         raise GuidanceRetrievalEmpty(
             "no guideline passages retrieved for the patient's documented factors"
@@ -110,55 +122,18 @@ def _user_message(
     return "\n".join(lines) + "\n\nGuideline passages:\n" + "\n\n".join(passage_blocks)
 
 
+# Command A+ always reasons before answering, and its thinking tokens count against max_tokens: the old 1800-token
+# cap was used up by thinking on real passages (finish_reason MAX_TOKENS -> 502). Bound the thinking instead and
+# leave the answer its own room.
+THINKING_BUDGET = 1536
+ANSWER_TOKENS = 1800
+
+
 def _chat(user_message: str) -> _RawGuidance:
-    """One JSON-schema-forced chat call; retry 429s like agent.py."""
-    client = cohere.ClientV2()  # CO_API_KEY comes from the env loaded by config
-    messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": user_message},
-    ]
-    delay = FIRST_RETRY_DELAY
-    for attempt in range(MAX_RETRIES + 1):
-        try:
-            response = client.chat(
-                model=config.CHAT_MODEL,
-                messages=messages,
-                response_format={
-                    "type": "json_object",
-                    "json_schema": _RawGuidance.model_json_schema(),
-                },
-                temperature=0.0,
-            )
-            text, thinking = _text_and_thinking(response)
-            logger.debug("guidance thinking trace: %s", thinking)
-            return _RawGuidance.model_validate_json(text)
-        except TooManyRequestsError:
-            if attempt == MAX_RETRIES:
-                raise
-            logger.warning("Cohere rate-limited; retrying in %.0fs", delay)
-            time.sleep(delay)
-            delay *= 2
-        except ValidationError:
-            # Transient serving quirk: a text block arrives instead of the
-            # forced JSON. One fresh sample normally succeeds; the endpoint
-            # still 502s if every attempt comes back malformed.
-            if attempt == MAX_RETRIES:
-                raise
-            logger.warning("Guidance model returned malformed JSON; retrying in %.0fs", delay)
-            time.sleep(delay)
-            delay *= 2
-    raise AssertionError("unreachable")
-
-
-def _text_and_thinking(response: cohere.V2ChatResponse) -> tuple[str, str]:
-    """The chat model may emit thinking blocks before the text block,
-    so filter by block type instead of assuming an order (mirrors agent.py)."""
-    blocks = response.message.content
-    text = "".join(getattr(b, "text", "") for b in blocks if b.type == "text")
-    thinking = "".join(
-        getattr(b, "thinking", "") for b in blocks if b.type == "thinking"
-    )
-    return text, thinking
+    return extract(user_message, _RawGuidance, model=config.CHAT_MODEL,
+                   system=SYSTEM_PROMPT, operation="guideline narrative",
+                   max_tokens=THINKING_BUDGET + ANSWER_TOKENS,
+                   thinking={"type": "enabled", "token_budget": THINKING_BUDGET})
 
 
 def _validate(
@@ -175,9 +150,17 @@ def _validate(
                 "Dropping citation %d: passage %d out of range", i, c.passage
             )
             continue
-        q = c.quote.strip()
         p = passages[c.passage - 1]
-        if not q or q not in p["text"]:
+        quote = find_span(c.quote, p["text"])
+        if quote is None:
+            # The model paraphrased instead of copying. If one of Rerank's relevant spans of that passage
+            # (verbatim by construction) carries most of the quote's words, the model was pointing at that span:
+            # cite the span's own text. Otherwise the citation is dropped as before.
+            quote = _matching_span(c.quote, p.get("spans") or [])
+            if quote is not None:
+                logger.info("Citation %d: quote paraphrased; using Rerank's verbatim span of passage %d",
+                            i, c.passage)
+        if quote is None:
             logger.warning(
                 "Dropping citation %d: quote not found verbatim in passage %d",
                 i,
@@ -188,7 +171,7 @@ def _validate(
         kept.append(
             Citation(
                 factor_key=c.factor_key if c.factor_key in RISK_FACTOR_KEYS else None,
-                quote=q,
+                quote=quote,
                 source=p["source"],
                 section=p["section"],
                 url=p["url"] or None,
@@ -203,3 +186,22 @@ def _validate(
     narrative = re.sub(r"  +", " ", narrative)  # collapse double spaces
     narrative = re.sub(r" +([,.;:!?])", r"\1", narrative)  # no space before punctuation
     return kept, narrative.strip()
+
+
+_WORD = re.compile(r"[a-z0-9]+")
+SPAN_OVERLAP = 0.7  # share of the quote's distinct words that must appear in the span
+
+
+def _matching_span(quote: str, spans: list[dict]) -> str | None:
+    words = set(_WORD.findall(quote.lower()))
+    if len(words) < 3:
+        return None
+    for span in spans:
+        if len(words & set(_WORD.findall(span["text"].lower()))) / len(words) >= SPAN_OVERLAP:
+            return span["text"]
+    return None
+
+
+def _source_quote(quote: str, passage: str) -> str | None:
+    """Return the original source span (kept for callers; see cohere_kit.grounding.find_span)."""
+    return find_span(quote, passage)

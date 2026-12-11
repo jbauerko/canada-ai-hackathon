@@ -1,0 +1,188 @@
+{
+  "name": "Mira Verma",
+  "age": 63,
+  "sex": "female",
+  "hospital_num": 2,
+  "complaint_text": "Noticeable swelling and tenderness in the left leg upon waking this morning after a minor fall.",
+  "admission_reason": "Leg swelling",
+  "comorbidities": [],
+  "triage_note": "63-year-old patient. Noticeable swelling and tenderness in the left leg upon waking this morning after a minor fall. Trauma from a fall with mechanical explanation; X-ray ordered for possible fracture; lab results pending with delayed turnaround; clinical uncertainty remains.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 88.0,
+      "sbp": 120.0,
+      "dbp": 78.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 0.6897587306591494,
+      "hr": 89.0,
+      "sbp": 118.0,
+      "dbp": 76.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.6
+    },
+    {
+      "hours": 4.779807073753055,
+      "hr": 87.0,
+      "sbp": 116.0,
+      "dbp": 81.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.24330926683524529,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.9667692081103105,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 95.0,
+      "collected_hours": 0.5541578504385015,
+      "resulted_hours": 1.2615840872407929
+    },
+    {
+      "test_name": "urea",
+      "value": 3.1,
+      "collected_hours": 0.5541578504385015,
+      "resulted_hours": 1.2503756686204253
+    },
+    {
+      "test_name": "glucose",
+      "value": 14.0,
+      "collected_hours": 0.5541578504385015,
+      "resulted_hours": 0.9362436693993861
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.3,
+      "collected_hours": 0.5541578504385015,
+      "resulted_hours": 0.9147199594899706
+    },
+    {
+      "test_name": "sodium",
+      "value": 137.3,
+      "collected_hours": 0.5541578504385015,
+      "resulted_hours": 1.2764823872993905
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.0,
+      "collected_hours": 0.5541578504385015,
+      "resulted_hours": 1.405336345590524
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 135.0,
+      "collected_hours": 0.5541578504385015,
+      "resulted_hours": 1.1159120517643344
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "X-ray",
+      "hours": 1.4854005929356289
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Trauma from a fall with mechanical explanation; X-ray ordered for possible fracture; lab results pending with delayed turnaround; clinical uncertainty remains."
+    },
+    {
+      "hours": 0.3633092668352453,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.351584087240793,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 95 umol/L."
+    },
+    {
+      "hours": 1.495336345590524,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 8 10^9/L."
+    }
+  ]
+}

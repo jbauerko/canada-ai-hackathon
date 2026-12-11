@@ -19,10 +19,10 @@ CAPACITY = 0.10
 THRESHOLD = 0.5
 
 
-def read_labels(directory: str | Path) -> dict[str, int]:
+def read_labels(directory: str | Path, filenames: tuple[str, ...] = LABEL_FILES) -> dict[str, int]:
     """encounter id -> 0/1 outcome, from every label file present. Duplicates or non-binary values are errors."""
     labels: dict[str, int] = {}
-    for name in LABEL_FILES:
+    for name in filenames:
         path = Path(directory) / name
         if not path.exists():
             continue
@@ -33,7 +33,7 @@ def read_labels(directory: str | Path) -> dict[str, int]:
                     raise ValueError(f"{path}: duplicate or non-binary label for {key!r}")
                 labels[key] = int(value)
     if not labels:
-        raise FileNotFoundError(f"no label files ({', '.join(LABEL_FILES)}) in {directory}")
+        raise FileNotFoundError(f"no label files ({', '.join(filenames)}) in {directory}")
     return labels
 
 

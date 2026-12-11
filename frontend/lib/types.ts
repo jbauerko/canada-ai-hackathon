@@ -29,6 +29,7 @@ export interface Entry {
   title: string; // e.g. "Initial intake", "Cardiology follow-up"
   content: string; // the original note text
   created_at: string; // ISO timestamp
+  recorded_at?: string | null; // separate clinical assessment timestamp, if present
   language?: string | null; // ISO-639-1 code of the note's detected language, null/omitted when unknown
 }
 
@@ -38,6 +39,7 @@ export interface Driver {
   value: number | boolean | null;
 }
 
+/** One Cohere annotation: what is abnormal about a driver's findings at this moment. */
 export interface RiskAssessment {
   score: number; // 0..1 predicted acute-MI probability
   ci_lower: number | null; // 0..1; null when the model gives a point estimate only
@@ -104,10 +106,47 @@ export interface Snapshot {
   ecgs: SnapshotEcg[];
   imaging: SnapshotImaging[];
   predictions: ModelPrediction[];
+  driver_values?: Record<string, string>; // recorded evidence by model evidence group
+  decision?: Decision | null; // the embedding model's call at `hours`
+  disagreement?: Disagreement | null; // narrow vs embedding at `hours`
+}
+
+// ---- Binary calls and the narrow-vs-embedding flag (contract: Decision, Disagreement, ModelFlags) ----
+
+/** A model's call as a binary with a confidence: the chance the call is right (the probability when flagged). */
+export interface Decision {
+  flagged: boolean; // worth investigating
+  confidence: number; // 0..1
+  probability: number;
+  threshold: number; // flagged at or above this (backend INVESTIGATE_THRESHOLD)
+}
+
+export type FlagKind = "none" | "narrow_exceeds" | "narrow_only" | "embedding_only";
+
+/** The narrow model (no ECG, no troponin) against the embedding model at one moment. */
+export interface Disagreement {
+  kind: FlagKind;
+  embedding_flagged: boolean;
+  narrow_flagged: boolean;
+  delta: number; // narrow probability minus embedding probability
+  narrow_exceeds: boolean; // higher by at least the margin: something besides the ECG and troponin may be driving risk
+  raises_flag: boolean; // narrow_exceeds or narrow_only
+  threshold: number;
+  margin: number; // backend DISAGREEMENT_MARGIN
+}
+
+/** A flag as cached in the database for one cutoff hour. */
+export interface ModelFlags extends Disagreement {
+  cutoff_hours: number;
+  embedding_probability: number;
+  narrow_probability: number;
+  computed_at: string;
+  stale: boolean; // cached under thresholds that differ from the current configuration
 }
 
 export interface PatientCase {
   case_id: string;
+  entered_at?: string | null; // recorded presentation or chart creation time
   profile: PatientProfile;
   risk_factors: RiskFactor[]; // all tracked factors; highlighted = present
   entries: Entry[]; // oldest first (timeline grows)
@@ -115,6 +154,8 @@ export interface PatientCase {
   /** Every trained model's full-window prediction, embedding first, for side-by-side display. Empty or omitted for a
    *  patient the models have not scored. */
   model_risks?: RiskAssessment[];
+  decision?: Decision | null; // the primary risk as a binary call with a confidence
+  disagreement?: Disagreement | null; // narrow vs embedding at the full window
 }
 
 // ---- SMS alerts (contract: GET /cases/{case_id}/alerts) ----
@@ -153,6 +194,10 @@ export interface PatientSummary {
   summary: string | null; // admission reason, or the start of the intake note
   risks: ModelScore[]; // display order, embedding first; empty until any assessment exists
   alerted_at: string | null; // created_at of the patient's latest SMS alert; null when they have never alerted
+  flagged?: boolean | null; // worth investigating, on the primary model's full-window score
+  flag?: FlagKind | null; // narrow-vs-embedding disagreement at the full window
+  waiting?: boolean | null; // with as_of: true while the shared clock is inside the patient's scored window
+  // (the waiting queue); false once it closes (a recorded patient). Null or omitted without a clock.
   created_at: string; // ISO timestamp
   updated_at: string; // ISO timestamp
 }
@@ -162,6 +207,18 @@ export interface PatientList {
   total: number; // matches for the query, across all pages
   limit: number;
   offset: number;
+}
+
+export interface AdmissionWindow {
+  case_id: string;
+  starts_at: string;
+  ends_at: string;
+}
+
+export interface SimulationClock {
+  starts_at: string | null;
+  ends_at: string | null;
+  admissions: AdmissionWindow[];
 }
 
 // ---- Endpoint-specific responses (contract: POST /transcribe) ----
@@ -193,6 +250,16 @@ export interface Citation {
   url: string | null; // corpus source URL when the document declares one
 }
 
+export interface FactorOverview {
+  text: string | null;
+  factor_keys: string[];
+}
+
+/** The one-line patient brief for the summary ticker (contract: POST /cases/{id}/brief). */
+export interface PatientBrief {
+  text: string; // canonical English — age, sex and the documented findings in natural prose; translated for display
+}
+
 export interface Guidance {
   narrative: string; // guideline context for the clinician; claims carry markers [1]..[n]
   citations: Citation[]; // citations[i] backs marker [i+1]; quotes verbatim, machine-validated
@@ -206,7 +273,30 @@ export interface CreateCaseRequest {
   age?: number;
   sex?: Sex;
   intake_note: string;
+  triage?: TriageAssessmentInput;
 }
+
+export type TriageVital = "systolic_bp" | "diastolic_bp" | "heart_rate" | "respiratory_rate"
+  | "temperature_c" | "oxygen_saturation";
+
+export interface TriageFinding {
+  label: string;
+  value: string;
+}
+
+export type TriageAssessmentInput = Partial<Record<TriageVital, number>> & {
+  assessed_at: string;
+  complaint?: string;
+  narrative?: string;
+  medical_history: string[];
+  medications: string[];
+  allergies?: string;
+  social_history?: string;
+  family_history?: string;
+  other_findings?: string;
+  additional_findings: TriageFinding[];
+  source_text?: string;
+};
 
 // ---- Structured intake parsing (contract: POST /intake-parse) ---------------
 
@@ -223,6 +313,15 @@ export interface IntakeParseResult {
   social_history: string | null;
   family_history: string | null;
   remaining_text: string;
+}
+
+export interface TriageDraft {
+  source_text: string;
+  intake: (IntakeParseResult & Partial<Record<TriageVital, number | null>> & {
+    assessed_at_local?: string | null;
+    additional_findings?: TriageFinding[];
+  }) | null;
+  matches: Pick<PatientSummary, "case_id" | "name" | "age" | "sex">[];
 }
 
 /** Vital signs extracted from a follow-up note; null when absent. */
@@ -255,4 +354,55 @@ export interface AddEntryRequest {
   type: AddEntryType;
   title: string;
   content: string;
+  triage?: TriageAssessmentInput;
+}
+
+export type ReviewAction = "review" | "acknowledge" | "escalate" | "return_to_queue" | "left";
+export type EstimateStatus = "current" | "pending" | "failed" | "unavailable";
+
+export interface ReviewRow extends PatientSummary {
+  review_state: "waiting" | "reviewing" | "reviewed" | "left";
+  escalated: boolean;
+  triage_acuity: number | null;
+  estimate_status: EstimateStatus;
+  score_as_of: string | null;
+  queue_rank: number | null;
+  had_mi: boolean | null;
+  received_mi_attention: boolean | null;
+  /** Why the row sits where it does in the queue (the backend's priority band). */
+  priority_reason:
+    | "escalated"
+    | "ctas_immediate"
+    | "flagged"
+    | "estimate_pending"
+    | "score"
+    | "unscored"
+    | null;
+}
+
+export interface ReviewPage extends PatientList {
+  items: ReviewRow[];
+  ranking: "local" | "cohere";
+  reranked_count: number;
+}
+
+export interface ScoreStatus {
+  status: "pending" | "ready" | "failed" | null;
+  revision: number | null;
+}
+
+export type ReviewedEvidence =
+  | { kind: "lab"; result_id: string; test_name: string; value: number; collected_at: string; resulted_at: string }
+  | { kind: "ecg"; performed_at: string; findings: Record<string, string> };
+
+export interface ReviewEvent {
+  action: ReviewAction;
+  operator_label: string;
+  reason: string | null;
+  effective_at: string;
+  recorded_at: string;
+  model_probability: number | null;
+  model_cutoff_hours: number | null;
+  clinician_confirmed_mi: boolean | null;
+  received_mi_attention: boolean | null;
 }

@@ -1,0 +1,158 @@
+{
+  "name": "Tessa Verma",
+  "age": 80,
+  "sex": "female",
+  "hospital_num": 4,
+  "complaint_text": "Sudden confusion and new weakness that appeared at the end of the work shift.",
+  "admission_reason": "Fatigue or weakness",
+  "comorbidities": [],
+  "triage_note": "80-year-old patient. Sudden confusion and new weakness that appeared at the end of the work shift. Collateral history from family indicates recent illness and changes in mental status; no clear cardiac cause suspected.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 82.0,
+      "sbp": 118.0,
+      "dbp": 72.0,
+      "respiratory_rate": 22.0,
+      "temperature": 38.5
+    },
+    {
+      "hours": 1.1705967068567735,
+      "hr": 82.0,
+      "sbp": 115.0,
+      "dbp": 73.0,
+      "respiratory_rate": 22.0,
+      "temperature": 38.4
+    },
+    {
+      "hours": 3.5161666204919935,
+      "hr": 80.0,
+      "sbp": 124.0,
+      "dbp": 72.0,
+      "respiratory_rate": 22.0,
+      "temperature": 38.2
+    }
+  ],
+  "ecgs": [],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 100.0,
+      "collected_hours": 0.3210772229928621,
+      "resulted_hours": 1.113638302140255
+    },
+    {
+      "test_name": "urea",
+      "value": 6.4,
+      "collected_hours": 0.3210772229928621,
+      "resulted_hours": 1.162244654338858
+    },
+    {
+      "test_name": "glucose",
+      "value": 7.4,
+      "collected_hours": 0.3210772229928621,
+      "resulted_hours": 0.8355075389296925
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.4,
+      "collected_hours": 0.3210772229928621,
+      "resulted_hours": 0.8861452272456193
+    },
+    {
+      "test_name": "sodium",
+      "value": 131.2,
+      "collected_hours": 0.3210772229928621,
+      "resulted_hours": 1.1293271168013592
+    },
+    {
+      "test_name": "wbc",
+      "value": 14.0,
+      "collected_hours": 0.3210772229928621,
+      "resulted_hours": 0.8484280977606107
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 125.0,
+      "collected_hours": 0.3210772229928621,
+      "resulted_hours": 0.8111179882281346
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Collateral history from family indicates recent illness and changes in mental status; no clear cardiac cause suspected."
+    },
+    {
+      "hours": 0.9384280977606106,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 14 10^9/L."
+    },
+    {
+      "hours": 1.203638302140255,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 100 umol/L."
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "name": "Rhea Arden",
+  "age": 75,
+  "sex": "female",
+  "hospital_num": 3,
+  "complaint_text": "Patient presents with worsening dyspnea and increased sputum production, symptoms beginning after an evening meal.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [
+    "Chronic pulmonary disease, including COPD"
+  ],
+  "triage_note": "75-year-old patient. Patient presents with worsening dyspnea and increased sputum production, symptoms beginning after an evening meal. Known COPD history with smoking; initial ECG normal; vital signs show tachypnea and mild tachycardia; no signs of ischemia. Documented history: Chronic pulmonary disease, including COPD.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 102.0,
+      "sbp": 130.0,
+      "dbp": 80.0,
+      "respiratory_rate": 26.0,
+      "temperature": 37.3
+    },
+    {
+      "hours": 1.2122564249929075,
+      "hr": 101.0,
+      "sbp": 138.0,
+      "dbp": 80.0,
+      "respiratory_rate": 26.0,
+      "temperature": 37.1
+    },
+    {
+      "hours": 2.157059431431726,
+      "hr": 88.0,
+      "sbp": 140.0,
+      "dbp": 81.0,
+      "respiratory_rate": 26.0,
+      "temperature": 37.0
+    },
+    {
+      "hours": 4.121081139643488,
+      "hr": 92.0,
+      "sbp": 139.0,
+      "dbp": 79.0,
+      "respiratory_rate": 26.0,
+      "temperature": 36.8
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.10874774563536548,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.49141963326388,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 100.0,
+      "collected_hours": 0.5814617962048441,
+      "resulted_hours": 1.3127493417261464
+    },
+    {
+      "test_name": "urea",
+      "value": 10.5,
+      "collected_hours": 0.5814617962048441,
+      "resulted_hours": 1.201482375734631
+    },
+    {
+      "test_name": "glucose",
+      "value": 4.5,
+      "collected_hours": 0.5814617962048441,
+      "resulted_hours": 1.2677697539295012
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.5,
+      "collected_hours": 0.5814617962048441,
+      "resulted_hours": 0.9386279335309384
+    },
+    {
+      "test_name": "sodium",
+      "value": 134.1,
+      "collected_hours": 0.5814617962048441,
+      "resulted_hours": 1.2814722259481408
+    },
+    {
+      "test_name": "wbc",
+      "value": 11.0,
+      "collected_hours": 0.5814617962048441,
+      "resulted_hours": 1.1313504534616579
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 130.0,
+      "collected_hours": 0.5814617962048441,
+      "resulted_hours": 1.0164155586084451
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 1.9,
+      "collected_hours": 0.5814617962048441,
+      "resulted_hours": 1.3533656094218487
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 13.7,
+      "collected_hours": 2.937612126286324,
+      "resulted_hours": 3.592006824672619
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.22874774563536548,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Known COPD history with smoking; initial ECG normal; vital signs show tachypnea and mild tachycardia; no signs of ischemia."
+    },
+    {
+      "hours": 1.4433656094218488,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 1.9 ng/L."
+    },
+    {
+      "hours": 3.682006824672619,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 13.7 ng/L."
+    }
+  ]
+}

@@ -28,9 +28,28 @@ const MAX_BATCH = 50;
  *  locale switches, so going back to a locale never re-fetches. */
 const cache = new Map<string, string>();
 
-/** (locale, source text) keys currently in an in-flight request (dedupes
- *  React strict-mode double effects and rapid re-runs). */
-const pending = new Set<string>();
+const TRANSLATION_DELAY_MS = 180;
+
+function scheduleTranslation(texts: string[], locale: Locale) {
+  if (locale === "en" || texts.length === 0) return;
+  const controller = new AbortController();
+  const timer = setTimeout(async () => {
+    const missing = texts.filter((text) => !cache.has(cacheKey(locale, text)));
+    try {
+      for (let start = 0; start < missing.length && !controller.signal.aborted; start += MAX_BATCH) {
+        const batch = missing.slice(start, start + MAX_BATCH);
+        const result = await translateTexts(batch, locale, controller.signal);
+        if (!controller.signal.aborted) storeTranslations(locale, batch, result.translations);
+      }
+    } catch (err) {
+      if (!controller.signal.aborted) console.warn("Translation failed; showing canonical text", err);
+    }
+  }, TRANSLATION_DELAY_MS);
+  return () => {
+    clearTimeout(timer);
+    controller.abort();
+  };
+}
 
 /** Bumped whenever the cache changes; the useSyncExternalStore snapshot. */
 let cacheVersion = 0;
@@ -89,32 +108,7 @@ export function useTranslations(
 ): Record<string, string> {
   useSyncExternalStore(subscribeCache, getCacheVersion, getServerCacheVersion);
 
-  useEffect(() => {
-    if (!patientCase || locale === "en") return;
-    const missing = collectTexts(patientCase).filter((text) => {
-      const key = cacheKey(locale, text);
-      if (cache.has(key) || pending.has(key)) return false;
-      pending.add(key);
-      return true;
-    });
-    if (missing.length === 0) return;
-
-    void (async () => {
-      try {
-        // One batch per contract limit; the usual case is a single call.
-        for (let start = 0; start < missing.length; start += MAX_BATCH) {
-          const batch = missing.slice(start, start + MAX_BATCH);
-          const result = await translateTexts(batch, locale);
-          storeTranslations(locale, batch, result.translations);
-        }
-      } catch (err) {
-        // Presentation-only: keep canonical text, log quietly.
-        console.warn("Translation failed; showing canonical text", err);
-      } finally {
-        for (const text of missing) pending.delete(cacheKey(locale, text));
-      }
-    })();
-  }, [patientCase, locale]);
+  useEffect(() => scheduleTranslation(patientCase ? collectTexts(patientCase) : [], locale), [patientCase, locale]);
 
   // Derived view of the cache for this case + locale (pure read).
   const translated: Record<string, string> = {};
@@ -131,30 +125,14 @@ export function useTranslations(
  * Translates ONE canonical English text for display (e.g. the guidance
  * narrative). English — or a null text — returns unchanged ("" for null).
  * Non-English locales reuse the shared cache: a miss fetches via one
- * /translate call (deduped against in-flight batches), while the canonical
+ * /translate call, while the canonical
  * text renders until the swap lands (no spinners, no layout shift).
  * Citation markers like [1] ride along inside the translated text.
  */
 export function useTranslatedText(text: string | null, locale: Locale): string {
   useSyncExternalStore(subscribeCache, getCacheVersion, getServerCacheVersion);
 
-  useEffect(() => {
-    if (text === null || locale === "en") return;
-    const key = cacheKey(locale, text);
-    if (cache.has(key) || pending.has(key)) return;
-    pending.add(key);
-    void (async () => {
-      try {
-        const result = await translateTexts([text], locale);
-        storeTranslations(locale, [text], result.translations);
-      } catch (err) {
-        // Presentation-only: keep canonical text, log quietly.
-        console.warn("Translation failed; showing canonical text", err);
-      } finally {
-        pending.delete(key);
-      }
-    })();
-  }, [text, locale]);
+  useEffect(() => scheduleTranslation(text === null ? [] : [text], locale), [text, locale]);
 
   if (text === null || locale === "en") return text ?? "";
   return cache.get(cacheKey(locale, text)) ?? text;

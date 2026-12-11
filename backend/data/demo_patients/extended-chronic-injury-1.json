@@ -1,0 +1,194 @@
+{
+  "name": "Dalia Morin",
+  "age": 62,
+  "sex": "female",
+  "hospital_num": 4,
+  "complaint_text": "Chest discomfort that began after routine home activity, described as a constant, pressure-like ache.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [
+    "Diabetes",
+    "Chronic kidney disease"
+  ],
+  "triage_note": "62-year-old female presents with epigastric and chest discomfort that began 30 minutes ago after doing light housework at home. The pain is constant and associated with mild sweating. She has a history of diabetes and chronic kidney disease. She smokes one pack a day and has a family history of coronary artery disease. She takes metformin, lisinopril, and omeprazole. She denies alcohol use and obesity.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": true,
+      "value": "smoker",
+      "quote": "smokes one pack a day"
+    },
+    {
+      "key": "diabetes",
+      "present": true,
+      "value": "diabetes",
+      "quote": "history of diabetes"
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": true,
+      "value": "family history of cad",
+      "quote": "family history of coronary artery disease"
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": "denies alcohol use and obesity"
+    },
+    {
+      "key": "ckd",
+      "present": true,
+      "value": "ckd",
+      "quote": "chronic kidney disease"
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": "denies alcohol use"
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 90.0,
+      "sbp": 135.0,
+      "dbp": 85.0,
+      "respiratory_rate": 20.0,
+      "temperature": 37.0
+    },
+    {
+      "hours": 0.5,
+      "hr": 85.0,
+      "sbp": 130.0,
+      "dbp": 82.0,
+      "respiratory_rate": 18.0,
+      "temperature": 37.0
+    },
+    {
+      "hours": 4.0,
+      "hr": 78.0,
+      "sbp": 118.0,
+      "dbp": 76.0,
+      "respiratory_rate": 16.0,
+      "temperature": 36.8
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.2,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Nonspecific abnormality",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 110.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "urea",
+      "value": 7.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "glucose",
+      "value": 7.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.2,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "sodium",
+      "value": 140.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.5,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 120.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 45.0,
+      "collected_hours": 0.5,
+      "resulted_hours": 1.0
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 51.0,
+      "collected_hours": 2.5,
+      "resulted_hours": 3.5
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "CT",
+      "hours": 1.5
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "diagnostic",
+      "title": "ECG review",
+      "content": "ECG shows normal sinus rhythm with a nonspecific T wave abnormality and no ischemic changes. No new ST deviation."
+    },
+    {
+      "hours": 1.0,
+      "type": "lab",
+      "title": "Admission labs result",
+      "content": "Creatinine 110, urea 7.0, glucose 7, potassium 4.2, sodium 140, wbc 7.5, haemoglobin 120. High-sensitivity troponin I is 45 ng/L, elevated above the reference limit of 26 ng/L."
+    },
+    {
+      "hours": 1.5,
+      "type": "diagnostic",
+      "title": "CT imaging",
+      "content": "CT abdomen shows no acute surgical cause for the epigastric pain, leaving cardiac ischemia as the primary concern."
+    },
+    {
+      "hours": 3.5,
+      "type": "visit",
+      "title": "Progress review",
+      "content": "Second troponin I is 51 ng/L, still elevated but stable compared to the first. Patient remains pain-free. Continue monitoring."
+    }
+  ]
+}

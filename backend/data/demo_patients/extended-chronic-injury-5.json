@@ -1,0 +1,205 @@
+{
+  "name": "Dalia Bexley",
+  "age": 76,
+  "sex": "female",
+  "hospital_num": 2,
+  "complaint_text": "Increased fatigue and decreased endurance noted by family during a recent visit; symptoms have been progressive.",
+  "admission_reason": "Reduced exercise tolerance",
+  "comorbidities": [
+    "Chronic kidney disease"
+  ],
+  "triage_note": "76-year-old patient. Increased fatigue and decreased endurance noted by family during a recent visit; symptoms have been progressive. Baseline ECG shows old changes without new ischemia. Cardiac biomarkers are chronically elevated, likely due to chronic kidney disease rather than acute injury. Documented history: Chronic kidney disease.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": true,
+      "value": "Chronic kidney disease",
+      "quote": "Chronic kidney disease"
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 84.0,
+      "sbp": 140.0,
+      "dbp": 88.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.6
+    },
+    {
+      "hours": 0.9890037278421611,
+      "hr": 79.0,
+      "sbp": 134.0,
+      "dbp": 93.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.5
+    },
+    {
+      "hours": 2.89941710719095,
+      "hr": 82.0,
+      "sbp": 142.0,
+      "dbp": 86.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.5
+    },
+    {
+      "hours": 3.631592756875524,
+      "hr": 80.0,
+      "sbp": 134.0,
+      "dbp": 93.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.28847532754688,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 3.3591916320135207,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 160.0,
+      "collected_hours": 0.6377218360136,
+      "resulted_hours": 1.1251556848413693
+    },
+    {
+      "test_name": "urea",
+      "value": 7.3,
+      "collected_hours": 0.6377218360136,
+      "resulted_hours": 1.497795949003701
+    },
+    {
+      "test_name": "glucose",
+      "value": 11.8,
+      "collected_hours": 0.6377218360136,
+      "resulted_hours": 1.0165293077539401
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.4,
+      "collected_hours": 0.6377218360136,
+      "resulted_hours": 1.0637956598901666
+    },
+    {
+      "test_name": "sodium",
+      "value": 130.3,
+      "collected_hours": 0.6377218360136,
+      "resulted_hours": 1.2246361729930295
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.5,
+      "collected_hours": 0.6377218360136,
+      "resulted_hours": 1.473413530588009
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 105.0,
+      "collected_hours": 0.6377218360136,
+      "resulted_hours": 1.5126742056134552
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 37.2,
+      "collected_hours": 0.6377218360136,
+      "resulted_hours": 1.325246554772155
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 37.8,
+      "collected_hours": 2.6204956704441265,
+      "resulted_hours": 3.4224065193256425
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Baseline ECG shows old changes without new ischemia. Cardiac biomarkers are chronically elevated, likely due to chronic kidney disease rather than acute injury."
+    },
+    {
+      "hours": 0.40847532754688,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.415246554772155,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 37.2 ng/L."
+    },
+    {
+      "hours": 3.5124065193256424,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 37.8 ng/L."
+    }
+  ]
+}

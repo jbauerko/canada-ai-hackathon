@@ -238,7 +238,7 @@ class ImportedSeed:
 
 IMPORTED_PATIENTS = [
     ImportedSeed(
-        genc_id="SEED-0001", age=69, sex="male", hospital_num=4,
+        genc_id="SEED-0001", age=69, sex="male", hospital_num=1,
         complaint="crushing substernal chest pain for 90 minutes",
         reason="suspected acute coronary syndrome",
         conditions=["hypertension", "diabetes", "current_smoker"],
@@ -256,7 +256,7 @@ IMPORTED_PATIENTS = [
         imaging=[(1.5, "chest_xray")],
     ),
     ImportedSeed(
-        genc_id="SEED-0002", age=54, sex="female", hospital_num=7,
+        genc_id="SEED-0002", age=54, sex="female", hospital_num=1,
         complaint="intermittent chest pressure with exertion for three days",
         reason="atypical chest pain, rule out ACS",
         conditions=["hyperlipidemia"],

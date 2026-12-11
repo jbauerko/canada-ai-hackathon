@@ -1,0 +1,202 @@
+{
+  "name": "Mira Arden",
+  "age": 83,
+  "sex": "female",
+  "hospital_num": 4,
+  "complaint_text": "Dyspnea on exertion and bilateral leg edema worsening after routine home activity, with increased oxygen need and mild fatigue.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [
+    "Congestive heart failure"
+  ],
+  "triage_note": "83-year-old patient. Dyspnea on exertion and bilateral leg edema worsening after routine home activity, with increased oxygen need and mild fatigue. Patient has known heart failure with old ECG changes; vitals repeated after initial assessment show persistent hypertension and elevated JVP; repeat ECG shows no new changes; labs show mild renal impairment. Documented history: Congestive heart failure.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 90.0,
+      "sbp": 138.0,
+      "dbp": 88.0,
+      "respiratory_rate": 24.0,
+      "temperature": 37.1
+    },
+    {
+      "hours": 0.9216745284242434,
+      "hr": 89.0,
+      "sbp": 134.0,
+      "dbp": 86.0,
+      "respiratory_rate": 24.0,
+      "temperature": 37.0
+    },
+    {
+      "hours": 4.677715796885167,
+      "hr": 93.0,
+      "sbp": 143.0,
+      "dbp": 87.0,
+      "respiratory_rate": 24.0,
+      "temperature": 36.8
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.22132807200596483,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.3158249379552083,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 110.0,
+      "collected_hours": 0.616665904241122,
+      "resulted_hours": 1.0502172833162382
+    },
+    {
+      "test_name": "urea",
+      "value": 6.9,
+      "collected_hours": 0.616665904241122,
+      "resulted_hours": 1.118597202061966
+    },
+    {
+      "test_name": "glucose",
+      "value": 9.8,
+      "collected_hours": 0.616665904241122,
+      "resulted_hours": 0.9474611535632191
+    },
+    {
+      "test_name": "potassium",
+      "value": 3.8,
+      "collected_hours": 0.616665904241122,
+      "resulted_hours": 1.3154713887172467
+    },
+    {
+      "test_name": "sodium",
+      "value": 144.0,
+      "collected_hours": 0.616665904241122,
+      "resulted_hours": 1.3965720332702813
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.0,
+      "collected_hours": 0.616665904241122,
+      "resulted_hours": 1.4564579195604106
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 120.0,
+      "collected_hours": 0.616665904241122,
+      "resulted_hours": 1.201046951945826
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 126.9,
+      "collected_hours": 0.616665904241122,
+      "resulted_hours": 1.508696351154259
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 130.4,
+      "collected_hours": 3.125361697560445,
+      "resulted_hours": 3.67513035124604
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "X-ray",
+      "hours": 0.8956321262980492
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Patient has known heart failure with old ECG changes; vitals repeated after initial assessment show persistent hypertension and elevated JVP; repeat ECG shows no new changes; labs show mild renal impairment."
+    },
+    {
+      "hours": 0.3413280720059648,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.5986963511542591,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 126.9 ng/L."
+    },
+    {
+      "hours": 3.76513035124604,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 130.4 ng/L."
+    }
+  ]
+}

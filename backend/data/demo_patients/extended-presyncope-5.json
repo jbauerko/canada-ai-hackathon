@@ -1,0 +1,203 @@
+{
+  "name": "Felix Arden",
+  "age": 46,
+  "sex": "male",
+  "hospital_num": 3,
+  "complaint_text": "Near syncope or weakness, possibly due to dehydration or medication effect. Family noticed symptoms during a visit. Observed changes in blood pressure and heart rate.",
+  "admission_reason": "Lightheadedness",
+  "comorbidities": [],
+  "triage_note": "46-year-old patient. Near syncope or weakness, possibly due to dehydration or medication effect. Family noticed symptoms during a visit. Observed changes in blood pressure and heart rate. Symptoms first noticed by family during a visit. Slower lab turnaround expected; uncertainty remains before results return. Must consider MI based on blood pressure and heart rate changes.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 100.0,
+      "sbp": 100.0,
+      "dbp": 60.0,
+      "respiratory_rate": 20.0,
+      "temperature": 37.0
+    },
+    {
+      "hours": 1.1368532252752372,
+      "hr": 98.0,
+      "sbp": 109.0,
+      "dbp": 57.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.9
+    },
+    {
+      "hours": 1.9528594322407444,
+      "hr": 95.0,
+      "sbp": 103.0,
+      "dbp": 58.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.7
+    },
+    {
+      "hours": 3.6907114581522507,
+      "hr": 91.0,
+      "sbp": 96.0,
+      "dbp": 63.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.12316235002435022,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.547198015155575,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 80.0,
+      "collected_hours": 0.5829944422379331,
+      "resulted_hours": 1.0517684501237725
+    },
+    {
+      "test_name": "urea",
+      "value": 6.5,
+      "collected_hours": 0.5829944422379331,
+      "resulted_hours": 0.9855944044305333
+    },
+    {
+      "test_name": "glucose",
+      "value": 7.7,
+      "collected_hours": 0.5829944422379331,
+      "resulted_hours": 1.4269393595961266
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.2,
+      "collected_hours": 0.5829944422379331,
+      "resulted_hours": 1.3757391733705924
+    },
+    {
+      "test_name": "sodium",
+      "value": 141.8,
+      "collected_hours": 0.5829944422379331,
+      "resulted_hours": 1.4513973999015377
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.0,
+      "collected_hours": 0.5829944422379331,
+      "resulted_hours": 1.13367950345011
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 140.0,
+      "collected_hours": 0.5829944422379331,
+      "resulted_hours": 0.9536230702263833
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 10.8,
+      "collected_hours": 0.5829944422379331,
+      "resulted_hours": 1.2316067825522574
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 2.9,
+      "collected_hours": 2.0745345978202874,
+      "resulted_hours": 2.6289739860348114
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.24316235002435022,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms first noticed by family during a visit. Slower lab turnaround expected; uncertainty remains before results return. Must consider MI based on blood pressure and heart rate changes."
+    },
+    {
+      "hours": 1.3216067825522575,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 10.8 ng/L."
+    },
+    {
+      "hours": 2.718973986034811,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 2.9 ng/L."
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "name": "Malik Ainsley",
+  "age": 74,
+  "sex": "male",
+  "hospital_num": 3,
+  "complaint_text": "Exertional chest discomfort that varies in reproducibility and sometimes radiates, initially concerning for ischemia.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [],
+  "triage_note": "74-year-old patient. Exertional chest discomfort that varies in reproducibility and sometimes radiates, initially concerning for ischemia. Symptoms began while the patient was out on an errand; initial assessment is uncertain because the discomfort does not have classic consistent features. Lab results are pending with a slow turnaround, so no definitive cause is known yet.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 78.0,
+      "sbp": 118.0,
+      "dbp": 76.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.8
+    },
+    {
+      "hours": 0.9071538751286525,
+      "hr": 74.0,
+      "sbp": 117.0,
+      "dbp": 80.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.6
+    },
+    {
+      "hours": 2.5286772715278767,
+      "hr": 77.0,
+      "sbp": 117.0,
+      "dbp": 79.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.5
+    },
+    {
+      "hours": 4.746107614037388,
+      "hr": 75.0,
+      "sbp": 113.0,
+      "dbp": 77.0,
+      "respiratory_rate": 18.0,
+      "temperature": 36.5
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.08346233820291811,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 2.028082934967939,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 95.0,
+      "collected_hours": 0.25918483238280376,
+      "resulted_hours": 1.0221732253334643
+    },
+    {
+      "test_name": "urea",
+      "value": 6.9,
+      "collected_hours": 0.25918483238280376,
+      "resulted_hours": 0.9782970693657352
+    },
+    {
+      "test_name": "glucose",
+      "value": 8.2,
+      "collected_hours": 0.25918483238280376,
+      "resulted_hours": 0.8669576691705534
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.0,
+      "collected_hours": 0.25918483238280376,
+      "resulted_hours": 1.0037027457721646
+    },
+    {
+      "test_name": "sodium",
+      "value": 134.2,
+      "collected_hours": 0.25918483238280376,
+      "resulted_hours": 0.8923871262615323
+    },
+    {
+      "test_name": "wbc",
+      "value": 8.0,
+      "collected_hours": 0.25918483238280376,
+      "resulted_hours": 1.0911053770954027
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 145.0,
+      "collected_hours": 0.25918483238280376,
+      "resulted_hours": 0.897249496985279
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 15.0,
+      "collected_hours": 0.25918483238280376,
+      "resulted_hours": 1.042588616558899
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 3.5,
+      "collected_hours": 2.16774092243543,
+      "resulted_hours": 2.7017457107313074
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.2034623382029181,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms began while the patient was out on an errand; initial assessment is uncertain because the discomfort does not have classic consistent features. Lab results are pending with a slow turnaround, so no definitive cause is known yet."
+    },
+    {
+      "hours": 1.132588616558899,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 15 ng/L."
+    },
+    {
+      "hours": 2.7917457107313073,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 3.5 ng/L."
+    }
+  ]
+}

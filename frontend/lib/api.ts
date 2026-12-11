@@ -23,19 +23,29 @@ import type {
   Driver,
   Entry,
   EntryParseResult,
+  FactorOverview,
   Guidance,
   IntakeParseResult,
+  ModelFlags,
   ModelPrediction,
   PatientCase,
   PatientList,
   PatientSort,
   PatientProfile,
   PatientSummary,
+  PatientBrief,
   RiskAssessment,
+  ReviewAction,
+  ReviewEvent,
+  ReviewedEvidence,
+  ReviewPage,
+  ScoreStatus,
+  SimulationClock,
   Snapshot,
   RiskFactor,
   CreateCaseRequest,
   TranscribeResponse,
+  TriageDraft,
   TranslateResponse,
   VisionResponse,
 } from "./types";
@@ -59,11 +69,11 @@ export class ApiError extends Error {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_BASE}${path}`, {
-      headers: { "Content-Type": "application/json" },
-      ...init,
-    });
-  } catch {
+    response = await fetch(`${API_BASE}${path}`, init?.body == null
+      ? init
+      : { headers: { "Content-Type": "application/json" }, ...init });
+  } catch (err) {
+    if (init?.signal?.aborted) throw err;
     // Network-level failure: the backend is unreachable. Rethrow a sentinel
     // the callers below translate into a mock-adapter fallback.
     throw new ApiError(-1, "Backend unreachable");
@@ -117,7 +127,7 @@ export async function createCase(body: CreateCaseRequest): Promise<PatientCase> 
       body: JSON.stringify(body),
     });
   } catch (err) {
-    if (isUnreachable(err)) return mockCreateCase(body);
+    if (isUnreachable(err) && !body.triage) return mockCreateCase(body);
     throw err;
   }
 }
@@ -138,7 +148,7 @@ export async function addEntry(caseId: string, body: AddEntryRequest): Promise<P
       body: JSON.stringify(body),
     });
   } catch (err) {
-    if (isUnreachable(err)) return mockAddEntry(caseId, body);
+    if (isUnreachable(err) && !body.triage) return mockAddEntry(caseId, body);
     throw err;
   }
 }
@@ -153,19 +163,79 @@ export async function deletePatient(caseId: string): Promise<void> {
   }
 }
 
-/** One page of saved patients (contract: GET /patients), sorted as requested. */
+/** One page of saved patients (contract: GET /patients), sorted as requested; with `asOf`
+ *  (the shared clock's moment) the page is time-aware and the sort does not apply. */
 export async function listPatients(
-  params: { q?: string; limit?: number; offset?: number; sort?: PatientSort } = {},
+  params: { q?: string; limit?: number; offset?: number; sort?: PatientSort; asOf?: string } = {},
+  signal?: AbortSignal,
 ): Promise<PatientList> {
   const query = new URLSearchParams();
   if (params.q?.trim()) query.set("q", params.q.trim());
   query.set("limit", String(params.limit ?? 20));
   query.set("offset", String(params.offset ?? 0));
   query.set("sort", params.sort ?? "recent");
+  if (params.asOf) query.set("as_of", params.asOf);
   try {
-    return await request<PatientList>(`/patients?${query.toString()}`);
+    return await request<PatientList>(`/patients?${query.toString()}`, { signal });
   } catch (err) {
     if (isUnreachable(err)) return mockListPatients(params);
+    throw err;
+  }
+}
+
+export function getReviewQueue(
+  params: { q: string; limit: number; offset: number; asOf?: string | null; rerank: boolean },
+  signal: AbortSignal,
+): Promise<ReviewPage> {
+  const query = new URLSearchParams({
+    q: params.q, limit: String(params.limit), offset: String(params.offset),
+    rerank: String(params.rerank),
+  });
+  if (params.asOf) query.set("as_of", params.asOf);
+  return request<ReviewPage>(`/review-queue?${query}`, { signal });
+}
+
+export function recordReview(caseId: string, action: ReviewAction, operator: string, reason: string, asOf: string | null,
+  outcome?: { clinician_confirmed_mi: boolean | null; received_mi_attention: boolean | null }) {
+  return request<{ ok: boolean }>(`/cases/${encodeURIComponent(caseId)}/review`, {
+    method: "POST", body: JSON.stringify({ action, operator_label: operator, reason: reason || null, as_of: asOf, ...outcome }),
+  });
+}
+
+export function getReviewHistory(caseId: string, asOf: string | null) {
+  const suffix = asOf ? `?as_of=${encodeURIComponent(asOf)}` : "";
+  return request<ReviewEvent[]>(`/cases/${encodeURIComponent(caseId)}/review-history${suffix}`);
+}
+
+export function getEvidenceOptions() {
+  return request<{ labs: Record<string, string>; ecg: Record<string, string[]> }>("/review-evidence/options");
+}
+
+export function saveReviewedEvidence(caseId: string, evidence: ReviewedEvidence) {
+  return request<{ ok: boolean }>(`/cases/${encodeURIComponent(caseId)}/reviewed-evidence`, {
+    method: "POST", body: JSON.stringify(evidence),
+  });
+}
+
+export function getScoreStatus(caseId: string, signal: AbortSignal) {
+  return request<ScoreStatus>(`/cases/${encodeURIComponent(caseId)}/score-status`, { signal });
+}
+
+export async function getSimulationClock(): Promise<SimulationClock | null> {
+  try {
+    return await request<SimulationClock>("/simulation-clock");
+  } catch (err) {
+    if (isUnreachable(err)) return null;
+    throw err;
+  }
+}
+
+/** The cached narrow-vs-embedding flags for a patient, one per cutoff hour; empty when unavailable. */
+export async function getFlags(caseId: string): Promise<ModelFlags[]> {
+  try {
+    return await request<ModelFlags[]>(`/cases/${encodeURIComponent(caseId)}/flags`);
+  } catch (err) {
+    if (isUnreachable(err) || (err instanceof ApiError && err.status === 404)) return [];
     throw err;
   }
 }
@@ -195,6 +265,15 @@ export async function getSnapshot(caseId: string, hours?: number): Promise<Snaps
   }
 }
 
+export async function getSimulation(caseId: string, signal?: AbortSignal): Promise<Snapshot[]> {
+  try {
+    return await request<Snapshot[]>(`/cases/${encodeURIComponent(caseId)}/simulation`, { signal });
+  } catch (err) {
+    if (isUnreachable(err) || (err instanceof ApiError && err.status === 404)) return [];
+    throw err;
+  }
+}
+
 export async function transcribeAudio(
   file: Blob,
   language: string,
@@ -210,6 +289,16 @@ export async function transcribeAudio(
     if (isUnreachable(err)) return mockTranscribe();
     throw err;
   }
+}
+
+export async function parseTriageSheet(file: File): Promise<TriageDraft> {
+  const form = new FormData();
+  form.append("file", file);
+  return requestForm<TriageDraft>("/triage-parse", form);
+}
+
+export function mapTriageSheet(text: string): Promise<TriageDraft> {
+  return request<TriageDraft>("/triage-map", { method: "POST", body: JSON.stringify({ text }) });
 }
 
 export async function readImage(file: Blob, filename: string): Promise<VisionResponse> {
@@ -233,9 +322,27 @@ export async function getRisk(caseId: string): Promise<RiskAssessment> {
   }
 }
 
-export async function getGuidance(caseId: string): Promise<Guidance> {
+export function getFactorOverview(caseId: string): Promise<FactorOverview> {
+  return request<FactorOverview>(`/cases/${encodeURIComponent(caseId)}/factor-overview`);
+}
+
+/**
+ * The one-line patient brief for the summary ticker: age, sex and the documented findings in natural prose,
+ * written by the fast chat model and machine-checked against the factor taxonomy (contract: POST
+ * /cases/{id}/brief). The offline mock builds the same shape deterministically from the documented factors.
+ */
+export async function getPatientBrief(caseId: string, signal?: AbortSignal): Promise<PatientBrief> {
   try {
-    return await request<Guidance>(`/cases/${encodeURIComponent(caseId)}/guidance`);
+    return await request<PatientBrief>(`/cases/${encodeURIComponent(caseId)}/brief`, { method: "POST", signal });
+  } catch (err) {
+    if (isUnreachable(err)) return mockBrief(caseId);
+    throw err;
+  }
+}
+
+export async function getGuidance(caseId: string, signal?: AbortSignal): Promise<Guidance> {
+  try {
+    return await request<Guidance>(`/cases/${encodeURIComponent(caseId)}/guidance`, { signal });
   } catch (err) {
     if (isUnreachable(err)) return mockGuidance();
     throw err;
@@ -250,10 +357,12 @@ export async function getGuidance(caseId: string): Promise<Guidance> {
 export async function translateTexts(
   texts: string[],
   target: string,
+  signal?: AbortSignal,
 ): Promise<TranslateResponse> {
   try {
     return await request<TranslateResponse>("/translate", {
       method: "POST",
+      signal,
       body: JSON.stringify({ texts, target_language: target }),
     });
   } catch (err) {
@@ -564,7 +673,7 @@ function mockListPatients(params: {
           sex: mockCase.profile.sex,
           source: "app",
           source_ref: null,
-          hospital_num: null,
+          hospital_num: 1, // single-hospital system, matching the backend's HOSPITAL_NUM
           summary: mockCase.entries[0]?.content.slice(0, 140) ?? null,
           risks: mockCase.risk ? [{ model: mockCase.risk.model, score: mockCase.risk.score }] : [],
           // Alerts fire right after an assessment, so the latest assessment's
@@ -590,6 +699,20 @@ function mockGetRisk(caseId: string): RiskAssessment {
     throw new ApiError(404, `No risk assessment yet for case ${caseId}`);
   }
   return patientCase.risk;
+}
+
+/** Deterministic stand-in for the Cohere brief, built exactly like the real one: age, sex and the documented
+ *  findings (their recorded values), never anything else. */
+function mockBrief(caseId: string): PatientBrief {
+  const patientCase = mockGetCase(caseId); // unknown ids 404, like the real endpoint
+  mockActive = true;
+  const { age, sex } = patientCase.profile;
+  const findings = patientCase.risk_factors
+    .filter((factor) => factor.present && factor.key !== "age_over_65")
+    .map((factor) => factor.value ?? factor.label);
+  const noun = sex === "female" ? "woman" : sex === "male" ? "man" : "patient";
+  const opening = age !== null ? `${age}-year-old ${noun}` : noun;
+  return { text: findings.length > 0 ? `${opening} with ${findings.join("; ")}.` : `${opening}.` };
 }
 
 /** Canned guideline context for the mock case's present factors: smoking
@@ -622,4 +745,18 @@ function mockGuidance(): Guidance {
     citations,
     model: "mock",
   };
+}
+
+/** The patient's actual outcome, on request: true/false, or null when no label is available. */
+export async function getOutcome(caseId: string): Promise<boolean | null> {
+  try {
+    return (await request<{ had_mi: boolean | null }>(`/cases/${encodeURIComponent(caseId)}/outcome`)).had_mi;
+  } catch (err) {
+    if (isUnreachable(err)) return null;
+    throw err;
+  }
+}
+
+export function retryScore(caseId: string) {
+  return request<{ ok: boolean }>(`/cases/${encodeURIComponent(caseId)}/rescore`, { method: "POST" });
 }

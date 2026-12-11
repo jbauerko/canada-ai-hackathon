@@ -1,0 +1,200 @@
+{
+  "name": "Malik Morin",
+  "age": 44,
+  "sex": "male",
+  "hospital_num": 1,
+  "complaint_text": "Chest discomfort and mild dyspnea that started on waking, persisting despite rest, with no clear cardiac cause yet.",
+  "admission_reason": "Chest discomfort",
+  "comorbidities": [],
+  "triage_note": "44-year-old patient. Chest discomfort and mild dyspnea that started on waking, persisting despite rest, with no clear cardiac cause yet. Symptoms began on waking this morning; patient has a history of anemia and recent viral illness, raising differential.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 92.0,
+      "sbp": 144.0,
+      "dbp": 88.0,
+      "respiratory_rate": 20.0,
+      "temperature": 37.2
+    },
+    {
+      "hours": 0.8181048418490465,
+      "hr": 93.0,
+      "sbp": 152.0,
+      "dbp": 88.0,
+      "respiratory_rate": 20.0,
+      "temperature": 37.1
+    },
+    {
+      "hours": 4.631664793628234,
+      "hr": 93.0,
+      "sbp": 142.0,
+      "dbp": 90.0,
+      "respiratory_rate": 20.0,
+      "temperature": 36.9
+    }
+  ],
+  "ecgs": [
+    {
+      "hours": 0.20362817008142636,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    },
+    {
+      "hours": 3.5026759060528114,
+      "rhythm": "Normal sinus",
+      "st_segment": "Normal",
+      "t_wave": "Normal",
+      "q_wave": "Normal",
+      "affected_region": "None",
+      "conduction_abnormality": "None"
+    }
+  ],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 85.0,
+      "collected_hours": 0.5081946252043673,
+      "resulted_hours": 1.3454151625174888
+    },
+    {
+      "test_name": "urea",
+      "value": 6.4,
+      "collected_hours": 0.5081946252043673,
+      "resulted_hours": 0.9482681973339846
+    },
+    {
+      "test_name": "glucose",
+      "value": 6.9,
+      "collected_hours": 0.5081946252043673,
+      "resulted_hours": 1.259942472968716
+    },
+    {
+      "test_name": "potassium",
+      "value": 5.5,
+      "collected_hours": 0.5081946252043673,
+      "resulted_hours": 0.9960983896331844
+    },
+    {
+      "test_name": "sodium",
+      "value": 139.7,
+      "collected_hours": 0.5081946252043673,
+      "resulted_hours": 0.8537211419410459
+    },
+    {
+      "test_name": "wbc",
+      "value": 9.0,
+      "collected_hours": 0.5081946252043673,
+      "resulted_hours": 1.2302254334241671
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 68.0,
+      "collected_hours": 0.5081946252043673,
+      "resulted_hours": 1.3635339133410729
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 147.9,
+      "collected_hours": 0.5081946252043673,
+      "resulted_hours": 1.023617325604592
+    },
+    {
+      "test_name": "High-sensitivity troponin I",
+      "value": 149.3,
+      "collected_hours": 3.001462754958616,
+      "resulted_hours": 3.8934063112512343
+    }
+  ],
+  "imaging": [
+    {
+      "modality": "Echocardiography",
+      "hours": 0.75400688211743
+    }
+  ],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms began on waking this morning; patient has a history of anemia and recent viral illness, raising differential."
+    },
+    {
+      "hours": 0.32362817008142636,
+      "type": "diagnostic",
+      "title": "Initial ECG",
+      "content": "Rhythm: Normal sinus. ST segment: Normal. T wave: Normal."
+    },
+    {
+      "hours": 1.113617325604592,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 147.9 ng/L."
+    },
+    {
+      "hours": 3.983406311251234,
+      "type": "lab",
+      "title": "High-sensitivity troponin i result",
+      "content": "Result: 149.3 ng/L."
+    }
+  ]
+}

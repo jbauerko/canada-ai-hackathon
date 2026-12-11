@@ -1,0 +1,166 @@
+{
+  "name": "Dalia Verma",
+  "age": 84,
+  "sex": "female",
+  "hospital_num": 3,
+  "complaint_text": "Patient reports fever, dyspnea, and a productive cough that began while out on an errand. Symptoms suggest a respiratory illness possibly due to infection.",
+  "admission_reason": "Shortness of breath",
+  "comorbidities": [],
+  "triage_note": "84-year-old patient. Patient reports fever, dyspnea, and a productive cough that began while out on an errand. Symptoms suggest a respiratory illness possibly due to infection. Symptoms started while the patient was out, and there is a possible infectious cause. No cardiac symptoms are present, and imaging will be used only if needed for the competing diagnosis.",
+  "risk_factors": [
+    {
+      "key": "smoking",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "diabetes",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hypertension",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "hyperlipidemia",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "family_history_cad",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "prior_mi",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "obesity",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "ckd",
+      "present": false,
+      "value": null,
+      "quote": null
+    },
+    {
+      "key": "alcohol_use",
+      "present": false,
+      "value": null,
+      "quote": null
+    }
+  ],
+  "vitals": [
+    {
+      "hours": 0.0,
+      "hr": 92.0,
+      "sbp": 118.0,
+      "dbp": 78.0,
+      "respiratory_rate": 20.0,
+      "temperature": 38.6
+    },
+    {
+      "hours": 0.6717521849911565,
+      "hr": 89.0,
+      "sbp": 121.0,
+      "dbp": 78.0,
+      "respiratory_rate": 20.0,
+      "temperature": 38.5
+    },
+    {
+      "hours": 2.5668471603496537,
+      "hr": 93.0,
+      "sbp": 113.0,
+      "dbp": 80.0,
+      "respiratory_rate": 20.0,
+      "temperature": 38.3
+    },
+    {
+      "hours": 4.530650352783118,
+      "hr": 92.0,
+      "sbp": 125.0,
+      "dbp": 79.0,
+      "respiratory_rate": 20.0,
+      "temperature": 38.1
+    }
+  ],
+  "ecgs": [],
+  "labs": [
+    {
+      "test_name": "creatinine",
+      "value": 95.0,
+      "collected_hours": 0.8185940624556396,
+      "resulted_hours": 1.6806433855285299
+    },
+    {
+      "test_name": "urea",
+      "value": 10.5,
+      "collected_hours": 0.8185940624556396,
+      "resulted_hours": 1.1493664725651414
+    },
+    {
+      "test_name": "glucose",
+      "value": 11.5,
+      "collected_hours": 0.8185940624556396,
+      "resulted_hours": 1.3998330240510222
+    },
+    {
+      "test_name": "potassium",
+      "value": 4.3,
+      "collected_hours": 0.8185940624556396,
+      "resulted_hours": 1.4092625448211074
+    },
+    {
+      "test_name": "sodium",
+      "value": 134.2,
+      "collected_hours": 0.8185940624556396,
+      "resulted_hours": 1.7142174298192523
+    },
+    {
+      "test_name": "wbc",
+      "value": 7.0,
+      "collected_hours": 0.8185940624556396,
+      "resulted_hours": 1.5082636796747921
+    },
+    {
+      "test_name": "haemoglobin",
+      "value": 125.0,
+      "collected_hours": 0.8185940624556396,
+      "resulted_hours": 1.3137846680305247
+    }
+  ],
+  "imaging": [],
+  "notes": [
+    {
+      "hours": 0.25,
+      "type": "visit",
+      "title": "Initial reassessment",
+      "content": "Symptoms started while the patient was out, and there is a possible infectious cause. No cardiac symptoms are present, and imaging will be used only if needed for the competing diagnosis."
+    },
+    {
+      "hours": 1.5982636796747922,
+      "type": "lab",
+      "title": "Wbc result",
+      "content": "Result: 7 10^9/L."
+    },
+    {
+      "hours": 1.77064338552853,
+      "type": "lab",
+      "title": "Creatinine result",
+      "content": "Result: 95 umol/L."
+    }
+  ]
+}
