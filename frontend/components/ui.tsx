@@ -9,9 +9,10 @@
 import { localeTags } from "@/lib/i18n/terms";
 
 /** Cardiologist feedback: signed pp numbers get a tone — red pushes the risk
- * up, green pulls it down — so the direction reads without parsing the sign. */
+ * up, blue pulls it down (green kept out of the design system) — so the
+ * direction reads without parsing the sign. */
 export function pointsTone(value: number): string {
-  return value > 0 ? "text-red-700" : value < 0 ? "text-green-700" : "text-stone-600";
+  return value > 0 ? "text-red-700" : value < 0 ? "text-blue-700" : "text-stone-600";
 }
 
 /** Format an ISO timestamp for the active UI locale. */
