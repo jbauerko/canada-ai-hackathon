@@ -36,6 +36,7 @@ import { IntakeForm } from "@/components/IntakeForm";
 import { PatientSidebar } from "@/components/PatientSidebar";
 import { PatientExport } from "@/components/PatientExport";
 import { PatientSummaryBar } from "@/components/PatientSummaryBar";
+import { usePatientBrief } from "@/lib/usePatientBrief";
 import { PatientTimeSlider } from "@/components/PatientTimeSlider";
 import { RiskPanel } from "@/components/RiskPanel";
 import { ReviewControls } from "@/components/ReviewControls";
@@ -181,6 +182,7 @@ export default function Home() {
   const guidanceVersion = `${caseData?.case_id}:${caseData?.entries.length}:${caseData?.risk?.assessed_at ?? ""}`;
   const visibleFactors = caseData?.risk_factors.filter(({ updated_at }) => clock.asOf === null ||
     Date.parse(updated_at) <= clock.asOf) ?? [];
+  const brief = usePatientBrief(caseData?.case_id ?? null, caseData?.profile ?? null, visibleFactors ?? [], clock.asOf !== null);
 
   /** Source-text → translated-text for clinical content in the active locale. */
   const translations = useTranslations(caseData, locale);
@@ -387,11 +389,12 @@ export default function Home() {
       ) : (
         <div className="flex flex-col gap-4 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:pr-1">
           <PatientSummaryBar
-            caseId={caseData.case_id}
             profile={caseData.profile}
             factors={visibleFactors}
-            limitBriefToKnownFactors={clock.asOf !== null}
-            action={(brief) => (
+            risk={primaryRisk}
+            decision={decision}
+            snapshot={snapshot}
+            action={
               <div className="flex flex-wrap items-center gap-2">
                 <PatientExport
                   key={`export:${caseData.case_id}`}
@@ -424,7 +427,7 @@ export default function Home() {
                   )}
                 />
               </div>
-            )}
+            }
           />
 
           {/* One scroll for the whole page: the columns render at their natural

@@ -226,6 +226,8 @@ export const hi: Dictionary = {
   unnamedPatient: "बेनाम रोगी",
   ageYears: (age: number) => `${age} वर्ष`,
   ageSexUnknown: "आयु और लिंग अज्ञात",
+  copySummary: "कॉपी करें",
+  summaryCopied: "कॉपी हो गया",
 
   // --- Patient face sheet ---
   patientLabel: "मरीज़",
