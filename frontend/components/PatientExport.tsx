@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { downloadClinicalReport, textClinicalExport, textClinicalPdf, type ClinicalReport } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
@@ -22,8 +22,6 @@ interface PatientExportProps {
   trajectory: ModelPrediction[];
   guidance: Guidance | null;
   busy: boolean;
-  /** Bumped by the summary bar's copy button: opens the editable handoff preview. */
-  copyRequest?: number;
 }
 
 const VITAL_LABELS = {
@@ -67,7 +65,7 @@ function ReportTable({ headers, rows }: { headers: string[]; rows: ReactNode[][]
 }
 
 export function PatientExport({
-  patient, brief, briefLoading = false, asOf, snapshot, risks, disagreement, trajectory, guidance, busy, copyRequest = 0,
+  patient, brief, briefLoading = false, asOf, snapshot, risks, disagreement, trajectory, guidance, busy,
 }: PatientExportProps) {
   const { t, locale } = useI18n();
   const [clipboard, setClipboard] = useState<"idle" | "copied" | "manual">("idle");
@@ -170,14 +168,6 @@ export function PatientExport({
     setClipboard("idle");
     copyDialogRef.current?.showModal();
   }
-
-  // Only a change after this panel mounted counts (it remounts per patient while the counter lives in the page).
-  const seenCopyRequest = useRef(copyRequest);
-  useEffect(() => {
-    if (copyRequest === seenCopyRequest.current) return;
-    seenCopyRequest.current = copyRequest;
-    openCopy();
-  }, [copyRequest]);
 
   function copyDraft() {
     const fallback = () => {

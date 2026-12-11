@@ -171,7 +171,6 @@ export default function Home() {
   const showNotesColumn = timelineNotes.length > 0 || otherNotes.length > 0;
   const [intakeBusy, setIntakeBusy] = useState(false);
   const [addBusy, setAddBusy] = useState(false);
-  const [copyRequest, setCopyRequest] = useState(0);
   const [selectBusy, setSelectBusy] = useState(false);
   // Cards whose data is being replaced show skeletons, after a beat so quick refreshes (clock playback) don't flash.
   const switchingPatient = useSettledBusy(selectBusy);
@@ -378,12 +377,10 @@ export default function Home() {
           <PatientSummaryBar
             profile={caseData.profile}
             description={summaryDescription.text}
-            onCopy={() => setCopyRequest((value) => value + 1)}
             action={
               <div className="flex flex-wrap items-center gap-2">
                 <PatientExport
                   key={`export:${caseData.case_id}`}
-                  copyRequest={copyRequest}
                   patient={{ ...caseData, risk_factors: visibleFactors }}
                   brief={brief.text}
                   briefLoading={brief.loading}

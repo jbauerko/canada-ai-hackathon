@@ -226,7 +226,6 @@ export const pa: Dictionary = {
   unnamedPatient: "ਬੇਨਾਮ ਮਰੀਜ਼",
   ageYears: (age: number) => `${age} ਸਾਲ`,
   ageSexUnknown: "ਉਮਰ ਅਤੇ ਲਿੰਗ ਅਗਿਆਤ",
-  copySummary: "ਕਾਪੀ ਕਰੋ",
   summaryCopied: "ਕਾਪੀ ਹੋ ਗਿਆ",
 
   // --- Patient face sheet ---
