@@ -15,10 +15,13 @@ import { useI18n } from "@/lib/i18n";
 
 export function PhotoBlock({
   onTranscribed,
+  onProcessingChange,
   disabled = false,
 }: {
   /** Receives the transcription to merge into the parent's target field. */
   onTranscribed: (text: string) => void;
+  /** Told when the photo is being read, so the parent can show the boxes it will fill as loading. */
+  onProcessingChange?: (processing: boolean) => void;
   /** Disable every control while the parent is busy. */
   disabled?: boolean;
 }) {
@@ -86,6 +89,7 @@ export function PhotoBlock({
     const captured = photo;
     if (!captured || readingImage) return;
     setReadingImage(true);
+    onProcessingChange?.(true);
     setPhotoError(null);
     try {
       const result = await readImage(captured.blob, captured.name);
@@ -100,8 +104,9 @@ export function PhotoBlock({
       setPhotoError(err instanceof Error ? err.message : t("errorVisionFailed"));
     } finally {
       setReadingImage(false);
+      onProcessingChange?.(false);
     }
-  }, [photo, readingImage, onTranscribed, t]);
+  }, [photo, readingImage, onTranscribed, onProcessingChange, t]);
 
   return (
     <div className="rounded-md border border-stone-200 bg-stone-50 p-4">

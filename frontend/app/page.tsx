@@ -382,7 +382,8 @@ export default function Home() {
                   key={`export:${caseData.case_id}`}
                   copyRequest={copyRequest}
                   patient={{ ...caseData, risk_factors: visibleFactors }}
-                  brief={brief}
+                  brief={brief.text}
+                  briefLoading={brief.loading}
                   asOf={asOfIso}
                   snapshot={snapshot}
                   risks={shownRisks}

@@ -8,10 +8,13 @@ import type { Translator } from "@/lib/i18n";
 import { riskFactorTerms } from "@/lib/i18n/terms";
 import type { Disagreement, Guidance, ModelPrediction, PatientCase, RiskAssessment, Snapshot } from "@/lib/types";
 import { formatTimestamp } from "./ui";
+import { SkeletonText } from "./Skeleton";
 
 interface PatientExportProps {
   patient: PatientCase;
   brief: string | null;
+  /** The model's brief is still generating: everything that carries it waits, showing skeletons. */
+  briefLoading?: boolean;
   asOf: string | null;
   snapshot: Snapshot | null;
   risks: RiskAssessment[];
@@ -64,7 +67,7 @@ function ReportTable({ headers, rows }: { headers: string[]; rows: ReactNode[][]
 }
 
 export function PatientExport({
-  patient, brief, asOf, snapshot, risks, disagreement, trajectory, guidance, busy, copyRequest = 0,
+  patient, brief, briefLoading = false, asOf, snapshot, risks, disagreement, trajectory, guidance, busy, copyRequest = 0,
 }: PatientExportProps) {
   const { t, locale } = useI18n();
   const [clipboard, setClipboard] = useState<"idle" | "copied" | "manual">("idle");
@@ -74,7 +77,8 @@ export function PatientExport({
   const [receipt, setReceipt] = useState<{ queued: number; total: number } | null>(null);
   const [textError, setTextError] = useState("");
   const [downloadState, setDownloadState] = useState<"idle" | "busy" | "error">("idle");
-  const [draft, setDraft] = useState("");
+  // null = not edited yet: the preview follows the live handoff (so a brief that lands after opening is in it).
+  const [draft, setDraft] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const copyDialogRef = useRef<HTMLDialogElement>(null);
   const draftRef = useRef<HTMLTextAreaElement>(null);
@@ -159,8 +163,10 @@ export function PatientExport({
   const predictions = trajectory.filter((prediction) => snapshot && prediction.cutoff_hours <= snapshot.hours);
 
   // Copy opens an editable preview so the clinician sees, and can trim, exactly what lands on the clipboard.
+  const shownDraft = draft ?? handoff;
+  const draftWaiting = draft === null && briefLoading;
   function openCopy() {
-    setDraft(handoff);
+    setDraft(null);
     setClipboard("idle");
     copyDialogRef.current?.showModal();
   }
@@ -171,7 +177,6 @@ export function PatientExport({
     if (copyRequest === seenCopyRequest.current) return;
     seenCopyRequest.current = copyRequest;
     openCopy();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [copyRequest]);
 
   function copyDraft() {
@@ -180,7 +185,7 @@ export function PatientExport({
       setClipboard(document.execCommand("copy") ? "copied" : "manual");
     };
     if (!navigator.clipboard) return fallback();
-    void navigator.clipboard.writeText(draft).then(() => setClipboard("copied"), fallback);
+    void navigator.clipboard.writeText(shownDraft).then(() => setClipboard("copied"), fallback);
   }
 
   function print() {
@@ -288,10 +293,10 @@ export function PatientExport({
       <div className="group relative">
         <button type="button" aria-haspopup="menu" className={trigger}>{t("exportFullReport")} ▾</button>
         <div className={menu}><div role="menu" className={panel}>
-          <button type="button" role="menuitem" disabled={busy || downloadState === "busy"} onClick={download} className={item}>
-            {t(downloadState === "busy" ? "exportPreparing" : "exportDownload")}
+          <button type="button" role="menuitem" disabled={busy || briefLoading || downloadState === "busy"} onClick={download} className={item}>
+            {t(downloadState === "busy" || briefLoading ? "exportPreparing" : "exportDownload")}
           </button>
-          <button type="button" role="menuitem" disabled={busy} onClick={print} className={item}>{t("exportPrint")}</button>
+          <button type="button" role="menuitem" disabled={busy || briefLoading} onClick={print} className={item}>{t("exportPrint")}</button>
           <button type="button" role="menuitem" disabled={busy} onClick={() => openText("pdf")} className={item}>{t("exportTextPdf")}</button>
         </div></div>
       </div>
@@ -300,9 +305,13 @@ export function PatientExport({
         className="m-auto w-[calc(100%-2rem)] max-w-2xl rounded-lg border border-stone-200 bg-white p-5 shadow-xl backdrop:bg-stone-900/40">
         <div className="space-y-3">
           <h2 id="patient-export-copy-title" className="text-base font-semibold">{t("exportSummary")}</h2>
-          <textarea ref={draftRef} value={draft} onChange={(event) => { setDraft(event.target.value); setClipboard("idle"); }}
+          {draftWaiting ? (
+            <div className="rounded border border-stone-200 p-3"><SkeletonText lines={10} /></div>
+          ) : (
+          <textarea ref={draftRef} value={shownDraft} onChange={(event) => { setDraft(event.target.value); setClipboard("idle"); }}
             aria-labelledby="patient-export-copy-title" rows={14} spellCheck={false}
             className="block w-full resize-y rounded border border-stone-300 p-3 font-mono text-sm leading-relaxed" />
+          )}
           <div className="flex items-center justify-end gap-2">
             {clipboard === "copied" && <span role="status" className="mr-auto text-sm text-stone-600">{t("exportCopied")}</span>}
             {clipboard === "manual" && <span role="status" className="mr-auto text-sm text-stone-600">{t("exportManualCopy")}</span>}
@@ -310,8 +319,8 @@ export function PatientExport({
               className="rounded border border-stone-300 px-2.5 py-1.5 text-sm font-medium text-stone-800 hover:bg-stone-100">
               {t("exportClose")}
             </button>
-            <button type="button" onClick={copyDraft}
-              className="rounded bg-stone-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-stone-700">
+            <button type="button" onClick={copyDraft} disabled={draftWaiting}
+              className="rounded bg-stone-900 disabled:opacity-50 px-3 py-1.5 text-sm font-medium text-white hover:bg-stone-700">
               {t("exportCopy")}
             </button>
           </div>
@@ -341,9 +350,9 @@ export function PatientExport({
             <button type="button" disabled={sending} onClick={() => dialogRef.current?.close()} className="rounded border border-stone-300 px-2.5 py-1.5 text-sm font-medium text-stone-800 hover:bg-stone-100 disabled:opacity-50">
               {t("exportClose")}
             </button>
-            {receipt === null && <button type="submit" disabled={sending || busy}
+            {receipt === null && <button type="submit" disabled={sending || busy || briefLoading}
               className="rounded bg-stone-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-stone-700 disabled:opacity-50">
-              {t(sending ? "exportTextSending" : "exportTextSend")}
+              {t(sending ? "exportTextSending" : briefLoading ? "exportPreparing" : "exportTextSend")}
             </button>}
           </div>
         </form>

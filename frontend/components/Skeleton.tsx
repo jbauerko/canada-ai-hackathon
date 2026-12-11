@@ -28,6 +28,19 @@ export function useSettledBusy(busy: boolean, delay = SETTLE_MS): boolean {
   return busy && late;
 }
 
+/**
+ * For a form section whose boxes a model is filling (a parsed note, sheet, dictation or photo): every input, box
+ * and menu inside turns into a pulsing grey bar in place, so the form keeps its layout and nobody types into a box
+ * that is about to be overwritten. Put it on the section's className together with aria-busy.
+ */
+export const FILLING_FIELDS = [
+  "[&_:is(input,textarea,select)]:border-transparent",
+  "[&_:is(input,textarea,select)]:bg-stone-200/80",
+  "[&_:is(input,textarea,select)]:text-transparent",
+  "[&_:is(input,textarea)::placeholder]:text-transparent",
+  "[&_:is(input,textarea,select)]:motion-safe:animate-pulse",
+].join(" ");
+
 export function Bone({ className = "" }: { className?: string }) {
   return <div aria-hidden="true" className={`rounded-sm bg-stone-200/80 motion-safe:animate-pulse ${className}`} />;
 }

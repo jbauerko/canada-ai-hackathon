@@ -20,7 +20,7 @@ export function usePatientBrief(
   profile: PatientProfile | null,
   factors: RiskFactor[],
   limitToKnownFactors: boolean,
-): string | null {
+): { text: string | null; loading: boolean } {
   const { locale } = useI18n();
   const findings = factors.filter(({ key, present }) => present && key !== "age_over_65");
   const hasFindings = findings.length > 0;
@@ -39,10 +39,15 @@ export function usePatientBrief(
     void getPatientBrief(caseId, controller.signal, asOf).then(({ text }) => {
       if (!controller.signal.aborted) setBrief({ key, text: text.trim() });
     }).catch(() => {
-      // The export goes out without a brief if the generated one is unavailable.
+      // The export goes out without a brief if the generated one is unavailable (an empty answer ends the wait).
+      if (!controller.signal.aborted) setBrief({ key, text: "" });
     });
     return () => controller.abort();
   }, [caseId, hasFindings, key, asOf]);
 
-  return current ? localized : null;
+  return {
+    text: current ? localized : null,
+    // A model brief is on its way: the export waits for it rather than going out without it.
+    loading: Boolean(caseId) && hasFindings && current === null,
+  };
 }
