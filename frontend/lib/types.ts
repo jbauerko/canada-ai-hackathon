@@ -21,7 +21,7 @@ export interface RiskFactor {
   updated_at: string; // ISO timestamp
 }
 
-export type EntryType = "intake" | "visit" | "lab" | "diagnostic";
+export type EntryType = "intake" | "visit" | "lab" | "diagnostic" | "other";
 
 export interface Entry {
   entry_id: string;
@@ -373,6 +373,8 @@ export interface EntryParseResult {
   vitals: EntryVitals;
   lab_results: string[];
   ecg_findings: string | null;
+  physical_exam: string | null;
+  imaging_findings: string | null;
   remaining_text: string;
 }
 
@@ -405,6 +407,8 @@ export interface AddEntryRequest {
   type: AddEntryType;
   title: string;
   content: string;
+  /** When the documented event happened (ISO); defaults to now. Keeps a past record's notes on its own timeline. */
+  occurred_at?: string;
   triage?: TriageAssessmentInput;
 }
 

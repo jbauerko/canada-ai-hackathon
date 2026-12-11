@@ -18,7 +18,7 @@ from cohere_kit.grounding import find_span
 from pydantic import BaseModel
 
 from . import config, rag
-from .optional_context import cached_context
+from .optional_context import persisted_context
 from .schemas import (
     Citation,
     Guidance,
@@ -65,7 +65,7 @@ class GuidanceRetrievalEmpty(Exception):
     """Retrieval found no guideline passages for the present factors."""
 
 
-def give(case: PatientCase, concern: str | None = None) -> Guidance:
+def give(case: PatientCase, concern: str | None = None, store=None) -> Guidance:
     """Build the guideline-context card for a case's present factors."""
     present = [f for f in case.risk_factors if f.present]
     try:
@@ -77,7 +77,7 @@ def give(case: PatientCase, concern: str | None = None) -> Guidance:
         [(factor.key, factor.label, factor.value) for factor in present],
         config.CHAT_MODEL, rag.EMBED_MODEL, rag.RERANK_MODEL, index_version, concern,
     ]
-    return cached_context("guidance", identity, lambda: _generate(case, present, concern))
+    return persisted_context(store, case.case_id, "guidance", identity, Guidance, lambda: _generate(case, present, concern))
 
 
 def _generate(case: PatientCase, present: list[RiskFactor], concern: str | None = None) -> Guidance:

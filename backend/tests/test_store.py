@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app import config, db, gemmi_mapping, hdn_schema, importer, ml_tool  # noqa: E402
 from app.case_store import CaseNotFound, CaseStore  # noqa: E402
+from app.vocabulary import TriageCategories  # noqa: E402
 from app.schemas import (  # noqa: E402
     Entry, EntryType, ExtractedFactor, Extraction, PatientProfile, RISK_FACTOR_KEYS,
     TriageAssessmentInput, utcnow,
@@ -98,7 +99,7 @@ class MigrationTests(DatabaseCase):
             for version, name, sql in db.MIGRATIONS if version != 4
         ]
         with mock.patch.object(db, "MIGRATIONS", legacy):
-            self.assertEqual(db.migrate(path), 8)
+            self.assertEqual(db.migrate(path), len(legacy))
             patient = CaseStore(str(path)).create_case(PatientProfile(name="Kept"), entry(), extraction(), ml_tool.assess)
 
         self.assertEqual(db.migrate(path), db.MIGRATIONS[-1][0])
@@ -324,6 +325,25 @@ class SimulationClockTests(DatabaseCase):
         profile = {"name": name, **profile}
         return self.store.create_case(PatientProfile(**profile), self.entry_at(at), extraction(),
                                       ml_tool.assess, triage=assessment)
+
+    def test_later_documented_history_maps_into_the_comorbidity_record(self):
+        """History arriving on a later note (the H&P after triage) must reach the model's vocabulary even
+        though the patient already presented: chronic conditions belong to the patient whenever documented."""
+        day = datetime(2026, 1, 1, 8, tzinfo=timezone.utc)
+        case = self.triaged(day, name="H&P patient")
+        later = TriageAssessmentInput(assessed_at=day + timedelta(hours=1),
+                                      medical_history=["Type 2 diabetes mellitus"])
+        categories = TriageCategories(admission_reasons=[], comorbidities=["Diabetes"], mapped_by="cohere")
+        self.store.add_entry(case.case_id, self.entry_at(day + timedelta(hours=1), type_=EntryType.visit),
+                             extraction(), ml_tool.assess, triage=later, categories=categories)
+        with self.store._conn() as conn:
+            comorbidities = {row[0] for row in conn.execute(
+                "SELECT comorbidity FROM comorbidities WHERE patient_id=?", (case.case_id,))}
+            reasons = {row[0] for row in conn.execute(
+                "SELECT admission_reason FROM admission_reasons WHERE patient_id=?", (case.case_id,))}
+        self.assertEqual(comorbidities, {"Diabetes"})
+        self.assertIn("Chest discomfort", reasons)  # from the initial triage, not the reassessment
+        self.assertEqual(reasons, {"Chest discomfort"})  # the later form's complaint adds nothing
 
     def rows(self, patient_id, model="embedding", probability=0.3, hours=(0.0, 6.0)):
         at = datetime(2026, 1, 1, tzinfo=timezone.utc)
@@ -906,3 +926,43 @@ class EvaluationTests(unittest.TestCase):
                 evaluation.read_labels(tmp)
             with self.assertRaises(FileNotFoundError):
                 evaluation.read_labels(tmp + "/missing")
+
+
+class ContextCacheTests(DatabaseCase):
+    """Guideline context and next steps persist in SQLite, keyed by the inputs that produced them."""
+
+    def test_generated_context_is_stored_and_reused_until_its_inputs_change(self):
+        from app.optional_context import persisted_context
+        from app.schemas import Guidance
+
+        case = self.make()
+        calls = []
+
+        def generate(text):
+            def run():
+                calls.append(text)
+                return Guidance(narrative=text, citations=[], model="real-model")
+            return run
+
+        first = persisted_context(self.store, case.case_id, "guidance-test", [uuid.uuid4().hex], Guidance, generate("a"))
+        identity = [uuid.uuid4().hex]
+        persisted_context(self.store, case.case_id, "guidance-test", identity, Guidance, generate("b"))
+        # A fresh process (empty memory cache) reads the stored row instead of generating.
+        with mock.patch("app.optional_context._cached", {}):
+            again = persisted_context(self.store, case.case_id, "guidance-test", identity, Guidance, generate("c"))
+        self.assertEqual(first.narrative, "a")
+        self.assertEqual(again.narrative, "b")
+        self.assertEqual(calls, ["a", "b"])
+        self.assertEqual(self.count("context_cache"), 1)  # one row per patient and namespace
+
+        self.store.delete_case(case.case_id)
+        self.assertEqual(self.count("context_cache"), 0)
+
+    def test_mock_output_is_not_stored(self):
+        from app.optional_context import persisted_context
+        from app.schemas import Guidance
+
+        case = self.make()
+        persisted_context(self.store, case.case_id, "guidance-test", [uuid.uuid4().hex], Guidance,
+                          lambda: Guidance(narrative="x", citations=[], model="mock"))
+        self.assertEqual(self.count("context_cache"), 0)

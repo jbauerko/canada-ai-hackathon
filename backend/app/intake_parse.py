@@ -84,10 +84,12 @@ follow-up entries. Extract structured fields when present:
 Preserve any stated collection or result time exactly; keep repeated tests as \
 separate items, even when the test name is the same.
 - ecg_findings: the ECG interpretation, condensed
+- physical_exam: the physical examination findings, condensed to a few lines
+- imaging_findings: imaging study findings and impression (chest X-ray, CT, echo), condensed
 Every field is always present in the output: use null for unknown scalars and \
 empty lists for unknown lists; never guess. Keep extracted wording close to \
-the note. Collect everything that fits no field — physical exam, imaging, \
-nursing notes — verbatim in remaining_text, preserving the original order. \
+the note. Collect only what fits no field — nursing notes, reassessments, \
+plans — verbatim in remaining_text, preserving the original order. \
 Return only the JSON object."""
 
 
@@ -99,7 +101,18 @@ def clean_findings(findings: list) -> list:
     return [f for f in findings if f.value.strip() and not _BOILERPLATE.search(f"{f.label} {f.value}")]
 
 
-def parse_entry_note(text: str) -> EntryParse:
-    """One extraction call over a follow-up entry note (visit/lab/diagnostic)."""
-    return extract(text, EntryParse, model=config.FAST_CHAT_MODEL,
-                   system=ENTRY_SYSTEM_PROMPT, operation="follow-up note mapping")
+DOCUMENT_ADDENDUM = """
+
+The input is one printed clinical document, not free dictation. Fill every field it supports, using only that \
+document's own content. remaining_text must hold ONLY clinically meaningful statements that belong in no other field \
+(an assessment, plan, comment or narrative). Never copy headers, the patient's name, age, sex or chart numbers, times, \
+signature lines, column titles, or any table or value already captured above. Use an empty string when nothing remains."""
+
+
+def parse_entry_note(text: str, *, document: bool = False) -> EntryParse:
+    """One extraction call over a follow-up entry note (visit/lab/diagnostic) or, with document=True, one printed document."""
+    parsed = extract(text, EntryParse, model=config.FAST_CHAT_MODEL,
+                     system=ENTRY_SYSTEM_PROMPT + (DOCUMENT_ADDENDUM if document else ""), operation="follow-up note mapping")
+    if document and len(parsed.remaining_text) > 0.5 * len(text):
+        return parsed.model_copy(update={"remaining_text": ""})  # the page was echoed back, not what is left over
+    return parsed

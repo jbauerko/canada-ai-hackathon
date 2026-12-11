@@ -5,13 +5,16 @@ from hashlib import sha256
 import json
 from threading import BoundedSemaphore, Lock
 from time import monotonic
-from typing import Callable, TypeVar
+from typing import Any, Callable, TypeVar
+
+from pydantic import BaseModel
 
 import httpx
 
 from cohere_kit.client import optional_budget
 
 T = TypeVar("T")
+M = TypeVar("M", bound=BaseModel)
 MAX_ENTRIES = 256
 TTL_SECONDS = 600
 BUDGET_SECONDS = 24
@@ -62,3 +65,22 @@ def cached_context(namespace: str, identity, generate: Callable[[], T]) -> T:
         with _lock:
             del _in_flight[key]
             _slots.release()
+
+
+def persisted_context(store: Any, case_id: str, namespace: str, identity, model: type[M],
+                      generate: Callable[[], M]) -> M:
+    """cached_context backed by the patient database: a payload generated from the same inputs is read back from
+    SQLite (surviving restarts), otherwise it is generated once and stored. Mock output is never stored, so adding
+    a model key later is not hidden behind a cached placeholder."""
+    fingerprint = sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+    if store is not None:
+        payload = store.cached_context(case_id, namespace, fingerprint)
+        if payload is not None:
+            try:
+                return model.model_validate_json(payload)
+            except ValueError:
+                pass  # a payload from an older schema is regenerated below
+    value = cached_context(namespace, identity, generate)
+    if store is not None and getattr(value, "model", None) != "mock":
+        store.save_context(case_id, namespace, fingerprint, value.model_dump_json())
+    return value

@@ -20,7 +20,7 @@ from pydantic import BaseModel
 
 from . import config, rag
 from .guidance import _matching_span
-from .optional_context import cached_context
+from .optional_context import persisted_context
 from .schemas import (
     Citation,
     NextStep,
@@ -76,7 +76,7 @@ class NextStepsRetrievalEmpty(Exception):
     """Retrieval found no guideline passages for the present factors."""
 
 
-def give(case: PatientCase) -> NextSteps:
+def give(case: PatientCase, store=None) -> NextSteps:
     """Build the next-steps checklist for a case's present factors."""
     present = [f for f in case.risk_factors if f.present]
     try:
@@ -88,7 +88,7 @@ def give(case: PatientCase) -> NextSteps:
         [(factor.key, factor.label, factor.value) for factor in present],
         config.CHAT_MODEL, rag.EMBED_MODEL, rag.RERANK_MODEL, index_version,
     ]
-    return cached_context("next_steps", identity, lambda: _generate(case, present))
+    return persisted_context(store, case.case_id, "next_steps", identity, NextSteps, lambda: _generate(case, present))
 
 
 def _generate(case: PatientCase, present: list[RiskFactor]) -> NextSteps:

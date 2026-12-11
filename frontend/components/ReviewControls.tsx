@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import { getReviewHistory, recordReview } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import type { ReviewAction, ReviewEvent } from "@/lib/types";
-import { Disclosure } from "./chart";
 import { formatPercent, formatTimestamp } from "./ui";
 
 export function ReviewControls({ caseId, asOf, onSaved }: {
@@ -54,7 +53,7 @@ export function ReviewControls({ caseId, asOf, onSaved }: {
   }
 
   return (
-    <Disclosure summary={t("reviewWorkflow")}>
+    <div>
       <form className="space-y-2 text-xs" onSubmit={submit}>
         <label className="block">
           {t("reviewAction")}
@@ -117,6 +116,6 @@ export function ReviewControls({ caseId, asOf, onSaved }: {
           ))}
         </ul>
       ) : <p role="status" className="mt-1 text-xs">{t("reviewHistoryEmpty")}</p>)}
-    </Disclosure>
+    </div>
   );
 }

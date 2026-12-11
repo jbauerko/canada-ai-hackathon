@@ -69,6 +69,7 @@ class EntryType(str, Enum):
     visit = "visit"
     lab = "lab"
     diagnostic = "diagnostic"
+    other = "other"
 
 
 class Entry(BaseModel):
@@ -433,9 +434,12 @@ class CaseCreate(BaseModel):
 
 
 class EntryCreate(BaseModel):
-    type: Literal["visit", "lab", "diagnostic"]
+    type: Literal["visit", "lab", "diagnostic", "other"]
     title: str
     content: str
+    # When the documented event happened (a document's own time). Defaults to now. A chart whose record is in the past
+    # must not have its notes stamped with the wall clock: that would stretch the shared timeline to today.
+    occurred_at: datetime | None = None
     triage: TriageAssessmentInput | None = None
 
 
@@ -565,5 +569,7 @@ class EntryParse(BaseModel):
     vitals: EntryVitals
     lab_results: list[str]
     ecg_findings: str | None
+    physical_exam: str | None
+    imaging_findings: str | None
     # Always present (possibly empty): everything that fits no field above.
     remaining_text: str

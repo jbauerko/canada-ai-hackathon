@@ -148,12 +148,19 @@ _TYPES: list[tuple[DocumentType, re.Pattern]] = [
 ]
 
 
+def _title_case(line: str) -> str:
+    small = {"and", "of", "the", "for", "to", "in", "on"}
+    words = line.lower().split()
+    cased = [w if (i and w in small) else w.capitalize() for i, w in enumerate(words)]
+    return " ".join(cased).replace("Ecg", "ECG").replace("Hs", "hs").replace("X-Ray", "X-ray")
+
+
 def title_of(text: str) -> str:
     lines = [line.strip() for line in text.splitlines() if line.strip()]
     for line in lines[:4]:  # the department banner is line 1; the document's own title follows it
         if re.search(r"REPORT|TRIAGE|RESULTS|EXAMINATION|RECONCILIATION|ASSESSMENT|RECORD", line.upper()) \
                 and "/" not in line and not DATE_TIME.search(line):
-            return line.title().replace("Ecg", "ECG").replace("Hs", "hs")
+            return _title_case(line)
     return lines[0].title() if lines else "Document"
 
 
@@ -284,7 +291,7 @@ def parse_one(store, case_id: str, text: str, layout: str) -> DocumentDraft:
 
     wants_evidence = kind in {"laboratory", "troponin", "ecg", "other"}
     with ThreadPoolExecutor(max_workers=2) as pool:
-        entry_job = pool.submit(intake_parse.parse_entry_note, text)
+        entry_job = pool.submit(intake_parse.parse_entry_note, text, document=True)
         evidence_job = pool.submit(evidence_draft.draft, text, presentation[0] if presentation else None) \
             if wants_evidence else None
         try:

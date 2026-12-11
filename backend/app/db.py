@@ -333,6 +333,42 @@ ALTER TABLE review_events ADD COLUMN clinician_confirmed_mi INTEGER CHECK (clini
 ALTER TABLE review_events ADD COLUMN received_mi_attention INTEGER CHECK (received_mi_attention IN (0, 1));
 """
 
+# Version 10 lets an entry have the type "other" (a free-text note). SQLite cannot alter a CHECK constraint, and
+# rebuilding `entries` would cascade-delete every table that references it, so the constraint's text is edited in
+# place (the documented writable_schema route: it changes no on-disk row format). The SQL below only fixes the checksum;
+# MIGRATION_HOOKS holds the code that runs.
+SCHEMA_V10 = "-- entries.type accepts 'other' (applied by MIGRATION_HOOKS[10])"
+
+
+def _allow_other_entries(conn: sqlite3.Connection) -> None:
+    row = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'entries'").fetchone()
+    if row is None or "'other'" in row["sql"]:
+        return
+    old = "'intake', 'visit', 'lab', 'diagnostic')"
+    if old not in row["sql"]:
+        raise SchemaError("The entries table has an unexpected type constraint; cannot add 'other'")
+    conn.execute("PRAGMA writable_schema = ON")
+    conn.execute("UPDATE sqlite_master SET sql = replace(sql, ?, ?) WHERE type = 'table' AND name = 'entries'",
+                 (old, "'intake', 'visit', 'lab', 'diagnostic', 'other')"))
+    version = conn.execute("PRAGMA schema_version").fetchone()[0]
+    conn.execute(f"PRAGMA schema_version = {version + 1}")
+    conn.execute("PRAGMA writable_schema = OFF")
+
+
+# Version 11 persists generated guideline context and next steps, keyed by a fingerprint of their inputs, so a
+# patient's guideline panel loads from the database instead of calling the model again after a restart.
+SCHEMA_V11 = """
+CREATE TABLE context_cache (
+    patient_id  TEXT NOT NULL REFERENCES patients (id) ON DELETE CASCADE,
+    namespace   TEXT NOT NULL CHECK (length(namespace) > 0),
+    fingerprint TEXT NOT NULL CHECK (length(fingerprint) = 64),
+    payload     TEXT NOT NULL,
+    created_at  TEXT NOT NULL,
+    PRIMARY KEY (patient_id, namespace)
+);
+"""
+
+
 # Append-only. Never edit an entry that has shipped; add a new version instead.
 MIGRATIONS: list[tuple[int, str, str]] = [
     (1, "initial_schema", SCHEMA_V1),
@@ -344,7 +380,10 @@ MIGRATIONS: list[tuple[int, str, str]] = [
     (7, "triage_vitals", SCHEMA_V7),
     (8, "review_queue", SCHEMA_V8),
     (9, "review_outcomes", SCHEMA_V9),
+    (10, "entry_type_other", SCHEMA_V10),
+    (11, "context_cache", SCHEMA_V11),
 ]
+MIGRATION_HOOKS = {10: _allow_other_entries}
 
 
 class SchemaError(RuntimeError):
@@ -389,7 +428,7 @@ def _reconcile_alert_migration(conn: sqlite3.Connection, path: str | Path) -> No
         # schemas used in versions 4–8 are identical to current versions 5–9.
         legacy = [
             (version if version < 4 else version - 1, name, _checksum(sql))
-            for version, name, sql in MIGRATIONS[:9] if version != 4
+            for version, name, sql in MIGRATIONS if version != 4
         ]
         if [tuple(row) for row in rows] != legacy[:len(rows)]:
             raise SchemaError(f"{path} has an unrecognized pre-alert migration history")
@@ -429,6 +468,8 @@ def migrate(path: str | Path) -> int:
                     raise SchemaError(f"Migration {version} ({name}) was edited after it was applied to {path}")
                 continue
             with transaction(conn):
+                if version in MIGRATION_HOOKS:
+                    MIGRATION_HOOKS[version](conn)
                 for statement in _statements(sql):
                     conn.execute(statement)
                 conn.execute(

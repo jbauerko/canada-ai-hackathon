@@ -142,9 +142,9 @@ export function textClinicalExport(caseId: string, phone: string, text: string) 
   });
 }
 
-/** The full report as picture messages: its PDF rendered one page per MMS. */
-export function textClinicalPages(caseId: string, phone: string, report: ClinicalReport) {
-  return request<{ queued: number; total: number }>(`/cases/${caseId}/exports/pages`, {
+/** The full report as one MMS carrying the report's own PDF. */
+export function textClinicalPdf(caseId: string, phone: string, report: ClinicalReport) {
+  return request<{ queued: number; total: number }>(`/cases/${caseId}/exports/mms`, {
     method: "POST",
     body: JSON.stringify({ phone, report }),
   });
@@ -504,6 +504,8 @@ export async function parseEntryNote(text: string, signal?: AbortSignal): Promis
         },
         lab_results: [],
         ecg_findings: null,
+        physical_exam: null,
+        imaging_findings: null,
         remaining_text: text,
       };
     }

@@ -36,6 +36,7 @@ import { IntakeForm } from "@/components/IntakeForm";
 import { PatientSidebar } from "@/components/PatientSidebar";
 import { PatientExport } from "@/components/PatientExport";
 import { PatientSummaryBar } from "@/components/PatientSummaryBar";
+import { usePatientBrief } from "@/lib/usePatientBrief";
 import { PatientTimeSlider } from "@/components/PatientTimeSlider";
 import { RiskPanel } from "@/components/RiskPanel";
 import { ReviewControls } from "@/components/ReviewControls";
@@ -181,6 +182,7 @@ export default function Home() {
   const guidanceVersion = `${caseData?.case_id}:${caseData?.entries.length}:${caseData?.risk?.assessed_at ?? ""}`;
   const visibleFactors = caseData?.risk_factors.filter(({ updated_at }) => clock.asOf === null ||
     Date.parse(updated_at) <= clock.asOf) ?? [];
+  const brief = usePatientBrief(caseData?.case_id ?? null, caseData?.profile ?? null, visibleFactors ?? [], clock.asOf !== null);
 
   /** Source-text → translated-text for clinical content in the active locale. */
   const translations = useTranslations(caseData, locale);
@@ -235,6 +237,13 @@ export default function Home() {
         setMockMode(isMockAdapter());
         refreshClock();
         refreshQueue();
+        // Jump the shared clock to the new information's own clinical time, so the chart shows the moment it arrived.
+        const known = new Set(caseData.entries.map((entry) => entry.entry_id));
+        const added = result.entries
+          .filter((entry) => !known.has(entry.entry_id))
+          .map((entry) => Date.parse(entry.created_at))
+          .filter((time) => !Number.isNaN(time));
+        if (added.length > 0) clock.seek(Math.max(...added));
         return true;
       } catch (err) {
         setError(messageFrom(err, t));
@@ -243,7 +252,7 @@ export default function Home() {
         setAddBusy(false);
       }
     },
-    [caseData, t, refreshClock, refreshQueue],
+    [caseData, t, refreshClock, refreshQueue, clock],
   );
 
   // The right-click menu changed a chart: drop it if deleted, otherwise reload it if it is the open one.
@@ -365,7 +374,7 @@ export default function Home() {
             action={
               <div className="flex flex-wrap items-center gap-2">
                 <PatientExport
-                  key={caseData.case_id}
+                  key={`export:${caseData.case_id}`}
                   patient={{ ...caseData, risk_factors: visibleFactors }}
                   brief={null}
                   asOf={asOfIso}
@@ -378,13 +387,21 @@ export default function Home() {
                   busy={scrub.loading}
                 />
                 <AddEntrySection
-                  key={caseData.case_id}
+                  key={`add-entry:${caseData.case_id}`}
                   caseId={caseData.case_id}
                   slim
                   onEvidenceSaved={() => { refreshQueue(); getCase(caseData.case_id).then(setCaseData).catch(() => {}); }}
                   onAdd={handleAdd}
                   busy={addBusy}
                   intakeContent={caseData.entries.find((entry) => entry.type === "intake")?.content ?? ""}
+                  review={mockMode ? undefined : (
+                    <>
+                      <p className="mb-2 text-xs leading-relaxed text-stone-700">{t("reviewClinicalNotice")}</p>
+                      <ReviewControls key={`review:${caseData.case_id}`} caseId={caseData.case_id} asOf={asOfIso} onSaved={refreshQueue} />
+                      <ReviewedEvidence key={`evidence:${caseData.case_id}`} caseId={caseData.case_id}
+                        onSaved={() => { refreshQueue(); refreshClock(); }} />
+                    </>
+                  )}
                 />
               </div>
             }
@@ -408,6 +425,7 @@ export default function Home() {
           )}
           {displayRisk ? (
             <RiskPanel
+              key={`risk:${caseData.case_id}`}
               risk={displayRisk}
               decision={primaryRisk ? decision : narrowDecision}
               narrowRisk={primaryRisk ? narrowRisk : undefined}
@@ -446,16 +464,8 @@ export default function Home() {
 
             {/* Column B: everything known at the slider's moment. */}
             <div className="flex min-w-0 flex-col lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:pr-1">
-              {!mockMode && (
-                <div className="mb-3 rounded-md border border-stone-200 bg-white p-3">
-                  <p className="mb-2 text-xs leading-relaxed text-stone-700">{t("reviewClinicalNotice")}</p>
-                  <ReviewControls key={`review:${caseData.case_id}`} caseId={caseData.case_id} asOf={asOfIso} onSaved={refreshQueue} />
-                  <ReviewedEvidence key={`evidence:${caseData.case_id}`} caseId={caseData.case_id}
-                    onSaved={() => { refreshQueue(); refreshClock(); }} />
-                </div>
-              )}
               <div className="mb-2 flex justify-end">
-                <OutcomeReveal key={caseData.case_id} caseId={caseData.case_id} />
+                <OutcomeReveal key={`outcome:${caseData.case_id}`} caseId={caseData.case_id} />
               </div>
               <SnapshotData scrub={scrub} />
             </div>
@@ -475,7 +485,7 @@ export default function Home() {
           <div className="flex flex-col gap-2">
             {scrub.failed && <p role="status" className="text-sm text-red-700">{t("scrubError")}</p>}
             <RiskTrend
-              key={caseData.case_id}
+              key={`trend:${caseData.case_id}`}
               asOf={clock.asOf}
               scrub={scrub}
               entries={caseData.entries}

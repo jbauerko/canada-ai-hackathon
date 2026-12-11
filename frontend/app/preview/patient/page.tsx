@@ -133,6 +133,7 @@ const TYPE_STAMP_LABELS: Record<EntryType, string> = {
   visit: "Visit",
   lab: "Lab",
   diagnostic: "Diagnostic",
+  other: "Other",
 };
 
 /** The mock timeline's abnormal findings — blue is a risk mark (DESIGN.md). */
