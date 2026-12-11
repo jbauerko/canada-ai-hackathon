@@ -15,7 +15,7 @@
  * the app-wide error red.
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { getReviewQueue, listPatients } from "@/lib/api";
 import { PatientContextMenu, type PatientChange, type PatientMenuTarget } from "./PatientContextMenu";
 import { HIGH_RISK_DISPLAY } from "@/lib/flags";
@@ -64,6 +64,7 @@ export function PatientSidebar({
   selectBusy,
   asOf,
   revision,
+  clock,
   onNewPatient,
   onListed,
   onNavigated,
@@ -80,6 +81,8 @@ export function PatientSidebar({
    *  each at their own recorded triage time. Null when there is no clock (mock mode) — a time-agnostic list. */
   asOf?: string | null;
   revision: number;
+  /** The shared cohort clock's control block, riding at the top of the sidebar. */
+  clock?: ReactNode;
   /** Back to the intake form (mock-profile confirm handled by the parent). */
   onNewPatient: () => void;
   /** Called after each list response, so the parent can reflect mock-adapter use. Must be referentially stable
@@ -402,6 +405,10 @@ export function PatientSidebar({
           {t("appTitle")}
         </h1>
       </div>
+
+      {/* The shared cohort clock rides at the top of the navigation; the new
+          patient action moved to the sidebar's foot. */}
+      {clock && <div className="px-4 pb-4">{clock}</div>}
 
       {/* Search */}
       <div className="px-4">

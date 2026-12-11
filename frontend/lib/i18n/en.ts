@@ -403,8 +403,6 @@ export const en = {
   scrubPause: "Pause",
   scrubNow: "End",
   cohortClock: "Cohort clock",
-  debugTitle: "Debug",
-  debugClose: "Close debug menu",
   scrubBeforeTriage: "This patient has not been triaged yet at this time.",
   scrubError: "Could not load the patient at this moment.",
   scrubLoading: "Loading…",

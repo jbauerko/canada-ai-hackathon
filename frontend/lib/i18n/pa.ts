@@ -405,8 +405,6 @@ export const pa: Dictionary = {
   scrubPause: "ਰੋਕੋ",
   scrubNow: "ਅੰਤ",
   cohortClock: "ਕੋਹੋਰਟ ਘੜੀ",
-  debugTitle: "ਡੀਬੱਗ",
-  debugClose: "ਡੀਬੱਗ ਮੀਨੂ ਬੰਦ ਕਰੋ",
   scrubBeforeTriage: "ਇਸ ਸਮੇਂ ਇਸ ਮਰੀਜ਼ ਦੀ ਟ੍ਰਾਇਏਜ਼ ਅਜੇ ਤੱਕ ਨਹੀਂ ਹੋਈ।",
   scrubError: "ਇਸ ਪਲ ਦਾ ਮਰੀਜ਼ ਡੇਟਾ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
   scrubLoading: "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…",

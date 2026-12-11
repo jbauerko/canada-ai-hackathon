@@ -407,8 +407,6 @@ export const fr: Dictionary = {
   scrubPause: "Pause",
   scrubNow: "Fin",
   cohortClock: "Horloge de la cohorte",
-  debugTitle: "Débogage",
-  debugClose: "Fermer le menu de débogage",
   scrubBeforeTriage: "Ce patient n'a pas encore été trié à ce moment.",
   scrubError: "Impossible de charger le patient à ce moment.",
   scrubLoading: "Chargement…",

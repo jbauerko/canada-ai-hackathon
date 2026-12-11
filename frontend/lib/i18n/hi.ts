@@ -405,8 +405,6 @@ export const hi: Dictionary = {
   scrubPause: "रोकें",
   scrubNow: "अंत",
   cohortClock: "कोहॉर्ट घड़ी",
-  debugTitle: "डिबग",
-  debugClose: "डिबग मेनू बंद करें",
   scrubBeforeTriage: "इस समय पर इस मरीज़ का ट्रायेज अभी तक नहीं हुआ है।",
   scrubError: "इस क्षण का रोगी डेटा लोड नहीं हो सका।",
   scrubLoading: "लोड हो रहा है…",
